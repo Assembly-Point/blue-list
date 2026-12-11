@@ -104,5 +104,19 @@
   "completion-pause": {
     "icon": "pause",
     "variant": "filled"
-  }
+  },
+  "brain": "brain",
+  "calendar-off": "calendar-off",
+  "checkbox": "square-check",
+  "arrows-move": "move",
+  "thumb-up": "thumbs-up",
+  "thumb-down": "thumbs-down",
+  "user-plus": "user-plus",
+  "user-minus": "user-minus",
+  "point": "dot",
+  "bulb": "lightbulb",
+  "compass": "compass",
+  "music": "music",
+  "ban": "cancel",
+  "columns-3": "columns"
 }

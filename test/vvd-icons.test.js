@@ -41,7 +41,7 @@ describe('vvd-icons generated script', () => {
 
   it('svg() returns an empty string for a name the map does not have', () => {
     const vvd = load();
-    assert.equal(vvd.has('brain'), false);
-    assert.equal(vvd.svg('brain'), '');
+    assert.equal(vvd.has('calendar-time'), false);
+    assert.equal(vvd.svg('calendar-time'), '');
   });
 });
