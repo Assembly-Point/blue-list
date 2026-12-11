@@ -103,10 +103,11 @@
   }
   global.VvdIcons = {
     has: has,
-    /** <svg> string for a map name, '' when unknown. className is optional. */
-    svg: function (name, className) {
+    /** <svg> string for a map name, '' when unknown. className and size (px, optional). */
+    svg: function (name, className, size) {
       if (!has(name)) return '';
-      return '<svg' + (className ? ' class="' + className + '"' : '') + ' ' + ATTRS + '>' + MARKUP[name] + '</svg>';
+      var dim = size ? ' width="' + size + '" height="' + size + '"' : '';
+      return '<svg' + (className ? ' class="' + className + '"' : '') + dim + ' ' + ATTRS + '>' + MARKUP[name] + '</svg>';
     },
     names: function () {
       return Object.keys(MARKUP);

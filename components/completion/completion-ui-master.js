@@ -1196,15 +1196,12 @@
         }
       });
     }
-    M.CHECK_ICON_SVG =
-      '<svg class="tp-completion-check-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
-      '<path fill="currentColor" d="M13.2 4.3 6.5 11 2.8 7.3l1.1-1.1 2.6 2.6 5.6-5.6z"/>' +
-      '</svg>';
-    M.PAUSE_ICON_SVG =
-      '<svg class="tp-completion-check-icon tp-completion-pause-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
-      '<rect x="3.75" y="3" width="2.75" height="10" rx="0.6" fill="currentColor"/>' +
-      '<rect x="9.5" y="3" width="2.75" height="10" rx="0.6" fill="currentColor"/>' +
-      '</svg>';
+    // vvd-icons markup (components/shared/vvd-icons.generated.js); '' if that script is not loaded.
+    var vvd = global.VvdIcons;
+    M.CHECK_ICON_SVG = vvd ? vvd.svg('completion-check', 'tp-completion-check-icon', 14) : '';
+    M.PAUSE_ICON_SVG = vvd
+      ? vvd.svg('completion-pause', 'tp-completion-check-icon tp-completion-pause-icon', 14)
+      : '';
     M.BLOCKED_ACCENT = 'var(--blocked-accent, #ae2e24)';
     M.TRASH_ICON_SVG =
       '<svg class="tp-completion-delete-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">' +

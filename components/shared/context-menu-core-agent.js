@@ -21,6 +21,7 @@
   function groupFor() { return S.groupFor.apply(this, arguments); }
   function hide() { return S.hide.apply(this, arguments); }
   function iconFor() { return S.iconFor.apply(this, arguments); }
+  function iconNode() { return S.iconNode.apply(this, arguments); }
   function normalizeItems() { return S.normalizeItems.apply(this, arguments); }
   function positionMenu() { return S.positionMenu.apply(this, arguments); }
   function rank() { return S.rank.apply(this, arguments); }
@@ -71,9 +72,7 @@
     if (searchable) {
       var searchWrap = d.createElement('div');
       searchWrap.className = 'tp-context-menu-search';
-      var searchIcon = d.createElement('i');
-      searchIcon.className = 'ti ti-search tp-context-menu-search-icon';
-      searchIcon.setAttribute('aria-hidden', 'true');
+      var searchIcon = iconNode('search', 'tp-context-menu-search-icon');
       searchWrap.appendChild(searchIcon);
       input = d.createElement('input');
       input.type = 'text';
@@ -129,10 +128,7 @@
         btn.disabled = true;
         btn.setAttribute('aria-disabled', 'true');
       }
-      var ic = d.createElement('i');
-      ic.className = 'ti ti-' + iconFor(item) + ' tp-context-menu-icon';
-      ic.setAttribute('aria-hidden', 'true');
-      btn.appendChild(ic);
+      btn.appendChild(iconNode(iconFor(item), 'tp-context-menu-icon'));
       var lab = d.createElement('span');
       lab.className = 'tp-context-menu-item-label';
       lab.textContent = item.label;
@@ -164,16 +160,10 @@
         if (String(hint).length > 16) btn.classList.add('has-long-hint');
       }
       if (item.checked) {
-        var ck = d.createElement('i');
-        ck.className = 'ti ti-check tp-context-menu-check';
-        ck.setAttribute('aria-hidden', 'true');
-        btn.appendChild(ck);
+        btn.appendChild(iconNode('check', 'tp-context-menu-check'));
       }
       if (item.children) {
-        var ch = d.createElement('i');
-        ch.className = 'ti ti-chevron-right tp-context-menu-chevron';
-        ch.setAttribute('aria-hidden', 'true');
-        btn.appendChild(ch);
+        btn.appendChild(iconNode('chevron-right', 'tp-context-menu-chevron'));
       }
       return btn;
     }
