@@ -41,6 +41,6 @@ For automatic updates without hosting, see [outlook-power-automate.md](outlook-p
 
 ## If you still want Graph later
 
-`AADSTS700016` usually means the app ID was registered in **another** directory than the one you sign into (work tenant vs personal). Without an admin who can consent/install the app in your work tenant, Graph sync will keep failing — use **Exporter .ics** instead.
+`AADSTS700016` usually means the app ID was registered in **another** directory than the one you sign into (work tenant vs personal). Without an admin who can consent/install the app in your work tenant, Graph sync will keep failing: use **Exporter .ics** instead.
 
 See also: [outlook-entra-setup.md](outlook-entra-setup.md) (only if you get a working SPA app in a directory you control).

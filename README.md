@@ -26,9 +26,9 @@ Un Power-Up Trello pour décider quoi faire en premier : priorité urgence / imp
 
 ## Démarrage rapide
 
-Le Power-Up est un site statique (HTML/JS/CSS, aucune étape de build) hébergé sur Cloudflare (bluelist.io).
+Le Power-Up est un site statique (HTML/JS/CSS, sans framework) hébergé sur Cloudflare (bluelist.io). Le déploiement horodate le build puis copie le site dans `dist/`.
 
-1. **Forker** ce dépôt, puis dans *Settings → Pages* choisir **Source : GitHub Actions**. Chaque push sur `main` déploie le site.
+1. **Forker** ce dépôt, puis lancer `setup-bluelist.bat` (Windows) pour ajouter les secrets Cloudflare. Chaque push sur `main` déploie le site (`.github/workflows/deploy.yml`).
 2. Sur [trello.com/power-ups/admin](https://trello.com/power-ups/admin), créer un Power-Up avec l'URL de connecteur `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/connector.html`.
 3. Activer les capacités `card-badges`, `card-detail-badges`, `card-back-section`, `board-buttons`, `list-sorters` et `on-enable`.
 4. Ajouter le Power-Up à un tableau.
@@ -40,6 +40,7 @@ Le détail (clé API, tri automatique, capacités, dépannage) est dans [docs/tr
 Prérequis : Node.js 18 ou plus.
 
 ```bash
+launch.bat            # Windows : double-clic, serveur local https://localhost:8443
 npm run dev           # serveur local
 npm run test:unit     # tests unitaires
 npm test              # tests unitaires + vérifications sandbox

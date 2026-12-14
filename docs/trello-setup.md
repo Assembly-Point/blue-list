@@ -4,11 +4,11 @@
 
 Les Power-Ups **ne peuvent pas** modifier le fond d'une carte en vue tableau. Trello n'expose ni CSS injectable sur le tableau, ni propriété API pour colorer la surface de la carte. Les seuls moyens visuels disponibles sont :
 
-- **Badges** (`card-badges`) — pastille colorée + texte sur la face de la carte (utilisé par ce Power-Up)
-- **Étiquettes** (labels Trello natifs) — bandeau de couleur en haut de la carte
-- **Couverture** (cover REST API) — bandeau coloré ou image en haut de la carte uniquement, pas le fond entier
+- **Badges** (`card-badges`): pastille colorée + texte sur la face de la carte (utilisé par ce Power-Up)
+- **Étiquettes** (labels Trello natifs): bandeau de couleur en haut de la carte
+- **Couverture** (cover REST API): bandeau coloré ou image en haut de la carte uniquement, pas le fond entier
 
-Ce Power-Up affiche la priorité via des **badges colorés** (`score · palier`). Pour un fond de carte entièrement coloré, il faudrait une extension navigateur qui modifie le DOM/CSS de Trello — ce n'est pas possible dans le modèle iframe Power-Up.
+Ce Power-Up affiche la priorité via des **badges colorés** (`score · palier`). Pour un fond de carte entièrement coloré, il faudrait une extension navigateur qui modifie le DOM/CSS de Trello: ce n'est pas possible dans le modèle iframe Power-Up.
 
 La synchronisation des **couvertures** de carte (bandeau coloré via REST API) n'est **pas** implémentée dans ce dépôt. Le connecteur n'utilise que `t.get` / `t.set` (données partagées Power-Up).
 
@@ -31,9 +31,9 @@ Après le déploiement GitHub Pages, enregistrez ou mettez à jour le Power-Up s
 2. Onglet **Basic information** / informations principales :
    - **Iframe connector URL** : `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/connector.html`  
      Doit pointer vers `connector.html` à la racine du site déployé (connecteur chargé par Trello dans une iframe).
-3. Onglet **Capabilities** / **Capacités** — cocher **uniquement** les six capacités utilisées (voir tableau).  
+3. Onglet **Capabilities** / **Capacités**: cocher **uniquement** les six capacités utilisées (voir tableau).  
    Ne **pas** activer `card-buttons`, `list-actions`, `on-disable` ni d'autres capacités non utilisées (des stubs évitent l'erreur console si elles restent cochées).
-4. Onglet **API Key** — générer une clé et la copier dans `components/shared/rest-config.js` (`appKey`) pour activer le **tri automatique** (voir [Tri automatique](#tri-automatique)). **Allowed origins** : ajouter l’origine GitHub Pages du Power-Up (ex. `https://VOTRE-UTILISATEUR.github.io`) — sans cela, la fenêtre OAuth peut s’ouvrir puis l’autorisation échoue (le redirect vers `auth-return.html` est bloqué).
+4. Onglet **API Key**: générer une clé et la copier dans `components/shared/rest-config.js` (`appKey`) pour activer le **tri automatique** (voir [Tri automatique](#tri-automatique)). **Allowed origins** : ajouter l’origine GitHub Pages du Power-Up (ex. `https://VOTRE-UTILISATEUR.github.io`): sans cela, la fenêtre OAuth peut s’ouvrir puis l’autorisation échoue (le redirect vers `auth-return.html` est bloqué).
 5. Enregistrer, attendre la fin du déploiement GitHub Pages si l'URL du connecteur vient de changer.
 6. Sur chaque tableau : **retirer et réajouter** le Power-Up (Trello ne recharge pas toujours les capacités sur un tableau déjà ouvert).
 
@@ -41,15 +41,15 @@ Le connecteur enregistre les capacités ci-dessous dans `TrelloPowerUp.initializ
 
 | Capacité | Admin | Rôle dans ce Power-Up | Page / UI |
 |----------|:-----:|----------------------|-----------|
-| `card-badges` | **Oui** | Badge dynamique sur la **face** de la carte (pastille de palier + libellé, ex. tâche Critique ou complétée) ; rafraîchissement ~10 s | — |
+| `card-badges` | **Oui** | Badge dynamique sur la **face** de la carte (pastille de palier + libellé, ex. tâche Critique ou complétée) ; rafraîchissement ~10 s |: |
 | `card-detail-badges` | **Oui** | Badge **Priorité** au dos de la carte ; clic ouvre le modal d'édition | `popup.html` (modal « Définir la priorité ») |
 | `card-back-section` | **Oui** | Section au dos de la carte ; charge `card-open.html` qui **ouvre automatiquement** le modal Blue List | `card-open.html` → `popup.html` |
 | `board-buttons` | **Oui** | Bouton de tableau **Paramètres de Blue List** | `settings.html` (popup) |
-| `list-sorters` | **Oui** | Entrée **Priorité** dans le menu `…` d'une liste → **Trier par…** (Critique en haut, sans priorité en bas) | — |
+| `list-sorters` | **Oui** | Entrée **Priorité** dans le menu `…` d'une liste → **Trier par…** (Critique en haut, sans priorité en bas) |: |
 | `on-enable` | **Oui** | Modal d'accueil à l'**activation** du Power-Up sur un tableau | `welcome.html` |
-| `card-buttons` | **Non** | Stub `[]` — la priorité s'ouvre via `card-detail-badges`, pas un bouton sur la face de carte | — |
-| `list-actions` | **Non** | Stub `[]` — aucune action supplémentaire dans le menu `…` de liste (le tri passe par `list-sorters`) | — |
-| `on-disable` | **Non** | Stub no-op — pas de nettoyage à la désactivation (données partagées conservées) | — |
+| `card-buttons` | **Non** | Stub `[]`: la priorité s'ouvre via `card-detail-badges`, pas un bouton sur la face de carte |: |
+| `list-actions` | **Non** | Stub `[]`: aucune action supplémentaire dans le menu `…` de liste (le tri passe par `list-sorters`) |: |
+| `on-disable` | **Non** | Stub no-op: pas de nettoyage à la désactivation (données partagées conservées) |: |
 
 **À activer (6)** : `card-badges`, `card-detail-badges`, `card-back-section`, `board-buttons`, `list-sorters`, `on-enable`.  
 **À ne pas activer** : `card-buttons`, `list-actions`, `on-disable` (stubs présents si cochées par erreur).
@@ -64,8 +64,8 @@ Dépannage tri / capacités : voir [Trier une colonne par priorité](#trier-une-
 
 ### Définir une priorité
 
-1. Ouvrir une carte — le modal **Blue List** s’ouvre automatiquement si l’option est activée (**Paramètres de Blue List → Affichage** ; sinon badge **Priorité** ou bouton de la section)
-2. Ajuster les curseurs ou toucher un palier sur la barre de chaleur — le badge apparaît sur la carte
+1. Ouvrir une carte: le modal **Blue List** s’ouvre automatiquement si l’option est activée (**Paramètres de Blue List → Affichage** ; sinon badge **Priorité** ou bouton de la section)
+2. Ajuster les curseurs ou toucher un palier sur la barre de chaleur: le badge apparaît sur la carte
 
 ### Infos et guide
 
@@ -83,14 +83,14 @@ Popup **Définir la priorité** → **Effacer la priorité**
 
 Les cartes **en attente** (bloquées) sont classées selon leur palier sous-jacent (score et palier calculés), pas selon l'état bloqué.
 
-Le tri utilise la capacité native `list-sorters` de Trello (`sortedIds`) — **aucun appel REST ni OAuth** n'est requis. Seules les données `t.get` / `t.set` du Power-Up sont lues.
+Le tri utilise la capacité native `list-sorters` de Trello (`sortedIds`): **aucun appel REST ni OAuth** n'est requis. Seules les données `t.get` / `t.set` du Power-Up sont lues.
 
 #### « Priorité » n'apparaît pas dans *Trier par…*
 
 1. Vérifier que `list-sorters` est coché dans [trello.com/power-ups/admin](https://trello.com/power-ups/admin) pour ce Power-Up
 2. Vérifier que l'URL du connecteur pointe vers la version déployée (`connector.html` à jour)
 3. Retirer le Power-Up du tableau, rafraîchir la page, le réactiver
-4. Ouvrir le menu `…` de la **liste** (pas du tableau) → **Trier par…** — l'entrée **Priorité** est fournie par ce Power-Up
+4. Ouvrir le menu `…` de la **liste** (pas du tableau) → **Trier par…**: l'entrée **Priorité** est fournie par ce Power-Up
 
 **Alternative** si le tri natif reste indisponible (capacité non activée, cache Trello, etc.) : réordonner les cartes **manuellement** en vous aidant des badges de priorité sur chaque carte (Critique en haut → sans priorité en bas), ou activer le [tri automatique](#tri-automatique) si la clé API et l'autorisation OAuth sont configurées.
 
@@ -114,10 +114,10 @@ Lorsqu'un membre modifie la priorité d'une carte (curseurs, palier, état bloqu
 |---------|-------------------------|
 | Capacités `card-detail-badges`, etc. | Oui (comme aujourd'hui) |
 | `list-sorters` | Non (tri manuel reste indépendant) |
-| `components/shared/rest-config.js` → `appKey` | Oui — clé API de [trello.com/power-ups/admin](https://trello.com/power-ups/admin) |
-| Admin → **Allowed origins** | Oui — origine Pages (ex. `https://VOTRE-UTILISATEUR.github.io`) |
+| `components/shared/rest-config.js` → `appKey` | Oui: clé API de [trello.com/power-ups/admin](https://trello.com/power-ups/admin) |
+| Admin → **Allowed origins** | Oui: origine Pages (ex. `https://VOTRE-UTILISATEUR.github.io`) |
 | `connector.html` → `TrelloPowerUp.initialize(…, { appKey, appName })` | Oui (automatique si `appKey` est renseigné) |
-| Autorisation OAuth membre (`read,write`) | Oui — une fois par membre via **Paramètres de Blue List** → **Autoriser Trello** (retour OAuth : `auth-return.html`) |
+| Autorisation OAuth membre (`read,write`) | Oui: une fois par membre via **Paramètres de Blue List** → **Autoriser Trello** (retour OAuth : `auth-return.html`) |
 
 **Limitations**
 
@@ -133,7 +133,7 @@ Depuis la vue **Gantt**, les cartes datées peuvent être synchronisées avec le
 
 **Fonctionnement (client-only)**
 
-- Auth Microsoft via MSAL (popup) + Microsoft Graph dans le navigateur — **pas de backend**.
+- Auth Microsoft via MSAL (popup) + Microsoft Graph dans le navigateur: **pas de backend**.
 - Sync au chargement du Gantt (si déjà connecté), via **Sync Outlook**, et après enregistrement de dates (debounced).
 - En cas de conflit sur un champ modifié des deux côtés : **Trello gagne**.
 - Mapping stocké en privé membre (`outlookSync`), par tableau.
@@ -145,7 +145,7 @@ Voir le guide détaillé : [docs/outlook-entra-setup.md](docs/outlook-entra-setu
 **Type d’app :** **Single-page application (SPA)** (pas Web, pas secret client).
 
 1. Portail Azure → **App registrations** → New registration (comptes personnels + organisationnels si besoin).
-2. Platform **Single-page application (SPA)** — redirect URI exacte du Power-Up, ex.  
+2. Platform **Single-page application (SPA)**: redirect URI exacte du Power-Up, ex.  
    `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/outlook-auth.html`
 3. API permissions (delegated) : `User.Read`, `Calendars.ReadWrite`.
 4. Copier l’**Application (client) ID** dans [`components/outlook/outlook-config.js`](components/outlook/outlook-config.js) → `clientId`.
@@ -155,10 +155,10 @@ Voir le guide détaillé : [docs/outlook-entra-setup.md](docs/outlook-entra-setu
 
 - Pas de webhooks : rien ne sync tant que le Gantt n’est pas ouvert (ou Sync manuel).
 - Calendrier par défaut (`primary`) uniquement en v1.
-- `clientId` public (SPA) — normal ; pas de secret client dans le dépôt.
+- `clientId` public (SPA): normal ; pas de secret client dans le dépôt.
 - Si Entra / Graph est bloqué (`AADSTS700016`, pas d’admin) :
-  - **Power Automate** (auto, cloud Microsoft, sans hébergement) — [docs/outlook-power-automate.md](docs/outlook-power-automate.md) / bouton Gantt **Power Automate**
-  - **Exporter .ics** (manuel) — [docs/outlook-ics-export.md](docs/outlook-ics-export.md)
+  - **Power Automate** (auto, cloud Microsoft, sans hébergement): [docs/outlook-power-automate.md](docs/outlook-power-automate.md) / bouton Gantt **Power Automate**
+  - **Exporter .ics** (manuel): [docs/outlook-ics-export.md](docs/outlook-ics-export.md)
 
 ### Messages console sur Trello.com
 
@@ -166,8 +166,8 @@ Certaines erreurs affichées dans la console du navigateur proviennent de **Trel
 
 | Message | Origine |
 |---------|---------|
-| `get-paint-metrics.js` — « Deprecated API for given entry type » | Métriques de rendu internes à Trello (React). Sans impact sur le Power-Up. |
-| `platform-dst-motion-theme-default` — « Client must be initialized… » | Bug interne du SDK `power-up.min.js` (FeatureGates / thème ADS). Évité côté Power-Up via `useADSTokens: false` + sync manuelle de `data-color-mode` (`PriorityTrello.createIframeClient`). |
+| `get-paint-metrics.js`: « Deprecated API for given entry type » | Métriques de rendu internes à Trello (React). Sans impact sur le Power-Up. |
+| `platform-dst-motion-theme-default`: « Client must be initialized… » | Bug interne du SDK `power-up.min.js` (FeatureGates / thème ADS). Évité côté Power-Up via `useADSTokens: false` + sync manuelle de `data-color-mode` (`PriorityTrello.createIframeClient`). |
 
 Les pages iframe reportent les appels API via `t.render()` (`runWhenIframeReady`). Les URL passées à `t.modal()` / `t.popup()` sont résolues en absolu via `PriorityTrello.pageUrl()` (sans `t.signUrl()`, qui provoque un double-signalement). `t.signUrl()` reste réservé aux requêtes `fetch` (ex. `build-info.json` dans les paramètres).
 

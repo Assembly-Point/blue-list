@@ -1,4 +1,4 @@
-# Outlook sync — Entra app setup
+# Outlook sync: Entra app setup
 
 Guide to register the Microsoft identity app used by the Gantt ↔ Outlook calendar sync.
 
@@ -101,7 +101,7 @@ Under **Authentication**:
 | Toolbar shows **Outlook (config)** disabled                                  | Empty `clientId` in `outlook-config.js`, or Pages not redeployed      |
 | Calendar consent denied                                                      | Missing `Calendars.ReadWrite`, or tenant blocks the permission        |
 | Titles/dates don’t update in Trello                                          | Outlook connected but Trello OAuth not authorized                     |
-| Portal error `AADSTS16000` / app `ADIbizaUX` / tenant **Microsoft Services** | Azure Portal sign-in stuck on the wrong tenant — see below            |
+| Portal error `AADSTS16000` / app `ADIbizaUX` / tenant **Microsoft Services** | Azure Portal sign-in stuck on the wrong tenant: see below            |
 
 
 ### AADSTS16000 with `ADIbizaUX` (Azure Portal, not the Power-Up)
@@ -114,7 +114,7 @@ If the error JSON looks like this:
 
 that is the **Azure Portal** app, not Blue List. Your personal Microsoft account landed in Microsoft’s shared “Services” tenant, where you cannot create App registrations.
 
-**Fix — create (or open) your own directory:**
+**Fix: create (or open) your own directory:**
 
 1. Open a private/incognito window (avoids sticky SSO).
 2. Go to [https://azure.microsoft.com/free/](https://azure.microsoft.com/free/) and start a free Azure account with the same Microsoft account (or use an existing work/school account that already has a tenant).
@@ -126,14 +126,14 @@ Alternative if you already have a tenant: ask that tenant’s admin to invite yo
 
 Do **not** paste the `ADIbizaUX` client ID into `outlook-config.js`. Use only the **Application (client) ID** from *your* App registration Overview page.
 
-### AADSTS700016 — app not found in this directory
+### AADSTS700016: app not found in this directory
 
 Your work/school tenant does not know the app registration (registered elsewhere, or single-tenant). Without a tenant admin, Graph login will keep failing.
 
 **Use ICS or Power Automate instead (no admin):**
 
-- [outlook-ics-export.md](outlook-ics-export.md) — manual `.ics` export  
-- [outlook-power-automate.md](outlook-power-automate.md) — automatic Trello → Outlook in Microsoft’s cloud
+- [outlook-ics-export.md](outlook-ics-export.md): manual `.ics` export  
+- [outlook-power-automate.md](outlook-power-automate.md): automatic Trello → Outlook in Microsoft’s cloud
 
 ## Related files
 

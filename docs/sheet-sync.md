@@ -93,7 +93,7 @@ Le niveau enregistré (défaut `INFO`) se règle dans la vue Table → *Logs* �
 
 Quand un changement non permis est détecté (par exemple quelqu’un renomme « Objet » en « Titre ! »), le Worker
 restaure l’en-tête et les données, écrit une entrée `CRITICAL` (avec l’auteur) et la vue Table affiche une bannière rouge :
-« Quelque chose s’est produit dans le Google Sheet — j’ai dû restaurer. » Le bouton *Compris* l’acquitte.
+« Quelque chose s’est produit dans le Google Sheet: j’ai dû restaurer. » Le bouton *Compris* l’acquitte.
 
 Le Sheet lui-même avertit aussi avant la modification : les en-têtes, la colonne A et les colonnes en lecture seule sont des
 plages protégées en mode avertissement (« vous êtes sur le point de modifier une partie de la feuille qui ne devrait pas l’être »).
