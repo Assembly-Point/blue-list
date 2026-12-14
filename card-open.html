@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trello Cerveau · Tâche</title>
+  <title>Blue List · Tâche</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <link
     rel="stylesheet"
@@ -91,6 +91,7 @@
     }
   </style>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
@@ -111,7 +112,7 @@
       var appName =
         brand && typeof brand.getAppName === 'function'
           ? brand.getAppName()
-          : 'Trello Cerveau';
+          : 'Blue List';
 
       if (brand && typeof brand.applyDocumentTitle === 'function') {
         brand.applyDocumentTitle(document, 'Tâche');
@@ -460,7 +461,7 @@
           });
       }
 
-      // "Trello Cerveau · mis à jour il y a …"; the plain name when the build time is unknown.
+      // "Blue List · mis à jour il y a …"; the plain name when the build time is unknown.
       function modalTitle(t) {
         if (!window.BuildVersion || typeof BuildVersion.titleWithAge !== 'function') {
           return Promise.resolve(appName);
@@ -557,7 +558,7 @@
               openSection: section || 'overview'
             }).catch(function (err) {
               if (window.TpDebug) TpDebug.error('cardOpen', 'modal.jump', err);
-              else console.error('Cerveau modal open failed', err);
+              else console.error('Blue List modal open failed', err);
             });
           },
           onAction: function (actionId, payload) {
@@ -618,7 +619,7 @@
               },
               function (err) {
                 if (window.TpDebug) TpDebug.error('cardOpen', 'modal.auto', err);
-                else console.error('Cerveau auto-open failed', err);
+                else console.error('Blue List auto-open failed', err);
                 resize(t);
               }
             );

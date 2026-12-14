@@ -12,10 +12,10 @@ describe('PriorityBrand', () => {
     delete global.PriorityUI;
   });
 
-  it('exposes customizable appName defaulting to Trello Cerveau', () => {
+  it('exposes customizable appName defaulting to Blue List', () => {
     const g = loadComponent('shared/brand.js');
-    assert.equal(g.PriorityBrand.appName, 'Trello Cerveau');
-    assert.equal(g.PriorityBrand.getAppName(), 'Trello Cerveau');
+    assert.equal(g.PriorityBrand.appName, 'Blue List');
+    assert.equal(g.PriorityBrand.getAppName(), 'Blue List');
   });
 
   it('getAppName trims and falls back when empty', () => {
@@ -23,30 +23,30 @@ describe('PriorityBrand', () => {
     g.PriorityBrand.appName = '  Nova  ';
     assert.equal(g.PriorityBrand.getAppName(), 'Nova');
     g.PriorityBrand.appName = '   ';
-    assert.equal(g.PriorityBrand.getAppName(), 'Trello Cerveau');
+    assert.equal(g.PriorityBrand.getAppName(), 'Blue List');
   });
 
   it('pageTitle is "App · Page" with a middle dot, or the app name alone', () => {
   const g = loadComponent('shared/brand.js');
-  assert.equal(g.PriorityBrand.pageTitle('Gantt'), 'Trello Cerveau · Gantt');
-  assert.equal(g.PriorityBrand.pageTitle(' Marque '), 'Trello Cerveau · Marque');
-  assert.equal(g.PriorityBrand.pageTitle(''), 'Trello Cerveau');
-  assert.equal(g.PriorityBrand.pageTitle(), 'Trello Cerveau');
+  assert.equal(g.PriorityBrand.pageTitle('Gantt'), 'Blue List · Gantt');
+  assert.equal(g.PriorityBrand.pageTitle(' Marque '), 'Blue List · Marque');
+  assert.equal(g.PriorityBrand.pageTitle(''), 'Blue List');
+  assert.equal(g.PriorityBrand.pageTitle(), 'Blue List');
  });
 
  it('applyDocumentTitle writes the page title on the given document', () => {
   const g = loadComponent('shared/brand.js');
   const doc = { title: '' };
-  assert.equal(g.PriorityBrand.applyDocumentTitle(doc, 'Bienvenue'), 'Trello Cerveau · Bienvenue');
-  assert.equal(doc.title, 'Trello Cerveau · Bienvenue');
+  assert.equal(g.PriorityBrand.applyDocumentTitle(doc, 'Bienvenue'), 'Blue List · Bienvenue');
+  assert.equal(doc.title, 'Blue List · Bienvenue');
   g.PriorityBrand.applyDocumentTitle(doc);
-  assert.equal(doc.title, 'Trello Cerveau');
+  assert.equal(doc.title, 'Blue List');
  });
 
  it('PriorityUI DEFINE_PRIORITY_LABEL follows brand name', () => {
     loadComponent('shared/brand.js');
     const g = loadComponent('priority/priority-ui.js');
-    assert.equal(g.PriorityUI.DEFINE_PRIORITY_LABEL, 'Trello Cerveau');
+    assert.equal(g.PriorityUI.DEFINE_PRIORITY_LABEL, 'Blue List');
   });
 
   it('rest-config picks up brand appName', () => {

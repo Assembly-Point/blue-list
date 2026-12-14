@@ -1,0 +1,156 @@
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --white: #FFFFFF;
+  --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-wide: 'Lexend Exa', 'Lexend', 'Segoe UI', sans-serif;
+}
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  /* Shown as is until the canvases paint, or without JavaScript. */
+  background: linear-gradient(#0a3fd0, #1d6fe4 55%, #39a8ff);
+}
+
+/* Stacked canvas layers: sky, motion, structures, pulses. */
+.bl-layer {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.bl-top {
+  position: fixed; top: 0; right: 0; z-index: 6;
+  display: flex; gap: 6px; padding: 12px;
+}
+.bl-chip-btn {
+  font: inherit; font-size: 12px; font-weight: 400; line-height: 1;
+  color: var(--white);
+  background: rgba(10, 50, 130, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  min-width: 34px; height: 32px; padding: 0 10px;
+  cursor: pointer;
+}
+.bl-chip-btn:hover { background: rgba(10, 50, 130, 0.6); }
+.bl-chip-btn[aria-pressed="true"] { background: var(--white); color: #0B4FB3; border-color: var(--white); }
+.bl-chip-btn:focus-visible, .bl-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+
+main {
+  position: fixed; inset: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  /* The bottom padding keeps the proofs above the grass. */
+  padding: clamp(24px, 5vh, 48px) 20px clamp(40px, 11vh, 110px);
+  pointer-events: none;
+}
+
+.bl-hero {
+  margin-top: clamp(56px, 21vh, 220px);
+  display: flex; flex-direction: column; align-items: center;
+  gap: clamp(12px, 2.2vh, 20px);
+  max-width: min(560px, 92vw);
+}
+.bl-hero h1 {
+  margin: 0;
+  font-family: var(--font-wide);
+  font-weight: 200;
+  font-size: clamp(34px, 8vw, 96px);
+  line-height: 1;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 4px rgba(0, 30, 120, 0.35), 0 0 28px rgba(190, 235, 255, 0.55);
+}
+.bl-tag {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(16px, 2.1vw, 22px);
+  line-height: 1.45;
+  text-wrap: balance;
+  text-shadow: 0 1px 3px rgba(0, 30, 120, 0.45), 0 0 18px rgba(190, 235, 255, 0.5);
+}
+.bl-cta {
+  pointer-events: auto;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+  margin-top: clamp(8px, 1.6vh, 18px);
+}
+
+/* Gel buttons: gradient body plus a lighter top half. */
+.bl-btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  font-weight: 400; font-size: 17px; line-height: 1;
+  color: var(--white);
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 50, 0, 0.45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 8px 22px rgba(0, 40, 140, 0.3);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.bl-btn::before {
+  content: '';
+  position: absolute; left: 8%; right: 8%; top: 4px;
+  height: 46%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.12));
+  pointer-events: none;
+}
+.bl-btn > * { position: relative; }
+.bl-btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
+  border-color: rgba(255, 255, 255, 0.9);
+}
+.bl-btn--primary {
+  background: linear-gradient(180deg, #6ddc3f 0%, #2fa51d 55%, #23901a 100%);
+  box-shadow: inset 0 -3px 6px rgba(0, 70, 0, 0.35), 0 8px 22px rgba(10, 80, 20, 0.45), 0 0 0 1px rgba(20, 90, 20, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.bl-btn--primary:hover {
+  background: linear-gradient(180deg, #8ae95a 0%, #3cb92a 55%, #2ba21f 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.bl-proofs {
+  list-style: none;
+  margin: auto 0 0; padding: 0;
+  align-self: stretch;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+.bl-proofs li {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(180deg, rgba(70, 155, 255, 0.55), rgba(10, 60, 200, 0.45));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 30, 120, 0.2);
+  font-size: clamp(12.5px, 1.3vw, 14px);
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(0, 30, 120, 0.5);
+}
+.bl-proofs li::before {
+  content: '';
+  width: 6px; height: 6px; flex: none;
+  border-radius: 50%;
+  background: #9dff7a;
+  box-shadow: 0 0 8px #9dff7a;
+}
+
+/* Wide screens: the pylon owns the left, the title sits on the right. */
+@media (min-width: 900px) {
+  main { align-items: flex-end; text-align: left; padding-left: 7vw; padding-right: 7vw; }
+  .bl-hero { align-items: flex-start; margin-top: 15vh; }
+  .bl-cta { justify-content: flex-start; }
+}
+@media (max-height: 640px) {
+  .bl-hero { margin-top: 28px; }
+}

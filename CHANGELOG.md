@@ -3,6 +3,16 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-10
+- Nouvelles pages bluelist.io/changelog (nouveautés) et bluelist.io/status (version et état), liens dans les paramètres, aperçu de partage (OpenGraph) et description de l’API (openapi.json).
+- `launch.bat` démarre le serveur local d’un double-clic.
+- Page d’essai bluelist.io/landing-lab : 10 variantes animées (cellulaire, tour, satellites, planète solarpunk, câble sous-marin avec bulles).
+- Page d’accueil : l’herbe au bas de l’écran est plus haute et ondule au vent.
+- La page d’accueil de bluelist.io montre maintenant un grand ciel bleu avec un pylône, des lignes électriques lumineuses, une tour cellulaire et un satellite.
+- La page d’accueil de bluelist.io est maintenant une courte animation (ciel bleu, herbe verte) ; le guide d’installation est à bluelist.io/config.
+- L’application s’appelle maintenant Blue List et se trouve à bluelist.io (bluelist.cloud, .dev et .work y redirigent).
+- Nouveau nom : l’application s’appelle maintenant Blue List.
+
 ## 2026-12-09
 - Titres des pages uniformisés : « Trello Cerveau · Page » (le nom de l’app d’abord), pour reconnaître chaque onglet dans le navigateur.
 - Nouvelle page /brand : logo sur fond nuit et sur blanc, téléchargements SVG et PNG, couleurs avec codes hex et rgb, police Lexend, en français ou en anglais.

@@ -237,6 +237,23 @@ var MENU_CLASS = 'tp-context-menu';
     return item.icon || lookup(ICONS, item.id) || (item.danger ? 'trash' : 'point');
   }
 
+  /**
+   * Glyph for a menu icon name: vvd-icons markup when the map has the name,
+   * else the Tabler webfont class (names with no vvd-icons equivalent).
+   */
+  function iconNode(name, className) {
+    var vvd = global.VvdIcons;
+    if (vvd && vvd.has(name)) {
+      var box = doc().createElement('span');
+      box.innerHTML = vvd.svg(name, className);
+      return box.firstChild;
+    }
+    var i = doc().createElement('i');
+    i.className = 'ti ti-' + name + ' ' + className;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+  }
+
   function groupFor(item) {
     return item.group || lookup(GROUPS, item.id) || 'Actions';
   }
@@ -552,6 +569,7 @@ var MENU_CLASS = 'tp-context-menu';
   S.groupFor = groupFor;
   S.hide = hide;
   S.iconFor = iconFor;
+  S.iconNode = iconNode;
   S.isSeparator = isSeparator;
   S.levenshtein = levenshtein;
   S.lookup = lookup;

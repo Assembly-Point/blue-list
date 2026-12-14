@@ -60,7 +60,7 @@ LOGIN="$(gh api user --jq .login)"
 ok "Connecté à GitHub en tant que $LOGIN"
 
 step 2 "Vos choix"
-[ -n "$APP_NAME" ] || APP_NAME="$(ask "Nom de l'application" "Trello Cerveau")"
+[ -n "$APP_NAME" ] || APP_NAME="$(ask "Nom de l'application" "Blue List")"
 [ -n "$REPO" ]     || REPO="$(ask "Nom du dépôt GitHub" "trello-priority-powerup")"
 [ -n "$OWNER" ]    || OWNER="$LOGIN"
 if [ "$OWNER" != "$LOGIN" ]; then
@@ -79,7 +79,7 @@ if [ "$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')" = "$HOST" ]; then
 else
   PAGES_URL="https://$HOST/$REPO/"
 fi
-CONNECTOR_URL="${PAGES_URL}index.html"
+CONNECTOR_URL="${PAGES_URL}connector.html"
 echo "    Application : $APP_NAME"
 echo "    Dépôt       : $OWNER/$REPO"
 echo "    Site        : $PAGES_URL"

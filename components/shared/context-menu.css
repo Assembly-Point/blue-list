@@ -149,6 +149,24 @@
   padding-top: 4px;
 }
 
+svg.tp-context-menu-icon,
+svg.tp-context-menu-search-icon,
+svg.tp-context-menu-check,
+svg.tp-context-menu-chevron {
+  display: block;
+  flex: 0 0 auto;
+}
+svg.tp-context-menu-icon {
+  width: 18px;
+  height: 16px;
+}
+svg.tp-context-menu-search-icon,
+svg.tp-context-menu-check,
+svg.tp-context-menu-chevron {
+  width: 15px;
+  height: 15px;
+}
+
 .tp-context-menu-icon {
   flex: 0 0 auto;
   width: 18px;

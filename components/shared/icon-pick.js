@@ -42,6 +42,13 @@
   }
 
   function glyph(name) {
+    // vvd-icons markup; a name the map lacks keeps the Tabler webfont glyph.
+    var vvd = global.VvdIcons;
+    if (vvd && vvd.has(name)) {
+      var box = el('span');
+      box.innerHTML = vvd.svg(name, 'ip-vvd', 15);
+      return box.firstChild;
+    }
     var i = el('i', 'ti ti-' + name);
     i.setAttribute('aria-hidden', 'true');
     return i;
