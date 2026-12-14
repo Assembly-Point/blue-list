@@ -11,3 +11,13 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-10 · claude: Deploy to bluelist.io fails at "Check the Cloudflare secrets exist" (run 48619909577): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are empty on Assembly-Point/trello-priority-powerup. Not a code bug; owner runs `.\setup-bluelist.bat` (signed in to gh as a repo admin), then re-runs the workflow.
 - 2026-12-10 · claude: the landing page (`index.html`) advertises a Calendar view that does not exist yet. Build it, or remove "calendrier" from the last `.bl-proofs` item.
 - 2026-12-10 · claude: optional, in the Trello Power-Up admin set the connector URL to `https://bluelist.io/connector.html` (saves the redirect from `/index.html`).
+2026-12-14 claude: item 10 health: `workers/trello-sheet-sync/src/index.js:112` returns only `{ ok: true }`; add version, builtAt and each dependency state, with a test in `test/`.
+2026-12-14 claude: items 17 and 18 logging: dev server logs to the console only (`scripts/dev-server.js`), and `components/shared/debug-log.js` is opt-in with no fetch/XHR wrap and no `window.onerror` capture. Follow ensure-high-quality items 17 and 18 (tagged `[app:net]` lines, error toast).
+2026-12-14 claude: item 31 `/changelog` (`changelog.html`): add search, one anchor per date, the build version per entry and the "unseen" mark. Data is already in `build-info.json` `releases`.
+2026-12-14 claude: item 32 `/tests`: no page. Write a JSON report from `scripts/run-tests.js` in CI, then render it at `/tests` (the owner's table rules apply).
+2026-12-14 claude: item 33 CI: only `.github/workflows/deploy.yml` (tests run on push to `main` only). Add `ci.yml` on `push` and `pull_request` with `npm run check` and `npm run test:unit`.
+2026-12-14 claude: item 36 OpenAPI: `openapi.json` exists but no browsable `/docs`. Add `docs.html` with Scalar pointing at `./openapi.json`, then a clean URL.
+2026-12-14 claude: item 28: 53 `text-transform: uppercase` rules (see the 2026-12-09 line) and about 386 em dashes in `*.html` and `components/**/*.js`. Replace per AGENTS.md section 10, UI strings from the i18n files, checked in each view.
+2026-12-14 claude: items 3, 20, 27 (never discard input, never hang silently, button loading states) were not checked in a browser: run the smoke pass at phone and desktop widths and record what fails.
+2026-12-14 claude: README step 2 still points the connector at a GitHub Pages URL: change it to `https://bluelist.io/connector.html` in both READMEs.
+2026-12-14 claude: stale lines above: "no launch.bat" (launch.bat exists now), "no /brand" (brand/ exists and is linked from settings since 2026-12-14). Delete them when the owner agrees.
