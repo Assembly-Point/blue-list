@@ -3,6 +3,9 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-14
+- Lien « Marque » dans le pied des réglages : la page de l’identité visuelle (logo, couleurs, police) est maintenant accessible d’un clic.
+
 ## 2026-12-10
 - Nouvelles pages bluelist.io/changelog (nouveautés) et bluelist.io/status (version et état), liens dans les paramètres, aperçu de partage (OpenGraph) et description de l’API (openapi.json).
 - `launch.bat` démarre le serveur local d’un double-clic.
