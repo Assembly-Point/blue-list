@@ -516,6 +516,34 @@
         });
       }, { ok: 'Enregistré' });
     };
+    // Duration of one subtask; the card total follows the sum of its subtasks.
+    M.setSubEstimate = function setSubEstimate(row, itemId, minutes) {
+      var CT = global.CompletionTrello;
+      if (!CT || !CT.applyItemEstimate) return M.setStatus('Éditeur d’estimation indisponible', 'error');
+      var local = CT.applyItemEstimate({ items: row.items || [] }, itemId, minutes || null, { lock: true });
+      row.items = local.items;
+      if (CT.computeEstimatedTotal) row.estimate = CT.computeEstimatedTotal(local) || 0;
+      M.refreshRow(row);
+      M.save(row, function () {
+        return CT.getCardCompletionById(M.t, row.id).then(function (data) {
+          return CT.saveCardCompletionById(M.t, row.id, CT.applyItemEstimate(data || { items: [] }, itemId, minutes || null, { lock: true }));
+        });
+      }, { ok: 'Enregistré' });
+    };
+    M.subEstimateMenu = function subEstimateMenu(row, item, anchor, onDone) {
+      var CM = global.ContextMenu;
+      if (!CM || typeof CM.show !== 'function' || !anchor) return;
+      var r = anchor.getBoundingClientRect();
+      CM.show({ clientX: r.left, clientY: r.bottom + 4 }, S.QUICK_ESTIMATES.map(function (m) {
+        return {
+          id: 'est:' + m,
+          label: m ? S.DM().formatMinutes(m) : 'Non estimée',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
+          checked: (item.estimatedMinutes || 0) === m,
+          action: function () { M.setSubEstimate(row, item.id, m); if (onDone) onDone(); },
+        };
+      }));
+    };
     M.exitBlocked = function exitBlocked(row) {
       var on = !row.blocked;
       row.blocked = on;

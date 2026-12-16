@@ -64,9 +64,63 @@
   }
 
   // Property label with its icon, shared by both detail layouts.
-  var PROP_ICONS = { Impact: 'target', Urgence: 'alarm', 'Priorité': 'flag', Estimation: 'stopwatch', 'Jour prévu': 'calendar-event', Avancement: 'chart-donut', 'Sous-tâches': 'list-check' };
+  var PROP_ICONS = {
+    Impact: 'target', Urgence: 'alarm', 'Priorité': 'flag', Estimation: 'stopwatch', 'Jour prévu': 'calendar-event',
+    Avancement: 'chart-donut', 'Sous-tâches': 'list-check', Personnes: 'user', Lieux: 'map-pin', 'Étiquettes': 'tag', Projet: 'stack-2',
+  };
   function propKey(label) {
     return h('span', { class: 'tri-k' }, [PROP_ICONS[label] ? icon(PROP_ICONS[label]) : null, label]);
+  }
+  var OPEN = {}; // which expandable rows are open, by label: kept from one card to the next
+
+  /** Small month grid. spec: { today, value, onPick(iso) }; the picked day again clears it. */
+  function monthCalendar(spec) {
+    var base = (spec.value || spec.today || '').slice(0, 7).split('-');
+    var year = Number(base[0]) || new Date().getFullYear();
+    var month = (Number(base[1]) || new Date().getMonth() + 1) - 1;
+    var value = spec.value || '';
+    var el = h('div', { class: 'tri-cal' });
+    function iso(d) { return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+    function shift(n) {
+      var d = new Date(year, month + n, 1);
+      year = d.getFullYear();
+      month = d.getMonth();
+      paint();
+    }
+    function paint() {
+      el.textContent = '';
+      var title = new Date(year, month, 1).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
+      el.appendChild(h('div', { class: 'tri-cal-head' }, [
+        h('button', { class: 'tri-cal-nav', type: 'button', title: 'Mois précédent', 'aria-label': 'Mois précédent', onclick: function () { shift(-1); } }, [icon('chevron-left')]),
+        h('span', { class: 'tri-cal-title', text: title.charAt(0).toUpperCase() + title.slice(1) }),
+        h('button', { class: 'tri-cal-nav', type: 'button', title: 'Mois suivant', 'aria-label': 'Mois suivant', onclick: function () { shift(1); } }, [icon('chevron-right')]),
+      ]));
+      var grid = h('div', { class: 'tri-cal-grid' });
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (w) { grid.appendChild(h('span', { class: 'tri-cal-w', text: w })); });
+      var lead = (new Date(year, month, 1).getDay() + 6) % 7; // weeks start on Monday
+      for (var i = 0; i < lead; i++) grid.appendChild(h('span'));
+      var count = new Date(year, month + 1, 0).getDate();
+      for (var d = 1; d <= count; d++) {
+        (function (day) {
+          var id = iso(day);
+          grid.appendChild(h('button', {
+            class: 'tri-cal-d' + (id === value ? ' is-sel' : '') + (id === spec.today ? ' is-today' : ''),
+            type: 'button',
+            'aria-pressed': id === value ? 'true' : 'false',
+            'data-iso': id,
+            text: String(day),
+            onclick: function () {
+              value = id === value ? '' : id;
+              spec.onPick(value);
+              paint();
+            },
+          }));
+        })(d);
+      }
+      el.appendChild(grid);
+    }
+    paint();
+    return { el: el, set: function (v) { value = v || ''; paint(); } };
   }
 
   function text(s) {
@@ -560,14 +614,29 @@
 
     /* ── Properties: one row each, the same columns ─────────────── */
     var props = h('div', { class: 'tri-props' });
-    function prop(label, parts, cls) {
-      return h('div', { class: 'tri-prop' + (cls ? ' ' + cls : '') }, [
-        propKey(label),
-        h('div', { class: 'tri-v' }, parts),
-      ]);
+    // `more()` makes a row expandable: its label becomes the toggle and the panel opens under the choices.
+    function prop(label, parts, cls, more, defOpen) {
+      var el = h('div', { class: 'tri-prop' + (cls ? ' ' + cls : '') }, [propKey(label), h('div', { class: 'tri-v' }, parts)]);
+      if (!more) return el;
+      var panel = h('div', { class: 'tri-more' });
+      var btn = h('button', { class: 'tri-k tri-k--x', type: 'button', 'data-fk': 'open:' + label, onclick: function () { OPEN[label] = !isOpen(); sync(); } },
+        [icon(PROP_ICONS[label]), label, icon('chevron-right')]);
+      function isOpen() { return OPEN[label] === undefined ? !!defOpen : OPEN[label]; }
+      function sync() {
+        var on = isOpen();
+        el.classList.toggle('is-open', on);
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        panel.textContent = '';
+        if (on) panel.appendChild(more());
+      }
+      el.replaceChild(btn, el.firstChild);
+      el.appendChild(panel);
+      el.triRefresh = function () { if (isOpen()) sync(); };
+      sync();
+      return el;
     }
 
-    // Priority is a result: Impact and Urgence feed it, the shared editor refines it.
+    // Priority is a result: Impact, Urgence and Facilité feed it (Facilité sits in its panel).
     var prio = h('span', { class: 'tri-prio' });
     function paintPrio() {
       prio.textContent = '';
@@ -584,16 +653,39 @@
       row.tier = d.tier;
       row.tierI = d.tierI;
       paintPrio();
+      if (prioRow) prioRow.triRefresh();
       host.refreshRow(row, true);
     }
+    var prioRow = null;
     paintPrio();
-    var refine = h('button', {
-      class: 'tri-link',
-      type: 'button',
-      title: 'Affiner la priorité',
-      'data-fk': 'refine',
-      onclick: function () { host.openEditor(row, 'priority', refine); },
-    }, [icon('adjustments'), text('Affiner')]);
+
+    // Panel of Priorité: the third input (Facilité), then the result in full.
+    function prioMore() {
+      var box = h('div', { class: 'tri-more-in' });
+      var ease = segmented({
+        label: 'Facilité',
+        key: 'ease',
+        fill: true,
+        cls: 'tri-scale',
+        options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
+        value: '',
+        onPick: function (o) {
+          ease.set(o.id);
+          host.save(row, function () { return DT().savePriority(t, row.id, { ease: o.id }); }, { then: showDisplay });
+        },
+      });
+      if (DT().priorityInputs) {
+        DT().priorityInputs(t, row.id).then(function (inp) {
+          var v = inp && typeof inp.ease === 'number' ? inp.ease : DEFAULT_IMPACT;
+          ease.set(Math.round(v));
+        }, function () {});
+      }
+      function line(k, v) { return h('div', { class: 'tri-line' }, [h('span', { class: 'tri-k', text: k }), h('div', { class: 'tri-v' }, [v])]); }
+      box.appendChild(line('Facilité', ease.el));
+      box.appendChild(line('Palier', h('span', { text: row.tier || '—' })));
+      box.appendChild(line('Score', h('span', { text: typeof row.priority === 'number' ? Number(row.priority).toFixed(2) : '—' })));
+      return box;
+    }
 
     var impact = segmented({
       label: 'Impact',
@@ -665,18 +757,26 @@
         paintDay();
       },
     });
+    // Panel of Jour prévu: a month calendar; the picked day again clears it.
+    var cal = monthCalendar({
+      today: host.today,
+      value: D.plannedDay(row) || '',
+      onPick: function (iso) { host.plan(row, iso); paintDay(); },
+    });
     function paintDay() {
       var which = D.quickDayOf(row, host.today);
       day.set(which);
       setOption(day.buttons[day.buttons.length - 1], which === 'other' ? host.dayText(row) : 'Autre…', which === 'other' ? host.dayIcon(row) : 'chevron-down');
+      cal.set(D.plannedDay(row) || '');
     }
     paintDay();
 
     props.appendChild(prop('Impact', [impact.el]));
     props.appendChild(prop('Urgence', [urgency.el]));
-    props.appendChild(prop('Priorité', [prio, h('span', { class: 'tri-spacer' }), refine], 'tri-prop--result'));
+    prioRow = prop('Priorité', [prio], 'tri-prop--result', prioMore);
+    props.appendChild(prioRow);
     props.appendChild(prop('Estimation', [est.el]));
-    props.appendChild(prop('Jour prévu', [day.el]));
+    props.appendChild(prop('Jour prévu', [day.el], '', function () { return cal.el; }));
 
     // Avancement: the usual steps in one click (the chosen step again clears it); a value in between shows as is.
     var STEPS = [0, 25, 50, 75, 100];
@@ -720,13 +820,43 @@
     paintBlocked();
     props.appendChild(prop('Avancement', [prog.el, progNum, blockBtn]));
 
-    // Sous-tâches: each one ticks in place, a field adds the next.
+    // Personnes, Lieux, Étiquettes, Projet: properties like the others; the value opens the shared picker.
+    var found = CE() ? CE().describe(row) : { people: [], places: [], labels: [] };
+    function entity(kind, values, open, glyph) {
+      var b = h('button', {
+        class: 'tri-ent' + (values.length ? '' : ' is-empty'),
+        type: 'button',
+        'data-fk': 'ent:' + kind,
+        onclick: function () { open(b); },
+      }, []);
+      if (!values.length) b.appendChild(h('span', { class: 'tri-ent-t', text: 'Cliquer pour ajouter…' }));
+      values.forEach(function (v) {
+        b.appendChild(h('span', { class: 'tri-tag', title: v.title || null }, [
+          glyph ? icon(glyph) : null,
+          v.dot ? h('i', { class: 'tri-dot', style: 'background:' + v.dot }) : null,
+          text(v.text),
+        ]));
+      });
+      return b;
+    }
+    var project = host.projectOf ? host.projectOf(row) : null;
+    props.appendChild(prop('Personnes', [entity('people', found.people, function (b) { host.openEntities(row, 'people', b); })]));
+    props.appendChild(prop('Lieux', [entity('places', found.places, function (b) { host.openEntities(row, 'places', b); })]));
+    props.appendChild(prop('Étiquettes', [entity('labels', found.labels, function (b) { host.openEntities(row, 'labels', b); })]));
+    props.appendChild(prop('Projet', [entity('project', project ? [project] : [], function (b) { host.pickProject(row, b); }, project && project.glyph)]));
+
+    // Sous-tâches: all of them, each ticks in place and carries its own duration; a field adds the next.
     var subs = h('div', { class: 'tri-subs' });
+    var subSummary = h('span', { class: 'tri-quiet' });
     function paintSubs() {
       subs.textContent = '';
+      var all = 0;
+      var finished = 0;
       (row.items || []).forEach(function (it) {
         if (!it || typeof it.text !== 'string') return;
         var done = it.done === true || Number(it.progress) >= 100;
+        all++;
+        if (done) finished++;
         var b = h('button', {
           class: 'tri-sub' + (done ? ' is-done' : '') + (it.blocked && !done ? ' is-blocked' : ''),
           type: 'button',
@@ -740,8 +870,20 @@
             paintProg();
           },
         }, [icon(done ? 'circle-check' : 'circle'), h('span', { class: 'tri-sub-t', text: it.text })]);
-        subs.appendChild(b);
+        var line = h('div', { class: 'tri-subline' }, [b]);
+        if (!it.linkedCardId && host.subEstimateMenu) {
+          var chip = h('button', {
+            class: 'tri-sub-est' + (it.estimatedMinutes ? '' : ' is-empty'),
+            type: 'button',
+            title: 'Estimation de la sous-tâche',
+            'data-fk': 'subest:' + it.id,
+            onclick: function () { host.subEstimateMenu(row, it, chip, function () { paintSubs(); paintEst(); }); },
+          }, [icon('stopwatch'), h('span', { text: it.estimatedMinutes ? D.formatMinutes(it.estimatedMinutes) : 'Estimer' })]);
+          line.appendChild(chip);
+        }
+        subs.appendChild(line);
       });
+      subSummary.textContent = all ? finished + ' / ' + all : 'Aucune';
       var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Nouvelle sous-tâche', 'aria-label': 'Nouvelle sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
@@ -759,35 +901,8 @@
       subs.appendChild(add);
     }
     paintSubs();
-    props.appendChild(prop('Sous-tâches', [subs], 'tri-prop--subs'));
+    props.appendChild(prop('Sous-tâches', [subSummary], '', function () { return subs; }, true));
     body.appendChild(props);
-
-    /* ── Where it belongs ────────────────────────────────────────── */
-    var found = CE() ? CE().describe(row) : { people: [], places: [], labels: [] };
-    function entity(kind, iconName, label, values, open) {
-      var b = h('button', {
-        class: 'tri-ent' + (values.length ? '' : ' is-empty'),
-        type: 'button',
-        title: label,
-        'data-fk': 'ent:' + kind,
-        onclick: function () { open(b); },
-      }, [icon(iconName)]);
-      if (!values.length) b.appendChild(h('span', { class: 'tri-ent-t', text: label }));
-      values.forEach(function (v) {
-        b.appendChild(h('span', { class: 'tri-tag', title: v.title || null }, [
-          v.dot ? h('i', { class: 'tri-dot', style: 'background:' + v.dot }) : null,
-          text(v.text),
-        ]));
-      });
-      return b;
-    }
-    var project = host.projectOf ? host.projectOf(row) : null;
-    body.appendChild(h('div', { class: 'tri-ents' }, [
-      entity('people', 'user', 'Personnes', found.people, function (b) { host.openEntities(row, 'people', b); }),
-      entity('places', 'map-pin', 'Lieux', found.places, function (b) { host.openEntities(row, 'places', b); }),
-      entity('labels', 'tag', 'Étiquettes', found.labels, function (b) { host.openEntities(row, 'labels', b); }),
-      entity('project', (project && project.glyph) || 'stack-2', 'Projet', project ? [project] : [], function (b) { host.pickProject(row, b); }),
-    ]));
 
     /* ── Decision: always at the bottom of the pane ──────────────── */
     var decide = h('div', { class: 'tri-decide', role: 'group', 'aria-label': 'Décision' });
