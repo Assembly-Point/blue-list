@@ -600,12 +600,12 @@
       }
       var onlySubtasks = !roots && !rows.some(M.isLinkedCardRow);
       return {
-        verb: 'Supprimer',
-        icon: 'ti-trash',
-        doing: 'Suppression\u2026',
-        done: onlySubtasks ? (plural ? 'Sous-t\u00e2ches supprim\u00e9es' : 'Sous-t\u00e2che supprim\u00e9e') : 'T\u00e2ches retir\u00e9es',
+        verb: 'Archiver',
+        icon: 'ti-archive',
+        doing: 'Archivage\u2026',
+        done: onlySubtasks ? (plural ? 'Sous-t\u00e2ches archiv\u00e9es' : 'Sous-t\u00e2che archiv\u00e9e') : 'T\u00e2ches retir\u00e9es',
         question:
-          (onlySubtasks ? 'Supprimer ' : 'Supprimer ou archiver ') +
+          (onlySubtasks ? 'Archiver ' : 'Retirer ou archiver ') +
           n +
           (onlySubtasks ? (plural ? ' sous-t\u00e2ches' : ' sous-t\u00e2che') : plural ? ' t\u00e2ches' : ' t\u00e2che') +
           '\u00a0?',
@@ -882,8 +882,8 @@
         ? 'Archiver \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?'
         : M.isLinkedCardRow(row)
           ? 'Retirer le lien vers \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?'
-          : 'Supprimer \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?';
-      var verb = M.isBoardRootCard(row) ? 'Archiver' : M.isLinkedCardRow(row) ? 'Retirer le lien' : 'Supprimer';
+          : 'Archiver \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?';
+      var verb = M.isBoardRootCard(row) ? 'Archiver' : M.isLinkedCardRow(row) ? 'Retirer le lien' : 'Archiver';
       // Archiving a board card is recoverable (history panel), so it goes straight through.
       var decision = M.isBoardRootCard(row)
         ? Promise.resolve('delete')
@@ -895,7 +895,7 @@
           return;
         }
         M.state.saving = true;
-        M.setStatus(M.isBoardRootCard(row) ? 'Archivage\u2026' : 'Suppression\u2026');
+        M.setStatus(M.isLinkedCardRow(row) && !M.isBoardRootCard(row) ? 'Retrait\u2026' : 'Archivage\u2026');
         M.ganttTrello
           .deleteSubtask(M.t, M.subtaskMeta(row))
           .then(function (res) {
@@ -916,7 +916,7 @@
                 ? 'Carte archiv\u00e9e'
                 : res.unlinked
                   ? 'Lien retir\u00e9'
-                  : 'Sous-t\u00e2che supprim\u00e9e'
+                  : 'Sous-t\u00e2che archiv\u00e9e'
             );
             return M.reload();
           })
@@ -1156,11 +1156,11 @@
           ? 'Archiver la carte'
           : M.isLinkedCardRow(row)
             ? 'Retirer le lien'
-            : 'Supprimer la sous-t\u00e2che',
+            : 'Archiver la sous-t\u00e2che',
       });
       // Same glyph as the Table: a board card is archived (recoverable), not trashed.
       delBtn.innerHTML =
-        '<i class="ti ' + (M.isBoardRootCard(row) ? 'ti-archive' : 'ti-trash') + '" aria-hidden="true"></i>';
+        '<i class="ti ' + (M.isLinkedCardRow(row) && !M.isBoardRootCard(row) ? 'ti-trash' : 'ti-archive') + '" aria-hidden="true"></i>';
       if (!editable) {
         delBtn.disabled = true;
         delBtn.classList.add('is-disabled');
