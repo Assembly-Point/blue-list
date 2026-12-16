@@ -12,7 +12,7 @@
   'use strict';
 
   /** The views kept one tap away; everything else goes under "Plus". */
-  var PRIMARY = ['dashboard', 'table', 'kanban', 'assistant'];
+  var PRIMARY = ['notes', 'dashboard', 'table', 'kanban', 'assistant'];
   /** Rows that are only folding headers or children of one (they have no page of their own). */
   var SKIP = ['advanced'];
 
