@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Sur téléphone, « Plus » a un bouton « Modifier » : choisissez les pages épinglées dans la barre du bas (jusqu’à 5), masquez des pages et changez leur ordre.
 - Sur téléphone, la page « Plus » reprend les sous-pages du menu de bureau : Avancé et ses pages, Notes sous Documents, avec leurs sections.
 - La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
 - Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.

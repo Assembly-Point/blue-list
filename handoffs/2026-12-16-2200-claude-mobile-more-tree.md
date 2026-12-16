@@ -21,3 +21,6 @@ Done (French).
 ## Retro
 Duration: short. Verified how: unit test + npm run check. Not looked at in a browser pane (see OPEN). Perfect? no.
 Follow-up: visual check at 390px.
+
+## Part 2: edit mode
+Added "Modifier" at the bottom of Plus: pin up to 5 pages to the bar, hide pages, move up/down. Saved in localStorage `bluelist.mobileNav.v1`, with a Réinitialiser row. Reorder uses arrows (no drag yet).

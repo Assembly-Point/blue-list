@@ -16,19 +16,53 @@
   /** Folding headers with no page of their own: shown as a heading above their children in the sheet. */
   var GROUPS = ['advanced'];
 
+  var MAX_BAR = 5;
+  var STORE = 'bluelist.mobileNav.v1';
+
+  /** The user's choices: { bar: [keys], hidden: [keys], order: [top-level keys] }; a missing field means the default. */
+  function loadPrefs() {
+    try { return JSON.parse(global.localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+  }
+  function savePrefs(p) {
+    try { global.localStorage.setItem(STORE, JSON.stringify(p)); } catch (e) { /* private mode: the choice lasts until reload */ }
+  }
+
+  /** Tab, children and sections in groups of one top-level row each ("units"), reordered by `order`. */
+  function arrange(tabs, order) {
+    var units = [];
+    tabs.forEach(function (t) {
+      if (!t.depth && !t.sub || !units.length) units.push([]);
+      units[units.length - 1].push(t);
+    });
+    var rank = function (u) { var i = (order || []).indexOf(u[0].key); return i < 0 ? 1e6 : i; };
+    return units
+      .map(function (u, i) { return { u: u, i: i }; })
+      .sort(function (x, y) { return rank(x.u) - rank(y.u) || x.i - y.i; })
+      .map(function (x) { return x.u; });
+  }
+
   /**
    * Splits the tabs into the bar and the sheet (pure).
    * `tabs` is [{ key, label, icon, depth?, group?, sub?, parent? }] in strip order, children and sections right after
-   * their parent (the side panel's tree); `active` is the open view's key.
+   * their parent (the side panel's tree); `active` is the open view's key; `prefs` the user's choices (optional).
    */
-  function split(tabs, active) {
-    var bar = PRIMARY.map(function (k) {
-      return tabs.filter(function (t) { return t.key === k && !t.sub; })[0];
+  function split(tabs, active, prefs) {
+    prefs = prefs || {};
+    var barKeys = (prefs.bar || PRIMARY).slice(0, MAX_BAR);
+    var hidden = prefs.hidden || [];
+    var bar = barKeys.map(function (k) {
+      return tabs.filter(function (t) { return t.key === k && !t.sub && !t.group; })[0];
     }).filter(Boolean);
-    var more = tabs.filter(function (t) {
-      // A section row follows its page: it is listed only when that page is itself in the sheet.
-      if (t.sub) return PRIMARY.indexOf(t.parent) < 0;
-      return PRIMARY.indexOf(t.key) < 0;
+    var units = arrange(tabs, prefs.order);
+    var more = [];
+    units.forEach(function (u) {
+      if (hidden.indexOf(u[0].key) >= 0) return;
+      u.forEach(function (t) {
+        if (t.sub) {
+          // A section row follows its page: it is listed only when that page is itself in the sheet.
+          if (barKeys.indexOf(t.parent) < 0 && hidden.indexOf(t.parent) < 0) more.push(t);
+        } else if (barKeys.indexOf(t.key) < 0 && hidden.indexOf(t.key) < 0) more.push(t);
+      });
     });
     // A heading without children would be an empty title.
     more = more.filter(function (t, i) {
@@ -106,47 +140,105 @@
     if (doc.querySelector('.mn-bar')) return;
     var tabs = readTabs(container);
     var active = (tabs.filter(function (t) { return t.on; })[0] || {}).key || '';
-    var parts = split(tabs, active);
-    if (!parts.bar.length) return;
+    var prefs = loadPrefs();
+    var editing = false;
+    var bar = el('nav', 'mn-bar');
+    bar.setAttribute('aria-label', 'Navigation');
+    var sheet = el('div', 'mn-sheet');
+    sheet.hidden = true;
+    var more = el('button', 'mn-item');
+    more.type = 'button';
+    more.setAttribute('aria-haspopup', 'dialog');
+    var back = el('div', 'mn-back');
+    var card = el('div', 'mn-card');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'Plus');
+    sheet.appendChild(back);
+    sheet.appendChild(card);
 
+    function closeSheet() {
+      sheet.hidden = true;
+      editing = false;
+      more.setAttribute('aria-expanded', 'false');
+    }
     function open(t) {
       closeSheet();
       if (t.on || t.group) return; // a section's own click handler switches in place
       t.node.click(); // the strip's own handler: color mode, leaving state, card context
     }
-
-    var bar = el('nav', 'mn-bar');
-    bar.setAttribute('aria-label', 'Navigation');
-    parts.bar.forEach(function (t) {
-      var b = el('button', 'mn-item' + (t.on ? ' is-on' : ''));
-      b.type = 'button';
-      b.setAttribute('data-view', t.key);
-      b.appendChild(icon(t.icon));
-      b.appendChild(el('span', 'mn-label', t.label));
-      if (t.on) b.setAttribute('aria-current', 'page');
-      b.addEventListener('click', function () { open(t); });
-      bar.appendChild(b);
-    });
-
-    var sheet = el('div', 'mn-sheet');
-    sheet.hidden = true;
-    var more = el('button', 'mn-item' + (parts.moreActive ? ' is-on' : ''));
-    more.type = 'button';
-    more.setAttribute('aria-haspopup', 'dialog');
-    more.appendChild(icon('dots'));
-    more.appendChild(el('span', 'mn-label', 'Plus'));
-
-    function closeSheet() {
-      sheet.hidden = true;
-      more.setAttribute('aria-expanded', 'false');
+    function change(fn) {
+      fn(prefs);
+      savePrefs(prefs);
+      render();
     }
-    if (parts.more.length) {
-      var back = el('div', 'mn-back');
-      back.addEventListener('click', closeSheet);
-      var card = el('div', 'mn-card');
-      card.setAttribute('role', 'dialog');
-      card.setAttribute('aria-label', 'Plus');
-      card.appendChild(el('div', 'mn-grab'));
+    function barKeys() { return (prefs.bar || PRIMARY).slice(0, MAX_BAR); }
+    function topKeys() { return arrange(tabs, prefs.order).map(function (u) { return u[0].key; }); }
+    function swap(list, key, dir) {
+      var i = list.indexOf(key), j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return list;
+      var c = list.slice(); c[i] = list[j]; c[j] = key; return c;
+    }
+
+    function iconBtn(name, label, on, off) {
+      var b = el('button', 'mn-ic');
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      b.appendChild(icon(name));
+      if (off) b.disabled = true; else b.addEventListener('click', on);
+      return b;
+    }
+
+    /** Edit mode: pin pages to the bar, hide pages, move them up or down. */
+    function renderEdit() {
+      var keys = barKeys();
+      var pinned = keys.map(function (k) { return tabs.filter(function (t) { return t.key === k && !t.sub && !t.group; })[0]; }).filter(Boolean);
+      var hidden = prefs.hidden || [];
+      function head(text) { card.appendChild(el('div', 'mn-edit-head', text)); }
+      function row(t, opts) {
+        var r = el('div', 'mn-row mn-edit' + (opts.dim ? ' is-dim' : '') + (t.depth && !opts.flat ? ' mn-depth-' + t.depth : '') + (t.group ? ' mn-group' : ''));
+        r.appendChild(icon(t.icon));
+        r.appendChild(el('span', 'mn-row-label', t.label));
+        (opts.actions || []).forEach(function (a) { r.appendChild(a); });
+        card.appendChild(r);
+      }
+      head('Barre du bas');
+      pinned.forEach(function (t, i) {
+        row(t, { flat: true, actions: [
+          iconBtn('arrow-up', 'Monter', function () { change(function (p) { p.bar = swap(keys, t.key, -1); }); }, i === 0),
+          iconBtn('arrow-down', 'Descendre', function () { change(function (p) { p.bar = swap(keys, t.key, 1); }); }, i === pinned.length - 1),
+          iconBtn('x', 'Retirer de la barre', function () { change(function (p) { p.bar = keys.filter(function (k) { return k !== t.key; }); }); }),
+        ] });
+      });
+      if (pinned.length >= MAX_BAR) card.appendChild(el('div', 'mn-edit-note', 'La barre est pleine (' + MAX_BAR + ').'));
+      head('Pages');
+      var order = topKeys();
+      arrange(tabs, prefs.order).forEach(function (u) {
+        var top = u[0].key;
+        var gone = hidden.indexOf(top) >= 0;
+        u.filter(function (t) { return !t.sub && keys.indexOf(t.key) < 0; }).forEach(function (t) {
+          var isTop = t === u[0];
+          var off = hidden.indexOf(t.key) >= 0 || (gone && !isTop);
+          var acts = [];
+          if (isTop) {
+            acts.push(iconBtn('arrow-up', 'Monter', function () { change(function (p) { p.order = swap(order, top, -1); }); }, order.indexOf(top) === 0));
+            acts.push(iconBtn('arrow-down', 'Descendre', function () { change(function (p) { p.order = swap(order, top, 1); }); }, order.indexOf(top) === order.length - 1));
+          }
+          if (!t.group) acts.push(iconBtn('pin', 'Épingler dans la barre', function () { change(function (p) { p.bar = keys.concat(t.key); }); }, pinned.length >= MAX_BAR));
+          acts.push(iconBtn(off ? 'eye-off' : 'eye', off ? 'Afficher' : 'Masquer', function () {
+            change(function (p) { var h = (p.hidden || []).filter(function (k) { return k !== t.key; }); if (!off) h.push(t.key); p.hidden = h; });
+          }));
+          row(t, { dim: off, actions: acts });
+        });
+      });
+      var reset = el('button', 'mn-row mn-edit-reset');
+      reset.type = 'button';
+      reset.appendChild(icon('restore'));
+      reset.appendChild(el('span', 'mn-row-label', 'Réinitialiser'));
+      reset.addEventListener('click', function () { prefs = {}; savePrefs(prefs); render(); });
+      card.appendChild(reset);
+    }
+
+    function renderSheet(parts) {
       parts.more.forEach(function (t) {
         var row = el(t.group ? 'div' : 'button', 'mn-row' + (t.on ? ' is-on' : '') + (t.group ? ' mn-group' : ''));
         if (t.depth) row.classList.add('mn-depth-' + t.depth);
@@ -158,16 +250,50 @@
         }
         card.appendChild(row);
       });
-      sheet.appendChild(back);
-      sheet.appendChild(card);
-      more.addEventListener('click', function () {
-        sheet.hidden = !sheet.hidden;
-        more.setAttribute('aria-expanded', String(!sheet.hidden));
-      });
-      bar.appendChild(more);
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-      doc.body.appendChild(sheet);
     }
+
+    function render() {
+      var parts = split(tabs, active, prefs);
+      var top = card.scrollTop;
+      bar.textContent = '';
+      card.textContent = '';
+      card.appendChild(el('div', 'mn-grab'));
+      parts.bar.forEach(function (t) {
+        var b = el('button', 'mn-item' + (t.on ? ' is-on' : ''));
+        b.type = 'button';
+        b.setAttribute('data-view', t.key);
+        b.appendChild(icon(t.icon));
+        b.appendChild(el('span', 'mn-label', t.label));
+        if (t.on) b.setAttribute('aria-current', 'page');
+        b.addEventListener('click', function () { open(t); });
+        bar.appendChild(b);
+      });
+      more.className = 'mn-item' + (parts.moreActive ? ' is-on' : '');
+      more.textContent = '';
+      more.appendChild(icon('dots'));
+      more.appendChild(el('span', 'mn-label', 'Plus'));
+      if (editing) renderEdit(); else renderSheet(parts);
+      var edit = el('button', 'mn-row mn-edit-toggle' + (editing ? ' is-on' : ''));
+      edit.type = 'button';
+      edit.appendChild(icon(editing ? 'check' : 'pencil'));
+      edit.appendChild(el('span', 'mn-row-label', editing ? 'Terminé' : 'Modifier'));
+      edit.addEventListener('click', function () { editing = !editing; render(); card.scrollTop = 0; });
+      card.appendChild(edit);
+      bar.appendChild(more);
+      addSearch(bar);
+      card.scrollTop = top;
+    }
+
+    back.addEventListener('click', closeSheet);
+    more.addEventListener('click', function () {
+      sheet.hidden = !sheet.hidden;
+      if (sheet.hidden) editing = false;
+      more.setAttribute('aria-expanded', String(!sheet.hidden));
+      if (!sheet.hidden) render();
+    });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    render();
+    doc.body.appendChild(sheet);
 
     // The open view's name leads the (now slim) top bar.
     if (active) {
@@ -178,8 +304,6 @@
       container.insertBefore(title, container.firstChild);
       doc.body.classList.add('has-mn-title');
     }
-
-    addSearch(bar);
     doc.body.appendChild(bar);
     doc.body.classList.add('has-mobile-nav');
   }
@@ -202,5 +326,5 @@
     };
   }
 
-  return { split: split, PRIMARY: PRIMARY, decorate: decorate };
+  return { split: split, arrange: arrange, PRIMARY: PRIMARY, MAX_BAR: MAX_BAR, decorate: decorate };
 });

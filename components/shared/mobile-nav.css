@@ -71,6 +71,19 @@
   /* A folding heading (Avancé): a label, not a button. */
   .mn-group { min-height: 36px; margin-top: 4px; color: var(--tp-text-muted); font-size: 13px; font-weight: 600; cursor: default; }
   .mn-group .ti { font-size: 18px; }
+  /* Edit mode: small icon buttons at the end of each row. */
+  .mn-edit { cursor: default; min-height: 44px; }
+  .mn-edit.is-dim { opacity: 0.5; }
+  .mn-edit .mn-row-label { flex: 1; min-width: 0; }
+  .mn-ic { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px;
+    background: transparent; color: var(--tp-text-muted); cursor: pointer; }
+  .mn-ic .ti { font-size: 20px; color: inherit; }
+  .mn-ic:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  .mn-ic:disabled { opacity: 0.3; cursor: default; }
+  .mn-edit-head { margin: 10px 14px 2px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mn-edit-note { margin: 0 14px 4px; font-size: 12px; color: var(--tp-text-muted); }
+  .mn-edit-toggle, .mn-edit-reset { margin-top: 6px; border-top: 1px solid var(--tp-border); border-radius: 0 0 10px 10px; }
+  .mn-edit-reset { color: var(--tp-text-muted); font-size: 14px; }
   .mn-row:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
   @keyframes mn-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 

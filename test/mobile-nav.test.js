@@ -36,3 +36,16 @@ test('Plus keeps the side panel tree: groups with their children, sections of pa
   assert.deepStrictEqual(r.more.map((x) => x.key), ['docs', 'advanced', 'console', 'settings']);
   assert.strictEqual(r.moreActive, true);
 });
+
+test('the user can pin, hide and reorder pages', () => {
+  const r = split(tabs, 'table', { bar: ['gantt', 'table'], hidden: ['mindmap'], order: ['settings', 'gantt'] });
+  assert.deepStrictEqual(r.bar.map((t) => t.key), ['gantt', 'table']);
+  assert.deepStrictEqual(r.more.map((t) => t.key), ['settings', 'notes', 'dashboard', 'assistant', 'kanban', 'advanced', 'statistics']);
+});
+
+test('hiding a page hides its children and sections, and a full bar is capped', () => {
+  const t = (key, extra) => Object.assign({ key, label: key, icon: 'x', depth: 0 }, extra);
+  const tree = [t('docs'), t('notes', { depth: 1, parent: 'docs' }), t('pinned', { sub: true, parent: 'notes', depth: 2 }), t('gantt')];
+  assert.deepStrictEqual(split(tree, '', { bar: [], hidden: ['docs'] }).more.map((x) => x.key), ['gantt']);
+  assert.strictEqual(split(tabs, '', { bar: ['notes', 'dashboard', 'table', 'kanban', 'assistant', 'gantt'] }).bar.length, 5);
+});
