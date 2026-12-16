@@ -8,3 +8,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: settings footer pinned to the bottom (components/shared/trello-theme.css)
 2026-12-16 claude: Triage/Orchestrateur/Aujourd'hui nested under Dashboard in side panel (view-tabs.js, side-nav.css, dashboard-ui*.js)
 2026-12-16 claude: completion circle icons on Avancement steps (triage-ui.js, triage-ui.css, CHANGELOG.md)
+2026-12-16 claude: conversations nested under Assistant in the side panel (Afficher plus, fold) | components/agent/agent-chats-ui.js, agent-chats.css, test/agent-chats-list.test.js

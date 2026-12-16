@@ -204,3 +204,35 @@
     box-shadow: 4px 0 24px rgba(9, 30, 66, 0.25);
   }
 }
+
+/* Docked under the Assistant tab of the wide side panel: same indent and height as the Dashboard's children. */
+.agent-chats [hidden] { display: none !important; }
+.vt-tabs > .agent-chats.is-docked {
+  flex: none; width: auto; gap: 2px; padding: 0; overflow: visible; border: 0; background: transparent; font-size: 13.5px;
+}
+.is-docked .agent-chats-new,
+.is-docked .agent-chats-fold,
+.is-docked .agent-chats-more,
+.is-docked .agent-chats-archived-toggle {
+  flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 32px; margin: 0; padding: 0 12px 0 47px;
+  border: 0; border-radius: 0 10px 10px 0; background: transparent; color: var(--tp-text); font: inherit; text-align: left; cursor: pointer;
+}
+.is-docked .agent-chats-new .ti,
+.is-docked .agent-chats-fold .ti,
+.is-docked .agent-chats-archived-toggle .ti { font-size: 16px; color: inherit; opacity: 0.75; }
+.is-docked .agent-chats-new:hover,
+.is-docked .agent-chats-new.is-current,
+.is-docked .agent-chats-fold:hover,
+.is-docked .agent-chats-more:hover { background: var(--tp-surface-hover); }
+.is-docked .agent-chats-more,
+.is-docked .agent-chats-archived-toggle { padding-left: 75px; color: var(--tp-text-muted); font-size: 12px; }
+.is-docked .agent-chats-archived-toggle { gap: 6px; }
+.is-docked .agent-chats-group-title { padding: 8px 8px 2px 75px; }
+.is-docked .agent-chats-row { border-radius: 0 10px 10px 0; }
+.is-docked .agent-chats-item { padding-left: 75px; border-radius: 0 10px 10px 0; }
+.is-docked .agent-chats-note { padding-left: 75px; }
+.has-docked-chats .agent-chats-head-toggle,
+.has-docked-chats .agent-chats-head-new { display: none !important; }
+/* Folded panel (icon rail): only "new conversation" stays. */
+html.sn-closed .agent-chats.is-docked .agent-chats-new { font-size: 0; gap: 0; padding-left: 24px; }
+html.sn-closed .agent-chats.is-docked > :not(.agent-chats-new) { display: none !important; }
