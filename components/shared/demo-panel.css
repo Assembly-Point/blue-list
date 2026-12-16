@@ -1,0 +1,87 @@
+/* Progress panel of the demo environment (demo-panel.js). */
+.demo-progress {
+  margin: 4px 0 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--tp-surface, #fff);
+  border: 1px solid var(--tp-border, #dcdfe4);
+}
+.demo-progress[hidden] { display: none; }
+
+.demo-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.demo-progress-pct { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+
+.demo-progress-bar {
+  height: 8px;
+  margin: 8px 0 10px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--tp-border, #dcdfe4);
+}
+.demo-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--tp-primary, #0c66e4);
+  transition: width 0.35s ease;
+}
+
+.demo-progress-steps { list-style: none; margin: 0; padding: 0; }
+.demo-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 56px 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--tp-text-subtle, #44546f);
+}
+.demo-step:not([class*="is-"]) { opacity: 0.55; }
+.demo-step-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 16px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.demo-step-count { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.demo-step-state { display: grid; place-items: center; font-size: 18px; }
+.demo-step.is-active { font-weight: 600; }
+.demo-step.is-active .demo-step-icon { color: var(--tp-primary, #0c66e4); }
+.demo-step.is-done .demo-step-icon,
+.demo-step.is-done .demo-step-state { color: var(--tp-success, #216e4e); }
+.demo-step.is-error .demo-step-icon,
+.demo-step.is-error .demo-step-state { color: #c9372c; }
+
+.demo-progress.is-done .demo-progress-fill { background: var(--tp-success, #216e4e); }
+.demo-progress.is-error .demo-progress-fill { background: #c9372c; }
+.demo-progress-note { margin: 8px 0 0; font-size: 12.5px; }
+.demo-progress-note:empty { display: none; }
+.demo-progress.is-error .demo-progress-note { color: #c9372c; }
+
+#createDemo { display: inline-flex; align-items: center; gap: 8px; }
+
+.demo-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--tp-primary, #0c66e4);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: demo-spin 0.7s linear infinite;
+}
+@keyframes demo-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-spinner { animation-duration: 2.5s; }
+  .demo-progress-fill { transition: none; }
+}

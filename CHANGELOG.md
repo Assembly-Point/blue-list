@@ -4,6 +4,10 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Plus aucun texte en majuscules dans l’application, y compris « Connexion » sur la page de connexion.
+- Automatisations : chaque règle est maintenant un flux de nœuds à brancher (déclencheurs, filtre, actions, envois), avec un essai qui montre le chemin suivi.
+- Paramètres : la recherche ignore les accents et les fautes de frappe (« demo » trouve « Démonstration »).
+- Démonstration : la création montre une barre de progression et chaque étape avec son icône.
+
 - Accueil : importez vos tâches à partir d’une liste collée, d’un document (Word, texte, CSV) ou d’une feuille Google Sheets, puis révisez le plan avant de créer les cartes.
 - Nouvelle page Automatisations (Avancé) : préparez des règles pour Telegram, Slack, courriel et d’autres, et essayez-les avec un message. C’est un concept : rien ne s’exécute encore.
 - Assistant : un message d’erreur a un bouton « Copier les détails » (avec la réponse illisible de l’IA).
