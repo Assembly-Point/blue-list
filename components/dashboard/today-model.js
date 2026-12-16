@@ -667,29 +667,9 @@
     return JSON.parse(JSON.stringify(layout));
   }
 
-  /** The arrangement a new visitor sees. */
+  /** The arrangement a new visitor sees: the list of the day, nothing else. The rest is added with "+". */
   function defaultLayout() {
-    var left = [
-      { id: 'focus', w: 7, h: 11 },
-      { id: 'late', w: 7, h: 16 },
-      { id: 'tasks', w: 7, h: 16 },
-      { id: 'week', w: 7, h: 14 },
-      { id: 'sugg', w: 7, h: 12 },
-      { id: 'review', w: 7, h: 12 },
-    ];
-    var items = [
-      { id: 'hello', c: 0, r: 0, w: 7, h: 16 },
-      { id: 'weather', c: 7, r: 0, w: 5, h: 16 },
-    ];
-    var r = 16;
-    var span = 0;
-    left.forEach(function (it) {
-      items.push({ id: it.id, c: 0, r: r, w: it.w, h: it.h });
-      r += it.h;
-      span += it.h;
-    });
-    items.push({ id: 'plan', c: 7, r: 16, w: 5, h: span });
-    return { v: LAYOUT_V, titles: {}, items: items };
+    return { v: LAYOUT_V, titles: {}, items: [{ id: 'tasks', c: 3, r: 0, w: 6, h: 30 }] };
   }
 
   /**

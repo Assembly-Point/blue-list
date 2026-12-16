@@ -27,6 +27,16 @@ describe('TpErrors', () => {
     } finally { global.location = before; }
   });
 
+  it('stays silent on screen for a dismissed error', () => {
+    const g = loadComponent('shared/error-panel.js');
+    const before = global.localStorage;
+    global.localStorage = { getItem: () => '["boom"]' };
+    try {
+      assert.equal(g.TpErrors.isDismissed(new Error('boom')), true);
+      assert.equal(g.TpErrors.isDismissed('other'), false);
+    } finally { global.localStorage = before; }
+  });
+
   it('logs to the console even without a page, and shows a repeat once', () => {
     const g = loadComponent('shared/error-panel.js');
     const orig = console.error; const calls = [];

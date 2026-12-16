@@ -298,7 +298,7 @@
         box.appendChild(S.h('button', {
           class: 'dc-chip-x', type: 'button', 'aria-label': 'Retirer',
           onclick: function (e) { e.stopPropagation(); opts.onRemove(); },
-        }, ['×']));
+        }, [S.h('i', { class: 'ti ti-x' })]));
       }
       return box;
     };

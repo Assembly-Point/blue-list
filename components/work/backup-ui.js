@@ -175,7 +175,7 @@
     if (state.error === 'revoked') {
       kind = 'error';
       text = errorText('revoked');
-      action = button('a', 'plug-connected', T.reconnect, { href: API + 'auth/google/connect' }, 'primary');
+      action = button('a', 'plug-connected', T.reconnect, { href: API + 'auth/google/connect', target: '_top' }, 'primary');
     } else if (state.error) {
       kind = 'error';
       text = errorText(state.error);
@@ -194,7 +194,7 @@
     if (!state) return;
     var exportLink = button('a', 'download', T.exportJson, { href: API + 'export' });
     if (!state.connected) {
-      var connect = button('a', 'brand-google-drive', T.connect, { href: API + 'auth/google/connect' }, 'primary');
+      var connect = button('a', 'brand-google-drive', T.connect, { href: API + 'auth/google/connect', target: '_top' }, 'primary');
       panel.appendChild(el('div', { class: 'bk-actions' }, [connect, exportLink]));
       return;
     }

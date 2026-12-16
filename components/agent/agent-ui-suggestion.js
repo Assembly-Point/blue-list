@@ -93,7 +93,7 @@
           var okAll = !!(applied && applied.ok);
           panel.classList.remove('is-running');
           panel.classList.add(okAll ? 'is-done' : 'is-failed');
-          headIcon.textContent = okAll ? '✓' : '!';
+          headIcon.innerHTML = '<i class="ti ti-' + (okAll ? 'check' : 'alert-circle') + '"></i>';
           headText.textContent = okAll
             ? list.length > 1
               ? 'Terminé — ' + list.length + ' modifications appliquées'
@@ -960,13 +960,8 @@
         'exclamations': 'exclaim'
       };
       if (aliases[key]) key = aliases[key];
-      var inner = M.SUGGESTION_ICON_SVG[key];
-      if (!inner) return '';
-      return (
-        '<svg class="agent-suggestion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
-        inner +
-        '</svg>'
-      );
+      var name = M.SUGGESTION_ICON_SVG[key];
+      return name && global.VvdIcons ? global.VvdIcons.svg(name, 'agent-suggestion-icon', 14) : '';
     };
     M.normalizeSuggestionColorName = function normalizeSuggestionColorName(raw) {
       if (typeof raw !== 'string') return null;
@@ -1083,92 +1078,27 @@
     },
     run: function (M) {
     M.SUGGESTION_HOLE_RE = /(\u2026|\.{3,}|\[([^\]]*)\])/;
-    M.SUGGESTION_ICON_STROKE =
-      'stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
     M.SUGGESTION_ICON_SVG = {
-      'circle-xs':
-        '<circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/>',
-      'circle-sm':
-        '<circle cx="8" cy="8" r="3.2" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      'circle-md':
-        '<circle cx="8" cy="8" r="4.6" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      'circle-lg':
-        '<circle cx="8" cy="8" r="5.6" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      'circle-xl':
-        '<circle cx="8" cy="8" r="6.4" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<circle cx="8" cy="8" r="3.2" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      dots:
-        '<circle cx="3.5" cy="8" r="1.35" fill="currentColor" stroke="none"/>' +
-        '<circle cx="8" cy="8" r="1.35" fill="currentColor" stroke="none"/>' +
-        '<circle cx="12.5" cy="8" r="1.35" fill="currentColor" stroke="none"/>',
-      hammer:
-        '<path d="M6.8 7.6 L12.8 13.6" ' +
-        M.SUGGESTION_ICON_STROKE +
-        ' stroke-width="2"/>' +
-        '<path d="M2.4 5.2 L8.2 2.8 L9.6 5.8 L3.8 8.2 Z" fill="currentColor" stroke="none"/>' +
-        '<path d="M8.2 2.8 L10.4 1.8 L12 5.2 L9.6 5.8 Z" fill="currentColor" stroke="none"/>',
-      'calm-face':
-        '<circle cx="8" cy="8" r="5.6" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<circle cx="5.8" cy="7" r="0.85" fill="currentColor" stroke="none"/>' +
-        '<circle cx="10.2" cy="7" r="0.85" fill="currentColor" stroke="none"/>' +
-        '<path d="M5.6 10.1c.9 1.1 2.1 1.6 2.4 1.6s1.5-.5 2.4-1.6" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>',
-      exclaim:
-        '<path d="M5.2 3.2v6.2M10.8 3.2v6.2" ' +
-        M.SUGGESTION_ICON_STROKE +
-        ' stroke-width="1.7"/>' +
-        '<circle cx="5.2" cy="12.4" r="1" fill="currentColor" stroke="none"/>' +
-        '<circle cx="10.8" cy="12.4" r="1" fill="currentColor" stroke="none"/>',
-      user:
-        '<circle cx="8" cy="5.2" r="2.2" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<path d="M3.5 13.2c.7-2.4 2.3-3.6 4.5-3.6s3.8 1.2 4.5 3.6" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>',
-      users:
-        '<circle cx="6" cy="5.4" r="2" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<path d="M2.2 13c.6-2.1 1.9-3.1 3.8-3.1s3.2 1 3.8 3.1" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>' +
-        '<circle cx="11" cy="5.8" r="1.7" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<path d="M9.2 13c.4-1.5 1.3-2.2 2.6-2.2 1.4 0 2.4.8 2.8 2.2" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>',
-      building:
-        '<path d="M3.5 13.5V4.5h9v9M6 7h1.2M8.8 7H10M6 9.5h1.2M8.8 9.5H10M6.8 13.5V11h2.4v2.5" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>',
-      globe:
-        '<circle cx="8" cy="8" r="5.5" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<ellipse cx="8" cy="8" rx="2.4" ry="5.5" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<path d="M2.5 8h11M3.8 5h8.4M3.8 11h8.4" ' +
-        M.SUGGESTION_ICON_STROKE +
-        ' stroke-width="1.2"/>',
-      flame:
-        '<path d="M8 13.5c2-2.5 3.5-4.5 3.5-6.5a3.5 3.5 0 1 0-7 0c0 2 1.5 4 3.5 6.5z" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>' +
-        '<path d="M8 10v-1.5M6.5 8.5h3" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      check:
-        '<path d="M3.2 8.2l3.3 3.2 6.3-7" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      ban:
-        '<circle cx="8" cy="8" r="5.5" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<path d="M4.2 4.2l7.6 7.6" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      clock:
-        '<circle cx="8" cy="8.5" r="5" ' + M.SUGGESTION_ICON_STROKE + '/>' +
-        '<path d="M8 8.5V5.5M8 8.5l2.5 1.5" ' + M.SUGGESTION_ICON_STROKE + '/>',
-      bolt:
-        '<path d="M9.2 2.5L4.5 9h3.2l-.9 4.5 5.2-7H8.8z" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>',
-      layers:
-        '<path d="M2.5 10.5L8 13.5l5.5-3M2.5 7.5L8 10.5l5.5-3M2.5 4.5L8 7.5l5.5-3L8 1.5z" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>',
-      hourglass:
-        '<path d="M4.5 2.5h7M4.5 13.5h7M5.5 3.5L8 8 5.5 12.5M10.5 3.5L8 8l2.5 4.5" ' +
-        M.SUGGESTION_ICON_STROKE +
-        '/>'
+      'circle-xs': 'point',
+      'circle-sm': 'ring-sm',
+      'circle-md': 'ring-md',
+      'circle-lg': 'ring-lg',
+      'circle-xl': 'circle-dot',
+      dots: 'dots',
+      hammer: 'hammer',
+      'calm-face': 'face-smile',
+      exclaim: 'double-exclaim',
+      user: 'user',
+      users: 'users',
+      building: 'building',
+      globe: 'globe',
+      flame: 'flame',
+      check: 'check',
+      ban: 'ban',
+      clock: 'clock',
+      bolt: 'bolt',
+      layers: 'stack-2',
+      hourglass: 'hourglass'
     };
     M.IMPACT_REACH_CHIP = {
       personnel: { icon: 'circle-xs', color: 'blue', label: 'Personnel' },

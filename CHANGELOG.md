@@ -6,6 +6,25 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 
 - Nouveau : au premier lancement, un accueil en quatre étapes règle l’apparence, le profil, la journée et la vue de départ. On y revient par Avancé, Onboarding.
+- Orchestrateur : les tâches en Triage qui ont une date apparaissent maintenant au calendrier.
+- Les icônes des boutons Blue List dans Trello s’affichent plus vite : elles sont servies par l’application.
+- Mindmap et Parcours : même fond, mêmes commandes de zoom en bas à droite, pavé tactile mieux géré, Parcours lisible à l’ouverture.
+- Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
+
+- Assistant : boîte plus aérée, avec les réglages visibles (outils, puissance, contexte, modèle) et un bouton pour ajouter une image.
+- Le Dashboard s’ouvre sur Aujourd’hui, placé en premier, avec seulement la liste « À faire » ; le reste s’ajoute avec « + ».
+- Aujourd’hui : « Vue mobile » montre la page à la taille d’un téléphone, redimensionnable ; la disposition mobile est gardée et reprise sur le téléphone.
+- Paramètres : des sections dans le menu de gauche (Apparence, Langue, Tâches, Profil et annuaires, Assistant, Développeur) ; la recherche parcourt toujours tout.
+- L’avis de nouvelle version occupe maintenant une grande fenêtre au centre de l’écran, plus facile à lire.
+- Le nom « Blue List » en haut à gauche est cliquable, comme le bleuet.
+- Aujourd’hui : chaque section (En retard, À faire, Bilan de la semaine, etc.) a son icône.
+- Toutes les icônes de l’application viennent maintenant de vvd-icons : même style partout, affichées sans police externe.
+- Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.
+- L’erreur grave s’affiche en icône; une erreur fermée ne revient plus.
+- Historique : tableau avec colonnes Action, Élément, Changement, Vue et Quand, chacune avec son icône ; cliquer un titre de colonne pour trier.
+- Précédent, Suivant, Annuler, Rétablir et Historique sont maintenant en haut à droite, à côté du profil.
+- La connexion à Google Drive fonctionne : elle ne mène plus à une page d’erreur 400 de Google.
+- L’icône en haut à gauche mène au Dashboard (le menu se replie en glissant son bord).
 - Triage : glissez sur la barre Impact pour choisir de 0 à 10 (demi-points permis), elle se remplit jusqu’à la valeur. Les niveaux d’urgence ont leur couleur et les jours prévus leur cercle.
 - Plus de panneau « erreur grave » quand un bloqueur de publicité bloque la mesure d’audience.
 - Personnes : la photo (ou les initiales) s'affiche aussi dans le champ de la carte. Lieux : les onglets Où, De et Vers ont chacun une icône.
