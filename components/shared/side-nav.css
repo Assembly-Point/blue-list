@@ -61,8 +61,8 @@
   .has-side-nav .vt-utils .vt-search { display: none; }
   .has-side-nav .vt-hist { flex-wrap: wrap; margin: 0; }
   .has-side-nav .vt-hist-btn span { display: none; }
-  body.has-side-nav:has(~ .wk-acct) .vt-bar,
-  html:has(.wk-acct) body.has-side-nav .vt-bar { padding-bottom: 60px; }
+  /* wk-app: every page of the open app, framed views too (the circle is drawn by the page holding them). */
+  html.wk-app body.has-side-nav .vt-bar { padding-bottom: 60px; }
 
   html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; }
   html.sn-closed .has-side-nav .vt-utils { padding-left: 8px; }
@@ -83,3 +83,4 @@
 }
 html.is-embed .sn-top { display: none !important; }
 html.is-embed body.has-side-nav { padding: 0 !important; }
+
