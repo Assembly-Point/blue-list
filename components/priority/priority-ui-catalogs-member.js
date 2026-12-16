@@ -583,7 +583,7 @@ function playPriorityUiSound(name, opts) {
    * Card-local one-offs live in cardPriority.memberRoleCustoms (custom-* ids).
    */
   var BUILTIN_MEMBER_ROLES = [
-    { id: 'subtitles', label: 'Sous-titres', icon: 'captions' },
+    { id: 'subtitles', label: 'Sous-titres', icon: 'badge-cc' },
     { id: 'coloring', label: '\u00c9talonnage', icon: 'palette' },
     { id: 'editing', label: 'Montage', icon: 'scissors' },
     { id: 'music', label: 'Musique et effets sonores', icon: 'music' }
@@ -655,6 +655,8 @@ function playPriorityUiSound(name, opts) {
   }
 
   function normalizeMemberRoleIconKey(raw, fallback) {
+    // Boards saved 'captions', which is not a Tabler glyph (blank icon).
+    if (raw === 'captions') return 'badge-cc';
     return normalizeTaskTypeIconKey(raw, fallback || 'tag');
   }
 
