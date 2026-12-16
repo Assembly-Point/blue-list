@@ -29,7 +29,7 @@
   .sn-menu:hover { background: var(--tp-surface-hover); }
   .sn-logo { width: 26px; height: 26px; pointer-events: none; }
   .sn-brand { font-size: 17px; font-weight: 600; white-space: nowrap; margin-right: 24px; color: inherit; text-decoration: none; }
-  .sn-brand:hover { color: var(--tp-primary); }
+  .sn-brand:hover, .sn-brand-blue { color: var(--tp-primary); }
   .sn-search {
     display: flex; align-items: center; gap: 8px; flex: 1; max-width: 640px; height: 36px; margin: 0 auto;
     padding: 0 10px 0 14px; border: 1px solid var(--tp-border); border-radius: 8px; background: var(--tp-surface-hover);
