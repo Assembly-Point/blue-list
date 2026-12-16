@@ -389,6 +389,7 @@
     function composingBox(d) {
       var box = el('div', 'k-composer is-open', { 'data-color': d.ed.getNote().color || '' });
       d.box = box;
+      box.appendChild(btn('arrow-left', 'Retour', function () { closeComposer(true); }, 'k-phone k-back'));
       box.appendChild(d.ed.el);
       var bar = el('div', 'k-bar');
       var host = el('span', 'k-palette-host');
@@ -784,6 +785,8 @@
       var shade = el('div', 'k-shade');
       var box = el('div', 'k-dialog', { role: 'dialog', 'aria-modal': 'true', 'data-color': n.color || '' });
 
+      // Fullscreen on a phone: a way back at the top left (hidden on wide screens, where the note floats over the list).
+      box.appendChild(btn('arrow-left', 'Retour', function () { closeDialog(true); }, 'k-phone k-back'));
       var top = el('div', 'k-top');
       var pinBtn = btn(n.pin ? 'pin-filled' : 'pin', n.pin ? 'Désépingler' : 'Épingler', function () {
         var pinned = !ed.getNote().pin;
