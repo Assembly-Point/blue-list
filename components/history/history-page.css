@@ -1,16 +1,24 @@
 /* Historique page: reuses the Console layout (.cs-*); only the rows are its own. */
 .hs-list { flex: 1; min-height: 240px; overflow: auto; margin-top: 12px; border: 1px solid var(--tp-border); border-radius: 8px; padding: 6px 0; }
 .hs-day { padding: 10px 14px 4px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted); }
-/* Table-aligned: icon, title, detail, view, time each keep their own column. */
-.hs-row { display: grid; grid-template-columns: 20px minmax(0, 2fr) minmax(0, 2fr) 96px 48px; align-items: center; gap: 12px; padding: 6px 14px; font-size: 13px; }
+/* Table-aligned: action, item, change, view, time each keep their own column. */
+.hs-row { display: grid; grid-template-columns: 132px minmax(0, 2fr) minmax(0, 2fr) 124px 88px; align-items: center; gap: 12px; padding: 6px 14px; font-size: 13px; }
+.hs-head { position: sticky; top: -6px; z-index: 1; margin-top: -6px; background: var(--tp-surface, Canvas); border-bottom: 1px solid var(--tp-border); }
+.hs-col { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 0; border: 0; background: none; color: var(--tp-text-muted); font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+.hs-col:hover, .hs-col.is-sorted { color: var(--tp-text); }
+.hs-col .hs-arrow { visibility: hidden; }
+.hs-col.is-sorted .hs-arrow { visibility: visible; }
+.hs-col.hs-time { justify-content: flex-end; }
+.hs-action, .hs-view { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hs-row:hover { background: var(--tp-surface-hover, rgba(127, 127, 127, .12)); }
-.hs-row > .ti { opacity: .7; font-size: 16px; }
-.hs-title { overflow-wrap: anywhere; }
+.hs-row .ti { flex: none; opacity: .7; font-size: 16px; }
+.hs-title, .hs-action > span { overflow-wrap: anywhere; }
 .hs-detail, .hs-view, .hs-time { color: var(--tp-text-muted); overflow-wrap: anywhere; }
 .hs-time { text-align: right; }
 .hs-row.is-undone .hs-title { text-decoration: line-through; opacity: .6; }
 .hs-list .st-empty { padding: 24px; text-align: center; }
 @media (max-width: 640px) {
-  .hs-row { grid-template-columns: 20px minmax(0, 1fr) 44px; }
-  .hs-detail, .hs-view { display: none; }
+  .hs-row { grid-template-columns: 24px minmax(0, 1fr) 92px; }
+  .hs-col.hs-time > .ti:first-child { display: none; }
+  .hs-row > .hs-detail, .hs-row > .hs-view, .hs-action > span, .hs-col.hs-action > .hs-arrow { display: none; }
 }

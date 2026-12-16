@@ -4,6 +4,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.
+- L’erreur grave s’affiche en icône; une erreur fermée ne revient plus.
 - Historique : tableau avec colonnes Action, Élément, Changement, Vue et Quand, chacune avec son icône ; cliquer un titre de colonne pour trier.
 - Précédent, Suivant, Annuler, Rétablir et Historique sont maintenant en haut à droite, à côté du profil.
 - La connexion à Google Drive fonctionne : elle ne mène plus à une page d’erreur 400 de Google.

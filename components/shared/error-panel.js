@@ -12,6 +12,21 @@
   var fatalShown = false;
   var loaded = false;
 
+  var DISMISSED = 'tp-err-dismissed';
+
+  /** Errors the user closed stay silent (screen only, the console still logs them). */
+  function dismissedList() {
+    try { return JSON.parse(global.localStorage.getItem(DISMISSED)) || []; } catch (e) { return []; }
+  }
+
+  function isDismissed(err) { return dismissedList().indexOf(messageOf(err)) !== -1; }
+
+  function dismiss(err) {
+    if (isDismissed(err)) return;
+    try { global.localStorage.setItem(DISMISSED, JSON.stringify(dismissedList().concat(messageOf(err)).slice(-50))); }
+    catch (e) { /* storage blocked: it just shows again next time */ }
+  }
+
   function messageOf(err) {
     if (!err) return 'Erreur inconnue';
     if (typeof err === 'string') return err;
@@ -79,6 +94,8 @@
     var s = doc.createElement('style');
     s.id = 'tp-err-style';
     s.textContent =
+      '.tp-err-icon{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:36px;height:36px;border-radius:50%;border:0;background:#dc2626;color:#fff;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}' +
+      '.tp-err-icon:hover{background:#b91c1c}' +
       '.tp-err-veil{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55);font:14px/1.45 system-ui,sans-serif}' +
       '.tp-err-panel{box-sizing:border-box;width:min(640px,100%);max-height:90vh;overflow:auto;background:#fff;color:#1f2937;border-radius:14px;border-top:5px solid #dc2626;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
       '.tp-err-panel h2{margin:0 0 6px;font-size:18px;color:#b91c1c}' +
@@ -115,16 +132,26 @@
     t.setAttribute('role', 'alert');
     t.appendChild(mk('span', '', 'Une erreur est survenue : ' + messageOf(err)));
     t.appendChild(button('Copier les détails', false, function (b) { copy(details, b); }));
-    var x = button('×', false, function () { t.remove(); });
+    var x = button('×', false, function () { dismiss(err); t.remove(); });
     x.setAttribute('aria-label', 'Fermer');
     t.appendChild(x);
     doc.body.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.remove(); }, 12000);
   }
 
+  /** A fatal error only shows an icon; the panel opens on click. */
   function showFatal(err, details) {
     if (fatalShown) return;
     fatalShown = true;
+    var icon = mk('button', 'tp-err-icon', '!');
+    icon.type = 'button';
+    icon.title = 'Une erreur grave est survenue';
+    icon.setAttribute('aria-label', icon.title);
+    icon.addEventListener('click', function () { icon.remove(); openPanel(err, details); });
+    doc.body.appendChild(icon);
+  }
+
+  function openPanel(err, details) {
     var veil = mk('div', 'tp-err-veil');
     veil.setAttribute('role', 'alertdialog');
     veil.setAttribute('aria-modal', 'true');
@@ -135,7 +162,7 @@
     var row = mk('div', 'tp-err-row');
     row.appendChild(button('Copier les détails de l’erreur', true, function (b) { copy(details, b); }));
     row.appendChild(button('Recharger la page', false, function () { global.location.reload(); }));
-    row.appendChild(button('Fermer', false, function () { veil.remove(); fatalShown = false; }));
+    row.appendChild(button('Fermer', false, function () { dismiss(err); veil.remove(); fatalShown = false; }));
     p.appendChild(row);
     veil.appendChild(p);
     doc.body.appendChild(veil);
@@ -150,7 +177,7 @@
     if (seen[key] && now - seen[key] < 5000) return details; // same error in a loop: show once
     seen[key] = now;
     try { console.error('[Blue List] ' + (ctx.fatal ? 'FATAL ' : '') + details); } catch (e) { /* ignore */ }
-    if (!doc || !doc.body) return details;
+    if (!doc || !doc.body || isDismissed(err)) return details;
     try {
       ensureStyle();
       if (ctx.fatal) showFatal(err, details); else showToast(err, details);
@@ -191,5 +218,5 @@
     return b;
   }
 
-  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton, isCriticalScript: isCriticalScript };
+  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton, isCriticalScript: isCriticalScript, isDismissed: isDismissed };
 })(typeof window !== 'undefined' ? window : this);
