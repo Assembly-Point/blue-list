@@ -842,6 +842,18 @@
    */
   function adaptOptionsToParamError(opts, errorText) {
     var text = String(errorText || '');
+    // OpenRouter: no max_tokens sent means "model maximum" (e.g. 65536), which
+    // a small balance cannot reserve. Retry once with what the account can afford.
+    var afford = /can only afford (\d+)/i.exec(text);
+    if (afford && !opts._affordCap) {
+      var cap = Math.floor(Number(afford[1]) * 0.9);
+      if (cap >= 256) {
+        return Object.assign({}, opts, {
+          _affordCap: true,
+          max_tokens: opts.max_tokens != null ? Math.min(opts.max_tokens, cap) : cap
+        });
+      }
+    }
     if (!/unsupported|not supported/i.test(text)) return null;
     if (/max_tokens/.test(text) && /max_completion_tokens/.test(text) && !opts._completionTokens) {
       return Object.assign({}, opts, { _completionTokens: true });
