@@ -70,3 +70,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 | claude | retrait de « tout doux » sur l'accueil | index.html, CHANGELOG.md
 - 2026-12-16 claude: image de marque Blue List et préparation open source (README.md, README.en.md, CONTRIBUTING.md, package.json, --help retiré, description GitHub)
 2026-12-16 | claude | lueur du fond coupee en haut de l'accueil | components/landing/landing-page.css, CHANGELOG.md
+2026-12-16 claude: Cloudflare 1027 (160k/100k requests): version check 30s -> 5 min, hidden tabs silent; Drive status 6s -> 60s. components/shared/version.js, components/work/work-saves.js

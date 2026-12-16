@@ -44,3 +44,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16: decide whether Mindmap wires should also route around cards (components/shared/graph-route.js).
 2026-12-16 claude: look at the mobile Plus sheet at 390px (indents, Avancé heading): open any page, tap Plus.
 2026-12-16 claude: mobile Plus edit mode reorders with arrows; add drag handles if wanted (components/shared/mobile-nav.js renderEdit).
+2026-12-16 claude: every /app static file runs the Worker (run_worker_first /app/*), most of the 77k daily requests are page loads; serve them as static assets or buy Workers Paid.

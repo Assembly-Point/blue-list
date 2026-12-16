@@ -159,7 +159,9 @@
   }
 
   const RELOAD_KEY = 'cerveau-build-reload';
-  const POLL_MS = 30000;
+  // Every request counts against the Cloudflare daily quota: ask rarely, and never from a hidden tab.
+  const POLL_MS = 300000;
+  const MIN_GAP_MS = 60000;
 
   // Inline SVG: some pages that show the notice do not load the icon font.
 
@@ -277,7 +279,10 @@
       doc.body.appendChild(box);
     }
 
+    let asked = 0;
     function tick() {
+      if (doc.hidden || Date.now() - asked < MIN_GAP_MS) return;
+      asked = Date.now();
       const infoUrl = new URL('build-info.json', global.location.href);
       infoUrl.searchParams.set('t', String(Date.now()));
       global.fetch(infoUrl.href, { cache: 'no-store' })

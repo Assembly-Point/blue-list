@@ -233,7 +233,7 @@
       }
     }, function () { /* the next tick tries again; being offline is shown by the sync state */ }).then(function () { driveBusy = false; });
   }
-  setInterval(refreshDrive, 6000);
+  setInterval(refreshDrive, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDrive(); });
   window.addEventListener('online', function () { report({ offline: false }); refreshDrive(); });
   window.addEventListener('offline', function () { report({ offline: true }); });
