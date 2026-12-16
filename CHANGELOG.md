@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Assistant : un message d’erreur a un bouton « Copier les détails » (avec la réponse illisible de l’IA).
 - Plusieurs comptes Google dans Blue List : ajoutez un compte et passez de l’un à l’autre depuis le rond en haut à droite.
 - L’application sollicite beaucoup moins le serveur : les vues se chargent quand vous les ouvrez, et ses fichiers sont servis directement.
 - Tableau : le fond de la colonne Progrès prend la couleur de la barre (bleu, vert une fois terminé, rouge si bloqué).
