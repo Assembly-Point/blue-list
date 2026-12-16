@@ -44,3 +44,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16: decide whether Mindmap wires should also route around cards (components/shared/graph-route.js).
 2026-12-16 claude: look at the mobile Plus sheet at 390px (indents, Avancé heading): open any page, tap Plus.
 2026-12-16 claude: mobile Plus edit mode reorders with arrows; add drag handles if wanted (components/shared/mobile-nav.js renderEdit).
+- Old unmerged remote branches (autobots/2be6565f, claude/admiring-bell, loving-carson, project-thread, relaxed-cannon, upbeat-noether): most features already on main; upbeat-noether's Notes slash menu is not. Decide: port it or delete the branches.
