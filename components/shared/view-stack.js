@@ -1,6 +1,6 @@
 /*
  * Role: instant view switching in the standalone app (/app, /work, /life). Every view is still its own page, but
- * once opened (or prefetched in the background) it stays alive in a full-screen frame, so switching tabs only
+ * once opened it stays alive in a full-screen frame, so switching tabs only
  * changes which frame is visible. The first page loaded owns the stack; the address bar follows the shown view.
  * Inside Trello, or without the Navigation API, pages navigate as before. Exposes window.ViewStack.
  */
@@ -9,7 +9,6 @@
 
   var PAGES = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'statistics', 'entities', 'assistant', 'settings'];
   var FRAME_NAME = 'work-view';
-  var REBUILD_MS = 1500;
 
   function pageOf(url) {
     var name = url.pathname.split('/').pop().replace(/\.html$/, '');
@@ -57,7 +56,6 @@
 
   var entries = {};
   var active;
-  var rebuildTimer = null;
 
   var first = clean(global.location.href);
   var host = { page: pageOf(first), href: first.href, frame: null, ready: true, stale: false };
@@ -115,7 +113,7 @@
   }
 
   /** Replaces a view whose data changed with a fresh copy, unless the person is already using the old one. */
-  function refresh(entry, done) {
+  function refresh(entry) {
     if (entry.loading) return;
     entry.loading = true;
     entry.stale = false;
@@ -134,13 +132,7 @@
         if (old) old.remove();
         if (active === entry) reveal(entry);
       }
-      if (done) done();
     });
-  }
-
-  function rebuildStale() {
-    var next = Object.keys(entries).map(function (k) { return entries[k]; }).filter(function (e) { return e.stale && !e.loading && e !== active; })[0];
-    if (next) refresh(next, rebuildStale);
   }
 
   function open(entry, onReady) {
@@ -171,7 +163,7 @@
     } else if (entry.ready !== false) {
       reveal(entry);
       if (entry.stale) refresh(entry);
-    } // else: still prefetching, its own onReady reveals it
+    } // else: still loading, its own onReady reveals it
     if (!entry.ready && entry.frame) waitFor(entry);
   }
 
@@ -184,7 +176,7 @@
     }, 30);
   }
 
-  /** A view wrote to the board: every other one is out of date. Writes made by a hidden view while it loads do not count. */
+  /** A view wrote to the board: every other one is out of date and is drawn again when next shown. Writes made by a hidden view while it loads do not count. */
   global.__workOnWrite = function (writer) {
     var mine = Object.keys(entries).filter(function (k) {
       try { return winOf(entries[k]) === writer; } catch (e) { return false; }
@@ -193,8 +185,6 @@
     Object.keys(entries).forEach(function (k) {
       if (entries[k] !== (mine ? active : null)) entries[k].stale = true;
     });
-    clearTimeout(rebuildTimer);
-    rebuildTimer = setTimeout(rebuildStale, REBUILD_MS);
   };
 
   intercept({ show: show });
@@ -224,22 +214,4 @@
     },
     isShown: function (win) { return winOf(active) === win; },
   };
-
-  /** Loads the other views one at a time, once this one is done. */
-  function prefetch() {
-    var saving = global.navigator.connection && global.navigator.connection.saveData;
-    if (saving) return;
-    var queue = PAGES.filter(function (p) { return !entries[p]; });
-    (function next() {
-      var page = queue.shift();
-      if (!page) return;
-      if (entries[page]) return next();
-      var u = new URL(global.location.href);
-      u.pathname = u.pathname.replace(/[^/]*$/, page);
-      var entry = entries[page] = { page: page, href: u.href, frame: null, stale: false };
-      open(entry, next);
-    })();
-  }
-  if (doc.readyState === 'complete') setTimeout(prefetch, 800);
-  else global.addEventListener('load', function () { setTimeout(prefetch, 800); });
 })(typeof window !== 'undefined' ? window : this);

@@ -215,6 +215,78 @@
     return { pts: pts, p1: found.from.pin, p2: found.to.pin };
   }
 
-  global.GraphRoute = { route: route, crosses: crosses };
+  var NEAR = 6;
+  var GAP = 8;
+  var SHIFT = 10; // stays under PAD, so a moved wire never enters a box
+
+  /**
+   * Pull apart the square wires that run on top of each other. `wires` is [{ pts, fixed }]; fixed ones (curves,
+   * tree trunks) keep their place and the others make room. Returns a new point list per wire.
+   */
+  function spread(wires) {
+    var out = wires.map(function (w) { return w.pts.map(function (p) { return { x: p.x, y: p.y }; }); });
+    ['x', 'y'].forEach(function (axis) {
+      var other = axis === 'x' ? 'y' : 'x';
+      var segs = [];
+      wires.forEach(function (w, wi) {
+        for (var i = 1; i < w.pts.length; i++) {
+          var p = w.pts[i - 1];
+          var q = w.pts[i];
+          if (Math.abs(p[axis] - q[axis]) > 0.5) continue;
+          var before = w.pts[i - 2] || p;
+          var after = w.pts[i + 1] || q;
+          segs.push({
+            wire: wi, i: i, at: p[axis], fixed: !!w.fixed,
+            lo: Math.min(p[other], q[other]), hi: Math.max(p[other], q[other]),
+            side: before[axis] + after[axis],
+          });
+        }
+      });
+      segs.sort(function (s, t) { return s.at - t.at; });
+      var groups = [];
+      segs.forEach(function (s) {
+        var mine = groups.filter(function (g) {
+          return g.some(function (t) { return Math.abs(t.at - s.at) < NEAR && Math.min(t.hi, s.hi) - Math.max(t.lo, s.lo) > 4; });
+        });
+        var merged = [s];
+        mine.forEach(function (g) {
+          merged = g.concat(merged);
+          groups.splice(groups.indexOf(g), 1);
+        });
+        groups.push(merged);
+      });
+      groups.forEach(function (g) {
+        var free = g.filter(function (s) { return !s.fixed; }).sort(function (s, t) { return s.side - t.side || s.wire - t.wire; });
+        var taken = g.length > free.length;
+        if (!free.length || (free.length < 2 && !taken)) return;
+        var step = Math.min(GAP, SHIFT * 2 / Math.max(1, free.length - 1));
+        var centre = g.reduce(function (sum, s) { return sum + s.at; }, 0) / g.length;
+        free.forEach(function (s, k) {
+          // beside a fixed wire the slots alternate around it; alone they are centred
+          var off = taken ? (k % 2 ? -1 : 1) * Math.min(SHIFT, GAP * (1 + (k >> 1))) : (k - (free.length - 1) / 2) * step;
+          out[s.wire][s.i - 1][axis] = centre + off;
+          out[s.wire][s.i][axis] = centre + off;
+        });
+      });
+    });
+    return out;
+  }
+
+  /** The short straight ends of a curved wire, as fixed wires for spread(). */
+  function stubs(p1, p2) {
+    return [p1, p2].map(function (p) {
+      return { fixed: true, pts: [{ x: p.x, y: p.y }, { x: p.x + p.nx * STUB, y: p.y + p.ny * STUB }] };
+    });
+  }
+
+  /** Path data of a routed wire whose points were possibly spread: { line, hit, arrow, tip }. */
+  function draw(around, pts) {
+    var GC = global.GraphCanvas;
+    var end = pts[pts.length - 1];
+    var tip = GC.arrowJoin({ x: end.x, y: end.y, nx: around.p2.nx, ny: around.p2.ny });
+    return { line: GC.roundedPath(pts.slice(0, -1).concat([tip.base]), 10), hit: GC.roundedPath(pts, 10), arrow: tip.d, tip: tip };
+  }
+
+  global.GraphRoute = { route: route, crosses: crosses, spread: spread, stubs: stubs, draw: draw };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.GraphRoute;
 })(typeof window !== 'undefined' ? window : this);

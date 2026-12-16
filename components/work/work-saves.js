@@ -220,6 +220,8 @@
 
   var driveBusy = false;
   function refreshDrive() {
+    // Every view is a frame: only the one on screen asks.
+    if (window.ViewStack && !window.ViewStack.isShown(window)) return;
     if (driveBusy || document.hidden || S.offline || navigator.onLine === false) return;
     driveBusy = true;
     fetch(BASE + 'api/google', { credentials: 'same-origin' }).then(function (res) {
@@ -233,7 +235,7 @@
       }
     }, function () { /* the next tick tries again; being offline is shown by the sync state */ }).then(function () { driveBusy = false; });
   }
-  setInterval(refreshDrive, 6000);
+  setInterval(refreshDrive, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDrive(); });
   window.addEventListener('online', function () { report({ offline: false }); refreshDrive(); });
   window.addEventListener('offline', function () { report({ offline: true }); });

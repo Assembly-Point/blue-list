@@ -17,6 +17,17 @@ describe('GraphRoute', () => {
   const sub = { x: 365, y: 125, w: 195, h: 32 };
   const low = { x: 330, y: 340, w: 230, h: 85 };
 
+  it('pulls apart wires running on top of each other', () => {
+    const wire = (y) => ({ pts: [{ x: 300, y }, { x: 100, y }, { x: 100, y: 0 }, { x: 0, y: 0 }] });
+    const [one, two] = GR.spread([wire(200), wire(300)]);
+    assert.ok(Math.abs(one[1].x - two[1].x) >= 8);
+    assert.ok(Math.abs(one[3].y - two[3].y) >= 8);
+    assert.equal(one[1].x, one[2].x);
+    const [fixed, beside] = GR.spread([{ fixed: true, pts: wire(200).pts }, wire(300)]);
+    assert.equal(fixed[1].x, 100);
+    assert.equal(Math.abs(beside[1].x - 100), 8);
+  });
+
   it('leaves a clear wire alone', () => {
     assert.equal(GR.route(first, goal, [goal, first, sub, low]), null);
   });

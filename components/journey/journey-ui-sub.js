@@ -854,6 +854,8 @@
         if (!a || !b) return;
         if (M.isTree(ref.e)) {
           var tw = gcm.treeWire(a, b);
+          ref.route = null;
+          ref.solid = [{ fixed: true, pts: tw.pts }];
           ref.line.setAttribute('d', tw.d);
           ref.hit.setAttribute('d', tw.d);
           ref.arrow.setAttribute('d', '');
@@ -862,20 +864,38 @@
         }
         var around = global.GraphRoute.route(a, b, Object.keys(byPos).map(function (k) { return byPos[k]; }));
         if (around) {
-          var tip = gcm.arrowJoin(around.p2);
-          ref.line.setAttribute('d', gcm.roundedPath(around.pts.slice(0, -1).concat([tip.base]), 10));
-          ref.hit.setAttribute('d', gcm.roundedPath(around.pts, 10));
-          ref.arrow.setAttribute('d', tip.d);
+          ref.route = around; // painted by spreadWires, with the others
           ref.ends = [around.p1, around.p2];
           return;
         }
+        ref.route = null;
         var w = gcm.wireBetween(a, b);
         var dist = Math.sqrt(Math.pow(w.p2.x - w.p1.x, 2) + Math.pow(w.p2.y - w.p1.y, 2));
+        ref.solid = global.GraphRoute.stubs(w.p1, w.p2);
         var j = gcm.arrowJoin(w.p2, dist);
         ref.line.setAttribute('d', gcm.wirePath(w.p1, { x: j.base.x, y: j.base.y, nx: j.base.nx, ny: j.base.ny }));
         ref.hit.setAttribute('d', w.d);
         ref.arrow.setAttribute('d', j.d);
         ref.ends = [w.p1, w.p2];
+      }
+
+      /** Draw the routed wires, pulled apart from each other and from the fixed ones. */
+      function spreadWires() {
+        var routed = [];
+        var wires = [];
+        Object.keys(refs).forEach(function (k) {
+          var ref = refs[k];
+          if (ref.route) routed.push(ref);
+          else wires = wires.concat(ref.solid || []);
+        });
+        var fixed = wires.length;
+        var out = global.GraphRoute.spread(wires.concat(routed.map(function (ref) { return { pts: ref.route.pts }; })));
+        routed.forEach(function (ref, i) {
+          var d = global.GraphRoute.draw(ref.route, out[fixed + i]);
+          ref.line.setAttribute('d', d.line);
+          ref.hit.setAttribute('d', d.hit);
+          ref.arrow.setAttribute('d', d.arrow);
+        });
       }
 
       view.edges.forEach(function (e) {
@@ -896,9 +916,11 @@
         refs[e.id] = { e: e, g: g, hit: hit, line: line, arrow: arrow, ends: null };
         drawEdge(refs[e.id]);
       });
+      spreadWires();
 
       function redrawAround() {
         Object.keys(refs).forEach(function (k) { drawEdge(refs[k]); });
+        spreadWires();
         drawHandles();
       }
 

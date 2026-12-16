@@ -69,4 +69,9 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: Parcours, box height now counts wrapped name and details (journey-model.js, journey-ui-sub.js, journey.html, test); fixed a CHANGELOG line stamped into its own header.
 2026-12-16 | claude | retrait de « tout doux » sur l'accueil | index.html, CHANGELOG.md
 - 2026-12-16 claude: image de marque Blue List et préparation open source (README.md, README.en.md, CONTRIBUTING.md, package.json, --help retiré, description GitHub)
+2026-12-16 claude: update notice icons (inline SVG for Actualiser, Plus tard, sparkle) - components/shared/version.js, CHANGELOG.md
 2026-12-16 | claude | lueur du fond coupee en haut de l'accueil | components/landing/landing-page.css, CHANGELOG.md
+2026-12-16 claude: Cloudflare 1027 (160k/100k requests): version check 30s -> 5 min, hidden tabs silent; Drive status 6s -> 60s. components/shared/version.js, components/work/work-saves.js
+- 2026-12-16 claude: merged the 5 pending claude/* branches (triage icons, fullscreen back arrow, landing redirect and setting, AI providers and note times, mobile Plus sheet), fixed the triage test failure | triage-ui.js, index.html, landing-page.js
+2026-12-16 claude: privacy link stays visible on the landing page (index.html, components/landing/landing-page.css)
+2026-12-16 claude: landing footer stays at the bottom of the window (components/landing/landing-page.css)
