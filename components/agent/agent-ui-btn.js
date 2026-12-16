@@ -1091,7 +1091,11 @@
         onNew: M.newConversation,
         onOpen: M.openConversation,
         onArchive: M.archiveConversation,
-        onRestore: M.restoreConversation
+        onRestore: M.restoreConversation,
+        onPin: M.pinConversation,
+        onSetUnread: M.setConversationUnread,
+        onRename: M.renameConversation,
+        onFork: M.forkConversation
       });
       M.chats.onChange(function () {
         M.chatsUi.render();

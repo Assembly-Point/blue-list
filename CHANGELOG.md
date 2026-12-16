@@ -4,7 +4,10 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 - Mindmap : les liens entre cartes côte à côte sortent toujours par les côtés qui se font face, en courbes douces (plus de boucle par le bas).
+- Nouvelle icône : un bleuet remplace le cerveau (icône, favicon et page /brand).
 ## 2026-12-16
+- Paramètres : nouvelle section « Mode développeur » (détails techniques : IDs du membre, du tableau et de la carte, version, navigateur) avec un bouton pour copier chaque valeur ou tout le rapport de débogage.
+- Assistant : le menu d’une conversation (clic droit) permet maintenant d’épingler, renommer (aussi par double-clic), marquer comme lue ou non lue, dupliquer et copier l’identifiant.
 - Orchestrateur : le curseur de zoom est plus long et plus fluide, passe en douceur de la minute à la décennie, et les colonnes ne font plus de gros sauts au changement d’échelle.
 - Fiche d’une tâche : Priorité (facilité, palier, score), Jour prévu (calendrier) et Sous-tâches (toutes, avec une durée chacune) se déplient d’un clic ; « Affiner » disparaît. Personnes, Lieux, Étiquettes et Projet sont maintenant des propriétés comme les autres.
 - Assistant : on peut changer de conversation pendant qu’il répond; la réponse arrive en arrière-plan avec un badge à gauche (cercle qui tourne, puis point bleu pour « nouvelle réponse »).

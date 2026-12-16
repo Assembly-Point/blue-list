@@ -14,3 +14,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: conversations nested under Assistant in the side panel (Afficher plus, fold) | components/agent/agent-chats-ui.js, agent-chats.css, test/agent-chats-list.test.js
 - 2026-12-16 claude: mindmap links between side-by-side cards always leave by the facing sides (no looping curve); components/mindmap/mindmap-ui-node.js
 2026-12-16 claude: task pane rows Priorité/Jour prévu/Sous-tâches expandable (calendar, per-subtask estimate), entities as property rows, no Affiner | components/dashboard/triage-ui.js, triage-ui.css, dashboard-trello.js, dashboard-ui-project.js, dashboard-ui-zoom.js
+2026-12-16 claude: conversation menu adds pin, rename, mark read/unread, fork, copy id; fixed broken string literals in agent-ui-chat.js | components/agent/agent-chats*.js, agent-ui-chat.js, agent-ui-btn.js, shared/context-menu-builders.js
+2026-12-16 claude: app icon is now a blueberry (assets/icon.svg/png, favicon.ico, brand/index.html text) | assets/icon.svg, assets/icon.png, favicon.ico, brand/index.html, CHANGELOG.md

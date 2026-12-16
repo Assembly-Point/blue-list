@@ -248,3 +248,6 @@ html.sn-closed .agent-chats.is-docked > :not(.agent-chats-new) { display: none !
 .is-docked .agent-chats-item { padding-left: 6px; }
 @keyframes agent-chats-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .agent-chats-badge.is-working { animation: none; } }
+
+/* Inline rename: same box as the title it replaces */
+.agent-chats-rename { border: 1px solid var(--tp-primary); background: var(--tp-surface); outline: none; }

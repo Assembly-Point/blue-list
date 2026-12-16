@@ -6,7 +6,7 @@
  * With the wide side panel (side-nav.js) the list moves under the Assistant tab: "Nouvelle conversation", then a
  * foldable "Conversations" showing the latest ones with "Afficher plus".
  *
- *   AgentChatsUI.mount(host, { getView, onNew, onOpen, onArchive, onRestore, isLocked })
+ *   AgentChatsUI.mount(host, { getView, onNew, onOpen, onArchive, onRestore, onPin, onSetUnread, onRename, onFork, isLocked })
  *     getView () => AgentChats view ({ currentId, isDraft, persisted, groups, archived })
  *     isLocked () => bool   true while the assistant is answering: opening / new are quiet and do nothing
  *   → { render, syncLock }
@@ -100,6 +100,37 @@
       return typeof opts.isLocked === 'function' && !!opts.isLocked();
     }
 
+    var editing = null; // { id, value } while a title is being renamed in the list
+    var editInput = null;
+    var rendering = false;
+
+    function endEdit(commit) {
+      if (!editing) return;
+      var done = editing;
+      editing = null;
+      editInput = null;
+      if (commit) call('onRename', { id: done.id, title: done.value });
+      render();
+    }
+
+    function copyText(text, flash) {
+      var ok = function () { if (flash) flash(); };
+      var fallback = function () {
+        var ta = el('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        global.document.body.appendChild(ta);
+        ta.select();
+        try { if (global.document.execCommand('copy')) ok(); } catch (e) {}
+        ta.remove();
+      };
+      try {
+        global.navigator.clipboard.writeText(text).then(ok, fallback);
+      } catch (e) {
+        fallback();
+      }
+    }
+
     function call(name, arg) {
       if (typeof opts[name] === 'function') opts[name](arg);
     }
@@ -117,10 +148,31 @@
         row.setAttribute('data-status', item.status);
       }
       row.appendChild(badge);
-      var main = el('button', 'agent-chats-item', item.title);
-      main.type = 'button';
+      var main;
+      if (editing && editing.id === item.id) {
+        main = el('input', 'agent-chats-item agent-chats-rename');
+        main.type = 'text';
+        main.value = editing.value;
+        main.maxLength = 80;
+        main.setAttribute('aria-label', 'Renommer la conversation');
+        main.addEventListener('input', function () { editing.value = main.value; });
+        main.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); endEdit(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
+        });
+        main.addEventListener('blur', function () { if (!rendering) endEdit(true); });
+        editInput = main;
+      } else {
+        main = el('button', 'agent-chats-item', item.title);
+        main.type = 'button';
+        main.addEventListener('dblclick', function () {
+          editing = { id: item.id, value: item.title };
+          render();
+        });
+      }
       if (item.id === currentId) main.setAttribute('aria-current', 'true');
       main.addEventListener('click', function () {
+        if (editing && editing.id === item.id) return;
         if (archived) return call('onRestore', { id: item.id, open: true });
         if (locked()) return;
         call('onOpen', item.id);
@@ -142,6 +194,26 @@
         CM.bind(row, function () {
           return CM.buildAgentChatItems({
             archived: archived,
+            pinned: !!item.pinned,
+            unread: item.status === 'unread',
+            onPin: function () { call('onPin', { id: item.id, on: !item.pinned }); },
+            onToggleUnread: function () { call('onSetUnread', { id: item.id, on: item.status !== 'unread' }); },
+            onRename: function () {
+              // After the menu has closed and given the focus back.
+              global.setTimeout(function () {
+                editing = { id: item.id, value: item.title };
+                render();
+              }, 0);
+            },
+            onFork: function () { call('onFork', item.id); },
+            onCopyId: function () {
+              copyText(item.id, function () {
+                var i = act.firstChild;
+                if (!i) return;
+                i.className = 'ti ti-check';
+                global.setTimeout(function () { i.className = 'ti ti-' + (archived ? 'archive-off' : 'archive'); }, 1200);
+              });
+            },
             onOpen: function () {
               if (archived) call('onRestore', { id: item.id, open: true });
               else if (!locked()) call('onOpen', item.id);
@@ -157,6 +229,8 @@
     function render() {
       var view = typeof opts.getView === 'function' ? opts.getView() : null;
       if (!view) return;
+      rendering = true;
+      editInput = null;
       newBtn.classList.toggle('is-current', !!view.isDraft);
       listEl.textContent = '';
       var shown = docked ? limitGroups(view.groups, limit, view.currentId) : { groups: view.groups, hidden: 0 };
@@ -188,6 +262,11 @@
       archChevron.className = 'ti ti-chevron-' + (open ? 'down' : 'right');
       note.hidden = closed || view.persisted !== false;
       syncLock();
+      rendering = false;
+      if (editInput && editInput.isConnected) {
+        editInput.focus();
+        if (!editing.selected) { editing.selected = true; editInput.select(); }
+      }
     }
 
     function syncLock() {

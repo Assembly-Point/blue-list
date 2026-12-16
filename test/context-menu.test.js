@@ -533,6 +533,15 @@ describe('ContextMenu', () => {
     assert.equal(ContextMenu.iconFor(archived[2]), 'archive-off');
   });
 
+  it('buildAgentChatItems adds pin, rename, read, fork and copy id when their handlers are given', () => {
+    const noop = () => {};
+    const ids = (o) => ContextMenu.buildAgentChatItems(o).filter((i) => !i.sep).map((i) => i.id);
+    const all = { onPin: noop, onRename: noop, onToggleUnread: noop, onFork: noop, onCopyId: noop };
+    assert.deepEqual(ids(all), ['open-chat', 'pin-chat', 'rename-chat', 'unread-chat', 'fork-chat', 'copy-chat-id', 'archive-chat']);
+    assert.deepEqual(ids(Object.assign({ pinned: true, unread: true }, all)).slice(1, 4), ['unpin-chat', 'rename-chat', 'read-chat']);
+    assert.deepEqual(ids(Object.assign({ archived: true }, all)), ['open-chat', 'rename-chat', 'unread-chat', 'fork-chat', 'copy-chat-id', 'restore-chat']);
+  });
+
   it('buildOverviewTaskItems and history entry items', () => {
     let jumped = false;
     const tasks = ContextMenu.buildOverviewTaskItems({

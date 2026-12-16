@@ -24,6 +24,7 @@
   var MAX_MESSAGES = 200;
   var MAX_CONTENT = 8000;
   var MAX_TITLE = 48;
+  var MAX_CUSTOM_TITLE = 80;
   var DAY_MS = 86400000;
 
   function clean(s) {
@@ -85,9 +86,12 @@
     var messages = normalizeMessages(raw.messages);
     if (!id || !messages.length) return null;
     var updatedAt = num(raw.updatedAt, now);
+    var customTitle = clean(raw.customTitle).slice(0, MAX_CUSTOM_TITLE);
     return {
       id: id,
-      title: titleFrom(messages) || clean(raw.title).slice(0, MAX_TITLE + 1),
+      title: customTitle || titleFrom(messages) || clean(raw.title).slice(0, MAX_TITLE + 1),
+      customTitle: customTitle,
+      pinned: !!raw.pinned,
       createdAt: num(raw.createdAt, updatedAt),
       updatedAt: updatedAt,
       archived: !!raw.archived,
@@ -278,7 +282,9 @@
       if (existing && JSON.stringify(existing.messages) === JSON.stringify(msgs)) return existing;
       var chat = {
         id: currentId,
-        title: titleFrom(msgs) || (existing && existing.title) || '',
+        title: (existing && existing.customTitle) || titleFrom(msgs) || (existing && existing.title) || '',
+        customTitle: existing ? existing.customTitle || '' : '',
+        pinned: !!(existing && existing.pinned),
         createdAt: existing ? existing.createdAt : now,
         updatedAt: now,
         archived: false,
@@ -308,7 +314,9 @@
       var now = clock();
       var chat = {
         id: id,
-        title: titleFrom(msgs) || (existing && existing.title) || '',
+        title: (existing && existing.customTitle) || titleFrom(msgs) || (existing && existing.title) || '',
+        customTitle: existing ? existing.customTitle || '' : '',
+        pinned: !!(existing && existing.pinned),
         createdAt: existing ? existing.createdAt : now,
         updatedAt: now,
         archived: false,
@@ -333,6 +341,7 @@
       var chat = find(id);
       if (!chat || chat.archived) return { ok: false, wasCurrent: false };
       chat.archived = true;
+      chat.pinned = false;
       write();
       var wasCurrent = chat.id === currentId;
       if (wasCurrent) {
@@ -352,12 +361,68 @@
       return true;
     }
 
+    /** Pins a conversation to the top of the list (or unpins it). */
+    function pin(id, on) {
+      var chat = find(id);
+      if (!chat || chat.archived) return false;
+      chat.pinned = on !== false;
+      write();
+      emit();
+      return true;
+    }
+
+    /** Marks a conversation read or unread by hand (the dot in the list). */
+    function setUnread(id, on) {
+      var chat = find(id);
+      if (!chat) return false;
+      chat.unread = !!on;
+      write();
+      emit();
+      return true;
+    }
+
+    /** A name chosen by the user; an empty one gives the automatic title back. */
+    function rename(id, title) {
+      var chat = find(id);
+      if (!chat) return false;
+      chat.customTitle = clean(title).slice(0, MAX_CUSTOM_TITLE);
+      chat.title = chat.customTitle || titleFrom(chat.messages) || chat.title;
+      write();
+      emit();
+      return true;
+    }
+
+    /** A copy of a stored conversation with its own id; the original is left untouched. */
+    function fork(id) {
+      var src = find(id);
+      if (!src) return null;
+      var now = clock();
+      var chat = {
+        id: newId(now),
+        title: '',
+        customTitle: (src.title + ' (copie)').slice(0, MAX_CUSTOM_TITLE),
+        pinned: false,
+        createdAt: now,
+        updatedAt: now,
+        archived: false,
+        unread: false,
+        messages: JSON.parse(JSON.stringify(src.messages)),
+      };
+      chat.title = chat.customTitle;
+      store.chats = prune(store.chats.concat([chat]));
+      write();
+      emit();
+      return find(chat.id);
+    }
+
     function summary(c) {
       return {
         id: c.id,
         title: c.title || 'Nouvelle conversation',
         updatedAt: c.updatedAt,
         archived: c.archived,
+        pinned: !!c.pinned,
+        unread: !!c.unread,
         status: working[c.id] ? 'working' : (c.unread ? 'unread' : ''),
       };
     }
@@ -365,13 +430,20 @@
     /** What the list shows: active conversations grouped by day, then the archived ones. */
     function view() {
       var active = [];
+      var pinned = [];
       var archived = [];
-      store.chats.forEach(function (c) { (c.archived ? archived : active).push(summary(c)); });
+      store.chats.forEach(function (c) {
+        if (c.archived) archived.push(summary(c));
+        else if (c.pinned) pinned.push(summary(c));
+        else active.push(summary(c));
+      });
+      var groups = groupByDay(active, clock());
+      if (pinned.length) groups.unshift({ key: 'pinned', label: 'Épinglées', chats: pinned.sort(byRecent) });
       return {
         currentId: currentId,
         isDraft: !find(currentId),
         persisted: saved,
-        groups: groupByDay(active, clock()),
+        groups: groups,
         archived: archived.sort(byRecent),
       };
     }
@@ -413,6 +485,10 @@
       isWorking: isWorking,
       archive: archive,
       restore: restore,
+      pin: pin,
+      setUnread: setUnread,
+      rename: rename,
+      fork: fork,
       view: view,
       importLegacy: importLegacy,
       legacyPending: function () { return !store.legacyDone; },

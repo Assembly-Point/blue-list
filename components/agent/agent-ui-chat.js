@@ -435,13 +435,9 @@
         if (actions.length) {
           try {
             var done = await M.Agent.executeActions(M.bridge, actions);
-            if (done && done.summary && done.summary !== 'OK') text += (text ? '
-
-' : '') + done.summary;
+            if (done && done.summary && done.summary !== 'OK') text += (text ? '\n\n' : '') + done.summary;
           } catch (e) {
-            text += (text ? '
-
-' : '') + 'Je n’ai pas pu appliquer les modifications.';
+            text += (text ? '\n\n' : '') + 'Je n’ai pas pu appliquer les modifications.';
           }
         }
       } else {
@@ -578,6 +574,21 @@
       M.flushChatPersist();
       var res = M.chats.archive(id);
       if (res.wasCurrent) M.showConversation(null);
+    };
+    M.pinConversation = function pinConversation(arg) {
+      if (M.chats && arg) M.chats.pin(arg.id, arg.on);
+    };
+    M.setConversationUnread = function setConversationUnread(arg) {
+      if (M.chats && arg) M.chats.setUnread(arg.id, arg.on);
+    };
+    M.renameConversation = function renameConversation(arg) {
+      if (M.chats && arg) M.chats.rename(arg.id, arg.title);
+    };
+    M.forkConversation = function forkConversation(id) {
+      if (!M.chats || M.chatLocked()) return;
+      M.flushChatPersist();
+      var copy = M.chats.fork(id);
+      if (copy) M.openConversation(copy.id);
     };
     M.restoreConversation = function restoreConversation(arg) {
       if (!M.chats || !arg) return;
