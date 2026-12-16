@@ -28,3 +28,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: top-left logo links to the Dashboard instead of folding the side panel (side-nav.js)
 2026-12-16 claude: icons on Aujourd'hui section headers (today-ui-start.js, today-ui.css, dashboard.html)
 2026-12-16 claude: wordmark in top bar links like the blueberry (components/shared/side-nav.js, side-nav.css)
+2026-12-16 claude: larger new-version dialog (components/shared/version.js, CHANGELOG.md)
