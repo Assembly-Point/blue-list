@@ -1,3 +1,4 @@
+@import url('../shared/brand.css');
 /* Privacy and terms pages. Without JavaScript both languages show. */
 @import url('../shared/tokens.css');
 @import url('../shared/themes.css');
@@ -11,7 +12,7 @@ html[data-view="fr"] .lg-foot [lang="en"], html[data-view="en"] .lg-foot [lang="
 .lg-ico { width: 20px; height: 20px; flex: none; color: var(--tp-link); }
 .lg-top, .lg-main, .lg-foot { max-width: 960px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .lg-top { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
-.lg-brand { display: flex; align-items: center; gap: 10px; color: var(--tp-text); font-weight: 600; text-decoration: none; }
+.lg-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; text-decoration: none; }
 .lg-lang { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tp-surface-subtle); }
 .lg-lang a { padding: 2px 14px; border-radius: 999px; font-size: .8rem; font-weight: 500; text-decoration: none; color: var(--tp-text-muted); }
 .lg-lang a:hover { color: var(--tp-text); }

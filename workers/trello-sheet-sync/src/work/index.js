@@ -65,7 +65,6 @@ export function signInPage(reason, app = WORK_APP) {
   };
   const name = app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work';
   const title = `${name} · Connexion`;
-  const icon = `<svg class="logo" aria-hidden="true" focusable="false" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="32" fill="#161B22"/><path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/><path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/><g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M67 58H55c-5 0-9-4-9-9"/><path d="M67 84H52c-5 0-8-3-8-8"/><path d="M77 58h12c5 0 9-4 9-9"/><path d="M77 84h15c5 0 8-3 8-8"/></g></svg>`;
   const note = reason && messages[reason] ? `<p class="n" role="alert">${escapeHtml(messages[reason])}</p>` : '';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${title}</title>${app.open ? PREVIEW : ''}${FAVICON.replace('/work/', `${app.prefix}/`)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap"><style>
@@ -76,7 +75,7 @@ body{display:grid;place-items:center;padding:24px 20px 15vh;color:var(--fg);font
 background:radial-gradient(760px 480px at 50% 18%,var(--glow),transparent 68%),radial-gradient(700px 420px at 50% 115%,var(--warm),transparent 60%),var(--bg)}
 main{position:relative;width:100%;max-width:380px;padding:44px 28px 28px;text-align:center;border-radius:24px;background:var(--card);border:1px solid var(--line);
 box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 28px 70px -16px var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:in .4s ease-out both}
-.logo{display:block;width:76px;height:76px;margin:0 auto 22px;border-radius:20px;box-shadow:0 10px 34px -6px rgba(77,163,255,.5),0 0 0 1px var(--line)}
+.logo{display:block;width:76px;height:76px;margin:0 auto 22px;}
 h1{display:flex;flex-direction:column;gap:6px;margin:0 0 30px;font-size:30px;font-weight:650;letter-spacing:-.025em;line-height:1.1}
 h1 small{font-size:13px;font-weight:500;color:var(--muted)}
 .n{display:flex;align-items:center;gap:8px;margin:-10px 0 20px;padding:10px 12px;border-radius:10px;background:rgba(248,113,104,.1);border:1px solid rgba(248,113,104,.28);color:#e5584d;font-size:14px;text-align:left}
@@ -91,7 +90,7 @@ a.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring),0 0 0 5px #4da
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){main{animation:none}a.btn{transition:none}}
 @media (max-width:420px){main{padding:36px 20px 20px;border-radius:20px}}
-</style></head><body><main>${app.open ? `<img class="logo" src="${app.prefix}/assets/icon.svg" alt="" width="76" height="76">` : icon}<h1>${name}<small>Connexion</small></h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
+</style></head><body><main><img class="logo" src="${app.prefix}/assets/icon.svg" alt="" width="76" height="76"><h1>${name}<small>Connexion</small></h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
 }
 
 function redirect(location, status = 302) {

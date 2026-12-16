@@ -1,3 +1,4 @@
+@import url('../shared/brand.css');
 /* Public landing page (index.html). Colours follow the brand page: blueberry blue, night, warm white. */
 *, *::before, *::after { box-sizing: border-box; }
 :root {
@@ -38,9 +39,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Header */
 .top { border-bottom: 1px solid var(--line); }
 .top .wrap { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 800 20px var(--display); letter-spacing: -0.02em; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 20px; letter-spacing: -0.02em; white-space: nowrap; }
 .brand img { width: 30px; height: 30px; }
-.brand em { font-style: normal; color: var(--accent); }
 .top nav { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 500; }
 .top nav > a { text-decoration: none; color: var(--ink-2); }
 .top nav > a:hover { color: var(--accent); }

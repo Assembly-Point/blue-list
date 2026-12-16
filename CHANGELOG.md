@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Nouveau logo : un bleuet brillant avec une coche dans sa couronne, et « Blue List » en bleu et marine, partout (application, accueil, icônes et aperçus de liens).
 - La boîte de l’assistant au bas des pages n’a plus de grand panneau et ne cache plus le bas du contenu.
 - Parcours : cliquer un élément l’ouvre dans un inspecteur à droite, sans refiltrer la carte.
 - Parcours : les nœuds sont plus espacés par défaut.

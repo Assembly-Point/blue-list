@@ -32,7 +32,7 @@
     "dev": "node scripts/dev-server.js",
     "dev:work": "node scripts/work-dev.js",
     "stamp:build": "node scripts/stamp-build.js",
-    "render:icon": "node scripts/render-icon.js",
+    "render:brand": "node scripts/render-brand.js",
     "setup:work": "powershell -ExecutionPolicy Bypass -File scripts/setup-work.ps1",
     "setup:sheet-sync": "powershell -ExecutionPolicy Bypass -File scripts/setup-sheet-sync.ps1",
     "setup:documents-drive": "powershell -ExecutionPolicy Bypass -File scripts/setup-documents-drive.ps1",

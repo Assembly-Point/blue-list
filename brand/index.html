@@ -25,7 +25,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     :root {
       --night: #161B22;
-      --blue: #4DA3FF;
+      --blue: #2563EB;
       --white: #FFFFFF;
       --surface: #F7F6F3;
       --ink: #1A1917;
@@ -81,6 +81,8 @@
       .tile { min-height: 180px; }
     }
   </style>
+<link rel="stylesheet" href="../components/shared/brand.css" />
+<style>.lockup{display:flex;align-items:center;gap:16px;font-size:48px;margin:0 0 16px}</style>
 </head>
 <body>
 <main>
@@ -99,6 +101,7 @@
   <h2 id="logo">
     <span data-lang="fr">Logo</span><span data-lang="en" hidden>Logo</span>
   </h2>
+  <p class="lockup"><img src="../assets/icon.svg" width="72" height="72" alt="" /><span class="bl-word"><em>Blue</em> List</span></p>
   <div class="grid">
     <figure style="margin:0">
       <div class="tile tile--night">
@@ -142,10 +145,10 @@
       </dl>
     </div>
     <div class="swatch">
-      <div class="chip" style="background:#4DA3FF" role="img" aria-label="Bleu"></div>
+      <div class="chip" style="background:#2563EB" role="img" aria-label="Bleu"></div>
       <dl>
         <dt><span data-lang="fr">Bleu</span><span data-lang="en" hidden>Blue</span></dt>
-        <dd>#4DA3FF · rgb(77, 163, 255)</dd>
+        <dd>#2563EB · rgb(37, 99, 235)</dd>
       </dl>
     </div>
     <div class="swatch">
@@ -178,8 +181,8 @@
     <p class="type-aa" style="font-family: var(--font-sans)">Aa Bb Cc 0123456789</p>
     <p class="type-weights">
       Lexend
-      <span data-lang="fr">· 300 pour le logotype, 400 à 600 pour le texte.</span>
-      <span data-lang="en" hidden>· 300 for the logotype, 400 to 600 for text.</span>
+      <span data-lang="fr">· 700 pour le logotype, 400 à 600 pour le texte.</span>
+      <span data-lang="en" hidden>· 700 for the logotype, 400 to 600 for text.</span>
     </p>
   </div>
 </main>
