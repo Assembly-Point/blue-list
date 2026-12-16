@@ -222,7 +222,7 @@
         ]), spec);
       }
       function bucketLabel(b) {
-        if (b.time) return S.clockLabel(b.time);
+        if (b.time) return (b.date === M.today ? '' : S.dayLabel(b.date, M.today) + ' · ') + S.clockLabel(b.time);
         if (scale === 'vague') return M.VAGUE_SHORT[b.vague] || b.label || b.key;
         if (scale === 'day') return S.dayLabel(b.date, M.today);
         if (scale === 'week') {
@@ -286,9 +286,6 @@
         }
         return node;
       });
-      var colTrack = scale === 'vague'
-        ? 'repeat(' + days.length + ',minmax(168px,1fr))'
-        : 'repeat(' + days.length + ',' + layout.colPx + 'px)';
       // One row per other person, on the same columns: what they have, cell by cell, and where a card is handed over.
       var crowd = team.length && global.PeopleBoardUI ? global.PeopleBoardUI.build({
         people: team,
@@ -315,55 +312,19 @@
         M.pageHead('Orchestrateur', null, S.h('div', { class: 'db-head-tools' }, [scales])),
         S.h('div', { class: 'db-board' }, [
           poolCol,
-          S.h('div', { class: 'db-board-days', style: 'grid-template-columns:' + colTrack }, days),
+          S.h('div', { class: 'db-board-days' }, days),
         ]),
         crowd,
       ]);
       M.els.main.appendChild(page);
-      if (crowd) {
-        var lead = page.querySelector('.db-board-days');
-        if (lead) lead.addEventListener('scroll', function () { global.PeopleBoardUI.sync(page); }, { passive: true });
-      }
-      if (!M.state.zoomTouched && scale !== 'vague') {
-        var strip0 = page.querySelector('.db-board-days');
-        var n0 = strip0 ? strip0.children.length : 0;
-        if (strip0 && n0) {
-          var inner = strip0.clientWidth - 10;
-          var col0 = (inner - Math.max(0, n0 - 1) * 4) / n0;
-          if (S.DM().zoomSpanDays(scale) && col0 > 80) {
-            var fitted = S.DM().zoomLayout(S.DM().zoomFit(scale, inner, n0));
-            if (fitted.scale === scale) {
-              M.state.zoomP = fitted.pxPerDay;
-              M.state.zoomColPx = fitted.colPx;
-              strip0.style.gridTemplateColumns = 'repeat(' + n0 + ', ' + fitted.colPx + 'px)';
-              var extra = strip0.scrollWidth - strip0.clientWidth;
-              if (extra > 0) {
-                var again = S.DM().zoomLayout(S.DM().zoomFit(scale, inner - extra, n0));
-                if (again.scale === scale) {
-                  M.state.zoomP = again.pxPerDay;
-                  M.state.zoomColPx = again.colPx;
-                  strip0.style.gridTemplateColumns = 'repeat(' + n0 + ', ' + again.colPx + 'px)';
-                  fitted = again;
-                }
-              }
-              var range0 = page.querySelector('.db-zoom-range');
-              if (range0 && !M.zoomDrag) range0.value = String(S.DM().zoomSlider(fitted.pxPerDay));
-            }
-          }
-        }
-      }
+      M.fitStrip(page);
       if (M.state.zoomFlip) {
         // A new scale replaces the columns: let them settle in instead of snapping.
         var flipStrip = page.querySelector('.db-board-days');
         if (flipStrip) flipStrip.classList.add('is-flip-' + M.state.zoomFlip);
         M.state.zoomFlip = '';
       }
-      if (M.state.zoomFocalMs != null) {
-        M.scrollStripTo(page.querySelector('.db-board-days'), M.state.zoomFocalMs, M.state.zoomFocalX);
-        M.state.zoomFocalMs = null;
-        M.state.zoomFocalX = null;
-      }
-      if (crowd) global.PeopleBoardUI.sync(page);
+      M.state.zoomFocalMs = null;
     };
     M.renderToday = function renderToday() {
       if (!M.todayView) {
