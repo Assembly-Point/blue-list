@@ -393,5 +393,33 @@
     global.addEventListener('resize', active.onResize);
   }
 
-  global.TableMenu = { show: show, hide: hide };
+  /** Checkbox shared by Table rows and Kanban cards: onPick(event) toggles or extends the selection. */
+  function selectBox(checked, label, onPick) {
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'sel-box';
+    box.checked = !!checked;
+    box.title = label;
+    box.setAttribute('aria-label', label);
+    box.addEventListener('click', function (e) {
+      e.stopPropagation(); // never opens, sorts or edits what holds the box
+      onPick(e);
+    });
+    return box;
+  }
+  /** Toolbar group for a selection; actions are ready-made buttons of the hosting view. */
+  function bulkBar(count, actions) {
+    var bar = document.createElement('span');
+    bar.className = 'tb-bulk';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'S\u00e9lection');
+    var n = document.createElement('span');
+    n.className = 'tb-bulk-n';
+    n.textContent = count + (count > 1 ? ' s\u00e9lectionn\u00e9es' : ' s\u00e9lectionn\u00e9e');
+    bar.appendChild(n);
+    actions.forEach(function (a) { bar.appendChild(a); });
+    return bar;
+  }
+
+  global.TableMenu = { selectBox: selectBox, bulkBar: bulkBar, show: show, hide: hide };
 })(typeof window !== 'undefined' ? window : this);

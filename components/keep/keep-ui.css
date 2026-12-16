@@ -191,35 +191,17 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-dot[data-color='purple'] { background: var(--k-purple); }
 .k-dot[data-color='gray'] { background: var(--k-gray); }
 
-/* composer: "Prendre une note…" bar, folds open into the editor */
+/* composer: the new note editor, opened from the search pill */
 .k-composer-slot { max-width: 600px; margin: 16px auto 32px; }
+.k-composer-slot[hidden] { display: none; }
 
 .k-composer {
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  padding-right: 4px;
   border: 1px solid var(--k-border);
   border-radius: 8px;
   background: var(--k-surface);
   box-shadow: var(--k-shadow);
 }
 
-.k-composer-take {
-  flex: 1;
-  min-width: 0;
-  height: 46px;
-  padding: 0 16px;
-  border: 0;
-  background: transparent;
-  color: var(--k-muted);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.k-composer.is-open { display: block; padding: 0; }
 .k-composer.is-open .k-editor { padding-top: 14px; }
 
 /* colours (cards, composer, dialog) */

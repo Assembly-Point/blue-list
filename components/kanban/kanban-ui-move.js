@@ -67,6 +67,7 @@
       if (model) M.els.board.appendChild(M.lanesBoard(model));
       else cols.forEach(function (c) { M.els.board.appendChild(M.column(c)); });
       global.Skeleton.remember('kanban', { cols: cols.map(function (c) { return c.cards.length; }) });
+      M.paintBulk();
       M.alignChips();
       M.els.board.scrollLeft = scrollX;
       if (model) M.els.board.scrollTop = scrollY;
@@ -251,7 +252,7 @@
       var wasDone = row.statutKey === 'completed';
       row.progress = pct;
       M.setStatus('Enregistrement…', 'busy');
-      M.writeProgress(row.id, pct)
+      return M.writeProgress(row.id, pct)
         .then(function (ids) {
           var done = pct >= 100
             ? M.state.lists.filter(function (l) { return l.category === 'completed'; })[0]
@@ -459,12 +460,13 @@
     }
     document.addEventListener('keydown', function (e) {
       if (!M.els.root || !document.body.contains(M.els.root)) return;
-      if (M.typingTarget(e.target)) return;
+      if (M.typingTarget(e.target) && !(e.key === 'Escape' && e.target.classList.contains('sel-box'))) return;
       if (e.target && e.target.closest && e.target.closest('.kb-detail')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if ((global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen())) return;
       if (document.querySelector('.tp-context-menu')) return;
       if (e.key === 'Escape') {
+        if (M.pickedRows().length) { e.preventDefault(); M.clearPicks(); return; }
         if (!M.state.detailId) return;
         e.preventDefault();
         M.closeDetail();

@@ -311,6 +311,10 @@ html[data-color-mode] .tp-page--kanban {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.kb-head { display: flex; align-items: flex-start; }
+.kb-head .kb-title { flex: 1; min-width: 0; }
+.kb-card.is-picked { background: color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface)); }
+.kb-card.is-complete.is-picked { opacity: 1; filter: none; }
 .kb-title { font-size: 13.5px; line-height: 1.35; word-break: break-word; }
 .kb-badges { display: flex; flex-wrap: wrap; gap: 4px; }
 .kb-timer {
