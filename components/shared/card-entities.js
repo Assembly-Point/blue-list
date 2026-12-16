@@ -47,6 +47,16 @@
     });
   }
 
+  /**
+   * The create action under the list: { kind: 'add', label } for a typed name no item carries,
+   * { kind: 'new', label } while the search box is empty (so creating is visible), else null.
+   */
+  function createAction(q, shown, newLabel) {
+    if (!q) return newLabel ? { kind: 'new', label: newLabel } : null;
+    var exact = shown.some(function (it) { return fold(it.name) === fold(q); });
+    return exact ? null : { kind: 'add', label: 'Ajouter « ' + q + ' »' };
+  }
+
   /** The places map with one slot set to `ref` ({id, name}) or cleared when ref is null. */
   function nextPlaces(places, slot, ref) {
     var out = Object.assign({}, places || {});
@@ -140,7 +150,7 @@
 
   /**
    * Searchable list popover. cfg: { title, placeholder, tabs?: [[id, label]], tab, items(): [{ id, name, sub?, color?, checked }],
-   * onPick(item) -> Promise, create?(name) -> Promise, createLabel?(name) -> string }.
+   * onPick(item) -> Promise, create?(name) -> Promise, newLabel?, newPlaceholder? }.
    * The list repaints after every pick, so several can be toggled without closing.
    */
   function pickerPopover(opts, cfg) {
@@ -196,13 +206,16 @@
       var shown = filterItems(cfg.items(), q);
       list.textContent = '';
       shown.forEach(function (it) { list.appendChild(row(it)); });
-      var exact = shown.some(function (it) { return fold(it.name) === fold(q); });
-      if (q && cfg.create && !exact) {
+      var action = cfg.create ? createAction(q, shown, cfg.newLabel) : null;
+      if (action) {
         var add = el('button', 'ce-row ce-create', { type: 'button' }, [
           el('span', 'ce-check', null, [el('i', 'ti ti-plus', { 'aria-hidden': 'true' })]),
-          el('span', 'ce-name', { text: cfg.createLabel ? cfg.createLabel(q) : 'Créer « ' + q + ' »' }),
+          el('span', 'ce-name', { text: action.label }),
         ]);
-        add.addEventListener('click', function () { act(function () { input.value = ''; return cfg.create(q); }); });
+        add.addEventListener('click', function () {
+          if (action.kind === 'new') { input.placeholder = cfg.newPlaceholder; input.focus(); return; }
+          act(function () { input.value = ''; return cfg.create(q); });
+        });
         list.appendChild(add);
       }
       if (!list.children.length) list.appendChild(el('div', 'ce-empty', { text: 'Rien pour le moment' }));
@@ -319,7 +332,7 @@
       if (c && c.pop) c.pop.dispatchEvent(new Event('ce-data'));
     }, function () {});
 
-    var c = pickerPopover(opts, { title: 'Personnes', placeholder: 'Chercher ou ajouter une personne…', items: items, onPick: toggle, create: create, createLabel: function (q) { return 'Ajouter « ' + q + ' »'; } });
+    var c = pickerPopover(opts, { title: 'Personnes', placeholder: 'Chercher ou ajouter une personne…', items: items, onPick: toggle, create: create, newLabel: 'Nouvelle personne', newPlaceholder: 'Nom de la personne, puis Entrée' });
     c.pop.addEventListener('ce-data', function () { var i = c.pop.querySelector('.ce-input'); if (i) i.dispatchEvent(new Event('input')); });
   }
 
@@ -379,7 +392,8 @@
       items: items,
       onPick: pick,
       create: create,
-      createLabel: function (q) { return 'Ajouter « ' + q + ' »'; },
+      newLabel: 'Nouveau lieu',
+      newPlaceholder: 'Nom du lieu, puis Entrée',
     });
     c.pop.addEventListener('ce-data', function () { var i = c.pop.querySelector('.ce-input'); if (i) i.dispatchEvent(new Event('input')); });
   }
@@ -441,6 +455,7 @@
     COLORS: COLORS,
     toggleId: toggleId,
     filterItems: filterItems,
+    createAction: createAction,
     nextPlaces: nextPlaces,
     placeChips: placeChips,
     describe: describe,
