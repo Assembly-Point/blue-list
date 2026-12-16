@@ -316,7 +316,8 @@
       top.appendChild(S.el('span', 'jy-node-name', n.name));
       node.appendChild(top);
       if (n.meta) node.appendChild(S.el('div', 'jy-node-meta' + (n.overdue ? ' is-overdue' : ''), n.meta));
-      node.appendChild(M.pauseButton(blocked, 'Bloquée', function () { M.blockSub(n); }, done));
+      if (!n.parentItemId) node.appendChild(M.pauseButton(blocked, 'Bloquée', function () { M.blockSub(n); }, done));
+      if (n.parentItemId) node.classList.add('is-nested');
       node.addEventListener('contextmenu', function (e) {
         e.preventDefault();
         M.subMenuFor(n, node, e);
@@ -356,6 +357,10 @@
         M.state.draftText = '';
         var shown = M.container.querySelector('.jy-node[data-id="' + n.id + '"]');
         if (shown && shown.parentNode) {
+          if (n.under) {
+            M.paint(); // a nested field has no resting "+": it simply goes
+            return;
+          }
           var pill = M.addEl(Object.assign({}, n, { draft: false, w: 24, h: 24 }));
           shown.parentNode.replaceChild(pill, shown);
           if (M.live && M.live.byPos[n.id]) { M.live.byPos[n.id].w = 24; M.live.byPos[n.id].h = 24; M.live.byPos[n.id].draft = false; }
@@ -368,9 +373,9 @@
         if (!keepOpen) { finished = true; M.state.adding = null; }
         M.state.draftText = '';
         input.readOnly = true;
-        var out = await M.addSub(n.parent, text);
+        var out = await M.addSub(n.parent, text, n.under);
         if (!out) { // not saved: the field comes back with what was typed
-          M.state.adding = n.parent;
+          M.state.adding = n.under ? 'sub:' + n.parent + ':' + n.under : n.parent;
           M.state.draftText = text;
           M.paint();
         }

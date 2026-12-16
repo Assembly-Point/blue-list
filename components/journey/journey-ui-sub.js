@@ -308,6 +308,11 @@
     M.itemOf = function itemOf(n) {
       var rec = M.recOf(n.parent);
       var items = (rec && rec.items) || [];
+      if (n.parentItemId) {
+        for (var p = 0; p < items.length; p++) {
+          if (items[p] && String(items[p].id) === n.parentItemId) items = items[p].items || [];
+        }
+      }
       for (var i = 0; i < items.length; i++) if (items[i] && String(items[i].id) === n.itemId) return items[i];
       return null;
     };
@@ -315,17 +320,23 @@
       if (!n.itemId) return null;
       var done = n.state !== 'done';
       return M.editItems(n.parent, done ? 'Sous-tâche terminée' : 'Sous-tâche rouverte', function (data) {
-        return { data: S.CT().applyItemProgress(data, n.itemId, done ? 100 : 0) };
+        return { data: M.subProgress(data, n, done ? 100 : 0) };
       });
     };
     M.setSubProgress = function setSubProgress(n, pct) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, pct >= 100 ? 'Sous-tâche terminée' : 'Progrès ' + pct + ' %', function (data) {
-        return { data: S.CT().applyItemProgress(data, n.itemId, pct) };
+        return { data: M.subProgress(data, n, pct) };
       });
     };
+    /** A nested subtask is set through its parent item; a first-level one directly. */
+    M.subProgress = function subProgress(data, n, pct) {
+      return n.parentItemId
+        ? S.CT().applyChecklistItemProgress(data, n.parentItemId, n.itemId, pct)
+        : S.CT().applyItemProgress(data, n.itemId, pct);
+    };
     M.blockSub = function blockSub(n) {
-      if (!n.itemId || n.state === 'done') return null;
+      if (!n.itemId || n.parentItemId || n.state === 'done') return null;
       var next = n.state !== 'blocked';
       return M.editItems(n.parent, next ? 'Sous-tâche bloquée' : 'Sous-tâche débloquée', function (data) {
         return { data: S.CT().setItemBlocked(data, n.itemId, next) };
@@ -334,14 +345,14 @@
     M.renameSub = function renameSub(n, text) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, 'Renommée', function (data) {
-        return { data: S.CT().applyItemText(data, n.itemId, text) };
+        return { data: n.parentItemId ? S.CT().applyChecklistItemText(data, n.parentItemId, n.itemId, text) : S.CT().applyItemText(data, n.itemId, text) };
       });
     };
     M.deleteSub = function deleteSub(n) {
       var gt = S.GT();
       if (!n.itemId || !gt || typeof gt.removeTopLevelItem !== 'function') return null;
       return M.editItems(n.parent, 'Sous-tâche supprimée', function (data) {
-        return { data: gt.removeTopLevelItem(data, n.itemId) };
+        return { data: n.parentItemId ? S.CT().removeChecklistItem(data, n.parentItemId, n.itemId) : gt.removeTopLevelItem(data, n.itemId) };
       });
     };
     M.setSubDue = function setSubDue(n, day) {
@@ -349,20 +360,20 @@
       var item = M.itemOf(n) || {};
       var parts = { startDate: item.startDate, startTime: item.startTime, dueDate: day, dueTime: day ? item.dueTime : '' };
       return M.editItems(n.parent, day ? 'Échéance réglée' : 'Échéance retirée', function (data) {
-        return { data: S.CT().applyItemDates(data, n.itemId, null, parts) };
+        return { data: n.parentItemId ? S.CT().applyItemDates(data, n.parentItemId, n.itemId, parts) : S.CT().applyItemDates(data, n.itemId, null, parts) };
       });
     };
     M.setSubEstimate = function setSubEstimate(n, minutes) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, minutes ? 'Effort réglé' : 'Effort retiré', function (data) {
-        return { data: S.CT().applyItemEstimate(data, n.itemId, minutes || null, { lock: true }) };
+        return { data: n.parentItemId ? S.CT().applyChecklistItemEstimate(data, n.parentItemId, n.itemId, minutes || null, { lock: true }) : S.CT().applyItemEstimate(data, n.itemId, minutes || null, { lock: true }) };
       });
     };
-    M.addSub = async function addSub(cardId, text) {
+    M.addSub = async function addSub(cardId, text, parentItemId) {
       var title = String(text || '').replace(/\s+/g, ' ').trim();
       if (!title) return null;
-      var out = await M.editItems(cardId, 'Sous-tâche ajoutée', function (data) {
-        var added = S.CT().addLocalItem(data, title);
+      var out = await M.editItems(cardId, parentItemId ? 'Sous-sous-tâche ajoutée' : 'Sous-tâche ajoutée', function (data) {
+        var added = parentItemId ? S.CT().addChecklistItem(data, parentItemId, title) : S.CT().addLocalItem(data, title);
         return added.item ? { data: added.data, item: added.item } : null;
       });
       return out;
@@ -372,6 +383,13 @@
       M.state.draftText = '';
       if (M.live && M.live.byPos['add:' + cardId]) M.paint();
       else M.selectNode(cardId, 'task');
+    };
+    /** Opens the field for a subtask under a subtask (one level, as the card stores it). */
+    M.startAddingUnder = function startAddingUnder(n) {
+      if (!n.itemId || n.parentItemId) return;
+      M.state.adding = 'sub:' + n.parent + ':' + n.itemId;
+      M.state.draftText = '';
+      M.paint();
     };
     M.openCard = function openCard(id) {
       var rec = M.recOf(id);
@@ -501,13 +519,16 @@
       var items = [
         { id: 'done', label: done ? 'Rouvrir' : 'Terminer', icon: done ? 'circle' : 'circle-check', action: function () { M.toggleSub(n); } },
       ];
-      if (!done) {
+      if (!done && !n.parentItemId) {
         items.push({
           id: 'block',
           label: n.state === 'blocked' ? 'Débloquer' : 'Bloquer',
           icon: 'player-pause',
           action: function () { M.blockSub(n); },
         });
+      }
+      if (!done && !n.parentItemId) {
+        items.push({ id: 'subsub', label: 'Nouvelle sous-tâche', icon: 'plus', action: function () { M.startAddingUnder(n); } });
       }
       items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', action: function () { M.editName(node, n); } });
       items.push({ sep: true });
