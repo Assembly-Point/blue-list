@@ -7,12 +7,14 @@ Les plus récentes en premier. Une section par jour : `## 2026-12-16
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Page d’accueil : seuls le titre et les boutons restent ; la suite est expérimentale (Paramètres › Expérimental ou `?experimental=1`).
 - La page Assistant a la même boîte de message que les autres pages : fichiers, images, accès aux outils, puissance, contexte et modèle.
 - Tableau et Kanban : une case à côté de chaque titre pour choisir des tâches, comme dans le Gantt.
 - Tableau : la barre des actions sur la sélection (Fusionner, Terminer, Archiver) s’affiche de nouveau.
 - Panneau latéral : les sous-éléments (Épinglées, Archive, etc.) ont la même taille de texte et d’icône que les autres onglets.
 - Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
+- Mindmap : les liens contournent aussi les cartes.
 - Parcours : les liens contournent les cartes au lieu de passer à travers.
 - Le « + » d'insertion suit la souris à l'horizontale.
 - « Supprimer la sous-tâche » devient « Archiver la sous-tâche ».

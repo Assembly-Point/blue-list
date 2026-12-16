@@ -685,9 +685,8 @@
     };
     M.moveNodes = function moveNodes(nodes, apply) {
       apply();
-      var ids = {};
-      nodes.forEach(function (n) { ids[n.id] = true; M.positionNode(n); });
-      M.state.graph.edges.forEach(function (e) { if (ids[e.from] || ids[e.to]) M.positionEdge(e); });
+      nodes.forEach(function (n) { M.positionNode(n); });
+      M.state.graph.edges.forEach(M.positionEdge);
     };
     M.alignNodes = function alignNodes(axis) {
       var nodes = M.pickedNodes();

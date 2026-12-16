@@ -3,18 +3,6 @@
 <head>
   <!-- Trello may still load this page as the Power-Up connector: hand its iframe to connector.html. -->
   <script>if (window.self !== window.top) window.location.replace('./connector.html' + window.location.search + window.location.hash);</script>
-  <script>
-    // Landing details are experimental: hidden unless ?details=1 (remembered) or enabled in Settings > Experimental.
-    (function () {
-      try {
-        var q = new URLSearchParams(location.search).get('details');
-        if (q === '1') localStorage.setItem('bluelist.landingDetails', '1');
-        else if (q === '0') localStorage.removeItem('bluelist.landingDetails');
-        if (localStorage.getItem('bluelist.landingDetails') === '1') return;
-      } catch (e) {}
-      document.documentElement.classList.add('lite');
-    })();
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blue List</title>
@@ -44,7 +32,7 @@
     <div class="wrap">
       <a class="brand" href="./"><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></a>
       <nav>
-        <a data-details href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a>
+        <a data-experimental hidden href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a>
         <div class="lang" role="group" aria-label="Langue / Language">
           <button type="button" data-set-lang="fr" aria-label="Français">FR</button>
           <button type="button" data-set-lang="en" aria-label="English">EN</button>
@@ -61,12 +49,14 @@
         <p><span data-lang="fr">Vos tâches, enfin sous un ciel dégagé. Gratuit, à code source ouvert, et vos données restent dans votre Google Drive.</span><span data-lang="en" hidden>Your tasks, under a clear sky at last. Free, open source, and your data stays in your Google Drive.</span></p>
         <div class="cta">
         <a class="btn btn--primary" href="./app/api/auth/google"><span data-lang="fr">Se connecter avec Google</span><span data-lang="en" hidden>Sign in with Google</span></a>
-        <a class="btn" data-details href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
+        <a class="btn" data-experimental hidden href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
       </div>
       </div>
     </section>
 
-    <section class="views" data-details>
+    <!-- Shown only with ?experimental=1 (landing-page.js). -->
+    <div data-experimental hidden>
+    <section class="views">
       <div class="wrap">
         <div class="tabs" role="tablist">
         <button type="button" role="tab" data-view="kanban"><span data-lang="fr">Kanban</span><span data-lang="en" hidden>Kanban</span></button>
@@ -82,7 +72,7 @@
       </div>
     </section>
 
-    <section class="features" data-details>
+    <section class="features">
       <div class="wrap">
         <h2><span data-lang="fr">Tout ce qu’il faut, rien de plus</span><span data-lang="en" hidden>Everything you need, nothing more</span></h2>
         <div class="grid">
@@ -120,22 +110,23 @@
       </div>
     </section>
 
-    <section class="closing" data-details>
+    <section class="closing">
       <div class="wrap">
         <img src="./assets/icon.svg" alt="" />
         <h2><span data-lang="fr">Commencez en quelques secondes</span><span data-lang="en" hidden>Get started in seconds</span></h2>
         <div class="cta">
         <a class="btn btn--primary" href="./app/api/auth/google"><span data-lang="fr">Se connecter avec Google</span><span data-lang="en" hidden>Sign in with Google</span></a>
-        <a class="btn" data-details href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
+        <a class="btn" data-experimental hidden href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
       </div>
       </div>
     </section>
+    </div>
   </main>
 
-  <footer>
+  <footer data-experimental hidden>
     <div class="wrap">
       <span class="brand"><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></span>
-      <span data-details><a href="./privacy.html"><span data-lang="fr">Confidentialité</span><span data-lang="en" hidden>Privacy</span></a><a href="./changelog.html"><span data-lang="fr">Nouveautés</span><span data-lang="en" hidden>Changelog</span></a><a href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a></span>
+      <span><a href="./privacy.html"><span data-lang="fr">Confidentialité</span><span data-lang="en" hidden>Privacy</span></a><a href="./changelog.html"><span data-lang="fr">Nouveautés</span><span data-lang="en" hidden>Changelog</span></a><a href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a></span>
     </div>
   </footer>
 
