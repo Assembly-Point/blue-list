@@ -779,11 +779,12 @@
       { t: 'Faible', c: 'g' },
       { t: 'Aucune', c: 'g' },
       { t: 'Personnel', c: 'g' },
+      { t: 'Une personne', c: 'g' },
+      { t: 'Un plus', c: 'g' },
       { t: 'Équipe', c: 'y' },
       { t: 'Equipe', c: 'y' },
-      { t: 'Interne', c: 'y' },
-      { t: 'Population', c: 'g' },
-      { t: 'Global', c: 'g' },
+      { t: 'Organisation', c: 'y' },
+      { t: 'Monde', c: 'g' },
       { t: 'urgente', c: 'r' },
       { t: 'simple', c: 'g' }
     ];

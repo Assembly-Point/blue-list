@@ -148,38 +148,54 @@ function playPriorityUiSound(name, opts) {
     return isFinite(n) ? Math.max(0, Math.min(5, Math.round(n / 2))) : 0;
   }
 
-  /** Six icon buttons; onPick and set() speak stored values (0-10). */
-  function createImpactPicker(label, onPick) {
+  /** Facilité keeps its 0..10 digits; each pair of values shares a battery icon. */
+  var EASE_ICONS = ['battery', 'battery', 'battery-low', 'battery-low', 'battery-half',
+    'battery-half', 'battery-full', 'battery-full', 'battery-charging', 'battery-charging', 'battery-charging'];
+
+  /** Buttons showing the scale digit and its icon; onPick and set() speak stored values (0-10). */
+  function createLevelPicker(key, label, onPick) {
+    var impact = key === 'impact';
+    var items = impact
+      ? IMPACT_LEVELS.map(function (l, n) {
+          // Level 0's icon is the digit itself, so it is not drawn twice.
+          return { value: n * 2, digit: n, icon: n ? l.icon : '', title: l.label };
+        })
+      : EASE_ICONS.map(function (icon, n) { return { value: n, digit: n, icon: icon, title: n + ' sur 10' }; });
     var el = document.createElement('div');
-    el.className = 'impact-levels';
+    el.className = 'level-picker';
     el.setAttribute('role', 'radiogroup');
     el.setAttribute('aria-label', label);
-    var buttons = IMPACT_LEVELS.map(function (level, n) {
+    var buttons = items.map(function (item) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'impact-level';
+      btn.className = 'level-pick';
       btn.setAttribute('role', 'radio');
-      btn.title = level.label;
-      btn.setAttribute('aria-label', level.label);
-      var glyph = document.createElement('i');
-      glyph.className = 'ti ti-' + level.icon;
-      glyph.setAttribute('aria-hidden', 'true');
-      btn.appendChild(glyph);
-      btn.addEventListener('click', function () { onPick(n * 2); });
+      btn.title = item.title;
+      btn.setAttribute('aria-label', item.digit + ' ' + item.title);
+      var digit = document.createElement('span');
+      digit.textContent = String(item.digit);
+      btn.appendChild(digit);
+      if (item.icon) {
+        var glyph = document.createElement('i');
+        glyph.className = 'ti ti-' + item.icon;
+        glyph.setAttribute('aria-hidden', 'true');
+        btn.appendChild(glyph);
+      }
+      btn.addEventListener('click', function () { onPick(item.value); });
       el.appendChild(btn);
       return btn;
     });
     function set(value) {
-      var on = impactLevelOf(value);
+      var on = impact ? impactLevelOf(value) : Math.max(0, Math.min(10, Math.round(value)));
       buttons.forEach(function (btn, n) { btn.setAttribute('aria-checked', n === on ? 'true' : 'false'); });
     }
     return { el: el, set: set };
   }
 
-  /** Impact replaces its range slider with the six buttons; the input keeps the value. */
-  function mountImpactPicker(input, wrap, label, onPick) {
+  /** Impact and Facilité replace their range slider with the buttons; the input keeps the value. */
+  function mountLevelPicker(input, wrap, key, label, onPick) {
     input.hidden = true;
-    var picker = createImpactPicker(label, onPick);
+    var picker = createLevelPicker(key, label, onPick);
     wrap.appendChild(picker.el);
     return picker;
   }
@@ -1052,7 +1068,8 @@ function playPriorityUiSound(name, opts) {
   S.IMPACT_FACTOR_DEFS = IMPACT_FACTOR_DEFS;
   S.IMPACT_LEVELS = IMPACT_LEVELS;
   S.impactLevelOf = impactLevelOf;
-  S.mountImpactPicker = mountImpactPicker;
+  S.EASE_ICONS = EASE_ICONS;
+  S.mountLevelPicker = mountLevelPicker;
   S.formatSliderLevel = formatSliderLevel;
   S.formatSignedPoints = formatSignedPoints;
   S.IMPACT_SYNERGY_PER_EXTRA = IMPACT_SYNERGY_PER_EXTRA;

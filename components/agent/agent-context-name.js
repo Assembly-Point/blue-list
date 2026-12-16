@@ -539,7 +539,7 @@
               ease: axisWord('ease', easeLvl)
             }
           : null,
-        // Impact reach = labels.impact (Personnel → Global).
+        // Impact reach = labels.impact (Zéro → Monde).
         impactReach: priorityEnabled ? axisWord('impact', impactLvl) || null : null,
         // Legacy Facilité field — prefer context.progress.estimatedTotalMinutes.
         estimatedDurationMinutes: null,

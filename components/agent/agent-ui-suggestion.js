@@ -991,24 +991,17 @@
       if (!raw) return null;
       // "0 (Personnel)", "3 — Population", "impact: Équipe"
       var numbered = raw.match(
-        /^(?:impact\s*[=:]?\s*)?([0-4])\s*[\-–—:(]\s*(.+?)\s*\)?$/
+        /^(?:impact\s*[=:]?\s*)?([0-5])\s*[\-–—:(]\s*(.+?)\s*\)?$/
       );
       if (numbered) raw = numbered[2].trim();
       raw = raw.replace(/^(portee|impact)\s*[=:]?\s*/, '').trim();
       raw = raw.replace(/^sur\s+/, '').trim();
-      if (/^(personnel|moi|individuel|individual|me)$/.test(raw)) return 'personnel';
-      if (/^(l['\u2019]?equipe|equipe|team|squad)$/.test(raw)) return 'equipe';
-      if (/^(interne|l['\u2019]?org(anisation)?|entreprise|company)$/.test(raw)) {
-        return 'interne';
-      }
-      if (
-        /^(les?\s+)?(population|clients?|usagers?|utilisateurs?|communaute|users?)$/.test(
-          raw
-        )
-      ) {
-        return 'population';
-      }
-      if (/^(global|mondial|world|planet)$/.test(raw)) return 'global';
+      if (/^(zero|rien|nul|personne)$/.test(raw)) return 'zero';
+      if (/^(un\s+(petit\s+)?plus|bonus)$/.test(raw)) return 'plus';
+      if (/^(une\s+personne|personnel|moi|individuel|individual|me)$/.test(raw)) return 'personnel';
+      if (/^(l['’]?equipe|equipe|team|squad)$/.test(raw)) return 'equipe';
+      if (/^(interne|(l['’]?)?org(anisation|anization)?|entreprise|company)$/.test(raw)) return 'organisation';
+      if (/^((l[ea]s?\s+)?(monde|population|clients?|usagers?|utilisateurs?|communaute)|global|mondial|users?|world|planet)$/.test(raw)) return 'monde';
       return null;
     };
     M.urgencyChipIconFromText = function urgencyChipIconFromText(text) {
@@ -1094,6 +1087,10 @@
       'circle-md': 'ring-md',
       'circle-lg': 'ring-lg',
       'circle-xl': 'circle-dot',
+      'number-0': 'number-0',
+      'thumb-up': 'thumb-up',
+      'users-group': 'users-group',
+      world: 'world',
       dots: 'dots',
       hammer: 'hammer',
       'calm-face': 'face-smile',
@@ -1111,11 +1108,12 @@
       hourglass: 'hourglass'
     };
     M.IMPACT_REACH_CHIP = {
-      personnel: { icon: 'circle-xs', color: 'blue', label: 'Personnel' },
-      equipe: { icon: 'circle-sm', color: 'teal', label: '\u00c9quipe' },
-      interne: { icon: 'circle-md', color: 'yellow', label: 'Interne' },
-      population: { icon: 'circle-lg', color: 'green', label: 'Population' },
-      global: { icon: 'circle-xl', color: 'green', label: 'Global' }
+      zero: { icon: 'number-0', color: 'gray', label: 'Zéro' },
+      plus: { icon: 'thumb-up', color: 'teal', label: 'Un plus' },
+      personnel: { icon: 'user', color: 'blue', label: 'Une personne' },
+      equipe: { icon: 'users-group', color: 'teal', label: 'Équipe' },
+      organisation: { icon: 'building', color: 'yellow', label: 'Organisation' },
+      monde: { icon: 'world', color: 'green', label: 'Monde' }
     };
     M.SUGGESTION_NAMED_COLORS = {
       blue: true,

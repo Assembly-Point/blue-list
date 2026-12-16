@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Les boutons d’Impact et de Facilité affichent le chiffre avec l’icône, et l’assistant parle des six niveaux d’Impact.
 - L’Impact va maintenant de 0 à 5, avec des icônes : zéro, pouce, personne, équipe, organisation, monde.
 - La fenêtre « Échéance » est plus grande sur ordinateur : calendrier et horloge côte à côte, sans rien de coupé.
 - La couleur de la Facilité va maintenant du rouge (0) au bleu (10).

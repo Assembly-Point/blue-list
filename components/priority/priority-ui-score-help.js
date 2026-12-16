@@ -1098,8 +1098,8 @@
 
     sliderWrap.appendChild(inputEl);
 
-    var picker = wordsKey === 'impact'
-      ? S.mountImpactPicker(inputEl, sliderWrap, label, function (v) { setValue(v); onChange(v); })
+    var picker = wordsKey === 'impact' || wordsKey === 'ease'
+      ? S.mountLevelPicker(inputEl, sliderWrap, wordsKey, label, function (v) { setValue(v); onChange(v); })
       : null;
 
     var fieldHead = document.createElement('div');

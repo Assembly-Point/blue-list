@@ -509,3 +509,6 @@
 .tri-back:hover { color: var(--tp-text); }
 .tri-back > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tri-back > .ti { flex: none; font-size: 14px; }
+
+/* Digit above icon, so eleven steps still fit. */
+.tri-scale.tri-stack .tri-opt { flex-direction: column-reverse; gap: 2px; height: auto; min-height: 38px; padding-block: 3px; }

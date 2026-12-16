@@ -492,7 +492,6 @@
         'aria-checked': 'false',
         tabindex: '-1',
         title: o.title || null,
-        'aria-label': o.label === '' ? o.title : null,
         'data-fk': spec.key + ':' + o.id,
       }, [o.icon ? icon(o.icon) : null, o.dot ? h('span', { class: 'tri-day tri-day--' + o.dot, 'aria-hidden': 'true' }) : null, o.pie != null ? h('span', { class: 'tri-pie', style: '--p:' + o.pie, 'aria-hidden': 'true' }) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
       // glyph: a shared-set icon (Tabler has no rabbit nor biceps).
@@ -768,8 +767,8 @@
       label: 'Impact',
       key: 'impact',
       drag: true,
-      cls: 'tri-scale tri-bar tri-wide' + (row.impact == null ? ' is-default' : ''),
-      options: global.PriorityUI.IMPACT_LEVELS.map(function (l, n) { return { id: n, label: '', icon: l.icon, title: l.label }; }),
+      cls: 'tri-scale tri-bar tri-stack tri-wide' + (row.impact == null ? ' is-default' : ''),
+      options: global.PriorityUI.IMPACT_LEVELS.map(function (l, n) { return { id: n, label: String(n), icon: n ? l.icon : null, title: l.label }; }),
       onPick: function (o) { pickImpactLevel(o.id); },
     });
     dragScale(impact.el, IMPACTS.length - 1, paintImpact, pickImpactLevel, function () { paintImpact(impactLevel(shownImpact())); });
@@ -790,8 +789,8 @@
       label: 'Facilité',
       key: 'ease',
       fill: true,
-      cls: 'tri-scale tri-ease tri-wide',
-      options: SCALE.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
+      cls: 'tri-scale tri-ease tri-stack tri-wide',
+      options: SCALE.map(function (n) { return { id: n, label: String(n), icon: global.PriorityUI.EASE_ICONS[n], title: n + ' sur 10' }; }),
       value: DEFAULT_IMPACT,
       onPick: function (o) { pickEase(o.id); },
     });

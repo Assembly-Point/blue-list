@@ -703,15 +703,16 @@ function dbg() {
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
-      if (t === 'personnel' || t === 'personal') return 0;
-      if (t === 'equipe' || t === 'team') return 1;
-      if (t === 'interne' || t === 'internal') return 2;
-      if (t === 'population' || t === 'people' || t === 'public') return 3;
-      if (t === 'global' || t === 'monde' || t === 'world') return 4;
+      if (t === 'zero') return 0;
+      if (t === 'un plus') return 1;
+      if (t === 'une personne' || t === 'personnel' || t === 'personal') return 2;
+      if (t === 'equipe' || t === 'team') return 3;
+      if (t === 'organisation' || t === 'interne' || t === 'internal') return 4;
+      if (t === 'monde' || t === 'world' || t === 'global' || t === 'population') return 5;
     }
     var n = typeof raw === 'number' ? raw : parseInt(raw, 10);
     if (!isFinite(n)) return null;
-    return Math.max(0, Math.min(4, Math.round(n)));
+    return Math.max(0, Math.min(5, Math.round(n)));
   }
 
   var EFFECT_IDS =
@@ -1089,18 +1090,16 @@ function dbg() {
     return 'Ni super dur ni trivial\u00a0: plut\u00f4t [[y:moyen]].';
   }
 
-  /** Conversational "for the team / for interne…" from impact reach (0–4). */
-  function impactAudiencePhrase(impactLevel) {
-    var reach = axisWord('impact', impactLevel) || '';
-    var r = reach.toLowerCase();
-    if (r.indexOf('personnel') !== -1) return 'surtout pour toi / une personne';
-    if (r.indexOf('quipe') !== -1) return 'pour l\'\u00e9quipe';
-    if (r.indexOf('interne') !== -1) return 'pour l\'interne';
-    if (r.indexOf('population') !== -1) return 'pour beaucoup de gens';
-    if (r.indexOf('global') !== -1) return 'pour tout le monde';
-    if (impactLevel >= 3) return 'pour l\'\u00e9quipe';
-    if (impactLevel <= 0) return 'surtout au niveau perso';
-    return 'sur le p\u00e9rim\u00e8tre';
+  /** Conversational "for the team…" from the stored impact (0-10, two points per level). */
+  function impactAudiencePhrase(impact) {
+    return [
+      'sans effet notable',
+      'comme un petit plus',
+      'surtout pour toi / une personne',
+      'pour l\'équipe',
+      'pour l\'organisation',
+      'pour tout le monde'
+    ][Math.max(0, Math.min(5, Math.round(impact / 2)))];
   }
 
   /**
@@ -1133,9 +1132,10 @@ function dbg() {
     else urgencyBit = '[[g:pas urgente]]';
 
     var impactBit = '';
-    if (I >= 3) impactBit = 'importante ' + audience;
-    else if (I === 2) impactBit = 'utile ' + audience;
-    else if (I === 1) impactBit = 'd\'impact [[y:assez limit\u00e9]] (' + audience + ')';
+    var reach = Math.round(I / 2);
+    if (reach >= 3) impactBit = 'importante ' + audience;
+    else if (reach === 2) impactBit = 'utile ' + audience;
+    else if (reach === 1) impactBit = 'd\'impact [[y:assez limit\u00e9]] (' + audience + ')';
     else impactBit = 'surtout [[g:perso]]';
 
     var easeBit = '';
@@ -1166,7 +1166,7 @@ function dbg() {
     // Prefer urgency + impact (the user’s style). Add ease only when mid-tier needs colour.
     var parts = [];
     var strongU = U >= 3;
-    var strongI = I >= 2;
+    var strongI = reach >= 2;
     if (strongU) parts.push(urgencyBit);
     if (strongI) parts.push(impactBit);
     if (!parts.length) {

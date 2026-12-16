@@ -10559,8 +10559,11 @@ html[data-color-mode="dark"] .calc-rsm-marker-core {
   opacity: 1;
 }
 
-/* Impact: six icon levels in place of the slider. */
-.impact-levels { display: flex; flex: 1; gap: 2px; }
-.impact-level { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; opacity: 0.6; cursor: pointer; font-size: 16px; }
-.impact-level:hover { opacity: 1; background: rgba(127, 127, 127, 0.18); }
-.impact-level[aria-checked="true"] { opacity: 1; background: #0c66e4; color: #fff; }
+/* Impact and Facilité: digit and icon buttons in place of the slider, on their own line. */
+.field-head:has(.level-picker) { flex-wrap: wrap; }
+.field-slider:has(.level-picker) { flex-basis: 100%; }
+.level-picker { display: flex; flex: 1; gap: 2px; min-width: 0; }
+.level-pick { flex: 1 1 0; min-width: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 38px; padding: 2px 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0.6; cursor: pointer; }
+.level-pick .ti { font-size: 14px; }
+.level-pick:hover { opacity: 1; background: rgba(127, 127, 127, 0.18); }
+.level-pick[aria-checked="true"] { opacity: 1; background: #0c66e4; color: #fff; }
