@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Connexion à l’IA : une clé refusée ou un compte sans crédit est maintenant expliqué sous le champ, et la connexion réussie est confirmée.
 - Notes : sans assistant IA configuré, la recherche propose maintenant de le configurer.
 - Page d’accueil : « Voir une démo » ouvre l’application avec des données d’exemple, sans connexion. Vos essais restent dans l’onglet.
 - Plus aucun texte en majuscules dans l’application, y compris « Connexion » sur la page de connexion.

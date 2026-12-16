@@ -90,6 +90,37 @@
     });
   }
 
+  /** Turns a provider's English error into one sentence saying what to do. */
+  function explain(detail, name) {
+    var text = String(detail || '');
+    var who = name || 'Le fournisseur';
+    if (/incorrect api key|invalid.{0,10}api.?key|api key not valid|invalid_api_key|unauthorized|401/i.test(text)) {
+      return 'Clé refusée par ' + who + '. Copiez-la au complet, ou créez-en une nouvelle.';
+    }
+    if (/quota|billing|credit|insufficient_quota|402/i.test(text)) {
+      return 'La clé est bonne, mais votre compte ' + who + ' n’a pas de crédit. Ajoutez-en dans sa page de facturation, puis réessayez.';
+    }
+    if (/rate.?limit|too many requests|429/i.test(text)) {
+      return who + ' reçoit trop de demandes. Réessayez dans une minute.';
+    }
+    if (/model.*(not found|does not exist|not have access)|model_not_found/i.test(text)) {
+      return 'La clé est bonne, mais ce compte ' + who + ' n’a pas accès au modèle demandé.';
+    }
+    if (/permission|insufficient.{0,20}scope|missing scopes|403/i.test(text)) {
+      return 'Cette clé ' + who + ' n’a pas les permissions requises. Créez une clé avec accès complet.';
+    }
+    return text || 'Connexion impossible.';
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        reject(new Error('Aucune réponse après une minute. Vérifiez votre connexion, puis réessayez.'));
+      }, ms);
+      promise.then(resolve, reject).then(function () { clearTimeout(timer); });
+    });
+  }
+
   function node(tag, className, text) {
     var n = document.createElement(tag);
     if (className) n.className = className;
@@ -166,23 +197,29 @@
 
     function connect(preset, keyPromise) {
       submit.disabled = true;
-      say('Connexion en cours…');
+      submit.textContent = 'Vérification…';
+      say('');
       keyPromise
         .then(function (key) {
-          return options.onConnect(preset, key);
+          return withTimeout(options.onConnect(preset, key), 60000);
         })
         .then(
-          function () { say(''); },
+          function () {
+            input.value = '';
+            say('Connecté. L’assistant est prêt.');
+          },
           function (err) {
             say((err && err.message) || 'Connexion impossible.', true);
           }
         )
         .then(function () {
           submit.disabled = false;
+          submit.textContent = 'Connecter';
         });
     }
 
     openRouter.addEventListener('click', function () {
+      card.insertBefore(status, openRouter.nextSibling);
       connect('openrouter', loginOpenRouter());
     });
     function toggleKeyForm(id) {
@@ -194,6 +231,9 @@
       // The one key form sits right under the button that opened it.
       var anchor = MORE.indexOf(id) >= 0 ? moreButtons[MORE.indexOf(id)] : id === 'gemini' ? gemini : openAi;
       anchor.parentNode.insertBefore(form, anchor.nextSibling);
+      // The answer shows where the person is looking: under the form.
+      form.appendChild(status);
+      say('');
       if (!form.hidden) input.focus();
     }
     openAi.addEventListener('click', function () { toggleKeyForm('openai'); });
@@ -209,5 +249,5 @@
     return card;
   }
 
-  global.AgentConnect = { create: create, loginOpenRouter: loginOpenRouter, MESSAGE_TYPE: MESSAGE_TYPE };
+  global.AgentConnect = { create: create, loginOpenRouter: loginOpenRouter, explain: explain, MESSAGE_TYPE: MESSAGE_TYPE };
 })(typeof window !== 'undefined' ? window : this);
