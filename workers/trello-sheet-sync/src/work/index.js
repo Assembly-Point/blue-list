@@ -190,6 +190,14 @@ function assetsOrigin(env) {
 }
 
 /** The page with the Trello SDK script replaced by the stand-in, and the signed-in identity injected before it. */
+/**
+ * The open app's own scripts, asked as the plain files they are (no Worker request; see run_worker_first in the
+ * site's wrangler.jsonc, and _headers in build-site.js which keeps them revalidated).
+ */
+export function useStaticScripts(html) {
+  return html.replace(/src="\/app\/(saves|sdk|account)\.js"/g, 'src="/app/components/work/work-$1.js"');
+}
+
 export function rewriteHtml(html, config, app = WORK_APP) {
   const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>${app.open ? `<script src="${app.prefix}/saves.js"></script>` : ''}<script src="${app.prefix}/sdk.js"></script>${app.open ? `<script src="${app.prefix}/account.js"></script>` : ''}`;
   const body = html.includes(TRELLO_SDK) ? html.split(`<script src="${TRELLO_SDK}"></script>`).join(inject) : html;
@@ -252,7 +260,10 @@ async function handlePage(request, env, url, app) {
   if (app.open && isHtml && res.status === 404) return redirect(`${app.prefix}/${homeView(request)}`);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
   if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|account|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
-  return new Response(rewriteHtml(await res.text(), config, app), { status: 200, headers: htmlHeaders });
+  let html = rewriteHtml(await res.text(), config, app);
+  // Only on the public site: local development has no static copy under /app/.
+  if (app.open && url.hostname === new URL(assetsOrigin(env)).hostname) html = useStaticScripts(html);
+  return new Response(html, { status: 200, headers: htmlHeaders });
 }
 
 export async function handleWork(request, env, ctx, worker) {

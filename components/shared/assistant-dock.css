@@ -439,3 +439,9 @@ body.ad-dock-page { padding-bottom: var(--ad-dock-h, 0px); }
   html body.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-h, 0px) + var(--mn-h, 0px)); }
   html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
 }
+
+.ad-dock-msg.is-error .tp-err-inline-copy {
+  flex: none;
+  margin: 0;
+  align-self: center;
+}

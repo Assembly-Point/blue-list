@@ -259,8 +259,8 @@
     root.appendChild(composer);
     applyOpen();
 
-    function addLog(who, text, action) {
-      log.push({ who: who, text: text, at: Date.now(), action: action || null });
+    function addLog(who, text, action, err) {
+      log.push({ who: who, text: text, at: Date.now(), action: action || null, err: err || null });
       if (log.length > LOG_KEEP) log.shift();
       renderLog();
     }
@@ -275,6 +275,10 @@
         var row = el('div', 'ad-dock-msg is-' + m.who);
         if (m.who !== 'me') row.appendChild(avatar());
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
+        if (m.who === 'error' && global.TpErrors) {
+          // The message, the AI's unreadable reply and recent console lines, ready to paste.
+          row.appendChild(global.TpErrors.copyButton({ message: m.text, reply: m.err && m.err.reply }, { source: 'assistant' }));
+        }
         if (m.action) {
           var act = el('button', 'ad-dock-msg-act', m.action.label);
           act.type = 'button';
@@ -521,7 +525,7 @@
       }, function (err) {
         input.value = text;
         grow();
-        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.');
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err);
       }).then(function () {
         stopLoad();
         busy = false;
