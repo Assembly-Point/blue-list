@@ -432,6 +432,8 @@
 .tri-scale:not(.tri-bar):not(.tri-scale--plain) .tri-opt { --tri-c: var(--tp-primary); }
 .tri-scale:not(.tri-bar):not(.tri-scale--plain) .tri-opt.is-fill { background: color-mix(in srgb, var(--tri-c) 38%, transparent); color: var(--tp-text); }
 .tri-scale:not(.tri-bar):not(.tri-scale--plain) .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
+/* Facilité: one colour for the whole scale, from red (0) to blue (10). */
+.tri-scale.tri-ease:not(.tri-bar):not(.tri-scale--plain) .tri-opt { --tri-c: color-mix(in srgb, #388bff calc(var(--ease, 5) * 10%), #c9372c); }
 .tri-scale--plain .tri-opt { --tri-c: var(--tp-primary); min-width: 44px; padding: 0 6px; }
 .tri-scale--plain.is-done .tri-opt { --tri-c: var(--tp-success); }
 .tri-scale--plain .tri-opt.is-fill { background: color-mix(in srgb, var(--tri-c) 38%, transparent); color: var(--tp-text); }

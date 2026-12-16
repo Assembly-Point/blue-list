@@ -757,7 +757,7 @@
     }
     function pickEase(n) {
       easeNow = n;
-      ease.set(n);
+      paintEase(n);
       host.save(row, function () { return DT().savePriority(t, row.id, { ease: n }); }, { then: showDisplay });
     }
     // Wide scales: Impact, Urgence and Facilité share one width.
@@ -787,15 +787,21 @@
       label: 'Facilité',
       key: 'ease',
       fill: true,
-      cls: 'tri-scale tri-wide',
+      cls: 'tri-scale tri-ease tri-wide',
       options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
       value: DEFAULT_IMPACT,
       onPick: function (o) { pickEase(o.id); },
     });
+    // Red at 0, blue at 10: the colour follows the chosen value.
+    function paintEase(n) {
+      ease.set(n);
+      ease.el.style.setProperty('--ease', n);
+    }
+    paintEase(DEFAULT_IMPACT);
     if (DT().priorityInputs) {
       DT().priorityInputs(t, row.id).then(function (inp) {
         easeNow = Math.round(inp && typeof inp.ease === 'number' ? inp.ease : DEFAULT_IMPACT);
-        ease.set(easeNow);
+        paintEase(easeNow);
         if (axesUi) axesUi.set(2, easeNow);
       }, function () {});
     }
