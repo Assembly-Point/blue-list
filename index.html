@@ -57,8 +57,8 @@
     <section class="hero">
       <div class="wrap">
         <img src="./assets/icon.svg" alt="" />
-        <h1 data-details><span data-lang="fr">Projets, notes et tâches, dans <em>un seul espace tout doux.</em></span><span data-lang="en" hidden>Projects, notes and tasks, in <em>one sweet workspace.</em></span></h1>
-        <p data-details><span data-lang="fr">Vos tâches, enfin sous un ciel dégagé. Gratuit, à code source ouvert, et vos données restent dans votre Google Drive.</span><span data-lang="en" hidden>Your tasks, under a clear sky at last. Free, open source, and your data stays in your Google Drive.</span></p>
+        <h1><span data-lang="fr">Projets, notes et tâches, dans <em>un seul espace tout doux.</em></span><span data-lang="en" hidden>Projects, notes and tasks, in <em>one sweet workspace.</em></span></h1>
+        <p><span data-lang="fr">Vos tâches, enfin sous un ciel dégagé. Gratuit, à code source ouvert, et vos données restent dans votre Google Drive.</span><span data-lang="en" hidden>Your tasks, under a clear sky at last. Free, open source, and your data stays in your Google Drive.</span></p>
         <div class="cta">
         <a class="btn btn--primary" href="./app/api/auth/google"><span data-lang="fr">Se connecter avec Google</span><span data-lang="en" hidden>Sign in with Google</span></a>
         <a class="btn" data-details href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
@@ -140,5 +140,11 @@
   </footer>
 
   <script src="./components/landing/landing-page.js"></script>
+  <script>
+    // Already signed in: this route sends the visitor straight to their board (phone: notes, else dashboard).
+    fetch('./app/api/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (r.ok) location.replace('./app/api/auth/google'); })
+      .catch(function () {});
+  </script>
 </body>
 </html>

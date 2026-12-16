@@ -174,5 +174,3 @@ footer a:hover { color: var(--accent); }
 
 /* Lite mode (default): only the Google sign-in; the rest is an experimental setting. */
 .lite [data-details] { display: none !important; }
-.lite .hero { padding: 18vh 0 14vh; }
-.lite .hero > .wrap > img { margin-bottom: 28px; }

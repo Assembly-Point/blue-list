@@ -44,3 +44,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
 - 2026-12-16 claude: assistant dock (log height cap, 40px buttons, primary send). Files: assistant-dock.js/.css
 2026-12-16 claude: landing lite by default (Google sign-in only), details behind experimental 'landing' flag / ?details=1 (index.html, landing-page.css, user-profile.js)
+2026-12-16 claude: landing lite = hero only; signed-in visitors auto-redirect via /app/api/me (index.html, landing-page.css)

@@ -225,7 +225,7 @@
 
   var EXPERIMENTAL_HINTS = {
     objectif: 'Section Objectif sur les cartes, badges et paramètres Objectifs → Projets',
-    landing: 'Affiche les détails de la page d’accueil (vues, fonctionnalités) au lieu de la seule connexion Google'
+    landing: 'Affiche l’aperçu des vues et les fonctionnalités sous le haut de la page d’accueil'
   };
 
   var TONE_KEYS = ['concise', 'detailed', 'friendly'];
