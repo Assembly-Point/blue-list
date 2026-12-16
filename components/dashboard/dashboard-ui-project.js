@@ -133,7 +133,6 @@
         title: 'Dashboard',
         actions: [{ icon: 'plus', title: 'Nouvelle carte', accent: true, onclick: function () { M.createCard(); } }],
       }));
-      M.els.side.appendChild(global.SidePanel.search(M.els.filter));
       M.els.side.appendChild(M.els.nav);
       global.SidePanel.resizable(M.els.side, 'dashboard');
     };
@@ -1233,19 +1232,10 @@
     M.els = {
       side: S.h('nav', { class: 'sp db-side', 'aria-label': 'Dashboard' }),
       nav: S.h('div', { class: 'db-nav-list' }),
-      filter: S.h('input', { type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher les cartes', autocomplete: 'off' }),
       main: S.h('main', { class: 'db-main' }),
       status: S.h('div', { class: 'db-status' }),
     };
     M.shell = S.h('div', { class: 'db-root', tabindex: '-1' }, [M.els.side, S.h('div', { class: 'db-col' }, [M.els.main, M.els.status])]);
-    M.filterTimer = null;
-    M.els.filter.addEventListener('input', function () {
-      clearTimeout(M.filterTimer);
-      M.filterTimer = setTimeout(function () {
-        M.state.filter = M.els.filter.value;
-        M.render();
-      }, 120);
-    });
     M.root.appendChild(M.shell);
     M.queues = {};
     M.buildSide();
