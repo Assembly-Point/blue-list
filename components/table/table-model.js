@@ -654,13 +654,16 @@
    */
   function subtaskRows(row) {
     var out = [];
-    (function walk(items, depth) {
+    (function walk(items, depth, parentItemId) {
       (items || []).forEach(function (it) {
         if (!it || it.linkedCardId) return;
         var itemId = it.id != null ? String(it.id) : String(out.length);
         out.push({
           id: 'sub:' + row.id + ':' + itemId,
           parentId: row.id,
+          itemId: itemId,
+          parentItemId: parentItemId,
+          blocked: it.blocked === true && !it.done,
           depth: depth,
           name: it.text || 'Sous-tâche',
           done: !!it.done,
@@ -668,9 +671,9 @@
           due: it.dueDate || '',
           start: it.startDate || '',
         });
-        walk(it.items, depth + 1);
+        walk(it.items, depth + 1, itemId);
       });
-    })(row.items, 0);
+    })(row.items, 0, '');
     return out;
   }
 

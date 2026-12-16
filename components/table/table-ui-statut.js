@@ -907,6 +907,7 @@
     };
     // Block or unblock (same write as every view: GanttTrello.setCardBlocked).
     M.setRowBlocked = function setRowBlocked(row, on) {
+      if (row.itemId) return M.saveSubItem(row, function (CT, data) { return CT.setItemBlocked(data, row.itemId, on); });
       M.setStatus(on ? 'Blocage…' : 'Déblocage…');
       return global.GanttTrello.setCardBlocked(M.t, row.id, on).then(function (res) {
         if (!res || !res.ok) {
@@ -942,7 +943,29 @@
       });
       return chain;
     };
+    // A subtask (checklist item) has its own progress; the card total follows from its items.
+    M.saveSubItem = function saveSubItem(sub, change) {
+      var CT = global.CompletionTrello;
+      if (!CT || typeof CT.getCardCompletionById !== 'function') return M.setStatus('Éditeur de progrès indisponible', 'error');
+      return CT.getCardCompletionById(M.t, sub.parentId)
+        .then(function (data) { return CT.saveCardCompletionById(M.t, sub.parentId, change(CT, data || { items: [] })); })
+        .then(function () {
+          M.setStatus('Enregistré', 'ok');
+          M.schedulePush();
+          return M.reload({ quiet: true });
+        }, function (err) {
+          M.renderGrid();
+          M.fail(err);
+        });
+    };
     M.saveProgress = function saveProgress(row, pct) {
+      if (row.itemId) {
+        return M.saveSubItem(row, function (CT, data) {
+          return row.parentItemId
+            ? CT.applyChecklistItemProgress(data, row.parentItemId, row.itemId, pct)
+            : CT.applyItemProgress(data, row.itemId, pct);
+        });
+      }
       var CT = global.CompletionTrello;
       if (!CT || typeof CT.getCardCompletionById !== 'function') return M.setStatus('Éditeur de progrès indisponible', 'error');
       var prev = row.progress;
@@ -1169,7 +1192,11 @@
         td.appendChild(S.icon(sub.done ? 'circle-check' : 'circle', 'tb-sub-icon'));
         td.appendChild(S.h('span', { class: 'tb-name' + (sub.done ? ' is-done' : ''), text: sub.name }));
       } else if (key === 'progress') {
-        td.textContent = S.TM().cellText(sub, 'progress');
+        var rich = M.richValue(sub, 'progress');
+        if (rich) {
+          td.appendChild(rich);
+          M.bindProgressDrag(td, sub, rich, function () {});
+        }
       } else if (key === 'due') {
         td.textContent = sub.due ? S.TM().formatDay(sub.due) : '';
       }

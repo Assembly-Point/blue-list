@@ -144,6 +144,19 @@
         },
         pickIcon: function (node, icon) { M.saveProject(node.id, { icon: icon }); },
         setProgress: function (node, pct) { M.setProjectProgress(node, pct); },
+        subProgress: function (card, n) {
+          return {
+            blocked: n.blocked,
+            onSet: function (pct) {
+              M.mutateSub(card, function (CT, data) {
+                return n.parentId ? CT.applyChecklistItemProgress(data, n.parentId, n.id, pct) : CT.applyItemProgress(data, n.id, pct);
+              });
+            },
+            onUnblock: function () {
+              M.mutateSub(card, function (CT, data) { return CT.setItemBlocked(data, n.id, false); }, 'Sous-tâche débloquée');
+            },
+          };
+        },
         addingKey: M.state.subAdding || '',
         startAdd: function (key, mode) { M.beginAdd(key, mode); },
         chooseAdd: function (key, anchor) {
