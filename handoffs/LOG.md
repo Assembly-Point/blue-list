@@ -46,3 +46,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: Notes cards show relative created/edited time when sorted by date (keep-model.js, keep-ui.js, keep-ui.css, test/keep-model.test.js)
 2026-12-16 claude: day page warning closable via x (docs-daily.js, docs-trello.js, docs-ui-paint.js, docs-rich.css)
 2026-12-16 claude: sync icon on day page warning (docs-rich.css)
+2026-12-16 claude: AgentConnect Autre fournisseur collapsible + 5 presets (agent-connect.js/.css, agent-base.js, agent-ui-btn.js)

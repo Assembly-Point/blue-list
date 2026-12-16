@@ -116,8 +116,14 @@
     var gemini = button('agent-connect-option', 'ti-key', 'Utiliser une clé Gemini (gratuit)');
     var KEY_PRESETS = {
       openai: { label: 'Clé API OpenAI', hint: 'sk-…', url: 'https://platform.openai.com/api-keys' },
-      gemini: { label: 'Clé API Gemini', hint: 'AIza…', url: 'https://aistudio.google.com/apikey' }
+      gemini: { label: 'Clé API Gemini', hint: 'AIza…', url: 'https://aistudio.google.com/apikey' },
+      mistral: { label: 'Clé API Mistral', hint: 'Clé', url: 'https://console.mistral.ai/api-keys' },
+      groq: { label: 'Clé API Groq', hint: 'gsk_…', url: 'https://console.groq.com/keys' },
+      deepseek: { label: 'Clé API DeepSeek', hint: 'sk-…', url: 'https://platform.deepseek.com/api_keys' },
+      xai: { label: 'Clé API xAI', hint: 'xai-…', url: 'https://console.x.ai' },
+      together: { label: 'Clé API Together', hint: 'Clé', url: 'https://api.together.ai/settings/api-keys' }
     };
+    var MORE = ['mistral', 'groq', 'deepseek', 'xai', 'together'];
     var keyPreset = 'openai';
 
     var form = node('form', 'agent-connect-key');
@@ -134,8 +140,20 @@
     form.appendChild(submit);
     form.appendChild(keys);
 
-    var other = node('button', 'tp-link agent-connect-other', 'Autre fournisseur');
-    other.type = 'button';
+    /* Autre fournisseur: five more key providers, then the Settings page for anything else */
+    var other = node('details', 'agent-connect-other');
+    other.appendChild(node('summary', 'tp-link', 'Autre fournisseur'));
+    var moreList = node('div', 'agent-connect-more');
+    var moreButtons = MORE.map(function (id) {
+      var b = button('agent-connect-option', 'ti-key', 'Utiliser une clé ' + KEY_PRESETS[id].label.replace('Clé API ', ''));
+      b.addEventListener('click', function () { toggleKeyForm(id); });
+      moreList.appendChild(b);
+      return b;
+    });
+    var settings = button('agent-connect-option', 'ti-pencil', 'Autres réglages');
+    settings.addEventListener('click', function () { options.onAdvanced(); });
+    moreList.appendChild(settings);
+    other.appendChild(moreList);
     var status = node('p', 'agent-connect-status');
     status.setAttribute('role', 'status');
     status.hidden = true;
@@ -173,6 +191,9 @@
       input.placeholder = KEY_PRESETS[id].hint;
       input.setAttribute('aria-label', KEY_PRESETS[id].label);
       keys.href = KEY_PRESETS[id].url;
+      // The one key form sits right under the button that opened it.
+      var anchor = MORE.indexOf(id) >= 0 ? moreButtons[MORE.indexOf(id)] : id === 'gemini' ? gemini : openAi;
+      anchor.parentNode.insertBefore(form, anchor.nextSibling);
       if (!form.hidden) input.focus();
     }
     openAi.addEventListener('click', function () { toggleKeyForm('openai'); });
@@ -182,11 +203,7 @@
       var key = input.value.trim();
       if (key) connect(keyPreset, Promise.resolve(key));
     });
-    other.addEventListener('click', function () {
-      options.onAdvanced();
-    });
-
-    [openRouter, openAi, gemini, form, other, status].forEach(function (el) {
+    [openRouter, openAi, gemini, other, status].forEach(function (el) {
       card.appendChild(el);
     });
     return card;
