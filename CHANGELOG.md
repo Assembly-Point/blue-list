@@ -1,6 +1,7 @@
 # Journal des nouveautés
 
 Les plus récentes en premier. Une section par jour : `## 2026-12-16
+- Les pages de confidentialité et de conditions d’utilisation (nouvelle) sont plus claires : sommaire, l’essentiel en un coup d’œil, choix FR ou EN.
 - Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
 
 ## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
