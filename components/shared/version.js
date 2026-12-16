@@ -198,31 +198,39 @@
         style.id = 'cerveau-update-css';
         // App theme tokens first; the fallbacks follow data-color-mode on pages without them.
         style.textContent = ':root[data-color-mode=dark] #cerveau-update{--cu-bg:#22272b;--cu-tx:#dee4ea;--cu-sub:#9fadbc;--cu-line:rgba(166,197,226,.2);--cu-go:#579dff;--cu-go-tx:#1d2125}'
-          + '#cerveau-update{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;'
-          + 'flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));padding:10px 12px;border-radius:var(--tp-r-panel,12px);'
-          + 'background:var(--tp-surface,var(--cu-bg,#fff));color:var(--tp-text,var(--cu-tx,#172b4d));'
-          + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 8px 28px rgba(0,0,0,.18);'
-          + 'font:13px/1.35 var(--tp-font,Lexend,system-ui,-apple-system,"Segoe UI",sans-serif);animation:cerveau-up .25s ease-out}'
-          + '#cerveau-update .cu-row{display:flex;align-items:center;gap:10px}'
-          + '#cerveau-update .ti{font-size:16px;flex:none}'
-          + '#cerveau-update .cu-ic{display:flex;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
-          + '#cerveau-update .cu-ver{display:block;margin-top:2px;color:var(--tp-text-muted,var(--cu-sub,#626f86));font:11px ui-monospace,Consolas,monospace}'
-          + '#cerveau-update .cu-new{margin:0;padding:8px 0 0 16px;border-top:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));'
-          + 'max-height:168px;overflow:auto;color:var(--tp-text-subtle,var(--cu-sub,#44546f));font-size:12px}'
-          + '#cerveau-update .cu-new li{margin:0 0 4px}'
-          + '#cerveau-update .cu-tx{flex:1;min-width:0}'
-          + '#cerveau-update button{flex:none;display:flex;align-items:center;gap:6px;font:inherit;border:0;border-radius:var(--tp-r-ctl,8px);padding:5px 10px;cursor:pointer}'
-          + '#cerveau-update .cu-go{background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
+          + '#cerveau-update{position:fixed;inset:0;z-index:2147483000;display:flex;padding:24px;overflow:auto;'
+          + 'background:rgba(9,30,66,.55);color:var(--tp-text,var(--cu-tx,#172b4d));'
+          + 'font:17px/1.45 var(--tp-font,Lexend,system-ui,-apple-system,"Segoe UI",sans-serif);animation:cerveau-up .25s ease-out}'
+          + '#cerveau-update .cu-card{display:flex;flex-direction:column;gap:20px;box-sizing:border-box;margin:auto;'
+          + 'width:min(760px,100%);min-height:min(560px,calc(100vh - 48px));max-height:calc(100vh - 48px);padding:40px;'
+          + 'border-radius:var(--tp-r-panel,12px);background:var(--tp-surface,var(--cu-bg,#fff));'
+          + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 24px 64px rgba(0,0,0,.3)}'
+          + '#cerveau-update .cu-ic{display:flex;justify-content:center;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
+          + '#cerveau-update .cu-ic .ti{font-size:56px}'
+          + '#cerveau-update .cu-tx{text-align:center;font-size:28px;font-weight:600;line-height:1.3}'
+          + '#cerveau-update .cu-ver{display:block;margin-top:8px;color:var(--tp-text-muted,var(--cu-sub,#626f86));font:13px ui-monospace,Consolas,monospace}'
+          + '#cerveau-update .cu-new{flex:1;min-height:80px;margin:0;padding:20px 0 0 22px;overflow:auto;'
+          + 'border-top:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));color:var(--tp-text-subtle,var(--cu-sub,#44546f))}'
+          + '#cerveau-update .cu-new li{margin:0 0 10px}'
+          + '#cerveau-update .cu-row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:auto}'
+          + '#cerveau-update button{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;border:0;'
+          + 'border-radius:var(--tp-r-ctl,8px);padding:14px 28px;cursor:pointer}'
+          + '#cerveau-update button .ti{font-size:20px}'
+          + '#cerveau-update .cu-go{min-width:240px;font-weight:600;background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
           + '#cerveau-update .cu-go:hover{filter:brightness(1.1)}'
-          + '#cerveau-update .cu-x{background:transparent;color:var(--tp-text-muted,var(--cu-sub,#626f86));padding:5px}'
+          + '#cerveau-update .cu-x{background:transparent;color:var(--tp-text-muted,var(--cu-sub,#626f86))}'
           + '#cerveau-update .cu-x:hover{color:var(--tp-text,var(--cu-tx,#172b4d))}'
-          + '@keyframes cerveau-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
+          + '@media (max-width:600px){#cerveau-update{padding:8px}#cerveau-update .cu-card{min-height:calc(100vh - 16px);'
+          + 'max-height:calc(100vh - 16px);padding:24px 20px;gap:16px}#cerveau-update .cu-tx{font-size:22px}'
+          + '#cerveau-update .cu-row button{width:100%}}'
+          + '@keyframes cerveau-up{from{opacity:0}to{opacity:1}}';
         doc.head.appendChild(style);
       }
       const box = doc.createElement('div');
       box.id = 'cerveau-update';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', 'Nouvelle version disponible');
       const ic = doc.createElement('span');
       ic.className = 'cu-ic';
       ic.innerHTML = '<i class="ti ti-sparkles" aria-hidden="true"></i>';
@@ -241,13 +249,11 @@
       const x = doc.createElement('button');
       x.type = 'button';
       x.className = 'cu-x';
-      x.setAttribute('aria-label', 'Plus tard');
-      x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
+      x.textContent = 'Plus tard';
       x.addEventListener('click', () => box.remove());
-      const row = doc.createElement('div');
-      row.className = 'cu-row';
-      row.append(ic, tx, go, x);
-      box.appendChild(row);
+      const card = doc.createElement('div');
+      card.className = 'cu-card';
+      card.append(ic, tx);
       const latest = info && Array.isArray(info.releases) && info.releases[0];
       if (latest && Array.isArray(latest.items) && latest.items.length) {
         const list = doc.createElement('ul');
@@ -257,8 +263,13 @@
           li.textContent = String(text).replace(/[`*_]/g, '');
           list.appendChild(li);
         });
-        box.appendChild(list);
+        card.appendChild(list);
       }
+      const row = doc.createElement('div');
+      row.className = 'cu-row';
+      row.append(go, x);
+      card.appendChild(row);
+      box.appendChild(card);
       doc.body.appendChild(box);
     }
 

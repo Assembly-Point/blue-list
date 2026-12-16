@@ -576,12 +576,11 @@
         M.state.objectifs = (res[1][1] && res[1][1][0]) || [];
         M.state.metrics = (res[1][1] && res[1][1][1]) || [];
         M.applyGoals(goals);
-        // Opening the Dashboard with work due answers "what now?" straight away; otherwise stay on Triage.
+        // The Dashboard opens on Aujourd'hui; ?section= keeps a link's section.
         if (!M.state.landed) {
           M.state.landed = true;
           var asked = new URLSearchParams(global.location.search).get('section');
           if (S.SECTIONS.some(function (s) { return s.key === asked; })) M.state.section = asked;
-          else if (S.DM().todayList(M.state.rows, M.today).length) M.state.section = 'today';
         }
         global.Skeleton.remember('dashboard', { rows: S.DM().todayList(M.state.rows, M.today).length });
         M.render();
