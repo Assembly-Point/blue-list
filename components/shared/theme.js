@@ -20,10 +20,16 @@
 
   var THEMES = [
     { id: 'classique', label: 'Classique', swatch: { light: ['#f1f2f4', '#ffffff', '#0c66e4'], dark: ['#1d2125', '#282e33', '#579dff'] } },
-    { id: 'cristal', label: 'Cristal', swatch: { light: ['#f5f5f7', '#ffffff', '#007aff'], dark: ['#000000', '#1c1c1e', '#0a84ff'] } },
+    { id: 'cristal', label: 'Cristal', swatch: { light: ['#f5f5f7', '#ffffff', '#0066d6'], dark: ['#000000', '#1c1c1e', '#0a84ff'] } },
     { id: 'fluide', label: 'Fluide', swatch: { light: ['#f3f3f3', '#fbfbfb', '#0f6cbd'], dark: ['#202020', '#2b2b2b', '#479ef5'] } },
     { id: 'tonal', label: 'Tonal', swatch: { light: ['#fef7ff', '#f3edf7', '#6750a4'], dark: ['#141218', '#211f26', '#d0bcff'] } },
     { id: 'sauge', label: 'Sauge', swatch: { light: ['#f4f6f1', '#ffffff', '#3f6b4f'], dark: ['#171c18', '#222922', '#8fc7a0'] } },
+    { id: 'retro', label: 'Biseau rétro', swatch: { light: ['#c0c0c0', '#c0c0c0', '#000080'], dark: ['#1f1f1f', '#383838', '#8ab4ff'] } },
+    { id: 'vitre', label: 'Vitre bleutée', swatch: { light: ['#cdd9e8', '#dfe8f3', '#1f55a8'], dark: ['#111a27', '#213044', '#6db0ff'] } },
+    { id: 'ciel', label: 'Vitre ciel', swatch: { light: ['#d9e4f1', '#f4f7fb', '#1466bd'], dark: ['#14191f', '#252e39', '#5cadff'] } },
+    { id: 'rayures', label: 'Rayures fines', swatch: { light: ['#c8c8c8', '#eeeeee', '#333399'], dark: ['#242424', '#3b3b3b', '#a9a9f5'] } },
+    { id: 'studio', label: 'Studio doux', swatch: { light: ['#e9e9ee', '#ffffff', '#0a64d8'], dark: ['#1e1e22', '#323236', '#4da3ff'] } },
+    { id: 'pop', label: 'Pop bonbon', swatch: { light: ['#f2f2f7', '#ffffff', '#0062cc'], dark: ['#000000', '#232326', '#409cff'] } },
   ];
 
   function read(key) {

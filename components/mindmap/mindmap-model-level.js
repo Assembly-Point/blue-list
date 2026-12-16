@@ -698,14 +698,14 @@ var EDGE_LABELS = {
   }
 
   var LENSES = [
-    { id: 'hierarchy', label: 'Hiérarchie' },
-    { id: 'vision', label: 'Vision' },
-    { id: 'mission', label: 'Mission' },
-    { id: 'goal', label: 'But' },
-    { id: 'objective', label: 'Objectif' },
-    { id: 'project', label: 'Projet' },
-    { id: 'type', label: 'Type' },
-    { id: 'manual', label: 'Manuel' },
+    { id: 'hierarchy', icon: 'sitemap', label: 'Hiérarchie' },
+    { id: 'vision', icon: 'eye', label: 'Vision' },
+    { id: 'mission', icon: 'rocket', label: 'Mission' },
+    { id: 'goal', icon: 'flag', label: 'But' },
+    { id: 'objective', icon: 'target', label: 'Objectif' },
+    { id: 'project', icon: 'stack-2', label: 'Projet' },
+    { id: 'type', icon: 'tag', label: 'Type' },
+    { id: 'manual', icon: 'pencil', label: 'Manuel' },
   ];
 
   function lensById(id) {
