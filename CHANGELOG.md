@@ -6,6 +6,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 - Paramètres : le pied de page reste au bas de la fenêtre, même quand la page est courte (recherche sans résultat, sections fermées).
 - Annuler, Rétablir et Historique fonctionnent aussi sur Dashboard, Parcours, Notes, Entités, Assistant et Réglages (application bluelist.io/app).
+- Sauvegarde Google : une fois Drive connecté, le tableau se sauvegarde tout seul après chaque changement, avec une page plus simple qui indique s’il est à jour.
+- Nouvelle page « Confidentialité » sur bluelist.io, et la connexion à Drive ne redemande plus d’anciennes permissions.
 - Le menu du compte est en haut à droite, avec des icônes et un accès direct à « Mon profil ».
 - Menu de gauche : glisser son bord vers la gauche le replie en colonne d’icônes (vers la droite le rouvre), et le logo de l’application remplace l’icône de menu.
 - Les boutons avec du texte (Ajouter, Annuler, Actualiser…) ont maintenant une icône, et l’avis de nouvelle version suit le thème clair ou sombre de l’application.

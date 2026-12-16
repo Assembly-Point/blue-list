@@ -10,11 +10,11 @@ import { GoogleAccessError, runSaves } from './google.js';
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
 const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google'];
 const GOOGLE_KEY = 'connection';
-/** A save waits this long after the last change, so a burst of edits is one write to Drive. */
-const AUTOSAVE_DELAY_MS = 30 * 1000;
-/** After a failed save the next try waits this long; after MAX_SAVE_TRIES the autosave stops until the person acts. */
-const RETRY_DELAY_MS = 5 * 60 * 1000;
-const MAX_SAVE_TRIES = 5;
+/** A save waits this long after a change, so a burst of edits is one write to Drive. */
+const AUTOSAVE_DELAY_MS = 10 * 1000;
+/** After a failed save the next try waits this much longer each time, up to an hour; it never gives up. */
+const RETRY_STEP_MS = 60 * 1000;
+const RETRY_MAX_MS = 60 * 60 * 1000;
 
 export class WorkStore extends DurableObject {
   constructor(ctx, env) {
@@ -197,37 +197,36 @@ export class WorkStore extends DurableObject {
   }
 
   /** What the browser may know about the connection: never the refresh token. */
-  connectionView() {
+  async connectionView() {
     const c = this.connection();
     if (!c) return { connected: false };
     return {
       connected: true,
       email: c.email || '',
-      autosave: Boolean(c.autosave),
       error: c.error || '',
-      drive: { on: Boolean(c.drive && c.drive.on), url: (c.drive && c.drive.url) || '', savedAt: (c.drive && c.drive.savedAt) || '' },
+      // A change is waiting for its save.
+      pending: (await this.ctx.storage.getAlarm()) !== null,
+      drive: { url: (c.drive && c.drive.url) || '', savedAt: (c.drive && c.drive.savedAt) || '' },
       sheet: { on: Boolean(c.sheet && c.sheet.on), url: (c.sheet && c.sheet.url) || '', savedAt: (c.sheet && c.sheet.savedAt) || '' },
     };
   }
 
-  /** Stores the refresh token Google gave after the person agreed (keeps the choices already made). */
+  /** Stores the refresh token Google gave after the person agreed (keeps the choices already made) and saves at once. */
   async connectGoogle({ refreshToken, email }) {
     const before = this.connection() || {};
-    this.saveConnection({ ...before, refreshToken, email, connectedAt: new Date().toISOString(), error: '', tries: 0, drive: before.drive || { on: true }, sheet: before.sheet || { on: false }, autosave: before.autosave ?? true });
-    await this.markDirty();
+    this.saveConnection({ ...before, refreshToken, email, connectedAt: new Date().toISOString(), error: '', tries: 0, drive: { ...(before.drive || {}), on: true }, sheet: before.sheet || { on: false } });
+    await this.ctx.storage.setAlarm(Date.now());
   }
 
-  /** Switches one save on or off, or the automatic saving. */
-  async configureGoogle({ drive, sheet, autosave }) {
+  /** Switches the Google Sheet on or off. The Drive backup is always on while connected. */
+  async configureGoogle({ sheet }) {
     const c = this.connection();
     if (!c) throw new Error('not_connected');
-    if (typeof drive === 'boolean') c.drive = { ...(c.drive || {}), on: drive };
     if (typeof sheet === 'boolean') c.sheet = { ...(c.sheet || {}), on: sheet };
-    if (typeof autosave === 'boolean') c.autosave = autosave;
     c.error = '';
     c.tries = 0;
     this.saveConnection(c);
-    await this.markDirty();
+    await this.ctx.storage.setAlarm(Date.now());
   }
 
   /** Forgets the connection; the caller revokes the token at Google first. */
@@ -237,19 +236,19 @@ export class WorkStore extends DurableObject {
     return c ? c.refreshToken : null;
   }
 
-  /** Something changed: when automatic saving is on, a save runs once the changes stop for a moment. */
+  /** Something changed: a save runs a moment later. Only a withdrawn access stops it. */
   async markDirty() {
     const c = this.connection();
-    if (!c || !c.autosave || c.error) return;
+    if (!c || c.error === 'revoked') return;
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + AUTOSAVE_DELAY_MS);
   }
 
-  /** Saves now (the "Save now" button and the alarm). Returns the connection view; never throws for Google's sake. */
+  /** Saves now (the "Retry" button and the alarm). Returns the connection view; never throws for Google's sake. */
   async saveNow(user) {
     const c = this.connection();
     if (!c) throw new Error('not_connected');
     try {
-      const saved = await runSaves(this.env, c, this.exportAccount(user));
+      const saved = await runSaves(this.env, { ...c, drive: { ...(c.drive || {}), on: true } }, this.exportAccount(user));
       const next = { ...c, ...saved, error: '', tries: 0 };
       this.saveConnection(next);
     } catch (err) {
@@ -260,13 +259,13 @@ export class WorkStore extends DurableObject {
     return this.connectionView();
   }
 
-  /** The Durable Object alarm: the delayed automatic save, retried a few times when Google or the network fails. */
+  /** The Durable Object alarm: the delayed save, tried again later when Google or the network fails. */
   async alarm() {
     const c = this.connection();
-    if (!c || !c.autosave || c.error === 'revoked') return;
+    if (!c || c.error === 'revoked') return;
     // The board already exists (it is what changed), so the account details are not needed to read it.
     await this.saveNow({ email: c.email });
     const after = this.connection();
-    if (after && after.error === 'failed' && (after.tries || 0) < MAX_SAVE_TRIES) await this.ctx.storage.setAlarm(Date.now() + RETRY_DELAY_MS);
+    if (after && after.error === 'failed') await this.ctx.storage.setAlarm(Date.now() + Math.min((after.tries || 1) * RETRY_STEP_MS, RETRY_MAX_MS));
   }
 }

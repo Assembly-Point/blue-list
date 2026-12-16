@@ -56,7 +56,8 @@ export async function startGoogleSignIn(env, requestUrl, app = WORK_APP, connect
   if (connect) {
     // offline: a refresh token, so the save can run later with the tab closed
     params.set('access_type', 'offline');
-    params.set('include_granted_scopes', 'true');
+    // No include_granted_scopes: a wider scope granted to this client earlier would bring back Google's
+    // "unverified app" warning.
     if (connect.email) params.set('login_hint', connect.email);
   }
   return `${AUTHORIZE}?${params}`;

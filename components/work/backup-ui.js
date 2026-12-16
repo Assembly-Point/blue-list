@@ -1,7 +1,7 @@
 /*
  * Role: the Google save page of the open app (https://bluelist.io/app/backup).
- * Shows whether Google is connected, lets the person switch the Drive backup, the Google Sheet and the automatic
- * saving on or off, save right now, restore from Drive, export a JSON file or disconnect. Nothing here is needed
+ * Once Google is connected the board is saved to Drive by itself after every change. The page shows whether the
+ * copy is up to date, switches the Google Sheet on or off, restores, exports or disconnects. Nothing here is needed
  * to use the app: the board lives in the app and these saves are copies in the person's own Drive.
  * Talks to /app/api/google/* (see workers/trello-sheet-sync/src/work/app.js). Browser only, no bundler.
  */
@@ -13,33 +13,27 @@
   /* ── text (French first, English when the page asks for it) ───────────── */
   var TEXT = {
     fr: {
-      back: 'Blue List',
       title: 'Sauvegarde Google',
       connect: 'Connecter Google Drive',
-      reconnect: 'Reconnecter Google Drive',
-      account: 'Compte',
-      drive: 'Copie dans Google Drive',
+      reconnect: 'Reconnecter',
+      retry: 'Réessayer',
+      drive: 'Copie du tableau',
       sheet: 'Feuille Google Sheets',
-      autosave: 'Sauvegarde automatique',
-      saveNow: 'Sauvegarder maintenant',
-      restore: 'Restaurer depuis Drive',
+      restore: 'Restaurer',
       restoreConfirm: 'Confirmer la restauration',
       exportJson: 'Exporter (JSON)',
       disconnect: 'Déconnecter',
       open: 'Ouvrir',
-      never: 'Jamais sauvegardée',
-      savedAt: 'Sauvegardée le ',
-      saving: 'Sauvegarde…',
-      saved: 'Sauvegarde terminée.',
+      upToDate: 'Sauvegarde continue, à jour',
+      saving: 'Sauvegarde en cours…',
       restored: 'Tableau restauré.',
-      connected: 'Google Drive est connecté.',
       loading: 'Chargement…',
       errors: {
         declined: 'L’accès à Google Drive a été refusé.',
         connect: 'La connexion à Google Drive a échoué. Réessayez.',
         unconfigured: 'La connexion Google n’est pas configurée.',
-        revoked: 'L’accès à Google Drive a été retiré. Reconnectez-vous.',
-        failed: 'La dernière sauvegarde a échoué. Elle sera retentée.',
+        revoked: 'L’accès à Google Drive a été retiré.',
+        failed: 'La dernière sauvegarde a échoué. Nouvel essai automatique.',
         load: 'Impossible de charger l’état de la sauvegarde.',
         action: 'L’action a échoué. Réessayez.',
         no_backup: 'Aucune copie dans Drive à restaurer.',
@@ -52,33 +46,27 @@
       },
     },
     en: {
-      back: 'Blue List',
       title: 'Google backup',
       connect: 'Connect Google Drive',
-      reconnect: 'Reconnect Google Drive',
-      account: 'Account',
-      drive: 'Copy in Google Drive',
+      reconnect: 'Reconnect',
+      retry: 'Retry',
+      drive: 'Board copy',
       sheet: 'Google Sheet',
-      autosave: 'Automatic saving',
-      saveNow: 'Save now',
-      restore: 'Restore from Drive',
+      restore: 'Restore',
       restoreConfirm: 'Confirm restore',
       exportJson: 'Export (JSON)',
       disconnect: 'Disconnect',
       open: 'Open',
-      never: 'Never saved',
-      savedAt: 'Saved on ',
+      upToDate: 'Saving continuously, up to date',
       saving: 'Saving…',
-      saved: 'Saved.',
       restored: 'Board restored.',
-      connected: 'Google Drive is connected.',
       loading: 'Loading…',
       errors: {
         declined: 'Access to Google Drive was declined.',
         connect: 'Connecting to Google Drive failed. Try again.',
         unconfigured: 'Google sign-in is not configured.',
-        revoked: 'Access to Google Drive was removed. Connect again.',
-        failed: 'The last save failed. It will be retried.',
+        revoked: 'Access to Google Drive was removed.',
+        failed: 'The last save failed. It will be retried automatically.',
         load: 'Could not load the backup status.',
         action: 'The action failed. Try again.',
         no_backup: 'There is no copy in Drive to restore.',
@@ -148,103 +136,118 @@
     });
   }
 
-  function formatTime(iso) {
-    var date = new Date(iso);
-    return isNaN(date.getTime()) ? '' : date.toLocaleString(language === 'en' ? 'en-CA' : 'fr-CA', { dateStyle: 'medium', timeStyle: 'short' });
-  }
-
-  /** The line under a save: when it last ran (a data readout) and the link to the file. */
-  function statusLine(save) {
-    var parts = [];
-    parts.push(el('span', { text: save.savedAt ? T.savedAt + formatTime(save.savedAt) : T.never }));
-    if (save.url) {
-      parts.push(el('span', { text: ' · ' }));
-      parts.push(el('a', { href: save.url, target: '_blank', rel: 'noopener', text: T.open }));
-    }
-    return parts;
+  /** "il y a 2 minutes": how fresh the copy is. */
+  function ago(iso) {
+    var seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+    if (isNaN(seconds)) return '';
+    var format = new Intl.RelativeTimeFormat(language === 'en' ? 'en-CA' : 'fr-CA', { numeric: 'auto' });
+    if (seconds > -60) return format.format(0, 'second');
+    if (seconds > -3600) return format.format(Math.round(seconds / 60), 'minute');
+    if (seconds > -86400) return format.format(Math.round(seconds / 3600), 'hour');
+    return format.format(Math.round(seconds / 86400), 'day');
   }
 
   /* ── render ───────────────────────────────────────────────────────────── */
 
-  function switchRow(label, checked, save, onToggle) {
-    var button = el('button', { type: 'button', class: 'bk-switch', role: 'switch', 'aria-checked': String(checked), 'aria-label': label, onclick: onToggle });
-    return el('div', { class: 'bk-row' }, [el('span', { class: 'bk-name', text: label }), button, save ? el('span', { class: 'bk-status' }, statusLine(save)) : null]);
+  function icon(name) {
+    return el('i', { class: 'ti ti-' + name, 'aria-hidden': 'true' });
   }
 
-  function actionButton(label, onclick, modifier) {
-    return el('button', { type: 'button', class: 'bk-btn' + (modifier ? ' bk-btn--' + modifier : ''), onclick: onclick, text: label });
+  function button(tag, iconName, label, attributes, modifier) {
+    attributes.class = 'bk-btn' + (modifier ? ' bk-btn--' + modifier : '');
+    if (tag === 'button') attributes.type = 'button';
+    return el(tag, attributes, [icon(iconName), el('span', { text: label })]);
+  }
+
+  /** One copy: icon, name, link to the file and, for the optional one, its switch. Each in its own column. */
+  function fileRow(iconName, label, url, toggle) {
+    var link = url
+      ? el('a', { class: 'bk-open', href: url, target: '_blank', rel: 'noopener' }, [el('span', { text: T.open }), icon('external-link')])
+      : el('span');
+    return el('div', { class: 'bk-row' }, [icon(iconName), el('span', { class: 'bk-name', text: label }), link, toggle || el('span')]);
+  }
+
+  /** The one line that matters: is the copy up to date? */
+  function statusBar() {
+    var kind = 'ok';
+    var text = T.upToDate;
+    var action = null;
+    if (state.error === 'revoked') {
+      kind = 'error';
+      text = errorText('revoked');
+      action = button('a', 'plug-connected', T.reconnect, { href: API + 'auth/google/connect' }, 'primary');
+    } else if (state.error) {
+      kind = 'error';
+      text = errorText(state.error);
+      action = button('button', 'refresh', T.retry, { onclick: saveNow }, 'primary');
+    } else if (state.pending || !state.drive.savedAt) {
+      kind = 'busy';
+      text = T.saving;
+    } else {
+      text += ' · ' + ago(state.drive.savedAt);
+    }
+    return el('div', { class: 'bk-state', 'data-kind': kind }, [el('span', { class: 'bk-dot' }), el('span', { class: 'bk-state-text', text: text }), action]);
   }
 
   function render() {
     panel.replaceChildren();
     if (!state) return;
-    var exportLink = el('a', { class: 'bk-btn', href: API + 'export', text: T.exportJson });
+    var exportLink = button('a', 'download', T.exportJson, { href: API + 'export' });
     if (!state.connected) {
-      panel.appendChild(el('div', { class: 'bk-actions' }, [el('a', { class: 'bk-btn bk-btn--primary', href: API + 'auth/google/connect', text: T.connect }), exportLink]));
+      var connect = button('a', 'brand-google-drive', T.connect, { href: API + 'auth/google/connect' }, 'primary');
+      panel.appendChild(el('div', { class: 'bk-actions' }, [connect, exportLink]));
       return;
     }
-    if (state.email) panel.appendChild(el('div', { class: 'bk-account', text: T.account + (language === 'fr' ? '\u00a0: ' : ': ') + state.email }));
-    if (state.error === 'revoked') {
-      panel.appendChild(el('div', { class: 'bk-actions' }, [el('a', { class: 'bk-btn bk-btn--primary', href: API + 'auth/google/connect', text: T.reconnect })]));
-    }
-    panel.appendChild(switchRow(T.drive, state.drive.on, state.drive, function () { configure({ drive: !state.drive.on }); }));
-    panel.appendChild(switchRow(T.sheet, state.sheet.on, state.sheet, function () { configure({ sheet: !state.sheet.on }); }));
-    panel.appendChild(switchRow(T.autosave, state.autosave, null, function () { configure({ autosave: !state.autosave }); }));
-
+    panel.appendChild(statusBar());
+    var sheetSwitch = el('button', {
+      type: 'button', class: 'bk-switch', role: 'switch', 'aria-checked': String(state.sheet.on), 'aria-label': T.sheet,
+      onclick: function () { configure({ sheet: !state.sheet.on }); },
+    });
+    panel.appendChild(el('div', { class: 'bk-files' }, [
+      fileRow('file-database', T.drive, state.drive.url),
+      fileRow('table', T.sheet, state.sheet.on ? state.sheet.url : '', sheetSwitch),
+    ]));
     var armed = Date.now() < restoreArmedUntil;
-    var canSave = (state.drive.on || state.sheet.on) && state.error !== 'revoked';
-    var saveButton = actionButton(T.saveNow, saveNow, 'primary');
-    saveButton.disabled = !canSave;
-    var restoreButton = actionButton(armed ? T.restoreConfirm : T.restore, restore, armed ? 'danger' : '');
+    var restoreButton = button('button', 'history', armed ? T.restoreConfirm : T.restore, { onclick: restore }, armed ? 'danger' : '');
     restoreButton.disabled = !state.drive.url;
-    panel.appendChild(el('div', { class: 'bk-actions' }, [saveButton, restoreButton, exportLink, actionButton(T.disconnect, disconnect)]));
-    if (state.error && state.error !== 'revoked') say(errorText(state.error), 'error');
-    else if (state.error === 'revoked') say(errorText('revoked'), 'error');
+    var disconnectButton = button('button', 'plug-connected-x', T.disconnect, { onclick: disconnect });
+    panel.appendChild(el('div', { class: 'bk-actions' }, [restoreButton, exportLink, disconnectButton]));
+    if (state.email) panel.appendChild(el('div', { class: 'bk-account', text: state.email }));
+  }
+
+  function apply(next) {
+    state = Object.assign({ configured: state && state.configured }, next);
+    render();
   }
 
   /* ── actions ──────────────────────────────────────────────────────────── */
 
-  function run(promise, button, busyText) {
-    var original = button && button.textContent;
-    if (button) {
-      button.setAttribute('aria-busy', 'true');
-      button.disabled = true;
-      if (busyText) button.textContent = busyText;
+  function run(promise, control) {
+    if (control) {
+      control.setAttribute('aria-busy', 'true');
+      control.disabled = true;
     }
-    return promise.then(
-      function (result) {
-        return result;
-      },
-      function (err) {
-        if (err && err.message !== 'signed_out') say(errorText(err.code), 'error');
-        throw err;
-      }
-    ).finally(function () {
-      if (button) {
-        button.removeAttribute('aria-busy');
-        button.disabled = false;
-        button.textContent = original;
+    return promise.catch(function (err) {
+      if (err && err.message !== 'signed_out') say(errorText(err.code), 'error');
+      throw err;
+    }).finally(function () {
+      if (control) {
+        control.removeAttribute('aria-busy');
+        control.disabled = false;
       }
     });
   }
 
+  function alreadyShown() { /* run() showed the error */ }
+
   function configure(change) {
     say('');
-    call('google/config', 'POST', change).then(function (next) {
-      state = Object.assign({ configured: state.configured }, next);
-      render();
-    }, function (err) {
-      if (err && err.message !== 'signed_out') say(errorText(err.code), 'error');
-    });
+    run(call('google/config', 'POST', change)).then(apply, alreadyShown);
   }
 
   function saveNow(event) {
     say('');
-    run(call('google/save', 'POST'), event.currentTarget, T.saving).then(function (next) {
-      state = Object.assign({ configured: state.configured }, next);
-      render();
-      say(next.error ? errorText(next.error) : T.saved, next.error ? 'error' : 'info');
-    }, function () { /* run() already showed the error */ });
+    run(call('google/save', 'POST'), event.currentTarget).then(apply, alreadyShown);
   }
 
   function restore(event) {
@@ -266,20 +269,21 @@
   function disconnect(event) {
     say('');
     run(call('google/disconnect', 'POST'), event.currentTarget).then(function () {
-      state = { configured: state.configured, connected: false };
-      render();
-    }, function () { /* run() already showed the error */ });
+      apply({ connected: false });
+    }, alreadyShown);
+  }
+
+  /** Keeps the status true while the page is open. Skipped while a control has the focus, which a redraw would drop. */
+  function refresh() {
+    if (document.hidden || !state || !state.connected || panel.contains(document.activeElement)) return;
+    call('google').then(apply, function () { /* the next tick tries again */ });
   }
 
   /* ── start ────────────────────────────────────────────────────────────── */
 
-  document.querySelectorAll('[data-text]').forEach(function (node) {
-    node.textContent = T[node.getAttribute('data-text')];
-  });
   document.title = T.title + ' · Blue List';
 
-  // The page the person comes back to from Google says how it went; the address is cleaned so a refresh does not repeat it.
-  if (query.get('connected')) say(T.connected);
+  // The page the person comes back to from Google says what went wrong; the address is cleaned so a refresh does not repeat it.
   if (query.get('error')) say(errorText(query.get('error')), 'error');
   if (query.has('connected') || query.has('error')) {
     query.delete('connected');
@@ -289,8 +293,8 @@
 
   panel.textContent = T.loading;
   call('google').then(function (data) {
-    state = data;
-    render();
+    apply(data);
+    setInterval(refresh, 4000);
   }, function (err) {
     if (err && err.message !== 'signed_out') {
       panel.textContent = '';

@@ -130,3 +130,6 @@ main {
 @media (max-height: 640px) {
   .bl-hero { margin-top: 28px; }
 }
+
+.bl-privacy { margin-right: 12px; color: inherit; font-size: 0.85rem; text-decoration: none; opacity: 0.6; }
+.bl-privacy:hover { opacity: 1; }
