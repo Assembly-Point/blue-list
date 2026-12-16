@@ -330,36 +330,51 @@
   }
 
   /* ── account chip (open app only) ────────────────────────────────────── */
-  // Who is signed in, where the Google saves are, and how to sign out. Drawn once, by the top page only (the
-  // modals are iframes of the same site and must not each get one).
-  var ACCOUNT_TEXT = { backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
+  // Who is signed in, their profile, the Google saves and sign out. Sits at the right end of the tab strip
+  // (view-tabs.js calls WorkAccount.mount); a page without one gets it pinned top right.
+  var ACCOUNT_TEXT = { profile: 'Mon profil', backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
   var ACCOUNT_CSS =
-    '.wk-acct{position:fixed;left:12px;bottom:12px;z-index:2147482000;font:14px system-ui,sans-serif}' +
-    '.wk-acct-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '.wk-acct{position:relative;margin-left:4px;font:14px system-ui,sans-serif}' +
+    '.wk-acct.is-floating{position:fixed;right:12px;top:11px;z-index:2147482000}' +
+    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
     '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
-    '.wk-acct-menu{position:absolute;left:0;bottom:44px;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-menu{position:fixed;font:14px system-ui,sans-serif;z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-menu[hidden]{display:none}' +
     '.wk-acct-who{padding:10px 12px;border-bottom:1px solid #dfe1e6;overflow-wrap:anywhere}' +
-    '.wk-acct-menu a,.wk-acct-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
+    '.wk-acct-menu a,.wk-acct-menu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
+    '.wk-acct-menu i{font-size:16px}' +
     '.wk-acct-menu a:hover,.wk-acct-menu button:hover{background:#f1f2f4}' +
     'html[data-color-mode="dark"] .wk-acct-menu{background:#22272b;color:#dfe6ee}' +
     'html[data-color-mode="dark"] .wk-acct-who{border-bottom-color:#38414a}' +
     'html[data-color-mode="dark"] .wk-acct-menu a:hover,html[data-color-mode="dark"] .wk-acct-menu button:hover{background:#2c333a}';
 
-  function mountAccountChip() {
-    if (!IS_OPEN_APP || TOP !== window || !CFG.user || DOC.getElementById('wk-acct')) return;
-    var style = DOC.createElement('style');
+  function menuItem(doc, tag, icon, label) {
+    var el = doc.createElement(tag);
+    var i = doc.createElement('i');
+    i.className = 'ti ti-' + icon;
+    i.setAttribute('aria-hidden', 'true');
+    el.appendChild(i);
+    el.appendChild(doc.createTextNode(label));
+    if (tag === 'a') el.target = '_top';
+    return el;
+  }
+
+  function mountAccountChip(parent) {
+    var doc = parent ? parent.ownerDocument : DOC;
+    if (!IS_OPEN_APP || !CFG.user || doc.getElementById('wk-acct')) return;
+    var style = doc.createElement('style');
     style.textContent = ACCOUNT_CSS;
-    DOC.head.appendChild(style);
-    var box = DOC.createElement('div');
-    box.className = 'wk-acct';
+    doc.head.appendChild(style);
+    var box = doc.createElement('div');
+    box.className = parent ? 'wk-acct' : 'wk-acct is-floating';
     box.id = 'wk-acct';
-    var button = DOC.createElement('button');
+    var button = doc.createElement('button');
     button.type = 'button';
     button.className = 'wk-acct-btn';
     button.setAttribute('aria-label', ACCOUNT_TEXT.account);
     button.setAttribute('aria-expanded', 'false');
     if (CFG.user.picture) {
-      var photo = DOC.createElement('img');
+      var photo = doc.createElement('img');
       photo.src = CFG.user.picture;
       photo.alt = '';
       photo.referrerPolicy = 'no-referrer';
@@ -367,38 +382,46 @@
     } else {
       button.textContent = String(CFG.user.name || CFG.user.email || '?').charAt(0).toUpperCase();
     }
-    var menu = DOC.createElement('div');
+    var menu = doc.createElement('div');
     menu.className = 'wk-acct-menu';
     menu.hidden = true;
-    var who = DOC.createElement('div');
+    var who = doc.createElement('div');
     who.className = 'wk-acct-who';
     who.textContent = CFG.user.email || '';
-    var backup = DOC.createElement('a');
+    var profile = menuItem(doc, 'a', 'user', ACCOUNT_TEXT.profile);
+    profile.href = BASE + 'settings#profileSettingsSection';
+    var backup = menuItem(doc, 'a', 'brand-google-drive', ACCOUNT_TEXT.backup);
     backup.href = BASE + 'backup';
-    backup.textContent = ACCOUNT_TEXT.backup;
-    var out = DOC.createElement('button');
+    var out = menuItem(doc, 'button', 'logout', ACCOUNT_TEXT.signOut);
     out.type = 'button';
-    out.textContent = ACCOUNT_TEXT.signOut;
     out.addEventListener('click', function () {
       nativeFetch(API + 'auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { TOP.location.assign(BASE); }, function () { TOP.location.assign(BASE); });
     });
     menu.appendChild(who);
+    menu.appendChild(profile);
     menu.appendChild(backup);
     menu.appendChild(out);
     function setOpen(open) {
       menu.hidden = !open;
+      // Fixed on the body: the tab strip and table headers would cover it otherwise.
+      if (open) {
+        var rect = button.getBoundingClientRect();
+        menu.style.top = rect.bottom + 6 + 'px';
+        menu.style.right = Math.max(8, doc.documentElement.clientWidth - rect.right) + 'px';
+      }
       button.setAttribute('aria-expanded', String(open));
     }
     button.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
-    DOC.addEventListener('click', function () { setOpen(false); });
-    DOC.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    doc.addEventListener('click', function () { setOpen(false); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
     box.appendChild(button);
-    box.appendChild(menu);
-    DOC.body.appendChild(box);
+    doc.body.appendChild(menu);
+    (parent || doc.body).appendChild(box);
   }
   if (IS_OPEN_APP) {
-    if (DOC.body) mountAccountChip();
-    else DOC.addEventListener('DOMContentLoaded', mountAccountChip);
+    window.WorkAccount = { mount: mountAccountChip };
+    // After the page scripts: a page with no tab strip still needs its way to the account.
+    if (TOP === window) window.addEventListener('load', function () { mountAccountChip(); });
   }
 
   /* ── client (what TrelloPowerUp.iframe() returns) ────────────────────── */

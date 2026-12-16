@@ -120,6 +120,18 @@
     return g;
   }
 
+  /* The account circle (work-sdk) stays top right: in the top bar on wide screens, else in the tab strip. */
+  function placeAccount(container) {
+    var chip = global.document.getElementById('wk-acct');
+    var utils = container.querySelector('.vt-utils');
+    var bar = global.document.querySelector('.sn-top');
+    if (!chip || !utils || !bar || !global.matchMedia) return;
+    var wide = global.matchMedia('(min-width: 761px)');
+    var place = function () { (wide.matches ? bar : utils).appendChild(chip); };
+    wide.addEventListener('change', place);
+    place();
+  }
+
   function decorate(container) {
     var doc = global.document;
     if (!container || !doc.body || doc.querySelector('.sn-top')) return;
@@ -127,6 +139,7 @@
     doc.body.classList.add('has-side-nav');
     doc.body.appendChild(topBar());
     container.appendChild(grip());
+    placeAccount(container);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY) apply();
     });

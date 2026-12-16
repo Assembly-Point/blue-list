@@ -169,6 +169,8 @@
       global.Isolation.observe(global.document.body);
     }
     if (global.NavTools) global.NavTools.mount(utils);
+    // Open app only: the account chip closes the strip, top right.
+    if (global.WorkAccount) global.WorkAccount.mount(utils);
     container.appendChild(nav);
     container.appendChild(utils);
     var on = container.querySelector('.is-on');
