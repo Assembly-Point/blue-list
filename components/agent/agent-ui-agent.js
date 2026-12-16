@@ -1028,6 +1028,14 @@
       M.fillSettingsForm();
     };
     M.setSettingsOpen = function setSettingsOpen(open) {
+      if (open && M.options.settingsHref) {
+        var url = new URL(M.options.settingsHref, global.location.href);
+        url.search = global.location.search;
+        url.searchParams.set('section', 'assistant');
+        url.hash = global.location.hash;
+        global.location.assign(url.href);
+        return;
+      }
       M.settingsOpen = !!open;
       M.settingsPanel.hidden = !M.settingsOpen;
       M.body.classList.toggle('is-settings-open', M.settingsOpen);

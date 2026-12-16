@@ -1,0 +1,187 @@
+/*
+ * Role: "connect your AI account" card (empty chat and Settings) and the OpenRouter sign-in (OAuth PKCE).
+ * OpenRouter is the only common provider that lets an app sign the user in; the others give a key to paste.
+ *
+ *   AgentConnect.create({ onConnect(preset, apiKey) → Promise, onAdvanced() }) → HTMLElement
+ */
+(function (global) {
+  'use strict';
+
+  var AUTH_URL = 'https://openrouter.ai/auth';
+  var KEYS_URL = 'https://openrouter.ai/api/v1/auth/keys';
+  var MESSAGE_TYPE = 'bluelist:openrouter-code';
+
+  function base64Url(buffer) {
+    var bin = String.fromCharCode.apply(null, new Uint8Array(buffer));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function challengeFor(verifier) {
+    return global.crypto.subtle
+      .digest('SHA-256', new TextEncoder().encode(verifier))
+      .then(base64Url);
+  }
+
+  function exchange(code, verifier) {
+    return global
+      .fetch(KEYS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code, code_verifier: verifier, code_challenge_method: 'S256' })
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error('OpenRouter a refusé la connexion (' + res.status + ').');
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !data.key) throw new Error('OpenRouter n’a pas renvoyé de clé.');
+        return data.key;
+      });
+  }
+
+  /** Waits for the callback page: postMessage from the popup, or a same-origin channel when the opener link is cut. */
+  function waitForCode(popup) {
+    return new Promise(function (resolve, reject) {
+      var channel = global.BroadcastChannel ? new BroadcastChannel(MESSAGE_TYPE) : null;
+      var timer = setTimeout(function () {
+        finish(new Error('Connexion expirée. Réessayez.'));
+      }, 5 * 60 * 1000);
+      function finish(err, code) {
+        clearTimeout(timer);
+        global.removeEventListener('message', onMessage);
+        if (channel) channel.close();
+        try {
+          popup.close();
+        } catch (e) {
+          /* already closed */
+        }
+        if (err) reject(err);
+        else resolve(code);
+      }
+      function accept(data) {
+        if (data && data.type === MESSAGE_TYPE && data.code) finish(null, data.code);
+      }
+      function onMessage(e) {
+        if (e.origin === global.location.origin) accept(e.data);
+      }
+      global.addEventListener('message', onMessage);
+      if (channel) channel.onmessage = function (e) { accept(e.data); };
+    });
+  }
+
+  function loginOpenRouter() {
+    // Opened before any await, or the browser blocks it.
+    var popup = global.open('about:blank', 'bluelist-openrouter', 'width=520,height=720');
+    if (!popup) return Promise.reject(new Error('Autorisez les fenêtres surgissantes, puis réessayez.'));
+    var verifier = base64Url(global.crypto.getRandomValues(new Uint8Array(48)).buffer);
+    var callback = new URL('./oauth-openrouter.html', global.location.href);
+    callback.search = '';
+    callback.hash = '';
+    var code = waitForCode(popup);
+    return challengeFor(verifier).then(function (challenge) {
+      popup.location.href =
+        AUTH_URL +
+        '?callback_url=' + encodeURIComponent(callback.href) +
+        '&code_challenge=' + challenge +
+        '&code_challenge_method=S256';
+      return code.then(function (c) {
+        return exchange(c, verifier);
+      });
+    });
+  }
+
+  function node(tag, className, text) {
+    var n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function button(className, icon, text) {
+    var b = node('button', className);
+    b.type = 'button';
+    var i = node('i', 'ti ' + icon);
+    i.setAttribute('aria-hidden', 'true');
+    b.appendChild(i);
+    b.appendChild(node('span', '', text));
+    return b;
+  }
+
+  function create(options) {
+    var card = node('div', 'agent-connect');
+    card.appendChild(node('h3', 'agent-connect-title', 'Connecter votre IA'));
+
+    var openRouter = button('agent-connect-option is-primary', 'ti-login-2', 'Se connecter avec OpenRouter');
+    var openAi = button('agent-connect-option', 'ti-key', 'Utiliser une clé OpenAI');
+
+    var form = node('form', 'agent-connect-key');
+    form.hidden = true;
+    var input = node('input', 'agent-input');
+    input.type = 'password';
+    input.placeholder = 'sk-…';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'Clé API OpenAI');
+    var submit = node('button', 'tp-button agent-btn', 'Connecter');
+    submit.type = 'submit';
+    var keys = node('a', 'tp-link', 'Obtenir une clé');
+    keys.href = 'https://platform.openai.com/api-keys';
+    keys.target = '_blank';
+    keys.rel = 'noopener';
+    form.appendChild(input);
+    form.appendChild(submit);
+    form.appendChild(keys);
+
+    var other = node('button', 'tp-link agent-connect-other', 'Autre fournisseur');
+    other.type = 'button';
+    var status = node('p', 'agent-connect-status');
+    status.setAttribute('role', 'status');
+    status.hidden = true;
+
+    function say(text, failed) {
+      status.hidden = !text;
+      status.textContent = text || '';
+      status.classList.toggle('is-fail', !!failed);
+    }
+
+    function connect(preset, keyPromise) {
+      submit.disabled = true;
+      say('Connexion en cours…');
+      keyPromise
+        .then(function (key) {
+          return options.onConnect(preset, key);
+        })
+        .then(
+          function () { say(''); },
+          function (err) {
+            say((err && err.message) || 'Connexion impossible.', true);
+          }
+        )
+        .then(function () {
+          submit.disabled = false;
+        });
+    }
+
+    openRouter.addEventListener('click', function () {
+      connect('openrouter', loginOpenRouter());
+    });
+    openAi.addEventListener('click', function () {
+      form.hidden = !form.hidden;
+      if (!form.hidden) input.focus();
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var key = input.value.trim();
+      if (key) connect('openai', Promise.resolve(key));
+    });
+    other.addEventListener('click', function () {
+      options.onAdvanced();
+    });
+
+    [openRouter, openAi, form, other, status].forEach(function (el) {
+      card.appendChild(el);
+    });
+    return card;
+  }
+
+  global.AgentConnect = { create: create, loginOpenRouter: loginOpenRouter, MESSAGE_TYPE: MESSAGE_TYPE };
+})(typeof window !== 'undefined' ? window : this);
