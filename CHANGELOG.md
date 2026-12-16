@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 - Parcours : cliquer un élément l’ouvre dans un inspecteur à droite, sans refiltrer la carte.
 - Parcours : les nœuds sont plus espacés par défaut.
+- Gantt : cliquer sur le progrès d’une tâche ouvre seulement son curseur, plus celui de tout le groupe.
 - Connexion à l’IA : une clé refusée ou un compte sans crédit est maintenant expliqué sous le champ, et la connexion réussie est confirmée.
 - Notes : sans assistant IA configuré, la recherche propose maintenant de le configurer.
 - Page d’accueil : « Voir une démo » ouvre l’application avec des données d’exemple, sans connexion. Vos essais restent dans l’onglet.
