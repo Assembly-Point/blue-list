@@ -185,6 +185,8 @@ html[data-color-mode] .tp-page--welcome {
   transition: background 0.1s ease;
 }
 
+.tp-btn:disabled { opacity: 0.55; cursor: default; }
+
 .tp-btn--primary {
   background: var(--tp-primary);
   color: var(--tp-primary-text);
