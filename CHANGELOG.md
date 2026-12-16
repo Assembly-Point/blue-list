@@ -4,6 +4,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
+- Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
 - Google Sheet enregistré depuis l’app : police Lexend, première ligne figée, plus de lignes ni de colonnes vides.
 - Le mot « Blue » du logo, en haut à gauche, est maintenant bleu.
 - Barres d’outils : le bouton sélectionné reste lisible au survol, dans tous les thèmes.
