@@ -1,7 +1,7 @@
 /* Roadmap page (public). Colour only on hover and press: nothing moves or resizes. */
 .rm-main { --rm-surface: var(--tp-surface); --rm-border: var(--tp-border); --rm-muted: var(--tp-text-muted); --rm-accent: var(--tp-primary); --rm-accent-soft: color-mix(in srgb, var(--tp-primary) 12%, transparent); max-width: 760px; }
 .rm-tabs { display: inline-flex; gap: 2px; padding: 3px; margin: 12px 0 16px; border-radius: 10px; background: var(--rm-accent-soft); }
-.rm-tab { padding: 6px 16px; border-radius: 8px; color: var(--rm-muted); text-decoration: none; font-size: 14px; }
+.rm-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 8px; color: var(--rm-muted); text-decoration: none; font-size: 14px; }
 .rm-main .rm-tab { color: var(--rm-muted); }
 .rm-tab:hover { color: var(--rm-accent); }
 .rm-main .rm-tab.is-on { background: var(--rm-surface); color: var(--rm-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
