@@ -47,3 +47,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: assistant reach words match the six Impact levels; digits + icons on Impact and Facilite pickers (agent-*, priority-ui*, triage-ui).
 2026-12-16 claude: flat style for the Echeance popover (components/shared/card-fields.css); checked desktop, phone, dark.
 2026-12-16 claude: drag on Urgence/Facilité (Triage card), expanded panel hides the list (triage-ui.js/css, dashboard-ui.css, dashboard-ui-zoom.js).
+- 2026-12-16 claude: active toolbar button stays readable on hover (components/shared/page-toolbar.css).

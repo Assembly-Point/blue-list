@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Barres d’outils : le bouton sélectionné reste lisible au survol, dans tous les thèmes.
 - Triage : l'urgence et la facilité se glissent comme l'impact.
 - Triage : « Agrandir le panneau » affiche la carte en pleine largeur au lieu d'écraser la liste.
 - La fenêtre Échéance a le même style sobre que le reste de l’application (sans halo coloré ni cartes flottantes).

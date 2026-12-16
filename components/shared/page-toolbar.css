@@ -24,7 +24,7 @@
 /* Flat buttons on the bar: only their colour changes on hover and when on. */
 .pt-bar .tb-btn:not(.tb-btn--primary), .pt-bar .kb-btn, .pt-bar .gantt-btn { border-color: transparent; box-shadow: none; }
 .pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active), .pt-bar .kb-btn:not(.is-active), .pt-bar .gantt-btn:not(.is-active) { background: transparent; }
-.pt-bar .tb-btn:not(.tb-btn--primary):hover, .pt-bar .kb-btn:hover, .pt-bar .gantt-btn:hover { background: var(--tp-surface, #fff); }
+.pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active):hover, .pt-bar .kb-btn:not(.is-active):hover, .pt-bar .gantt-btn:not(.is-active):hover { background: var(--tp-surface, #fff); }
 @media (max-width: 640px) {
   .pt-bar.pt-bar { flex-wrap: nowrap; justify-content: flex-start; margin: 4px 6px; overflow-x: auto; scrollbar-width: none; }
   .pt-bar .pt-left, .pt-bar .pt-right { flex: none; flex-wrap: nowrap; }
