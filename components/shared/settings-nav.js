@@ -1,0 +1,78 @@
+/*
+ * Role: the Settings sections listed under Paramètres in the side panel (view-tabs.js). Shows one group of
+ * cards at a time, keeps it in ?section=, and leaves search and phones (no side panel) with every card.
+ * Exposes window.SettingsNav.
+ */
+(function (root, factory) {
+  var api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SettingsNav = api;
+})(typeof window !== 'undefined' ? window : globalThis, function (global) {
+  'use strict';
+
+  var GROUPS = {
+    appearance: ['themeSettingsSection', 'colorSchemeSection', 'completionSchemeSection', 'displaySettingsSection'],
+    language: ['languageSettingsSection'],
+    tasks: ['goalsSettingsSection', 'statutSettingsSection', 'memberRolesSettingsSection', 'autoSortSection',
+      'capacitySettingsSection', 'ganttSettingsSection', 'featuresSection'],
+    people: ['profileSettingsSection', 'peopleSection', 'placesSection'],
+    assistant: ['assistantPrefSection'],
+    developer: ['debugSettingsSection', 'experimentalSettingsSection', 'devModeSection', 'demoSettingsSection'],
+  };
+  var DEFAULT = 'appearance';
+
+  function keyFrom(search) {
+    var key = new URLSearchParams(search || '').get('section');
+    return Object.prototype.hasOwnProperty.call(GROUPS, key) ? key : DEFAULT;
+  }
+
+  function groupOf(id) {
+    return Object.keys(GROUPS).filter(function (k) { return GROUPS[k].indexOf(id) >= 0; })[0] || null;
+  }
+
+  var current = null;
+  var changed = function () {};
+
+  function wide() {
+    return !!(global.matchMedia && global.matchMedia('(min-width: 761px)').matches);
+  }
+
+  /** True when the card belongs to a group that is not the one on screen. */
+  function hides(id) {
+    return !!current && wide() && groupOf(id) !== null && groupOf(id) !== current;
+  }
+
+  function show(key, push) {
+    current = key;
+    if (push) {
+      var u = new URL(global.location.href);
+      u.searchParams.set('section', key);
+      global.history.pushState(null, '', u.href);
+    }
+    if (global.ViewTabs && global.ViewTabs.showSection) global.ViewTabs.showSection(key);
+    // A group of one card has nothing to choose from: open it.
+    if (wide() && GROUPS[key].length === 1) {
+      var only = global.document.getElementById(GROUPS[key][0]);
+      if (only) only.open = true;
+    }
+    changed();
+  }
+
+  /** Call after ViewTabs.mount; onChange re-runs the page's filter. */
+  function init(onChange) {
+    changed = onChange;
+    if (global.ViewTabs && global.ViewTabs.onSection) {
+      global.ViewTabs.onSection(function (key) {
+        var input = global.document.getElementById('settingsSearch');
+        if (input) input.value = '';
+        show(key, true);
+        global.scrollTo(0, 0);
+      });
+    }
+    global.addEventListener('popstate', function () { show(keyFrom(global.location.search), false); });
+    if (global.matchMedia) global.matchMedia('(min-width: 761px)').addEventListener('change', function () { changed(); });
+    show(keyFrom(global.location.search), false);
+  }
+
+  return { GROUPS: GROUPS, keyFrom: keyFrom, groupOf: groupOf, hides: hides, show: show, init: init };
+});
