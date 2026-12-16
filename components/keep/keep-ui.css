@@ -401,6 +401,9 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-ai > .ti { flex: none; margin-top: 1px; font-size: 18px; }
 .k-ai.is-quiet { background: var(--k-search); color: var(--k-muted); }
 .k-ai-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.k-ai-setup { flex: none; margin: -3px 0; padding: 4px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--k-text); font: inherit; font-weight: 600; cursor: pointer; }
+.k-ai-setup:hover { background: var(--k-nav-on); }
+.k-ai.is-quiet { align-items: center; }
 .k-ai-close { width: 28px; height: 28px; flex: none; margin: -3px 0; font-size: 16px; }
 .k-spin { animation: k-spin 1s linear infinite; }
 @keyframes k-spin { to { transform: rotate(360deg); } }

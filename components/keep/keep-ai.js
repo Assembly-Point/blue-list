@@ -91,6 +91,8 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
 
+  var ASK_SETUP = 'Configurer l’assistant IA maintenant ?';
+
   function fail(reason, message) {
     var e = new Error(message);
     e.reason = reason;
@@ -101,9 +103,9 @@
   function ask(t, question, notes) {
     var pa = global.PriorityAgent;
     if (global.navigator && global.navigator.onLine === false) return Promise.reject(fail('offline', 'Hors ligne : recherche simple.'));
-    if (!pa || typeof pa.chatCompletions !== 'function') return Promise.reject(fail('no-provider', 'Assistant non configuré : recherche simple.'));
+    if (!pa || typeof pa.chatCompletions !== 'function') return Promise.reject(fail('no-provider', ASK_SETUP));
     return pa.getProvider(t).then(function (provider) {
-      if (!pa.isConfigured(provider)) throw fail('no-provider', 'Assistant non configuré : recherche simple.');
+      if (!pa.isConfigured(provider)) throw fail('no-provider', ASK_SETUP);
       return pa.chatCompletions(provider, buildMessages(question, notes, todayIso()), { temperature: 0.2, max_tokens: 700 });
     }).then(function (reply) {
       var parsed = parseReply(reply && reply.content);
