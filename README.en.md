@@ -17,7 +17,7 @@ A Trello Power-Up to decide what to do first: urgency / impact / ease priority, 
 - **Subtasks and progress**, precise due dates, history with undo.
 - **Full-screen views**: Table, Gantt, Kanban, Mindmap, Documents, Dashboard.
 - **Documents**: editor with `@` person, `@@` task, `@@@` document mentions, saved in Trello ([docs/documents.md](docs/documents.md)).
-- **AI assistant** (ChatGPT or OpenRouter) that knows your cards.
+- **AI assistant** (ChatGPT, Gemini or OpenRouter) that knows your cards.
 - **Optional syncs**: Outlook ([docs/outlook-entra-setup.md](docs/outlook-entra-setup.md)) and Google Sheets ([docs/sheet-sync.md](docs/sheet-sync.md)).
 
 | Gantt | Subtasks |
