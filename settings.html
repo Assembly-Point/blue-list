@@ -184,6 +184,7 @@
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
   <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <link rel="stylesheet" href="./components/work/backup.css" />
 </head>
 <body class="tp-page tp-page--settings">
   <div id="viewTabs"></div>
@@ -212,6 +213,17 @@
         <input type="checkbox" id="showShortcutsToggle" />
         <span>Afficher les raccourcis</span>
       </label>
+    </div>
+  </details>
+
+  <details class="tp-settings-section" id="sauvegardes" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brand-google-drive"></i></span>
+      <span class="tp-settings-summary-title">Sauvegardes Google Drive</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="notice" class="bk-notice" role="status" hidden></p>
+      <div id="panel" class="bk-panel" aria-live="polite"></div>
     </div>
   </details>
 
@@ -2178,5 +2190,6 @@
     });
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>
+  <script src="./components/work/backup-ui.js"></script>
 </body>
 </html>

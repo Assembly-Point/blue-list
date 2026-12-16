@@ -4,6 +4,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Google Drive : la sauvegarde est maintenant un dossier « Blue List » (copie complète, une fiche par carte, images, feuille au choix).
+- Les sauvegardes Google Drive sont dans Paramètres, avec le même style que le reste de l’application.
+- À la première visite, Blue List propose de connecter Google Drive et explique où vont les fichiers.
 - L’avis de nouvelle version occupe maintenant une grande fenêtre au centre de l’écran, plus facile à lire.
 - Le nom « Blue List » en haut à gauche est cliquable, comme le bleuet.
 - Aujourd’hui : chaque section (En retard, À faire, Bilan de la semaine, etc.) a son icône.

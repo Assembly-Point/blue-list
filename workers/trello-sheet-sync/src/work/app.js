@@ -28,7 +28,7 @@ export async function handleAppAuth(request, env, url, user, route) {
   }
   if (route === '/google/connect') {
     if (!user) return redirect(`${app.prefix}/`);
-    if (!isConfigured(env, app)) return redirect(`${app.prefix}/backup?error=unconfigured`);
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/settings?error=unconfigured#sauvegardes`);
     return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email }));
   }
   if (route === '/google/callback') {
@@ -54,7 +54,7 @@ export async function handleAppAuth(request, env, url, user, route) {
 
 /** Ends a Drive connect: the refresh token goes to this account's store, never to the browser. */
 async function finishConnect(request, env, user, state) {
-  const back = (outcome) => redirect(`${OPEN_APP.prefix}/backup?${outcome}`);
+  const back = (outcome) => redirect(`${OPEN_APP.prefix}/settings?${outcome}#sauvegardes`);
   if (!user || !state.sub || user.sub !== state.sub) return back('error=connect');
   if (new URL(request.url).searchParams.get('error')) return back('error=declined');
   try {

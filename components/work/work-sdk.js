@@ -18,7 +18,7 @@
   var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
   var REST_BASE = 'https://api.trello.com/1/';
   var BASE = window.location.pathname.indexOf('/app') === 0 ? '/app/' : window.location.pathname.indexOf('/life') === 0 ? '/life/' : '/work/';
-  // The open app has no Trello Sheet sync: its saves to Google live on the backup page.
+  // The open app has no Trello Sheet sync: its saves to Google live in Settings.
   var IS_OPEN_APP = CFG.app === 'app';
   var API = BASE + 'api/';
   var COLOR_KEY = 'trello-priority-powerup/color-mode';
@@ -663,7 +663,7 @@
     var profile = menuItem(doc, 'a', 'user', ACCOUNT_TEXT.profile);
     profile.href = BASE + 'settings#profileSettingsSection';
     var backup = menuItem(doc, 'a', 'brand-google-drive', ACCOUNT_TEXT.backup);
-    backup.href = BASE + 'backup';
+    backup.href = BASE + 'settings#sauvegardes';
     var out = menuItem(doc, 'button', 'logout', ACCOUNT_TEXT.signOut);
     out.type = 'button';
     out.addEventListener('click', function () {
