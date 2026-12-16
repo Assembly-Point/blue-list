@@ -8,3 +8,11 @@ test('settings search tolerates accents, English and typos', () => {
   assert.strictEqual(SI.search('langue')[0].section, 'language');
   assert.deepStrictEqual(SI.search('zzzz'), []);
 });
+
+test('settings page filter matches demo with and without accents', () => {
+  const text = 'Démonstration Ferme de bleuets : cartes, objectifs';
+  for (const q of ['demo', 'Démo', 'démonstration', 'demonstration', 'demonstartion', 'objectif bleuet']) {
+    assert.strictEqual(SI.matches(q, 'demoSettingsSection', text), true, q);
+  }
+  assert.strictEqual(SI.matches('zzzz', 'demoSettingsSection', text), false);
+});
