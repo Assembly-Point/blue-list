@@ -44,6 +44,9 @@ Réglages, « Synchronisation Trello » : on autorise Trello (le jeton reste dan
 2. Écran de consentement OAuth : ajoutez la portée `https://www.googleapis.com/auth/drive.file` (non sensible) et publiez l'application (« En production »), sinon seuls les utilisateurs de test peuvent se connecter.
 3. Un push sur `main` déploie le Worker de données (`workers/trello-sheet-sync`) puis le site (`.github/workflows/deploy.yml`). Les secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et `SESSION_SECRET` existent déjà ; `WORK_ALLOWED_EMAILS` ne sert pas à `/app`.
 
+## Plusieurs comptes
+Le cookie `app_session` est le compte actif; `app_accounts` garde une session par compte (5 au plus, `src/work/accounts.js`). Le menu (`components/work/work-account.js`) ajoute, change et déconnecte. Chaque appel porte `x-account` : un onglet resté sur l’ancien compte reçoit 409 et se recharge, son journal hors ligne intact.
+
 ## Essayer en local
 
 ```powershell

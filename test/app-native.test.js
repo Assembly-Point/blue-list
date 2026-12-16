@@ -417,7 +417,7 @@ test('app: a write from another site is refused, and sign out clears the cookie'
   assert.equal(evil.status, 403);
   const out = await handleWork(new Request('https://bluelist.io/app/api/auth/logout', { method: 'POST', headers: { cookie, origin: 'https://bluelist.io', host: 'bluelist.io' } }), env, {}, null);
   assert.equal(out.status, 200);
-  assert.match(out.headers.get('set-cookie'), /app_session=; Path=\/app; HttpOnly; Max-Age=0/);
+  assert.match(out.headers.get('set-cookie'), /app_session=; Path=\/app; HttpOnly; SameSite=Lax; Max-Age=0/);
 });
 
 test('app: a page gets the stand-in SDK and the signed-in identity, without the account id', async () => {

@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Plusieurs comptes Google dans Blue List : ajoutez un compte et passez de l’un à l’autre depuis le rond en haut à droite.
+- L’application sollicite beaucoup moins le serveur : les vues se chargent quand vous les ouvrez, et ses fichiers sont servis directement.
 - Tableau : le fond de la colonne Progrès prend la couleur de la barre (bleu, vert une fois terminé, rouge si bloqué).
 - Accueil : le pied de page reste au bas de la fenêtre.
 - Blue List interroge le serveur beaucoup moins souvent : moins de risques d’une panne « revenez plus tard ».
@@ -25,6 +27,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Panneau latéral : les sous-éléments (Épinglées, Archive, etc.) ont la même taille de texte et d’icône que les autres onglets.
 - Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
+- Parcours et Mindmap : les liens superposés s’écartent un peu pour être plus faciles à suivre.
 - Mindmap : les liens contournent aussi les cartes.
 - Parcours : les liens contournent les cartes au lieu de passer à travers.
 - Le « + » d'insertion suit la souris à l'horizontale.

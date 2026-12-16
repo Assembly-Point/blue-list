@@ -555,6 +555,7 @@
     M.positionAll = function positionAll() {
       M.state.graph.nodes.forEach(M.positionNode);
       M.state.graph.edges.forEach(M.positionEdge);
+      M.spreadWires();
     };
     M.positionNode = function positionNode(n) {
       var g = M.nodeEls[n.id];
@@ -573,6 +574,28 @@
         boxes.push(box);
       });
       return ends.a && ends.b ? global.GraphRoute.route(ends.a, ends.b, boxes) : null;
+    };
+    /** Pull the routed wires apart where they run on top of each other or of a curve. */
+    M.spreadWires = function spreadWires() {
+      var hidden = M.groupsShown() ? M.state.scene.hidden : {};
+      var routed = [];
+      var wires = [];
+      M.state.graph.edges.forEach(function (e) {
+        var ref = M.edgeEls[e.id];
+        if (!ref || hidden[e.from] || hidden[e.to]) return;
+        if (ref.route) routed.push(ref);
+        else wires = wires.concat(ref.solid || []);
+      });
+      var fixed = wires.length;
+      var out = global.GraphRoute.spread(wires.concat(routed.map(function (ref) { return { pts: ref.route.pts }; })));
+      routed.forEach(function (ref, i) {
+        var d = global.GraphRoute.draw(ref.route, out[fixed + i]);
+        if (ref.line) ref.line.setAttribute('d', d.line);
+        if (ref.glow) ref.glow.setAttribute('d', d.line);
+        if (ref.hit) ref.hit.setAttribute('d', d.hit);
+        if (ref.arrow) ref.arrow.setAttribute('d', d.arrow);
+        M.seatDash(ref.line);
+      });
     };
     M.positionEdge = function positionEdge(e) {
       var ref = M.edgeEls[e.id];
@@ -604,11 +627,12 @@
         ref.neck.setAttribute('d', 'M' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' L' + base.x.toFixed(1) + ',' + base.y.toFixed(1));
         end = { x: sx, y: sy, nx: base.nx, ny: base.ny };
       } else if (ref.neck) ref.neck.setAttribute('display', 'none');
-      var square = global.GraphCanvas.roundedPath;
-      var d = around ? square(around.pts.slice(0, -1).concat([base]), 10) : M.wirePath(p1, end);
+      ref.route = around; // a routed wire is painted again by spreadWires, with the others
+      ref.solid = around ? null : global.GraphRoute.stubs(p1, p2);
+      var d = around ? global.GraphRoute.draw(around, around.pts).line : M.wirePath(p1, end);
       if (ref.line) ref.line.setAttribute('d', d);
       if (ref.glow) ref.glow.setAttribute('d', d);
-      if (ref.hit) ref.hit.setAttribute('d', around ? square(around.pts, 10) : M.wirePath(p1, p2));
+      if (ref.hit) ref.hit.setAttribute('d', around ? global.GraphRoute.draw(around, around.pts).hit : M.wirePath(p1, p2));
       if (ref.arrow) ref.arrow.setAttribute('d', join.d);
       M.seatDash(ref.line);
       // sit the phrase nearer the object, off the wire, so several links from one node don't share one spot
@@ -729,6 +753,7 @@
         ref.label.classList.toggle('is-shown', (!!focus || chosen) && lit);
         M.positionEdge(e);
       });
+      M.spreadWires();
       M.drawSelectionBox();
       M.drawHandles();
     };
@@ -797,6 +822,7 @@
           if (M.poseTargets) M.poseTargets[o.n.id] = { x: o.n.x, y: o.n.y };
         });
         M.state.graph.edges.forEach(function (e) { if (ids[e.from] || ids[e.to]) M.positionEdge(e); });
+        M.spreadWires();
         M.drawSelectionBox();
         M.drawHulls();
       };
@@ -833,7 +859,7 @@
           rect.removeEventListener('pointercancel', up);
           M.gGuides.textContent = '';
           if (!moved) M.select(null);
-          else M.state.graph.edges.forEach(M.positionEdge);
+          else { M.state.graph.edges.forEach(M.positionEdge); M.spreadWires(); }
         }
         rect.addEventListener('pointermove', move);
         rect.addEventListener('pointerup', up);
@@ -912,6 +938,7 @@
           M.gGuides.textContent = '';
           if (!moved) { if (modKey && !M.state.relink && !M.state.linkFrom) M.toggleMulti(n); else M.onNodeClick(n); return; }
           M.state.graph.edges.forEach(M.positionEdge);
+          M.spreadWires();
           if (me && me.altKey && M.state.selectedGroup) {
             var sel = M.groupById(M.state.selectedGroup);
             if (sel && sel.members.indexOf(n.id) >= 0) M.removeNodeFromGroup(M.state.selectedGroup, n);

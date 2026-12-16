@@ -113,7 +113,7 @@ function sameOrigin(request) {
 async function handleAuth(request, env, url, app) {
   const route = url.pathname.slice(`${app.prefix}/api/auth`.length);
   if (app.open) {
-    if (route === '/logout' && request.method === 'POST') return logout(request, app);
+    if (request.method === 'POST' && (!sameOrigin(request) || !request.headers.get('origin'))) return jsonResponse({ error: 'bad_origin' }, 403);
     const handled = await handleAppAuth(request, env, url, await readSession(request, env, app), route);
     return handled || jsonResponse({ error: 'not found' }, 404);
   }
@@ -148,7 +148,12 @@ async function handleApi(request, env, ctx, url, worker, app) {
   const user = await readSession(request, env, app);
   if (!user) return jsonResponse({ error: 'unauthorized' }, 401);
   if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOrigin(request)) return jsonResponse({ error: 'bad_origin' }, 403);
-  if (app.open) env = accountEnv(env, user);
+  if (app.open) {
+    // A tab opened under another account (switched elsewhere) must not read or write this one.
+    const page = request.headers.get('x-account');
+    if (page && decodeURIComponent(page).toLowerCase() !== user.email.toLowerCase()) return jsonResponse({ error: 'account_changed' }, 409, { 'x-account-changed': '1' });
+    env = accountEnv(env, user);
+  }
 
   try {
     if (app.open) {
@@ -186,7 +191,7 @@ function assetsOrigin(env) {
 
 /** The page with the Trello SDK script replaced by the stand-in, and the signed-in identity injected before it. */
 export function rewriteHtml(html, config, app = WORK_APP) {
-  const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>${app.open ? `<script src="${app.prefix}/saves.js"></script>` : ''}<script src="${app.prefix}/sdk.js"></script>`;
+  const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>${app.open ? `<script src="${app.prefix}/saves.js"></script>` : ''}<script src="${app.prefix}/sdk.js"></script>${app.open ? `<script src="${app.prefix}/account.js"></script>` : ''}`;
   const body = html.includes(TRELLO_SDK) ? html.split(`<script src="${TRELLO_SDK}"></script>`).join(inject) : html;
   return body.replace('</head>', `${FAVICON.replace('/work/', `${app.prefix}/`)}</head>`);
 }
@@ -227,6 +232,7 @@ async function handlePage(request, env, url, app) {
 
   if (path === 'sdk.js') path = 'components/work/work-sdk.js';
   if (path === 'saves.js') path = 'components/work/work-saves.js';
+  if (path === 'account.js') path = 'components/work/work-account.js';
   // The service worker that lets the open app start offline; it may control the whole /app/ scope.
   const isWorker = path === 'sw.js' && app.open;
   if (isWorker) path = 'components/work/work-sw.js';
@@ -245,7 +251,7 @@ async function handlePage(request, env, url, app) {
   // A signed-in person who follows a dead address lands on their board rather than on a bare 404.
   if (app.open && isHtml && res.status === 404) return redirect(`${app.prefix}/${homeView(request)}`);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
-  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
+  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|account|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
   return new Response(rewriteHtml(await res.text(), config, app), { status: 200, headers: htmlHeaders });
 }
 

@@ -26,6 +26,26 @@
   var SAVES = IS_OPEN_APP && window.WorkSaves ? window.WorkSaves : null;
   function noop() { /* nothing to do */ }
 
+  /*
+   * Open app: every call says which account this page belongs to. After a switch in another tab the server
+   * refuses it (409), so nothing is written to the other account: the page reloads and its journal is kept.
+   */
+  if (IS_OPEN_APP && CFG.user && nativeFetch) {
+    var plainFetch = nativeFetch;
+    nativeFetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (new URL(url, window.location.href).pathname.indexOf(API) !== 0 || url.indexOf(API + 'auth/') >= 0) return plainFetch(input, init);
+      var headers = new Headers((init && init.headers) || (input && input.headers) || {});
+      headers.set('x-account', encodeURIComponent(CFG.user.email));
+      return plainFetch(input, Object.assign({}, init, { headers: headers })).then(function (res) {
+        if (res.status !== 409 || !res.headers.get('x-account-changed')) return res;
+        var drop = window.caches ? window.caches.delete('bluelist-shell-v1').catch(noop) : Promise.resolve();
+        drop.then(function () { window.top.location.reload(); });
+        return new Promise(noop); // the page is going away: no failure to report, no change to drop
+      });
+    };
+  }
+
   function topWindow() {
     try {
       void window.top.document;
@@ -598,104 +618,6 @@
     var h = getHost();
     if (TOP === window) return h[name].apply(h, args);
     return h[name].apply(h, args);
-  }
-
-  /* ── account chip (open app only) ────────────────────────────────────── */
-  // Who is signed in, their profile, the Google saves and sign out. Sits at the right end of the tab strip
-  // (view-tabs.js calls WorkAccount.mount); a page without one gets it pinned top right.
-  var ACCOUNT_TEXT = { profile: 'Mon profil', backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
-  var ACCOUNT_CSS =
-    '.wk-acct{position:relative;display:flex;align-items:center;margin-left:4px;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}' +
-    '.wk-acct.is-floating{position:fixed;right:12px;top:11px;z-index:2147482000}' +
-    '.wk-acct-btn{width:var(--vt-btn,32px);height:var(--vt-btn,32px);flex:none;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
-    '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
-    '.wk-acct-menu{position:fixed;font:14px var(--tp-font,Lexend,system-ui,sans-serif);z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
-    '.wk-acct-menu[hidden]{display:none}' +
-    '.wk-acct-who{padding:10px 12px;border-bottom:1px solid #dfe1e6;overflow-wrap:anywhere}' +
-    '.wk-acct-menu a,.wk-acct-menu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
-    '.wk-acct-menu i{font-size:16px}' +
-    '.wk-acct-menu a:hover,.wk-acct-menu button:hover{background:#f1f2f4}' +
-    'html[data-color-mode="dark"] .wk-acct-menu{background:#22272b;color:#dfe6ee}' +
-    'html[data-color-mode="dark"] .wk-acct-who{border-bottom-color:#38414a}' +
-    'html[data-color-mode="dark"] .wk-acct-menu a:hover,html[data-color-mode="dark"] .wk-acct-menu button:hover{background:#2c333a}';
-
-  function menuItem(doc, tag, icon, label) {
-    var el = doc.createElement(tag);
-    var i = doc.createElement('i');
-    i.className = 'ti ti-' + icon;
-    i.setAttribute('aria-hidden', 'true');
-    el.appendChild(i);
-    el.appendChild(doc.createTextNode(label));
-    if (tag === 'a') el.target = '_top';
-    return el;
-  }
-
-  function mountAccountChip(parent) {
-    var doc = parent ? parent.ownerDocument : DOC;
-    if (!IS_OPEN_APP || !CFG.user || doc.getElementById('wk-acct')) return;
-    var style = doc.createElement('style');
-    style.textContent = ACCOUNT_CSS;
-    doc.head.appendChild(style);
-    var box = doc.createElement('div');
-    box.className = parent ? 'wk-acct' : 'wk-acct is-floating';
-    box.id = 'wk-acct';
-    // Save status (this device, cloud) sits left of the account button.
-    if (window.WorkSaves) box.appendChild(window.WorkSaves.chip(doc));
-    var button = doc.createElement('button');
-    button.type = 'button';
-    button.className = 'wk-acct-btn';
-    button.setAttribute('aria-label', ACCOUNT_TEXT.account);
-    button.setAttribute('aria-expanded', 'false');
-    if (CFG.user.picture) {
-      var photo = doc.createElement('img');
-      photo.src = CFG.user.picture;
-      photo.alt = '';
-      photo.referrerPolicy = 'no-referrer';
-      button.appendChild(photo);
-    } else {
-      button.textContent = String(CFG.user.name || CFG.user.email || '?').charAt(0).toUpperCase();
-    }
-    var menu = doc.createElement('div');
-    menu.className = 'wk-acct-menu';
-    menu.hidden = true;
-    var who = doc.createElement('div');
-    who.className = 'wk-acct-who';
-    who.textContent = CFG.user.email || '';
-    var profile = menuItem(doc, 'a', 'user', ACCOUNT_TEXT.profile);
-    profile.href = BASE + 'settings#profileSettingsSection';
-    var backup = menuItem(doc, 'a', 'brand-google-drive', ACCOUNT_TEXT.backup);
-    backup.href = BASE + 'settings?section=saves#sauvegardes';
-    var out = menuItem(doc, 'button', 'logout', ACCOUNT_TEXT.signOut);
-    out.type = 'button';
-    out.addEventListener('click', function () {
-      if (SAVES) SAVES.clearPrivate();
-      nativeFetch(API + 'auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { TOP.location.assign(BASE); }, function () { TOP.location.assign(BASE); });
-    });
-    menu.appendChild(who);
-    menu.appendChild(profile);
-    menu.appendChild(backup);
-    menu.appendChild(out);
-    function setOpen(open) {
-      menu.hidden = !open;
-      // Fixed on the body: the tab strip and table headers would cover it otherwise.
-      if (open) {
-        var rect = button.getBoundingClientRect();
-        menu.style.top = rect.bottom + 6 + 'px';
-        menu.style.right = Math.max(8, doc.documentElement.clientWidth - rect.right) + 'px';
-      }
-      button.setAttribute('aria-expanded', String(open));
-    }
-    button.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
-    doc.addEventListener('click', function () { setOpen(false); });
-    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
-    box.appendChild(button);
-    doc.body.appendChild(menu);
-    (parent || doc.body).appendChild(box);
-  }
-  if (IS_OPEN_APP) {
-    window.WorkAccount = { mount: mountAccountChip };
-    // After the page scripts: a page with no tab strip still needs its way to the account.
-    if (TOP === window) window.addEventListener('load', function () { mountAccountChip(); });
   }
 
   /* ── client (what TrelloPowerUp.iframe() returns) ────────────────────── */

@@ -220,6 +220,8 @@
 
   var driveBusy = false;
   function refreshDrive() {
+    // Every view is a frame: only the one on screen asks.
+    if (window.ViewStack && !window.ViewStack.isShown(window)) return;
     if (driveBusy || document.hidden || S.offline || navigator.onLine === false) return;
     driveBusy = true;
     fetch(BASE + 'api/google', { credentials: 'same-origin' }).then(function (res) {

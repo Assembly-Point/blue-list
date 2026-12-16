@@ -312,6 +312,9 @@
         .catch(() => {});
     }
 
+    // The open app keeps one frame per view (view-stack.js): the page that owns them does the asking.
+    if (global.name === 'work-view' && global.parent !== global) return;
+
     tick();
     global.setInterval(tick, POLL_MS);
     doc.addEventListener('visibilitychange', () => {

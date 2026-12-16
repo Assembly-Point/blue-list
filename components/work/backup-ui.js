@@ -313,7 +313,7 @@
   panel.textContent = T.loading;
   call('google').then(function (data) {
     apply(data);
-    setInterval(refresh, 4000);
+    setInterval(refresh, 30000);
   }, function (err) {
     if (err && err.message !== 'signed_out') {
       panel.textContent = '';

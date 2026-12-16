@@ -134,7 +134,7 @@
         pts = [a, { x: a.x, y: my }, { x: b.x, y: my }, b];
       }
     }
-    return { d: roundedPath(pts, radius), p1: pts[0], p2: pts[pts.length - 1] };
+    return { d: roundedPath(pts, radius), pts: pts, p1: pts[0], p2: pts[pts.length - 1] };
   }
 
   /** New view after zooming by factor f around the screen point (px, py). */
