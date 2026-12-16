@@ -31,3 +31,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: larger new-version dialog (components/shared/version.js, CHANGELOG.md)
 - 2026-12-16 claude: landed feat/triage-pickers (Impact drag bar) and vvd-all (vvd-icons, no Tabler webfont); fixed app-store test imports and triage-sub fake DOM.
 - 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
+- 2026-12-16 claude: assistant dock (phone composer under nav bar, log height cap, 40px input/send, primary send). Files: assistant-dock.js/.css, mobile-nav.css, view-shell.css

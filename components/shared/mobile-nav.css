@@ -15,7 +15,9 @@
   .mn-title .ti { font-size: 20px; color: var(--tp-text-muted); flex: none; }
   .mn-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  body.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
+  /* Outranks the theme's page padding, which otherwise slides the assistant box under the bar. */
+  body.has-mobile-nav,
+  html[data-color-mode] body.has-mobile-nav.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
   /* The new-card button floats above the bar. */
   body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + 12px); }
 

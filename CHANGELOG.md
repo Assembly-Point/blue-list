@@ -4,6 +4,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Sur téléphone, la zone de message de l’assistant n’est plus cachée sous la barre du bas.
+- La conversation de l’assistant ne s’agrandit plus au-delà de son contenu.
+- La zone de message et le bouton d’envoi ont la même hauteur, et le bouton prend la couleur de l’application.
 - La recherche (Ctrl K) est de retour dans la vue Assistant.
 - Le Dashboard s’ouvre sur Aujourd’hui, placé en premier, avec seulement la liste « À faire » ; le reste s’ajoute avec « + ».
 - Aujourd’hui : « Vue mobile » montre la page à la taille d’un téléphone, redimensionnable ; la disposition mobile est gardée et reprise sur le téléphone.

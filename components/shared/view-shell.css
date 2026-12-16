@@ -233,7 +233,7 @@ html:has(body.tp-page--journey) body {
   padding-top: env(safe-area-inset-top, 0px);
 }
 .ad-dock {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
 }
 
 /* ── Tabs: same size on/off so a tap never moves the next one ─────── */
