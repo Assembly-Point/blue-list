@@ -9,8 +9,11 @@
 //   POST /app/api/google/save            saves now
 //   POST /app/api/google/restore         reads the Drive backup back into the board
 //   POST /app/api/google/disconnect      forgets the connection and revokes the token
+//   *    /app/api/trello-link/*          the optional two-way sync with a Trello board (trello-routes.js)
 //   GET  /app/api/export                 the whole account as a JSON file (no Google needed)
 
+import { handleTrelloLink } from './trello-routes.js';
+import { verifyJwt } from './jwt.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, sessionCookie, startGoogleSignIn } from './auth.js';
 import { storeOf, jsonResponse } from './api.js';
 import { accessToken, backupDocument, parseBackup, readFileText, revokeToken } from './google.js';
@@ -43,7 +46,8 @@ export async function handleAppAuth(request, env, url, user, route) {
     if (url.searchParams.get('error')) return redirect(`${app.prefix}/?signin=failed`);
     try {
       const token = await finishGoogleSignIn(env, request.url, app, state);
-      return redirect(`${app.prefix}/`, { 'set-cookie': sessionCookie(token, request.url, undefined, app) });
+      const cookie = { 'set-cookie': sessionCookie(token, request.url, undefined, app) };
+      return redirect(await afterSignIn(env, request, token), cookie);
     } catch (err) {
       console.error('app sign-in failed', err);
       return redirect(`${app.prefix}/?signin=failed`);
@@ -52,15 +56,33 @@ export async function handleAppAuth(request, env, url, user, route) {
   return null;
 }
 
+/** Saving to Drive is the default: an account that never answered goes on to Google's permission page. */
+async function afterSignIn(env, request, token) {
+  const home = `${OPEN_APP.prefix}/`;
+  try {
+    const user = await verifyJwt(token, env.SESSION_SECRET);
+    if (!(await storeOf({ ...env, APP_NAME: 'app', APP_USER: user }).wantsDrive())) return home;
+    return await startGoogleSignIn(env, request.url, OPEN_APP, { sub: user.sub, email: user.email, first: true });
+  } catch (err) {
+    console.error('drive by default failed', err);
+    return home;
+  }
+}
+
 /** Ends a Drive connect: the refresh token goes to this account's store, never to the browser. */
 async function finishConnect(request, env, user, state) {
-  const back = (outcome) => redirect(`${OPEN_APP.prefix}/settings?section=saves&${outcome}#sauvegardes`);
+  // Asked right after sign-in: the answer leads into the app, not to Settings.
+  const back = (outcome) => redirect(state.first ? `${OPEN_APP.prefix}/` : `${OPEN_APP.prefix}/settings?section=saves&${outcome}#sauvegardes`);
+  const declined = async () => {
+    await storeOf({ ...env, APP_USER: user }).declineDrive();
+    return back('error=declined');
+  };
   if (!user || !state.sub || user.sub !== state.sub) return back('error=connect');
-  if (new URL(request.url).searchParams.get('error')) return back('error=declined');
+  if (new URL(request.url).searchParams.get('error')) return declined();
   try {
     const granted = await finishGoogleConnect(env, request.url, OPEN_APP, state);
     // Google lets the person untick the permission: without drive.file there is nothing to save with.
-    if (!granted.scope.split(' ').some((scope) => scope.endsWith('/auth/drive.file'))) return back('error=declined');
+    if (!granted.scope.split(' ').some((scope) => scope.endsWith('/auth/drive.file'))) return declined();
     await storeOf({ ...env, APP_USER: user }).connectGoogle({ refreshToken: granted.refreshToken, email: granted.email });
     return back('connected=1');
   } catch (err) {
@@ -105,7 +127,7 @@ export async function handleAppApi(request, env, url, user) {
     if (refreshToken) await revokeToken(refreshToken);
     return jsonResponse({ connected: false });
   }
-  return null;
+  return handleTrelloLink(request, env, store, route);
 }
 
 /** Reads the backup file from Drive and replaces the board with it. */

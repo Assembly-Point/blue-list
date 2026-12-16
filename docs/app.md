@@ -1,6 +1,6 @@
 # /app : Blue List ouvert à tout compte Google
 
-`https://bluelist.io/app/` ouvre Blue List sans Trello. On se connecte avec Google et on travaille tout de suite : chaque compte a son propre tableau (une boîte Inbox, À faire, En cours, Terminé et une carte de bienvenue). Les sauvegardes dans Google Drive et dans une feuille Google Sheets sont facultatives.
+`https://bluelist.io/app/` ouvre Blue List sans Trello. On se connecte avec Google (qui demande aussi, une seule fois, la permission d’enregistrer dans Drive) et on travaille tout de suite : chaque compte a son propre tableau (une boîte Inbox, À faire, En cours, Terminé et une carte de bienvenue). La sauvegarde dans Google Drive est active par défaut (on peut la refuser) ; la feuille Google Sheets et la synchronisation Trello sont facultatives.
 
 ## Comment ça marche
 
@@ -27,6 +27,16 @@ La page `/app/backup` (menu du rond de compte en bas à gauche) propose :
 - **Exporter (JSON)** : le même fichier, téléchargé, sans Google.
 
 Une seule permission est demandée, `drive.file` : l'application ne voit que les fichiers qu'elle a créés. Cette permission n'est pas « sensible » pour Google (pas de vérification de l'application). Pour la même raison la feuille est écrite en CSV que Drive convertit, sans passer par l'API Sheets (permission `spreadsheets`, sensible). Le jeton de rafraîchissement reste dans le Durable Object du compte et ne va jamais au navigateur. « Déconnecter » le révoque chez Google.
+
+## Synchronisation Trello (facultative)
+Réglages, « Synchronisation Trello » : on autorise Trello (le jeton reste dans le Durable Object du compte), puis on choisit un tableau.
+
+- Dans les deux sens : listes (nom, archivage), cartes (titre, description, dates, terminé, archivage, liste, étiquettes). Si les deux côtés ont changé, la carte la plus récente gagne.
+- Rien n’est supprimé : une carte supprimée d’un côté est archivée de l’autre. Restaurer une sauvegarde oublie les liens et les refait par nom.
+- Les priorités (données de Power-Up, que l’API Trello ne peut pas écrire) sont seulement copiées depuis Trello, à l’arrivée d’une carte.
+- Passage toutes les 5 minutes, et 10 secondes après un changement dans Blue List. Au plus 30 écritures Trello par passage, le reste suit.
+- Code : `src/work/trello-sync.js` (fusion), `trello-routes.js`, `components/work/trello-link-ui.js`. Tests : `test/trello-sync.test.js`.
+- À faire une fois : dans trello.com/power-ups/admin, ajouter `https://bluelist.io` aux origines autorisées de la clé.
 
 ## Mise en place (une fois)
 

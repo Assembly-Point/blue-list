@@ -42,3 +42,6 @@
 .bk-notice[data-kind='error'] { background: rgba(201, 55, 44, 0.14); }
 
 .bk-account { opacity: 0.55; font-size: 0.875rem; overflow-wrap: anywhere; }
+
+/* Synchronisation Trello (trello-link-ui.js). */
+.bk-select { min-width: 0; flex: 1 1 200px; padding: 8px 10px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); background: var(--tp-surface); color: inherit; font: inherit; }
