@@ -6,20 +6,21 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 16px calc(22px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--tp-border-strong, var(--tp-border));
-  background: var(--tp-surface-subtle);
+  background: transparent; /* no wide panel: only the centered column has a surface */
 }
 /* Top edge, the whole width: drag reveals more or less, the chevron folds. Quiet until hovered.
    Size stays put; only the line and the chevron change color. */
 .ad-dock-grip {
   position: relative;
-  align-self: stretch;
+  align-self: center;
+  width: 100%;
+  max-width: 880px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 18px;
-  margin: -8px -16px 0;
+  margin: -8px 0 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -181,6 +182,11 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-dock-atts,
 .ad-dock-composer { box-sizing: border-box; width: 100%; max-width: 880px; align-self: center; }
 
+/* The conversation floats over the page, so it carries its own surface. */
+.ad-dock-log,
+.ad-dock-load { border-radius: 12px; background: var(--tp-surface); }
+.ad-dock-log:not(:empty) { padding: 4px 10px; border: 1px solid var(--tp-border); }
+
 /* Message box: one card, the text on top, the controls under it. */
 .ad-dock-composer {
   position: relative;
@@ -294,7 +300,6 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-cfg-opt.is-on .ad-cfg-check { visibility: visible; }
 @media (max-width: 620px) {
   .ad-dock { padding-left: 10px; padding-right: 10px; }
-  .ad-dock-grip { margin-left: -10px; margin-right: -10px; }
   .ad-dock-chips { margin-left: 2px; flex-wrap: nowrap; }
   .ad-dock-chip { width: 34px; justify-content: center; padding: 0; }
   .ad-dock-chip-text { display: none; }
@@ -424,19 +429,27 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   .ad-dock-card { animation: none; }
 }
 
-/* Pages that are not board views (assistant-dock-boot.js): the box sits at the bottom of the window. */
+/* Pages that are not board views (assistant-dock-boot.js): the box sits at the bottom of the window.
+   The empty sides let clicks through to the page. */
 .ad-dock-fixed {
   position: fixed;
   left: var(--sn-w, 0px); /* clear of the side panel, like the page content */
   right: 0;
   bottom: 0;
   z-index: 50;
+  pointer-events: none;
 }
-body.ad-dock-page { padding-bottom: var(--ad-dock-h, 0px); }
+.ad-dock-fixed > :not(.ad-dock-cards) { pointer-events: auto; }
+/* !important: side-nav.css sets the body padding shorthand with it. */
+html body.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { box-sizing: border-box; padding-bottom: var(--ad-dock-h, 0px) !important; }
+/* Settings scrolls inside its column: the room goes at the end of that column, content passes beside the box. */
+html body.tp-page--settings.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { padding-bottom: 0 !important; }
+html body.ad-dock-page .tp-settings-main { padding-bottom: calc(var(--ad-dock-h, 0px) + 16px); }
 /* Phone: the fixed box sits on top of the bottom bar, not over it (mobile-nav.css). */
 @media (max-width: 760px) {
   body.has-mobile-nav .ad-dock-fixed { bottom: var(--mn-h, 0px); }
-  html body.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-h, 0px) + var(--mn-h, 0px)); }
+  html body.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-h, 0px) + var(--mn-h, 0px)); }
+  html body.tp-page--settings.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: var(--mn-h, 0px); }
   html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
 }
 

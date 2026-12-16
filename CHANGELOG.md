@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- La boîte de l’assistant au bas des pages n’a plus de grand panneau et ne cache plus le bas du contenu.
 - Parcours : cliquer un élément l’ouvre dans un inspecteur à droite, sans refiltrer la carte.
 - Parcours : les nœuds sont plus espacés par défaut.
 - Connexion à l’IA : une clé refusée ou un compte sans crédit est maintenant expliqué sous le champ, et la connexion réussie est confirmée.
