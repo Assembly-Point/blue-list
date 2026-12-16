@@ -17,7 +17,7 @@ Un Power-Up Trello pour décider quoi faire en premier : priorité urgence / imp
 - **Sous-tâches et progression**, échéances précises, historique avec annulation.
 - **Vues plein écran** : Table, Gantt, Kanban, Mindmap, Documents, Tableau de bord.
 - **Documents** : éditeur avec mentions `@` personne, `@@` tâche, `@@@` document, enregistré dans Trello ([docs/documents.md](docs/documents.md)).
-- **Assistant IA** (ChatGPT ou OpenRouter) qui connaît vos cartes.
+- **Assistant IA** (ChatGPT, Gemini ou OpenRouter) qui connaît vos cartes.
 - **Synchronisations optionnelles** : Outlook ([docs/outlook-entra-setup.md](docs/outlook-entra-setup.md)) et Google Sheets ([docs/sheet-sync.md](docs/sheet-sync.md)).
 
 | Gantt | Sous-tâches |
