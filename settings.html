@@ -119,6 +119,21 @@
 <script src="./components/profile/profile-people.js"></script>
 <script src="./components/profile/profile-places.js"></script>
 <script src="./components/profile/profile-settings.js"></script>
+  <script src="./components/sheets/sheets-trello.js"></script>
+  <script src="./components/docs/docs-model-core-constants-naming-packing.js"></script>
+  <script src="./components/docs/docs-model-core-html.js"></script>
+  <script src="./components/docs/docs-model-html-folders.js"></script>
+  <script src="./components/docs/docs-trello.js"></script>
+  <script src="./components/entities/entities-model-core-max.js"></script>
+  <script src="./components/entities/entities-model-core-relation.js"></script>
+  <script src="./components/entities/entities-model-schema-graph.js"></script>
+  <script src="./components/entities/entities-trello.js"></script>
+  <script src="./components/mindmap/mindmap-model-level.js"></script>
+  <script src="./components/mindmap/mindmap-model-hull.js"></script>
+  <script src="./components/mindmap/mindmap-goals-trello.js"></script>
+  <script src="./components/shared/work-os.js"></script>
+  <script src="./components/shared/demo-blueberry-data.js"></script>
+  <script src="./components/shared/demo-blueberry.js"></script>
   <script src="./components/shared/theme.js"></script>
   <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
@@ -525,6 +540,20 @@
   </details>
 
   <p class="tp-profile-status" id="profileStatus" aria-live="polite" hidden></p>
+
+  <details class="tp-settings-section" id="demoSettingsSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-plant"></i></span>
+      <span class="tp-settings-summary-title">Démonstration</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p class="tp-profile-field-label">Ferme de bleuets : cartes, entités, documents, objectifs, personnes et lieux, ajoutés à ce tableau.</p>
+      <p class="tp-profile-status" id="demoStatus" aria-live="polite"></p>
+      <div class="tp-profile-actions">
+        <button type="button" class="tp-button tp-button--secondary" id="createDemo">Créer un environnement de démonstration</button>
+      </div>
+    </div>
+  </details>
 
   <div class="tp-settings-footer">
     <div class="tp-settings-footer-links">
@@ -1940,6 +1969,48 @@
       resizeSettingsPopup();
     }
 
+    function initDemoSettings() {
+      var button = document.getElementById('createDemo');
+      var status = document.getElementById('demoStatus');
+      function say(text, isError) {
+        status.textContent = text;
+        status.classList.toggle('is-error', !!isError);
+        resizeSettingsPopup();
+      }
+      var armed = false;
+      button.addEventListener('click', function () {
+        if (!armed) {
+          armed = true;
+          button.textContent = 'Confirmer l’ajout à ce tableau';
+          return;
+        }
+        armed = false;
+        button.disabled = true;
+        button.textContent = 'Création…';
+        EntitiesTrello.isAuthorized(t)
+          .then(function (ok) { return ok || EntitiesTrello.authorize(t); })
+          .then(function () {
+            return DemoBlueberry.create(t, function (step, n, total) {
+              say(step + (total ? ' ' + n + '/' + total : '') + '…');
+            });
+          })
+          .then(function (made) {
+            say(made.cards + made.entities + made.docs
+              ? 'Ajouté : ' + made.cards + ' cartes, ' + made.entities + ' entités, ' + made.docs + ' documents.'
+              : 'La démonstration est déjà en place.');
+          })
+          .catch(function (err) {
+            console.error('Demo environment failed', err);
+            say('Création interrompue (' + ((err && (err.reason || err.message)) || 'erreur') + '). Cliquez de nouveau pour continuer.', true);
+          })
+          .then(function () {
+            button.disabled = false;
+            button.textContent = 'Créer un environnement de démonstration';
+          });
+      });
+    }
+
+
     function initSettingsSearch() {
       var input = document.getElementById('settingsSearch');
       if (!input) return;
@@ -1948,6 +2019,7 @@
     }
 
     initSettingsSearch();
+    initDemoSettings();
 
     return Promise.allSettled([
       loadBuildInfo(),
