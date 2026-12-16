@@ -22,3 +22,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: icons on toggle/dropdown choices (Carte, Projet, Tâche...) | components/shared/button-icons.js, test/button-icons.test.js, CHANGELOG.md
 2026-12-16 claude: right-click a task note offers Nouveau sous-document, children nest under the task | components/docs/docs-ui-folder.js, docs-ui-cover.js
 2026-12-16 claude: right-click a task note offers Nouveau sous-document, children nest under the task | components/docs/docs-ui-folder.js, docs-ui-cover.js
+2026-12-16 claude: npm run sync + multi-agent git config + AGENTS.md sync line | scripts/sync.mjs, package.json, AGENTS.md
