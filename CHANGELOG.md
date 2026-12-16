@@ -7,6 +7,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Nouvelle page Statistiques (/app/statistics) : vélocité, cartes créées et terminées par jour ou par semaine, cartes ouvertes et délai médian.
 - Menu de gauche : chaque section a un chevron pour se replier, et seule la section de la page ouverte reste dépliée quand on change de vue.
 - Kanban : cliquer sur « 2 masquées » dans une colonne affiche les tâches terminées.
+- Toute l’application utilise la police Lexend, peu importe le style choisi.
 - Assistant : « Nouvelle conversation » et les conversations sont maintenant sous Assistant dans le menu de gauche, avec une liste repliable et « Afficher plus ».
 - Les réglages de l’assistant sont maintenant dans Paramètres › Assistant ; la page Assistant ne contient que la conversation.
 - Connexion à l’IA en un clic avec OpenRouter, ou avec une clé OpenAI.
