@@ -1120,7 +1120,7 @@ function dbg() {
       return 'La priorit\u00e9 de cette t\u00e2che n\'est pas encore class\u00e9e.';
     }
     var U = clampInt(state.urgency, 0, 4, 0);
-    var I = clampInt(state.impact, 0, 4, 0);
+    var I = clampInt(state.impact, 0, 10, 5);
     var E = clampInt(state.ease, 1, 5, 3);
     var tierLower = tier.toLowerCase();
     var audience = impactAudiencePhrase(I);

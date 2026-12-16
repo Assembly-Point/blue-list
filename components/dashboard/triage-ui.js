@@ -41,7 +41,8 @@
 
   var TONE = { aucun: 0, bientot: 1, 'assez-vite': 2, vite: 3, 'au-plus-vite': 4 };
   var DAY_LABEL = { today: 'Aujourd’hui', tomorrow: 'Demain', monday: 'Lundi' };
-  var IMPACTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  var IMPACTS = [0, 1, 2, 3, 4, 5]; // levels shown; stored as level x 2
+  var SCALE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // Facilité
   var DEFAULT_IMPACT = 5; // what the priority formula assumes while nothing was chosen
 
   function h(tag, attrs, children) {
@@ -491,6 +492,7 @@
         'aria-checked': 'false',
         tabindex: '-1',
         title: o.title || null,
+        'aria-label': o.label === '' ? o.title : null,
         'data-fk': spec.key + ':' + o.id,
       }, [o.icon ? icon(o.icon) : null, o.dot ? h('span', { class: 'tri-day tri-day--' + o.dot, 'aria-hidden': 'true' }) : null, o.pie != null ? h('span', { class: 'tri-pie', style: '--p:' + o.pie, 'aria-hidden': 'true' }) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
       // glyph: a shared-set icon (Tabler has no rabbit nor biceps).
@@ -703,20 +705,21 @@
     var prioRow = null;
     paintPrio();
 
-    var impactNum = h('span', { class: 'tri-quiet' });
-    function paintImpact(v) {
-      impact.set(v);
-      impact.el.style.setProperty('--fill', (v + 1) / IMPACTS.length);
-      impact.el.setAttribute('data-tier', String(impactTier(v)));
-      impact.buttons[Math.round(v)].tabIndex = 0;
-      if (Math.round(v) !== 0) impact.buttons[0].tabIndex = -1;
-      impactNum.textContent = v % 1 ? String(v).replace('.', ',') : '';
+    function impactLevel(v) { return global.PriorityUI.impactLevelOf(v); }
+    function paintImpact(level) {
+      var l = Math.round(level);
+      impact.set(l);
+      impact.el.style.setProperty('--fill', (l + 1) / IMPACTS.length);
+      impact.el.setAttribute('data-tier', String(impactTier(l * 2)));
+      impact.buttons[l].tabIndex = 0;
+      if (l !== 0) impact.buttons[0].tabIndex = -1;
     }
+    function pickImpactLevel(level) { pickImpact(Math.round(level) * 2); }
     function pickImpact(v) {
       var same = row.impact === v;
       row.impact = v;
       impact.el.classList.remove('is-default');
-      paintImpact(v);
+      paintImpact(impactLevel(v));
       if (!same) host.save(row, function () { return DT().savePriority(t, row.id, { impact: v }); }, { then: showDisplay });
     }
     function shownImpact() {
@@ -735,12 +738,12 @@
         var urgIds = D.URGENCIES.map(function (u) { return u[0]; });
         axesUi = global.TriageAxes.create({
           axes: [
-            { key: 'impact', label: 'Impact', steps: 10, value: row.impact == null ? DEFAULT_IMPACT : row.impact, text: String },
+            { key: 'impact', label: 'Impact', steps: 5, value: impactLevel(shownImpact()), text: function (v) { return global.PriorityUI.IMPACT_LEVELS[v].label; } },
             { key: 'urg', label: 'Urgence', steps: urgIds.length - 1, value: Math.max(0, urgIds.indexOf(D.urgencyIdOf(row.urgency))), text: function (v) { return D.URGENCIES[v][1]; } },
             { key: 'ease', label: 'Facilité', steps: 10, value: easeNow, text: String },
           ],
           onCommit: function (i, v) {
-            if (i === 0) pickImpact(v);
+            if (i === 0) pickImpactLevel(v);
             else if (i === 1) pickUrgency(D.URGENCIES[v]);
             else pickEase(v);
           },
@@ -766,11 +769,11 @@
       key: 'impact',
       drag: true,
       cls: 'tri-scale tri-bar tri-wide' + (row.impact == null ? ' is-default' : ''),
-      options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
-      onPick: function (o) { pickImpact(o.id); },
+      options: global.PriorityUI.IMPACT_LEVELS.map(function (l, n) { return { id: n, label: '', icon: l.icon, title: l.label }; }),
+      onPick: function (o) { pickImpactLevel(o.id); },
     });
-    dragScale(impact.el, IMPACTS.length - 1, paintImpact, pickImpact, function () { paintImpact(shownImpact()); });
-    paintImpact(shownImpact());
+    dragScale(impact.el, IMPACTS.length - 1, paintImpact, pickImpactLevel, function () { paintImpact(impactLevel(shownImpact())); });
+    paintImpact(impactLevel(shownImpact()));
 
     var urgency = segmented({
       label: 'Urgence',
@@ -788,7 +791,7 @@
       key: 'ease',
       fill: true,
       cls: 'tri-scale tri-ease tri-wide',
-      options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
+      options: SCALE.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
       value: DEFAULT_IMPACT,
       onPick: function (o) { pickEase(o.id); },
     });
@@ -861,7 +864,7 @@
     }
     paintDay();
 
-    props.appendChild(prop('Impact', [impact.el, impactNum]));
+    props.appendChild(prop('Impact', [impact.el]));
     props.appendChild(prop('Urgence', [urgency.el]));
     props.appendChild(prop('Facilité', [ease.el]));
     prioRow = prop('Priorité', [prio], 'tri-prop--result', prioMore);

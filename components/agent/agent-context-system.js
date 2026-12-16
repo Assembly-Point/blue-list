@@ -316,7 +316,7 @@
       '- Ex. difficile\u00a0: labels.ease=Difficile \u2192 message du type \u00ab\u00a0Ouais, on la voit plut\u00f4t [[r:difficile]].\u00a0\u00bb',
       '- Ex. moyen\u00a0: labels.ease=Moyen \u2192 \u00ab\u00a0Ni super dur ni trivial\u00a0: plut\u00f4t [[y:moyen]].\u00a0\u00bb',
       '- M\u00eame logique pour Impact (labels.impact / impactReach) et Urgence (labels.urgency) quand on pose la question sur ces axes.',
-      '- Port\u00e9e / impact (Personnel \u2192 \u00c9quipe \u2192 Interne \u2192 Population \u2192 Global)\u00a0: answers via context.priority.impactReach (ou labels.impact). Qui est touch\u00e9?',
+      '- Port\u00e9e / impact (Z\u00e9ro \u2192 Un plus \u2192 Une personne \u2192 \u00c9quipe \u2192 Organisation \u2192 Monde)\u00a0: answers via context.priority.impactReach (ou labels.impact). Qui est touch\u00e9?',
       '- Dur\u00e9e estim\u00e9e (Progr\u00e8s)\u00a0: context.progress.estimatedTotalMinutes / estimatedRemainingMinutes et items[].estimatedMinutes (minutes\u00a0; affich\u00e9es en Temps). Distingue dur\u00e9e (effort) vs Facilit\u00e9 (difficult\u00e9 / ease).',
       '- Ex. port\u00e9e\u00a0: user \u00ab\u00a0qui est impact\u00e9?\u00a0\u00bb, impactReach=\u00c9quipe \u2192 message du type \u00ab\u00a0La port\u00e9e est \u00c9quipe\u00a0: effet sur l\'\u00e9quipe imm\u00e9diate.\u00a0\u00bb',
       '- Ex. dur\u00e9e\u00a0: user \u00ab\u00a0combien de temps?\u00a0\u00bb \u2192 cite le total / restant Progr\u00e8s.',

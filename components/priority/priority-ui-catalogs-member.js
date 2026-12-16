@@ -133,6 +133,69 @@ function playPriorityUiSound(name, opts) {
   var URGENCY_MIGRATION_MODE = 'part_b';
   var URGENCY_REVIEW_THRESHOLD_10 = 8;
 
+  /** Impact as shown: levels 0..5. Stored values stay 0-10 (level x 2), so scoring is unchanged. */
+  var IMPACT_LEVELS = [
+    { label: 'Zéro', icon: 'number-0', detail: 'Aucun effet.' },
+    { label: 'Un plus', icon: 'thumb-up', detail: 'Un petit plus, appréciable.' },
+    { label: 'Une personne', icon: 'user', detail: 'Aide une personne.' },
+    { label: 'Équipe', icon: 'users-group', detail: 'Touche toute l’équipe.' },
+    { label: 'Organisation', icon: 'building', detail: 'Touche toute l’organisation.' },
+    { label: 'Monde', icon: 'world', detail: 'Touche le monde.' }
+  ];
+
+  function impactLevelOf(value) {
+    var n = Number(value);
+    return isFinite(n) ? Math.max(0, Math.min(5, Math.round(n / 2))) : 0;
+  }
+
+  /** Six icon buttons; onPick and set() speak stored values (0-10). */
+  function createImpactPicker(label, onPick) {
+    var el = document.createElement('div');
+    el.className = 'impact-levels';
+    el.setAttribute('role', 'radiogroup');
+    el.setAttribute('aria-label', label);
+    var buttons = IMPACT_LEVELS.map(function (level, n) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'impact-level';
+      btn.setAttribute('role', 'radio');
+      btn.title = level.label;
+      btn.setAttribute('aria-label', level.label);
+      var glyph = document.createElement('i');
+      glyph.className = 'ti ti-' + level.icon;
+      glyph.setAttribute('aria-hidden', 'true');
+      btn.appendChild(glyph);
+      btn.addEventListener('click', function () { onPick(n * 2); });
+      el.appendChild(btn);
+      return btn;
+    });
+    function set(value) {
+      var on = impactLevelOf(value);
+      buttons.forEach(function (btn, n) { btn.setAttribute('aria-checked', n === on ? 'true' : 'false'); });
+    }
+    return { el: el, set: set };
+  }
+
+  /** Impact replaces its range slider with the six buttons; the input keeps the value. */
+  function mountImpactPicker(input, wrap, label, onPick) {
+    input.hidden = true;
+    var picker = createImpactPicker(label, onPick);
+    wrap.appendChild(picker.el);
+    return picker;
+  }
+
+  function formatSliderLevel(n) {
+    return Math.abs(n - Math.round(n)) < 0.01 ? String(Math.round(n)) : n.toFixed(1);
+  }
+
+  function formatSignedPoints(value) {
+    var n = Number(value);
+    var abs = Math.abs(n).toFixed(1);
+    if (n > 0.0005) return '+' + abs;
+    if (n < -0.0005) return '\u2212' + abs;
+    return '0.0';
+  }
+
   var EMPRESSEMENT_OPTIONS = [
     { id: 'aucun', label: 'Aucun', index: 0 },
     { id: 'bientot', label: 'Bient\u00f4t', index: 1 },
@@ -987,6 +1050,11 @@ function playPriorityUiSound(name, opts) {
   S.HARD_PENALTY_FLOOR = HARD_PENALTY_FLOOR;
   S.IMPACT_EXP = IMPACT_EXP;
   S.IMPACT_FACTOR_DEFS = IMPACT_FACTOR_DEFS;
+  S.IMPACT_LEVELS = IMPACT_LEVELS;
+  S.impactLevelOf = impactLevelOf;
+  S.mountImpactPicker = mountImpactPicker;
+  S.formatSliderLevel = formatSliderLevel;
+  S.formatSignedPoints = formatSignedPoints;
   S.IMPACT_SYNERGY_PER_EXTRA = IMPACT_SYNERGY_PER_EXTRA;
   S.MAX_CUSTOM_ASSIGNEES = MAX_CUSTOM_ASSIGNEES;
   S.MAX_CUSTOM_ASSIGNEE_NAME_LEN = MAX_CUSTOM_ASSIGNEE_NAME_LEN;

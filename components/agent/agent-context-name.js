@@ -518,7 +518,7 @@
           })
         : [];
       var urgencyLvl = clampInt(state.urgency, 0, 4, 0);
-      var impactLvl = clampInt(state.impact, 0, 4, 0);
+      var impactLvl = clampInt(state.impact, 0, 10, 5);
       var easeLvl = clampInt(state.ease, 1, 5, 3);
       var taskTypes = normalizeAgentTaskTypes(state.taskTypes);
       ctx.taskTypes = taskTypes;

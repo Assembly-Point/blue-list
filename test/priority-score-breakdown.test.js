@@ -46,7 +46,7 @@ describe('PriorityUI score breakdown (?)', () => {
     const display = PriorityUI.resolveDisplay(result, inputs);
     assert.equal(
       PriorityUI.format.priorityWhy(result, display, inputs).text,
-      'Urgence : Bientôt · Impact : 7/10 · Facilité : 4/10 · Score : 6.6/10 · Palier : Prioritaire'
+      'Urgence : Bientôt · Impact : 4/5 · Facilité : 4/10 · Score : 6.6/10 · Palier : Prioritaire'
     );
   });
 
@@ -54,7 +54,7 @@ describe('PriorityUI score breakdown (?)', () => {
     const inputs = { impact: 8, ease: 2.5, empressement: 4 };
     const result = PriorityUI.calc.eisenhower(inputs);
     const why = PriorityUI.format.priorityWhy(result, PriorityUI.resolveDisplay(result, inputs), inputs);
-    assert.match(why.text, /^Urgence : Au plus vite · Impact : 8\/10 · Facilité : 2\.5\/10 /);
+    assert.match(why.text, /^Urgence : Au plus vite · Impact : 4\/5 · Facilité : 2\.5\/10 /);
     assert.ok(why.text.endsWith('Palier : ' + PriorityUI.tierFor(result.score).label));
   });
 
@@ -73,7 +73,7 @@ describe('PriorityUI score breakdown (?)', () => {
     const display = PriorityUI.resolveDisplay(result, inputs);
     assert.equal(
       PriorityUI.format.priorityAriaLabel(result, display, inputs, 'Prioritaire'),
-      'Priorité : 6.6 sur 10, niveau Prioritaire, urgence : Bientôt, impact : 7 sur 10, facilité : 4 sur 10'
+      'Priorité : 6.6 sur 10, niveau Prioritaire, urgence : Bientôt, impact : 4 sur 5, facilité : 4 sur 10'
     );
   });
 
@@ -83,7 +83,7 @@ describe('PriorityUI score breakdown (?)', () => {
     assert.equal(breakdown.short, 'Comment ce score est calculé');
     assert.ok(breakdown.lines[0].includes('Comment ce score est calculé'));
     assert.equal(breakdown.lines[1], 'Impact + Facilité');
-    assert.match(breakdown.text, /Impact \(niveau 2\) → \+/);
+    assert.match(breakdown.text, /Impact \(niveau Un plus\) → \+/);
     assert.match(breakdown.text, /Facilité \(niveau 3\) → \+/);
     assert.match(breakdown.text, /Score = \d+\.\d \/ 10/);
     assert.equal(breakdown.text.includes('Urgence'), false);

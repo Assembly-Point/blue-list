@@ -44,6 +44,15 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
 
   // ── 2. Labels, keywords, tiers & heat presets ───────────────────────────
 
+  function byImpactValue(pick) {
+    var out = [];
+    for (var v = 0; v <= 10; v++) {
+      var n = S.impactLevelOf(v);
+      out.push(pick(S.IMPACT_LEVELS[n], n));
+    }
+    return out;
+  }
+
   var LABELS = {
     time: {
       icon: ['time-0', 'time-1', 'time-2', 'time-3', 'time-4'],
@@ -77,45 +86,16 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
       }
     },
     impact: {
-      icon: [
-        'impact-0', 'impact-0', 'impact-1', 'impact-1', 'impact-2',
-        'impact-2', 'impact-3', 'impact-3', 'impact-4', 'impact-4', 'impact-4'
-      ],
-      short: [
-        'Nul', 'Minimal', 'Faible', 'L\u00e9ger', 'Mod\u00e9r\u00e9',
-        'Notable', '\u00c9lev\u00e9', 'Fort', 'Tr\u00e8s fort', 'Majeur', 'Critique'
-      ],
-      detail: [
-        'Aucun enjeu perceptible.',
-        'Enjeu minime, effet tr\u00e8s local.',
-        'Faible valeur relative.',
-        'L\u00e9ger gain ou am\u00e9lioration.',
-        'Enjeu mod\u00e9r\u00e9 pour l\'\u00e9quipe ou le projet.',
-        'Valeur claire, m\u00e9rite une place dans le backlog.',
-        'Enjeu \u00e9lev\u00e9 : effet notable sur les objectifs.',
-        'Fort levier de valeur.',
-        'Tr\u00e8s fort impact sur le r\u00e9sultat attendu.',
-        'Enjeu majeur pour l\'organisation.',
-        'Impact critique : cons\u00e9quences majeures si ignor\u00e9.'
-      ],
+      // Indexed by the stored value 0..10; each pair of steps is one of the six levels.
+      icon: byImpactValue(function (l, n) { return 'impact-' + n; }),
+      short: byImpactValue(function (l) { return l.label; }),
+      detail: byImpactValue(function (l) { return l.detail; }),
       popup: {
-        subtitle: 'Combien cette t\u00e2che compte-t-elle\u00a0?',
-        intro: 'L\'impact mesure \u00e0 quel point la t\u00e2che compte\u00a0: valeur, port\u00e9e et levier. Vous pouvez le r\u00e9gler directement ou le d\u00e9duire des facteurs \u00ab\u00a0Nous permet de\u2026\u00a0\u00bb.',
-        guidance: 'Pensez \u00e0 la valeur livr\u00e9e, pas seulement \u00e0 qui est touch\u00e9.'
+        subtitle: 'Qui cette tâche aide-t-elle ?',
+        intro: 'L\'impact mesure la portée de la tâche, de zéro au monde entier. Vous pouvez le régler directement ou le déduire des facteurs « Nous permet de… ».',
+        guidance: 'Choisissez le plus grand cercle qui en profite vraiment.'
       },
-      affirmations: [
-        'Nul. Aucun enjeu perceptible.',
-        'Minimal. Effet tr\u00e8s local.',
-        'Faible. Peu de valeur relative.',
-        'L\u00e9ger. Petit gain.',
-        'Mod\u00e9r\u00e9. Enjeu moyen.',
-        'Notable. Valeur claire.',
-        '\u00c9lev\u00e9. Effet notable sur les objectifs.',
-        'Fort. Fort levier de valeur.',
-        'Tr\u00e8s fort. Gros effet sur le r\u00e9sultat.',
-        'Majeur. Enjeu organisationnel.',
-        'Critique. Cons\u00e9quences majeures si ignor\u00e9.'
-      ]
+      affirmations: byImpactValue(function (l) { return l.label + '. ' + l.detail; })
     },
     ease: {
       icon: [
@@ -231,11 +211,12 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
     'block-1': 'link',
     'block-2': 'barrier-block',
     'block-3': 'wall',
-    'impact-0': 'minus',
-    'impact-1': 'sprout',
-    'impact-2': 'trending-up',
-    'impact-3': 'star',
-    'impact-4': 'globe',
+    'impact-0': 'number-0',
+    'impact-1': 'thumb-up',
+    'impact-2': 'user',
+    'impact-3': 'users-group',
+    'impact-4': 'building',
+    'impact-5': 'world',
     'ease-1': 'battery',
     'ease-2': 'battery-low',
     'ease-3': 'battery-half',

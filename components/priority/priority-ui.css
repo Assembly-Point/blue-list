@@ -10558,3 +10558,9 @@ html[data-color-mode="dark"] .calc-rsm-marker-core {
 .info-route-choose-btn:focus-visible {
   opacity: 1;
 }
+
+/* Impact: six icon levels in place of the slider. */
+.impact-levels { display: flex; flex: 1; gap: 2px; }
+.impact-level { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; opacity: 0.6; cursor: pointer; font-size: 16px; }
+.impact-level:hover { opacity: 1; background: rgba(127, 127, 127, 0.18); }
+.impact-level[aria-checked="true"] { opacity: 1; background: #0c66e4; color: #fff; }
