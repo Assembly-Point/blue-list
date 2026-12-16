@@ -1,6 +1,7 @@
 /* Wide screens: top bar + resizable left panel built from the view tab strip (side-nav.js). */
 .sn-top { display: none; }
 .sn-grip { display: none; }
+.vt-sub { display: none; } /* phones: the Dashboard has its own list */
 
 @media (min-width: 761px) {
   html { --sn-open-w: 240px; --sn-w: var(--sn-open-w); --sn-h: 52px; }
@@ -48,6 +49,33 @@
     gap: 14px; height: 36px; margin: 0; padding: 0 12px 0 17px; box-sizing: border-box; font-size: 14px;
     border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; color: var(--tp-text);
   }
+  /* Children of the Dashboard tab. */
+  .has-side-nav .vt-sub {
+    display: flex; align-items: center; flex: none; gap: 12px; height: 32px; padding: 0 12px 0 44px; box-sizing: border-box;
+    border-left: 3px solid transparent; border-radius: 0 10px 10px 0; font-size: 13.5px; text-decoration: none;
+    color: var(--tp-text); white-space: nowrap;
+  }
+  .has-side-nav .vt-sub .ti { font-size: 16px; flex: none; opacity: 0.75; }
+  .has-side-nav .vt-sub:hover { background: var(--tp-surface-hover); }
+  .has-side-nav .vt-sub.is-on { background: color-mix(in srgb, var(--tp-primary) 12%, transparent); }
+  .vt-sub-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .vt-count { font-size: 11px; opacity: 0.6; }
+  html.sn-closed .has-side-nav .vt-sub { font-size: 0; gap: 0; padding-left: 24px; }
+  html.sn-closed .has-side-nav .vt-sub-label,
+  html.sn-closed .has-side-nav .vt-count { display: none; }
+
+  /* The list moved into the panel above: what is left of the Dashboard's own panel is a toolbar. */
+  .has-side-nav .db-root { flex-direction: column; }
+  .has-side-nav .db-side.sp {
+    flex: none; flex-direction: row-reverse; align-items: center; gap: 8px; width: auto; height: auto; min-height: 0;
+    padding: 6px 16px; border: 0; border-bottom: 1px solid var(--tp-border);
+  }
+  .has-side-nav .db-side .sp-head { flex: none; padding: 0; margin: 0; }
+  .has-side-nav .db-side .sp-title,
+  .has-side-nav .db-side .db-nav-list,
+  .has-side-nav .db-side .sp-grip { display: none; }
+  .has-side-nav .db-side .sp-search { width: 260px; margin: 0; padding: 0; }
+
   .has-side-nav .vt-tab .ti { font-size: 18px; flex: none; opacity: 0.75; }
   .has-side-nav .vt-tab.is-on,
   .has-side-nav .vt-tab.is-on:hover {

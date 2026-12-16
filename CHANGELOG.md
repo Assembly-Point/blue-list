@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
+- Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
 - Sauvegarde Google : une fois Drive connecté, le tableau se sauvegarde tout seul après chaque changement, avec une page plus simple qui indique s’il est à jour.
 - Nouvelle page « Confidentialité » sur bluelist.io, et la connexion à Drive ne redemande plus d’anciennes permissions.
 - Le menu du compte est en haut à droite, avec des icônes et un accès direct à « Mon profil ».

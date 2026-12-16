@@ -25,6 +25,7 @@ describe('Dashboard card menu', () => {
     loadComponent('shared/card-fields.js');
     loadComponent('table/table-model.js');
     loadComponent('dashboard/dashboard-model.js');
+    loadComponent('shared/view-tabs.js');
     loadComponent('dashboard/dashboard-ui.js');
     UI = global.DashboardUI;
     assert.equal(typeof UI.menuEntries, 'function');
