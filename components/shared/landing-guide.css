@@ -147,8 +147,6 @@
 .tp-cfg h3 {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .tp-cfg-chips {
@@ -397,8 +395,6 @@
   display: inline-block;
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   padding: 2px 7px;
   border-radius: 999px;
   margin-left: 6px;

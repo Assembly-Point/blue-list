@@ -111,6 +111,7 @@ I paste each command into a fresh PowerShell window, so every command:
 
 ### Product rules
 
+- No all caps anywhere (no `text-transform: uppercase`, no upper-cased labels). `npm run check` enforces the CSS part.
 - Reuse the nearest existing feature's components and style (Tableau progress bar, the "II" pause button, the history panel) before building something new.
 - **Keep views consistent.** A feature asked for in one view (progress slider, complete circle, blocked "II", show/hide completed, right-click menu, assistant dock, drag and drop, undo/history) must be checked in Table, Gantt, Kanban, Mindmap and Documents and implemented through shared code, not copies. Say which views were covered and which were skipped, and why.
 - New items must show immediately. A fix must not make something else vanish (the Entités tab did once): put shared things in shared code.

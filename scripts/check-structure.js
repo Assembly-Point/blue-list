@@ -73,6 +73,13 @@ if (process.argv.includes('--update-baseline')) {
   }
 }
 
+// No all caps in the app (owner's rule): labels keep sentence case.
+const styled = require('child_process').execSync('git ls-files components workers/trello-sheet-sync/src "*.html"', { cwd: path.join(__dirname, '..') }).toString().split(/\r?\n/);
+for (const f of styled) {
+  if (!/\.(css|html|js)$/.test(f) || !fs.existsSync(path.join(__dirname, '..', f))) continue;
+  if (/text-transform\s*:\s*uppercase|small-caps/i.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))) problems.push(`${f}: all caps (text-transform: uppercase) is not allowed, use sentence case.`);
+}
+
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

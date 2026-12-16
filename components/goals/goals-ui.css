@@ -67,7 +67,6 @@
   border-radius: 4px;
   font-size: 10px;
   font-weight: 650;
-  text-transform: uppercase;
   background: var(--tp-surface-subtle, #f1f2f4);
   color: var(--tp-text-muted, #626f86);
   vertical-align: middle;

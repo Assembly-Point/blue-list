@@ -78,7 +78,7 @@ main{position:relative;width:100%;max-width:380px;padding:44px 28px 28px;text-al
 box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 28px 70px -16px var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:in .4s ease-out both}
 .logo{display:block;width:76px;height:76px;margin:0 auto 22px;border-radius:20px;box-shadow:0 10px 34px -6px rgba(77,163,255,.5),0 0 0 1px var(--line)}
 h1{display:flex;flex-direction:column;gap:6px;margin:0 0 30px;font-size:30px;font-weight:650;letter-spacing:-.025em;line-height:1.1}
-h1 small{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1 small{font-size:13px;font-weight:500;color:var(--muted)}
 .n{display:flex;align-items:center;gap:8px;margin:-10px 0 20px;padding:10px 12px;border-radius:10px;background:rgba(248,113,104,.1);border:1px solid rgba(248,113,104,.28);color:#e5584d;font-size:14px;text-align:left}
 @media (prefers-color-scheme:dark){.n{color:#ffb4ad}}
 .n::before{content:"!";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f87168;color:#fff;font-weight:700;font-size:12px}

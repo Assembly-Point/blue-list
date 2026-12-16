@@ -117,8 +117,6 @@ html[data-color-mode] .tp-page--table {
 }
 .tb-menu-title {
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
   margin: 2px 4px 6px;
 }
@@ -374,7 +372,7 @@ tr:hover .tb-edit, .tb-cell.is-selected .tb-edit { visibility: visible; }
   border-radius: 8px; box-shadow: 0 10px 30px rgba(9, 30, 66, 0.35); font-size: 13px;
 }
 .tbm-title {
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tp-text-muted);
+  font-size: 11px;color: var(--tp-text-muted);
   padding: 5px 8px 3px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .tbm-sep { height: 1px; margin: 5px 2px; background: var(--tp-border); }

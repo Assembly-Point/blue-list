@@ -838,8 +838,6 @@ body {
 .overview-motifs-label {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--blocked-accent, #ae2e24) 70%, var(--text-muted));
   margin-right: 2px;
 }
@@ -1191,8 +1189,6 @@ html[data-color-mode='dark'] .overview-composer-input {
   white-space: nowrap;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -3113,8 +3109,6 @@ html[data-color-mode='dark'] .overview-composer-input {
   flex: 0 0 auto;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-secondary, #5e6c84);
 }
 
@@ -3255,8 +3249,6 @@ html[data-color-mode='dark'] .overview-composer-input {
 .pg-node-kind {
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--tg-accent);
 }
 
@@ -3548,8 +3540,6 @@ button.pg-node-name:hover {
 .info-place-editor-label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -5603,8 +5593,6 @@ button.pg-node-name:hover {
 .statut-group-label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--tp-text-muted, var(--text-muted, #626f86));
   margin-bottom: 4px;
 }
@@ -5796,8 +5784,6 @@ button.pg-node-name:hover {
   background: transparent;
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
   opacity: 0.85;
 }
@@ -7226,9 +7212,7 @@ html[data-color-mode="dark"] .due-date-time-clock {
   height: 22px;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.02em;
   color: var(--text-muted);
-  text-transform: uppercase;
 }
 
 .due-date-grid {
@@ -9892,8 +9876,6 @@ html[data-color-mode="dark"] .calc-rsm-marker-core {
   padding: 0 2px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-muted, var(--text-secondary));
 }
 

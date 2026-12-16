@@ -4,7 +4,6 @@ One line each: `YYYY-MM-DD <agent>: what is left, and the exact command or decis
 Delete a line when it is done. Ideas outside a task's scope go here too, with their evidence.
 
 2026-12-09 claude: no /brand, /changelog or /tests pages (ensure-high-quality items 30 to 32). Start with /changelog: `build-info.json` already holds `releases`; add `changelog.html` using the shared view shell and link it from settings.html footer.
-2026-12-09 claude: 53 `text-transform: uppercase` rules in components/**/*.css (item 28). List with `rg "text-transform: *uppercase" components --glob *.css`, replace with sentence case, check each view.
 2026-12-09 claude: URL state (item 23) only covers view tabs and `hl`; open menus, dialogs, filters, sort and search are not in the URL. Needs a shared `UrlState` helper in components/shared/, then wire Table, Kanban, Gantt first.
 2026-12-09 claude: no launch.bat / setup.bat (item 12); dev server is `npm run dev` on port 8443 (PORT env). Add the .bat pair with a `pause` guard, ASCII only.
 2026-12-09 claude: browser console tagging, global error toast, crash report, health, backups (items 17 to 19, 2): audit says n/a or partial for a static Trello Power-Up; confirm with the owner before building them for the Worker (workers/trello-sheet-sync).
@@ -16,7 +15,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-14 claude: item 32 `/tests`: no page. Write a JSON report from `scripts/run-tests.js` in CI, then render it at `/tests` (the owner's table rules apply).
 2026-12-14 claude: item 33 CI: only `.github/workflows/deploy.yml` (tests run on push to `main` only). Add `ci.yml` on `push` and `pull_request` with `npm run check` and `npm run test:unit`.
 2026-12-14 claude: item 36 OpenAPI: `openapi.json` exists but no browsable `/docs`. Add `docs.html` with Scalar pointing at `./openapi.json`, then a clean URL.
-2026-12-14 claude: item 28: 53 `text-transform: uppercase` rules (see the 2026-12-09 line) and about 386 em dashes in `*.html` and `components/**/*.js`. Replace per AGENTS.md section 10, UI strings from the i18n files, checked in each view.
+2026-12-14 claude: item 28: about 386 em dashes in `*.html` and `components/**/*.js`. Replace per AGENTS.md section 10, UI strings from the i18n files, checked in each view.
 2026-12-14 claude: items 3, 20, 27 (never discard input, never hang silently, button loading states) were not checked in a browser: run the smoke pass at phone and desktop widths and record what fails.
 2026-12-14 claude: README step 2 still points the connector at a GitHub Pages URL: change it to `https://bluelist.io/connector.html` in both READMEs.
 2026-12-14 claude: stale lines above: "no launch.bat" (launch.bat exists now), "no /brand" (brand/ exists and is linked from settings since 2026-12-14). Delete them when the owner agrees.

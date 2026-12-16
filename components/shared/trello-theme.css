@@ -34,8 +34,6 @@ html[data-color-mode] .tp-page--welcome {
 .tp-heading {
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
   margin-bottom: 12px;
 }
@@ -1345,8 +1343,6 @@ html[data-color-mode="dark"] .tp-color-scheme-option.is-active {
 .tp-version-label {
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
   margin-bottom: 6px;
 }
@@ -2828,8 +2824,6 @@ html[data-color-mode="dark"] .tp-page--priority .tp-completion {
 .tp-completion-progress-label {
   font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
 }
 
@@ -3031,8 +3025,6 @@ input.tp-completion-master-title.is-empty:not(:focus) {
 .tp-estimate-scale-heading {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--tp-text-muted);
   padding: 0 2px;
 }
@@ -5976,8 +5968,6 @@ html[data-color-mode="dark"] .tp-people-role-chip {
   border-radius: 4px;
   font-size: 10px;
   font-weight: 650;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 .tp-goals-retired-tag {

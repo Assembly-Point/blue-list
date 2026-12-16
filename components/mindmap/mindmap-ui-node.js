@@ -451,7 +451,7 @@
       });
       if (n.kind === 'goal') {
         var gt = S.s('text', { class: 'mm-sub mm-level', x: x0 + 12, y: y0 + n.headH + 16 });
-        gt.textContent = lv ? lv.label.toUpperCase() : '';
+        gt.textContent = lv ? lv.label : '';
         g.appendChild(gt);
       } else if (n.bodyH) {
         var by = y0 + n.headH;

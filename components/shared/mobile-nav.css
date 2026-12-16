@@ -80,7 +80,7 @@
   .mn-ic .ti { font-size: 20px; color: inherit; }
   .mn-ic:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
   .mn-ic:disabled { opacity: 0.3; cursor: default; }
-  .mn-edit-head { margin: 10px 14px 2px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mn-edit-head { margin: 10px 14px 2px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted);}
   .mn-edit-note { margin: 0 14px 4px; font-size: 12px; color: var(--tp-text-muted); }
   .mn-edit-toggle, .mn-edit-reset { margin-top: 6px; border-top: 1px solid var(--tp-border); border-radius: 0 0 10px 10px; }
   .mn-edit-reset { color: var(--tp-text-muted); font-size: 14px; }

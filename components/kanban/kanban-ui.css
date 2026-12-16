@@ -305,8 +305,6 @@ html[data-color-mode] .tp-page--kanban {
 .kb-cat {
   font-size: 11px;
   color: var(--tp-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
