@@ -1,0 +1,156 @@
+/*
+ * Role: phone navigation. Under 761px the top tab strip gives way to a bottom bar (Dashboard, Tableau, Kanban,
+ * Assistant, Plus) and a "Plus" sheet with every other view, like Linear or ClickUp. It reads the tabs ViewTabs
+ * already built (so a new view appears by itself) and clicks them, so navigation keeps its one code path.
+ * Wraps ViewTabs.mount, so it loads after side-nav.js. Styles: mobile-nav.css. Exposes window.MobileNav.
+ */
+(function (root, factory) {
+  var api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.MobileNav = api;
+})(typeof window !== 'undefined' ? window : globalThis, function (global) {
+  'use strict';
+
+  /** The views kept one tap away; everything else goes under "Plus". */
+  var PRIMARY = ['dashboard', 'table', 'kanban', 'assistant'];
+  /** Rows that are only folding headers or children of one (they have no page of their own). */
+  var SKIP = ['advanced'];
+
+  /**
+   * Splits the tabs into the bar and the sheet (pure).
+   * `tabs` is [{ key, label, icon, href }] in strip order; `active` is the open view's key.
+   */
+  function split(tabs, active) {
+    var bar = PRIMARY.map(function (k) {
+      return tabs.filter(function (t) { return t.key === k; })[0];
+    }).filter(Boolean);
+    var more = tabs.filter(function (t) {
+      return PRIMARY.indexOf(t.key) < 0 && SKIP.indexOf(t.key) < 0;
+    });
+    var inMore = more.some(function (t) { return t.key === active; });
+    return { bar: bar, more: more, moreActive: inMore };
+  }
+
+  function el(tag, cls, text) {
+    var n = global.document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function icon(name) {
+    return el('i', 'ti ti-' + name);
+  }
+
+  /** Reads the strip's tabs from the page. */
+  function readTabs(container) {
+    return Array.prototype.map.call(container.querySelectorAll('.vt-tabs > .vt-tab[data-view]'), function (a) {
+      var i = a.querySelector('i.ti');
+      var cls = i ? (i.className.match(/ti-([\w-]+)/) || [])[1] : '';
+      return {
+        key: a.getAttribute('data-view'),
+        label: a.getAttribute('aria-label') || a.title || '',
+        icon: cls || 'circle',
+        node: a,
+        on: a.classList.contains('is-on'),
+      };
+    });
+  }
+
+  function build(container) {
+    var doc = global.document;
+    if (doc.querySelector('.mn-bar')) return;
+    var tabs = readTabs(container);
+    var active = (tabs.filter(function (t) { return t.on; })[0] || {}).key || '';
+    var parts = split(tabs, active);
+    if (!parts.bar.length) return;
+
+    function open(t) {
+      closeSheet();
+      if (t.on) return;
+      t.node.click(); // the strip's own handler: color mode, leaving state, card context
+    }
+
+    var bar = el('nav', 'mn-bar');
+    bar.setAttribute('aria-label', 'Navigation');
+    parts.bar.forEach(function (t) {
+      var b = el('button', 'mn-item' + (t.on ? ' is-on' : ''));
+      b.type = 'button';
+      b.setAttribute('data-view', t.key);
+      b.appendChild(icon(t.icon));
+      b.appendChild(el('span', 'mn-label', t.label));
+      if (t.on) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () { open(t); });
+      bar.appendChild(b);
+    });
+
+    var sheet = el('div', 'mn-sheet');
+    sheet.hidden = true;
+    var more = el('button', 'mn-item' + (parts.moreActive ? ' is-on' : ''));
+    more.type = 'button';
+    more.setAttribute('aria-haspopup', 'dialog');
+    more.appendChild(icon('dots'));
+    more.appendChild(el('span', 'mn-label', 'Plus'));
+
+    function closeSheet() {
+      sheet.hidden = true;
+      more.setAttribute('aria-expanded', 'false');
+    }
+    if (parts.more.length) {
+      var back = el('div', 'mn-back');
+      back.addEventListener('click', closeSheet);
+      var card = el('div', 'mn-card');
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', 'Plus');
+      card.appendChild(el('div', 'mn-grab'));
+      parts.more.forEach(function (t) {
+        var row = el('button', 'mn-row' + (t.on ? ' is-on' : ''));
+        row.type = 'button';
+        row.appendChild(icon(t.icon));
+        row.appendChild(el('span', 'mn-row-label', t.label));
+        row.addEventListener('click', function () { open(t); });
+        card.appendChild(row);
+      });
+      sheet.appendChild(back);
+      sheet.appendChild(card);
+      more.addEventListener('click', function () {
+        sheet.hidden = !sheet.hidden;
+        more.setAttribute('aria-expanded', String(!sheet.hidden));
+      });
+      bar.appendChild(more);
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+      doc.body.appendChild(sheet);
+    }
+
+    // The open view's name leads the (now slim) top bar.
+    if (active) {
+      var cur = tabs.filter(function (t) { return t.on; })[0];
+      var title = el('h1', 'mn-title');
+      title.appendChild(icon(cur.icon));
+      title.appendChild(el('span', '', cur.label));
+      container.insertBefore(title, container.firstChild);
+    }
+
+    doc.body.appendChild(bar);
+    doc.body.classList.add('has-mobile-nav');
+  }
+
+  function decorate(container, opts) {
+    var doc = global.document;
+    if (!container || !doc || !doc.body) return;
+    // The task page and embedded documents have no view strip to replace.
+    if ((opts && (opts.task || opts.fixed)) || doc.documentElement.classList.contains('is-embed')) return;
+    build(container);
+  }
+
+  var VT = global.ViewTabs;
+  if (VT && VT.mount) {
+    var mount = VT.mount;
+    VT.mount = function (container, opts) {
+      var nav = mount(container, opts);
+      decorate(container, opts);
+      return nav;
+    };
+  }
+
+  return { split: split, PRIMARY: PRIMARY, decorate: decorate };
+});

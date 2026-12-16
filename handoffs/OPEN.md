@@ -26,4 +26,10 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-16 claude: /app has no Trello-only features (Sheet sync, webhooks, the /sheet proxy). The Documents view's Drive/Keep sync and Unsplash covers still need their own Worker secrets and were not checked for the open app.
 - 2026-12-16 claude: Annuler, Rétablir and Historique are disabled on Dashboard, Parcours, Notes, Entités, Assistant, Réglages (no HistoryPanel there); give each a HistoryPanel.create with its own apply.
 2026-12-16 claude: a goal link drawn in the Mindmap starts at `t:<cardId>`, but `WorkOS.places` keys on the card id, so check that Tableau "Projet" shows it (components/shared/work-os.js `places`, `withTaskProject`).
+- 2026-12-16 claude: try "Se connecter avec OpenRouter" with a real account on bluelist.io and inside Trello (only tested with a mock).
 2026-12-16 claude: Google verification (owner, Console > Google Auth Platform): Branding = home https://bluelist.io, privacy https://bluelist.io/privacy, domain bluelist.io; Data access = only openid, email, profile, drive.file; Audience = publish; then verify branding.
+- 2026-12-16 claude: Orville ports for the assistant (from vvd-photo-metadata): instant router before the model (chat.py), plan-cards for tool calls with missing fields (toolbox.py), per-answer cost meter (meter.py), queued bubbles per thread (home-threads.js), running-jobs bar. Start with queued bubbles in components/agent/agent-ui-lane.js.
+- 2026-12-16 claude: background answer path (finishParkedTurn in agent-ui-chat.js) is untested end to end; send a message, switch conversation, wait, check badge and stored reply.
+
+- 2026-12-16 claude: move the Dashboard triage host (dashboard-ui-project.js / dashboard-ui-zoom.js: setProgress, plan, subtasks, images, project) into shared code so components/shared/task-panel.js stops duplicating it; then use TaskPanel for the Gantt, Kanban and Tableau side views (they open the TaskFocus modal today).
+- 2026-12-16 claude: 8 worker tests fail on main (7 'store:' tests, 'jwt: a signed token verifies'); run: node --test test/work-worker.test.js

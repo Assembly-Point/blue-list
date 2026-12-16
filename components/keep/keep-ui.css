@@ -1,16 +1,14 @@
-/* Notes app, Google Keep look. Self-contained: no Google font, works offline. Colours follow Keep's palette. */
+/* Notes page: app tokens (trello-theme.css); only the note colours are its own. */
 :root {
-  color-scheme: light dark;
-  --k-bg: #ffffff;
-  --k-surface: #ffffff;
-  --k-text: #202124;
-  --k-muted: #5f6368;
-  --k-border: #dadce0;
-  --k-hover: rgba(32, 33, 36, 0.08);
-  --k-search: #f1f3f4;
-  --k-nav-on: #feefc3;
-  --k-logo: #fbbc04;
-  --k-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+  --k-bg: var(--tp-surface);
+  --k-surface: var(--tp-surface);
+  --k-text: var(--tp-text);
+  --k-muted: var(--tp-text-muted);
+  --k-border: var(--tp-border);
+  --k-hover: var(--tp-surface-hover);
+  --k-search: var(--tp-surface-subtle);
+  --k-nav-on: color-mix(in srgb, var(--tp-primary) 14%, transparent);
+  --k-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   --k-yellow: #fff8b8;
   --k-green: #e2f6d3;
   --k-blue: #d4e4ed;
@@ -19,24 +17,13 @@
   --k-gray: #e9e6e1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --k-bg: #202124;
-    --k-surface: #202124;
-    --k-text: #e8eaed;
-    --k-muted: #9aa0a6;
-    --k-border: #5f6368;
-    --k-hover: rgba(232, 234, 237, 0.08);
-    --k-search: #525355;
-    --k-nav-on: #41331c;
-    --k-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-    --k-yellow: #7c4a03;
-    --k-green: #264d3b;
-    --k-blue: #256377;
-    --k-pink: #77172e;
-    --k-purple: #472e5b;
-    --k-gray: #4b443a;
-  }
+:root[data-color-mode="dark"] {
+  --k-yellow: #7c4a03;
+  --k-green: #264d3b;
+  --k-blue: #256377;
+  --k-pink: #77172e;
+  --k-purple: #472e5b;
+  --k-gray: #4b443a;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +32,7 @@ html, body {
   margin: 0;
   background: var(--k-bg);
   color: var(--k-text);
-  font: 14px/1.43 Roboto, 'Google Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 14px/1.43 var(--tp-font, Lexend, system-ui, sans-serif);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -67,9 +54,6 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 }
 
 .k-brand { display: flex; align-items: center; flex: none; }
-.k-logo { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; }
-.k-logo .ti { font-size: 30px; color: var(--k-logo); }
-.k-logo-name { font-size: 22px; font-weight: 400; color: var(--k-text); letter-spacing: 0.01em; }
 
 .k-pill {
   flex: 1;
@@ -151,7 +135,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   height: 48px;
   padding: 0 24px;
   border: 0;
-  border-radius: 0 24px 24px 0;
+  border-radius: 0 10px 10px 0;
   background: transparent;
   color: var(--k-text);
   font: inherit;
@@ -165,6 +149,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-nav-item:hover { background: var(--k-hover); }
 .k-nav-item.is-on { background: var(--k-nav-on); }
 .k-nav-foot { margin-top: auto; color: var(--k-muted); }
+
+/* Wide screens: the side panel holds Notes, Épinglées and Archive. */
+@media (min-width: 761px) {
+  .has-side-nav .k-drawer, .has-side-nav .k-menu-btn { display: none; }
+}
 
 .k-main { padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
 
@@ -277,7 +266,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-close { margin-left: auto; padding: 8px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--k-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .k-close:hover { background: var(--k-hover); }
 
-/* section labels and masonry grid (cards are 240px wide, like Keep) */
+/* section labels and masonry grid (cards are 240px wide) */
 .k-section { margin: 8px 0 8px 8px; color: var(--k-muted); font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; }
 .k-grid { display: flex; align-items: flex-start; gap: 12px; }
 .k-col { flex: 0 0 240px; min-width: 0; }
@@ -324,9 +313,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 /* note dialog */
 .k-shade { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; background: rgba(0, 0, 0, 0.5); overflow-y: auto; }
 .k-dialog { width: 100%; max-width: 600px; border-radius: 8px; background: var(--k-surface); box-shadow: var(--k-shadow); }
-.k-top { display: flex; justify-content: flex-end; padding: 6px 8px 0; }
+.k-dialog { position: relative; }
+.k-top { position: absolute; top: 6px; right: 8px; z-index: 1; display: flex; justify-content: flex-end; padding: 0; }
 .k-top .k-btn { width: 36px; height: 36px; font-size: 20px; }
-.k-dialog .k-editor { padding-top: 12px; }
+.k-dialog .k-editor { padding-top: 8px; padding-bottom: 20px; }
+.k-dialog .k-title { padding-right: 40px; }
 .k-dialog .k-text { min-height: 120px; }
 
 /* connect screen */
@@ -358,8 +349,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 
 @media (max-width: 520px) {
   .k-header { padding-right: 8px; }
-  .k-logo-name { display: none; }
-  .k-col { flex: 1 1 0; }
+    .k-col { flex: 1 1 0; }
   .k-grid { gap: 8px; }
   .k-card { margin-bottom: 8px; }
   .k-composer-slot { margin: 8px 0 16px; }
@@ -416,7 +406,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 /* drag to reorder: a thin marker between cards, nothing moves while hovering */
 .k-grid-area { position: relative; }
 .k-card.is-dragging { opacity: 0.4; }
-.k-drop-mark { position: absolute; z-index: 3; height: 3px; border-radius: 2px; background: var(--k-logo); pointer-events: none; }
+.k-drop-mark { position: absolute; z-index: 3; height: 3px; border-radius: 2px; background: var(--tp-primary); pointer-events: none; }
 .k-drop-mark[hidden] { display: none; }
 
 /* assistant: sparkle in the search pill (always there, quieter until there is a question) and the answer strip */
@@ -433,7 +423,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 
 /* undo toast */
 .k-toast { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; min-height: 48px; border-radius: 6px; background: #323232; color: #fff; font-size: 14px; box-shadow: var(--k-shadow); }
-.k-toast-undo { height: 32px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #fbbc04; font: inherit; font-weight: 500; cursor: pointer; }
+.k-toast-undo { height: 32px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #9ec5ff; font: inherit; font-weight: 500; cursor: pointer; }
 .k-toast-undo:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* toolbar above the grid: sort menu and show/hide hidden notes */

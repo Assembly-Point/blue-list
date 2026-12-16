@@ -1,0 +1,348 @@
+/*
+ * Role: save status of the open app (bluelist.io/app), top right, and the local copy behind it.
+ *   - Database icon: the change is kept on this device (IndexedDB). Green when kept, red when the browser refuses.
+ *   - Cloud icon: the change reached the server and the Google Drive copy. Green when both are up to date,
+ *     amber while sending or offline (changes wait on this device), red when a save failed.
+ * Also holds the journal that makes "no change is ever lost" true: every write is stored here before it is sent,
+ * removed only once the server accepted it, and replayed in order when the network is back (work-sdk.js drives it).
+ * Browser only. Loaded before work-sdk.js; exposes window.WorkSaves (one core per tab, shared by the modals).
+ */
+(function () {
+  'use strict';
+  var CFG = window.__WORK__ || {};
+  if (CFG.app !== 'app' || !CFG.user) return;
+
+  function topWindow() {
+    try {
+      void window.top.document;
+      return window.top;
+    } catch (e) {
+      return window;
+    }
+  }
+  var TOP = topWindow();
+  var BASE = '/app/';
+  var UID = String(CFG.user.email || '');
+  var MAX_CACHED_READ = 2000000;
+
+  if (TOP.__workSavesCore) {
+    window.WorkSaves = TOP.__workSavesCore;
+    return;
+  }
+
+  /* ── state, shared by every chip ───────────────────────────────────────── */
+  var S = { local: 'idle', localError: '', localAt: 0, pending: 0, offline: !!(navigator.onLine === false), syncError: '', drive: null, driveAt: 0 };
+  var subscribers = [];
+  var seq = 0;
+
+  function emit() {
+    subscribers.slice().forEach(function (fn) {
+      try { fn(S); } catch (e) { /* a chip in a closed frame must not block the others */ }
+    });
+  }
+
+  /* ── IndexedDB: ops (journal), kv (snapshot and cached reads), lost (remote values we replaced) ── */
+  var dbPromise = null;
+  function db() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('Stockage local indisponible'));
+      var req = indexedDB.open('bluelist-saves', 1);
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        d.createObjectStore('ops', { keyPath: 'id' });
+        d.createObjectStore('kv');
+        d.createObjectStore('lost', { autoIncrement: true });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('Stockage local refusé')); };
+      req.onblocked = function () { reject(new Error('Stockage local bloqué par un autre onglet')); };
+    });
+    dbPromise.catch(function () { dbPromise = null; });
+    return dbPromise;
+  }
+  function tx(store, mode, work) {
+    return db().then(function (d) {
+      return new Promise(function (resolve, reject) {
+        var t = d.transaction(store, mode);
+        var out = work(t.objectStore(store));
+        t.oncomplete = function () { resolve(out && 'result' in out ? out.result : undefined); };
+        t.onerror = t.onabort = function () { reject(t.error || new Error('Écriture locale refusée')); };
+      });
+    });
+  }
+
+  /** Runs a local write and shows its outcome on the database icon. */
+  function tracked(promise) {
+    return promise.then(function (v) {
+      S.local = 'saved';
+      S.localAt = Date.now();
+      S.localError = '';
+      emit();
+      return v;
+    }, function (err) {
+      S.local = 'error';
+      S.localError = String((err && err.message) || err || 'erreur inconnue');
+      emit();
+      throw err;
+    });
+  }
+
+  function nextId() {
+    seq = (seq + 1) % 1000;
+    return Date.now() * 1000 + seq;
+  }
+  function saveOp(op) {
+    var row = Object.assign({}, op, { uid: UID });
+    return tracked(tx('ops', 'readwrite', function (s) { return s.put(row); }));
+  }
+  function dropOp(id) {
+    return tx('ops', 'readwrite', function (s) { return s.delete(id); }).catch(function () { /* replayed twice at worst: writes are idempotent */ });
+  }
+  function loadOps() {
+    return tx('ops', 'readonly', function (s) { return s.getAll(); }).then(function (rows) {
+      return (rows || []).filter(function (r) { return r.uid === UID; }).sort(function (a, b) { return a.id - b.id; });
+    }, function () { return []; });
+  }
+
+  var snapTimer = 0;
+  var snapData = null;
+  /** The whole local copy, written a moment after the last change. */
+  function snapshot(data) {
+    snapData = data;
+    S.local = S.local === 'error' ? 'error' : 'saving';
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(function () {
+      var copy = snapData;
+      tracked(tx('kv', 'readwrite', function (s) { return s.put({ at: Date.now(), data: copy }, 'snap|' + UID); })).catch(function () { /* shown on the icon */ });
+    }, 300);
+    emit();
+  }
+  function loadSnapshot() {
+    return tx('kv', 'readonly', function (s) { return s.get('snap|' + UID); }).then(function (v) { return v && v.data ? v.data : null; }, function () { return null; });
+  }
+
+  function cacheRead(key, text) {
+    if (typeof text !== 'string' || text.length > MAX_CACHED_READ) return;
+    tx('kv', 'readwrite', function (s) { return s.put(text, 'read|' + UID + '|' + key); }).catch(function () { /* best effort */ });
+  }
+  function readCache(key) {
+    return tx('kv', 'readonly', function (s) { return s.get('read|' + UID + '|' + key); }).then(function (v) { return typeof v === 'string' ? v : null; }, function () { return null; });
+  }
+
+  /** What another device saved and this device replaced on reconnect: kept, never silently dropped. */
+  function keepLost(entry) {
+    tx('lost', 'readwrite', function (s) { return s.add(Object.assign({ uid: UID, at: new Date().toISOString() }, entry)); }).catch(function () { /* best effort */ });
+  }
+
+  /** A short hash of a value (FNV-1a), enough to tell "the same as before" from "changed". */
+  function sig(value) {
+    var s = JSON.stringify(value === undefined ? null : value);
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36) + ':' + s.length;
+  }
+
+  /**
+   * Before queued changes are replayed on a board that moved on, saves the server value of every key that was
+   * edited here and elsewhere. This device wins (its change is the newest intent); the other value stays recoverable.
+   */
+  function reconcile(ops, serverData) {
+    var seen = {};
+    var clashes = 0;
+    ops.forEach(function (op) {
+      if (op.kind !== 'rpc' || !op.base || (op.method !== 'set' && op.method !== 'remove')) return;
+      var bucket = op.bucket;
+      Object.keys(op.base).forEach(function (k) {
+        var id = bucket + '\u0000' + k;
+        if (seen[id]) return;
+        seen[id] = true;
+        var bk = serverData[bucket] || {};
+        var now = Object.prototype.hasOwnProperty.call(bk, k) ? bk[k] : null;
+        if (sig(now) !== op.base[k]) {
+          clashes += 1;
+          keepLost({ bucket: bucket, key: k, remote: now });
+        }
+      });
+    });
+    return clashes;
+  }
+
+  function clearPrivate() {
+    var tasks = [tx('kv', 'readwrite', function (s) { return s.clear(); }).catch(function () {})];
+    if (window.caches) tasks.push(caches.delete('bluelist-shell-v1').catch(function () {}));
+    return Promise.all(tasks);
+  }
+
+  /* ── network, Drive ────────────────────────────────────────────────────── */
+  function isNetworkError(err) {
+    if (navigator.onLine === false) return true;
+    if (!err) return false;
+    if (err.status) return false;
+    return err.name === 'TypeError' || /failed to fetch|networkerror|load failed|network request failed/i.test(String(err.message || err));
+  }
+
+  var lastAlert = '';
+  function alertOnce(message) {
+    if (message === lastAlert) return;
+    lastAlert = message;
+    var host = TOP.__workHost;
+    if (host && host.alert) host.alert({ message: message, duration: 6 });
+  }
+
+  /** work-sdk.js reports { pending, offline, error }; only the keys given change. */
+  function report(next) {
+    if (typeof next.pending === 'number') S.pending = next.pending;
+    if (typeof next.offline === 'boolean') S.offline = next.offline;
+    if (typeof next.error === 'string') {
+      S.syncError = next.error;
+      if (next.error) alertOnce(next.error);
+      else lastAlert = '';
+    }
+    emit();
+    if (S.pending === 0 && !S.offline) setTimeout(refreshDrive, 1200);
+  }
+
+  var driveBusy = false;
+  function refreshDrive() {
+    if (driveBusy || document.hidden || S.offline || navigator.onLine === false) return;
+    driveBusy = true;
+    fetch(BASE + 'api/google', { credentials: 'same-origin' }).then(function (res) {
+      if (res.status === 401) return null;
+      return res.ok ? res.json() : Promise.reject(new Error('http-' + res.status));
+    }).then(function (view) {
+      if (view) {
+        S.drive = view;
+        S.driveAt = Date.now();
+        emit();
+      }
+    }, function () { /* the next tick tries again; being offline is shown by the sync state */ }).then(function () { driveBusy = false; });
+  }
+  setInterval(refreshDrive, 6000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDrive(); });
+  window.addEventListener('online', function () { report({ offline: false }); refreshDrive(); });
+  window.addEventListener('offline', function () { report({ offline: true }); });
+  setTimeout(refreshDrive, 300);
+
+  /* ── what the two icons say ────────────────────────────────────────────── */
+  function clock(ms) {
+    var d = new Date(ms);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function ago(iso) {
+    var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+    if (!isFinite(s)) return '';
+    if (s < 60) return 'à l’instant';
+    if (s < 3600) return 'il y a ' + Math.round(s / 60) + ' min';
+    if (s < 86400) return 'il y a ' + Math.round(s / 3600) + ' h';
+    return 'il y a ' + Math.round(s / 86400) + ' j';
+  }
+  function localView() {
+    if (S.local === 'error') return { kind: 'error', icon: 'database-exclamation', text: 'Erreur : impossible d’enregistrer sur cet appareil (' + S.localError + '). Les changements risquent d’être perdus.' };
+    if (S.local === 'saving') return { kind: 'busy', icon: 'database', text: 'Enregistrement sur cet appareil…' };
+    if (S.local === 'saved') return { kind: 'ok', icon: 'database', text: 'Enregistré sur cet appareil · ' + clock(S.localAt) };
+    return { kind: 'idle', icon: 'database', text: 'Copie locale en préparation' };
+  }
+  function cloudView() {
+    var d = S.drive;
+    if (S.syncError) return { kind: 'error', icon: 'cloud-x', text: 'Erreur : ' + S.syncError };
+    if (S.offline) {
+      return { kind: 'warn', icon: 'cloud-off', text: S.pending ? 'Hors ligne : ' + S.pending + ' changement' + (S.pending > 1 ? 's' : '') + ' gardé' + (S.pending > 1 ? 's' : '') + ' sur cet appareil, envoi au retour du réseau' : 'Hors ligne : tout est gardé sur cet appareil' };
+    }
+    if (S.pending) return { kind: 'busy', icon: 'cloud-upload', text: 'Envoi au serveur…' };
+    if (!d) return { kind: 'idle', icon: 'cloud', text: 'Vérification de Google Drive…' };
+    if (!d.connected) return { kind: 'off', icon: 'cloud', text: 'Enregistré sur le serveur. Google Drive n’est pas connecté : cliquer pour le connecter' };
+    if (d.error === 'revoked') return { kind: 'error', icon: 'cloud-x', text: 'Erreur : l’accès à Google Drive a été retiré. Cliquer pour se reconnecter' };
+    if (d.error) return { kind: 'error', icon: 'cloud-x', text: 'Erreur : la copie Google Drive a échoué, nouvel essai en cours' };
+    if (d.pending || !(d.drive && d.drive.savedAt)) return { kind: 'busy', icon: 'cloud-upload', text: 'Enregistrement dans Google Drive…' };
+    return { kind: 'ok', icon: 'cloud-check', text: 'Enregistré dans Google Drive · ' + ago(d.drive.savedAt) };
+  }
+
+  var CSS =
+    '.wk-saves{display:inline-flex;align-items:center;gap:2px;margin-right:2px}' +
+    '.wk-save{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;font-size:18px;line-height:1;color:var(--tp-muted,#8590a2);text-decoration:none;background:none;border:0;padding:0}' +
+    'a.wk-save{cursor:pointer}a.wk-save:hover{background:rgba(128,128,128,.16)}' +
+    '.wk-save[data-kind="ok"]{color:#1f845a}.wk-save[data-kind="busy"],.wk-save[data-kind="warn"]{color:#b38600}.wk-save[data-kind="error"]{color:#c9372c}' +
+    'html[data-color-mode="dark"] .wk-save[data-kind="ok"]{color:#4bce97}html[data-color-mode="dark"] .wk-save[data-kind="busy"],html[data-color-mode="dark"] .wk-save[data-kind="warn"]{color:#e2b203}html[data-color-mode="dark"] .wk-save[data-kind="error"]{color:#f87168}' +
+    '.wk-save[data-kind="busy"] i{animation:wk-pulse 1s ease-in-out infinite}' +
+    '@keyframes wk-pulse{50%{opacity:.35}}' +
+    '@media (prefers-reduced-motion:reduce){.wk-save[data-kind="busy"] i{animation:none}}';
+
+  function item(doc, tag) {
+    var el = doc.createElement(tag);
+    el.className = 'wk-save';
+    el.setAttribute('role', 'status');
+    var i = doc.createElement('i');
+    i.setAttribute('aria-hidden', 'true');
+    el.appendChild(i);
+    return el;
+  }
+  function paint(el, view) {
+    el.setAttribute('data-kind', view.kind);
+    el.title = view.text;
+    el.setAttribute('aria-label', view.text);
+    el.firstChild.className = 'ti ti-' + view.icon;
+  }
+
+  /** The two icons, ready to be placed next to the account button. */
+  function chip(doc) {
+    if (!doc.getElementById('wk-saves-css')) {
+      var style = doc.createElement('style');
+      style.id = 'wk-saves-css';
+      style.textContent = CSS;
+      doc.head.appendChild(style);
+    }
+    var box = doc.createElement('span');
+    box.className = 'wk-saves';
+    var local = item(doc, 'span');
+    var cloud = item(doc, 'a');
+    cloud.href = BASE + 'backup';
+    cloud.target = '_top';
+    box.appendChild(local);
+    box.appendChild(cloud);
+    function draw() {
+      if (!box.isConnected) {
+        subscribers = subscribers.filter(function (f) { return f !== draw; });
+        return;
+      }
+      paint(local, localView());
+      paint(cloud, cloudView());
+    }
+    subscribers.push(draw);
+    // The "ago" text moves on without a new event.
+    setInterval(draw, 30000);
+    paint(local, localView());
+    paint(cloud, cloudView());
+    return box;
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).catch(function () { /* the app still works online */ });
+    });
+  }
+
+  TOP.__workSavesCore = window.WorkSaves = {
+    state: S,
+    chip: chip,
+    report: report,
+    nextId: nextId,
+    saveOp: saveOp,
+    dropOp: dropOp,
+    loadOps: loadOps,
+    snapshot: snapshot,
+    loadSnapshot: loadSnapshot,
+    cacheRead: cacheRead,
+    readCache: readCache,
+    reconcile: reconcile,
+    sig: sig,
+    clearPrivate: clearPrivate,
+    isNetworkError: isNetworkError,
+    refreshDrive: refreshDrive,
+  };
+  // Opens the database now, so a browser that refuses it shows red from the first second.
+  tracked(db().then(function () { return null; })).catch(function () { /* shown on the icon */ });
+})();

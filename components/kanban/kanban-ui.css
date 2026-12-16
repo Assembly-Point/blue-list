@@ -255,6 +255,8 @@ html[data-color-mode] .tp-page--kanban {
   border-radius: 6px;
   border: 1px dashed var(--tp-border-strong);
 }
+.kb-empty.is-link { display: block; width: 100%; font-family: inherit; background: transparent; cursor: pointer; }
+.kb-empty.is-link:hover { opacity: 1; color: var(--tp-primary); border-color: var(--tp-primary); }
 .is-dragging-board .kb-empty,
 .kb-board.is-dragging .kb-empty { border-color: var(--tp-primary); }
 
@@ -392,6 +394,9 @@ html[data-color-mode] .tp-page--kanban {
 .kb-prog-bar i { display: block; height: 100%; border-radius: 4px; background: var(--tp-primary); }
 .kb-prog.is-done .kb-prog-bar i { background: var(--tp-success, #22a06b); }
 .kb-prog.is-dragging { user-select: none; }
+/* 0 % is the default state: dim the bar and the number, brighten them when the card is hovered. */
+.kb-prog.is-zero .kb-prog-bar, .kb-prog.is-zero .kb-prog-num { opacity: 0.35; transition: opacity 0.12s; }
+.kb-card:hover .kb-prog.is-zero .kb-prog-bar, .kb-card:hover .kb-prog.is-zero .kb-prog-num, .kb-prog.is-zero:focus-within .kb-prog-bar, .kb-prog.is-zero:focus-within .kb-prog-num { opacity: 0.8; }
 .kb-prog-num {
   font: inherit;
   min-width: 34px;

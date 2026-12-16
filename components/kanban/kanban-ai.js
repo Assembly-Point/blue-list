@@ -103,6 +103,9 @@
       'Date du jour : ' + (o.today || '') + '.',
     ].join('\n');
 
+    if (o.access === 'read') system += '\nL’utilisateur a coupé l’accès aux outils : ne modifie jamais le tableau, réponds seulement dans message et renvoie actions [].';
+    else if (o.access === 'write') system += '\nL’utilisateur interdit les suppressions : n’utilise pas "delete".';
+    if (o.contextCards === 0) system += '\nAucune carte n’est fournie : ne devine pas leur contenu, et dis-le si la question en dépend.';
     var ctx = { lists: listsForPrompt(o.lists) };
     if (o.known && o.known.people && o.known.people.length) ctx.people = o.known.people.slice(0, 60);
     if (o.known && o.known.places && o.known.places.length) ctx.places = o.known.places.slice(0, 60);
@@ -111,7 +114,8 @@
     if (target) {
       ctx.card = cardForPrompt(target, o.targetExtra);
     } else {
-      ctx.cards = (o.rows || []).slice(0, MAX_BOARD_CARDS).map(function (r) {
+      var cap = typeof o.contextCards === 'number' && o.contextCards >= 0 ? o.contextCards : MAX_BOARD_CARDS;
+      ctx.cards = (o.rows || []).slice(0, cap).map(function (r) {
         return { id: r.id, title: r.name || '', list: r.statut || '', progress: typeof r.progress === 'number' ? r.progress : null };
       });
     }
@@ -842,13 +846,13 @@
       return Promise.all([extraP, loadKnown(t)]).then(function (pair) {
         var extra = pair[0];
         o.known = pair[1];
-        var base = { text: text, target: target, targetExtra: extra, rows: o.rows, lists: o.lists, today: todayIso(), known: { people: pair[1].people, places: pair[1].placeNames } };
-        var asked = pa.chatCompletions(provider, buildMessages(Object.assign({ attachments: o.attachments }, base)), { temperature: 0.2, max_tokens: 1500 });
+        var base = { access: o.access, contextCards: o.contextCards, text: text, target: target, targetExtra: extra, rows: o.rows, lists: o.lists, today: todayIso(), known: { people: pair[1].people, places: pair[1].placeNames } };
+        var asked = pa.chatCompletions(provider, buildMessages(Object.assign({ attachments: o.attachments }, base)), Object.assign({ temperature: 0.2, max_tokens: 1500 }, o.llm));
         // A model without vision rejects images: retry with the file names only.
         if (!(o.attachments || []).some(function (a) { return a.dataUrl; })) return asked;
         return asked.catch(function () {
           var names = (o.attachments || []).map(function (a) { return { name: a.name, type: a.type }; });
-          return pa.chatCompletions(provider, buildMessages(Object.assign({ attachments: names }, base)), { temperature: 0.2, max_tokens: 1500 });
+          return pa.chatCompletions(provider, buildMessages(Object.assign({ attachments: names }, base)), Object.assign({ temperature: 0.2, max_tokens: 1500 }, o.llm));
         });
       });
     }).then(function (reply) {
@@ -856,6 +860,15 @@
       var obj = parseReply(reply && reply.content);
       if (!obj) throw new Error('Réponse IA illisible, reformulez.');
       var actions = normalizeActions(obj.actions, { rows: o.rows, lists: o.lists, target: o.target });
+      var blocked = [];
+      if (Array.isArray(o.allow)) {
+        // Tools access chosen in the assistant box: board writes outside it are dropped, never applied.
+        actions = actions.filter(function (a) {
+          var ok = o.allow.indexOf(a.op) >= 0;
+          if (!ok) blocked.push(a);
+          return ok;
+        });
+      }
       var message = str(obj.message, 600);
       if (!actions.length && isHelpPivot(message) && foldUtterance(text).split(' ').length <= 3) {
         message = socialReply(text) || 'Dis-moi ce qu’il faut changer.';
@@ -872,6 +885,7 @@
         guides: modules.guides,
         checks: modules.checks
       };
+      if (blocked.length) res.failed.push(blocked.length + ' modification' + (blocked.length > 1 ? 's' : '') + ' bloquée' + (blocked.length > 1 ? 's' : '') + ' par l’accès aux outils');
       if (actions.length) tell('write');
       o.soleCreate = actions.filter(function (a) { return a.op === 'create'; }).length === 1;
       var chain = Promise.resolve();

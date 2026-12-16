@@ -158,6 +158,7 @@
       M.state.query = v;
       if (!fromInput) M.queryInput.value = v;
       M.clearBtn.hidden = !v;
+      if (window.SearchScope) window.SearchScope.set(v, M.queryInput);
       M.paintList();
     };
     M.visibleEntities = function visibleEntities() {
@@ -1087,7 +1088,7 @@
       entities: [],
       selId: null,
       mode: 'entity', // 'entity' | 'schema'
-      query: '',
+      query: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       typeFilter: '',
       authOk: false,
       loaded: false,
@@ -1161,6 +1162,10 @@
         }
       },
     });
+    if (window.SearchScope) {
+      window.SearchScope.bind(M.queryInput, function (q) { M.setQuery(q); });
+      M.clearBtn.hidden = !M.state.query;
+    }
     M.listBox.addEventListener('keydown', function (ev) {
       if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
       var rows = Array.prototype.slice.call(M.listBox.querySelectorAll('.en-row'));

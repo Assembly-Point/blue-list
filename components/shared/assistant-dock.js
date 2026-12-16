@@ -185,6 +185,10 @@
     schedPop.hidden = true;
     composer.appendChild(schedBtn);
     composer.appendChild(schedPop);
+    var cfgBtn = el('button', 'ad-dock-btn ad-dock-cfg');
+    cfgBtn.type = 'button';
+    cfgBtn.appendChild(icon('adjustments-horizontal'));
+    composer.appendChild(cfgBtn);
     composer.appendChild(send);
     composer.appendChild(picker);
     var loadHost = el('div', 'ad-dock-load');
@@ -570,9 +574,17 @@
           var i = shots.indexOf(a);
           return { name: a.file.name, type: a.file.type, dataUrl: i >= 0 ? urls[i] : '' };
         });
-        return TT.load(t).then(function (board) {
+        var PA = global.PriorityAgent;
+        var providerP = cfg && PA && PA.getProvider ? PA.getProvider(t).catch(function () { return null; }) : Promise.resolve(null);
+        return Promise.all([TT.load(t), providerP]).then(function (pair) {
+          var board = pair[0];
           if (loadCtl) loadCtl.setPhase('send');
+          var chosen = cfg ? global.AssistantDockPrefs.runOptions(cfg.prefs(), pair[1]) : {};
           return AI.run(t, {
+            llm: chosen.llm,
+            allow: chosen.allow,
+            access: chosen.access,
+            contextCards: chosen.contextCards,
             text: text,
             rows: board.rows,
             lists: board.lists,
@@ -650,6 +662,8 @@
       input.focus();
     });
 
+    var cfg = global.AssistantDockSettings && global.AssistantDockPrefs ? global.AssistantDockSettings.attach({ button: cfgBtn, host: composer, t: t }) : null;
+    if (!cfg) cfgBtn.hidden = true;
     renderLog();
     renderAtts();
     function focus() { try { input.focus(); } catch (e) { /* ignore */ } }

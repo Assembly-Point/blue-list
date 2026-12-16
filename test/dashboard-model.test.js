@@ -284,7 +284,7 @@ describe('DashboardModel', () => {
     assert.equal(mins[0].time, '14:00');
     assert.equal(mins[0].slotMinutes, 15);
     assert.deepEqual(mins.find((b) => b.time === '14:30').tasks.map((r) => r.id), ['m']);
-    assert.deepEqual(DM.SCALES.map((s) => s.id), ['minute', 'hour', 'day', 'week', 'month', 'year', 'years', 'vague']);
+    assert.deepEqual(DM.SCALES.map((s) => s.id), ['minute', 'hour', 'day', 'week', 'month', 'year', 'years', 'decade', 'vague']);
   });
 
   it('placeAuto stays manual on Jour and Vague', () => {
@@ -444,10 +444,15 @@ describe('DashboardModel', () => {
   it('zoomLayout stretches a column and changes scale only past the next size', () => {
     const day = DM.zoomLayout(200);
     assert.equal(day.scale, 'day');
-    assert.equal(day.colPx, 200);
     const still = DM.zoomLayout(200 * 1.22);
     assert.equal(still.scale, 'day');
     assert.ok(still.colPx > day.colPx);
+    // A column never grows past 3x the minimum, so the scale change is never a huge jump.
+    for (let p = 0.01; p < 40000; p *= 1.05) {
+      const l = DM.zoomLayout(p);
+      if (l.scale !== 'vague' && l.scale !== 'minute') assert.ok(l.colPx >= 100 && l.colPx <= 450, l.scale + ' ' + l.colPx);
+    }
+    assert.equal(DM.zoomLayout(148 / 3652.5).scale, 'decade');
     const hour = DM.zoomLayout(148 * 24);
     assert.equal(hour.scale, 'hour');
     assert.equal(hour.colPx, 148);
@@ -456,8 +461,8 @@ describe('DashboardModel', () => {
     const week = DM.zoomLayout(148 / 7);
     assert.equal(week.scale, 'week');
     assert.equal(week.colPx, 148);
-    const years = DM.zoomLayout(120 / 365.25);
-    assert.equal(years.scale, 'years');
+    const year = DM.zoomLayout(148 / 365.25);
+    assert.equal(year.scale, 'year');
     assert.equal(DM.zoomLayout(0.01).scale, 'vague');
     const back = DM.zoomLayout(DM.zoomFromSlider(DM.zoomSlider(200)));
     assert.ok(Math.abs(back.pxPerDay - 200) < 3);

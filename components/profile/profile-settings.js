@@ -19,37 +19,6 @@
       resize();
     }
 
-    function getAgentColorValue() {
-      if (agentColorPicker && typeof agentColorPicker.getValue === 'function') {
-        return agentColorPicker.getValue();
-      }
-      return 'orange';
-    }
-
-    function onAgentColorPicked(nextColor) {
-      var nameEl = document.getElementById('profileAgentName');
-      if (
-        !nameEl.value.trim() ||
-        (Profile.isStockAgentName && Profile.isStockAgentName(nameEl.value))
-      ) {
-        nameEl.value = Profile.pickAgentNameForColor(nextColor);
-      }
-      scheduleSave();
-    }
-
-    function ensureAgentColorPicker(selected) {
-      var host = document.getElementById('profileAgentColor');
-      if (!host) return;
-      if (agentColorPicker && typeof agentColorPicker.setValue === 'function') {
-        agentColorPicker.setValue(selected || 'orange');
-        return;
-      }
-      agentColorPicker = Profile.mountAgentColorPicker(host, {
-        value: selected || 'orange',
-        onChange: onAgentColorPicked
-      });
-    }
-
     function fillSelect(selectEl, keys, labels, current) {
       selectEl.replaceChildren();
       keys.forEach(function (key) {
@@ -93,10 +62,10 @@
         language: current.language,
         dialect: current.dialect,
         tone: document.getElementById('profileTone').value,
-        agentStatus: document.getElementById('profileAgentStatus').value,
-        agentName: document.getElementById('profileAgentName').value,
-        agentPersonality: document.getElementById('profileAgentPersonality').value,
-        agentColor: getAgentColorValue(),
+        agentStatus: current.agentStatus,
+        agentName: current.agentName,
+        agentPersonality: current.agentPersonality,
+        agentColor: current.agentColor,
         features: features,
         // Edited elsewhere in Settings: keep the stored value.
         experimental: current.experimental
@@ -109,20 +78,11 @@
       document.getElementById('profileDisplayName').value = p.displayName;
       document.getElementById('profileRole').value = p.role;
       document.getElementById('profileNotes').value = p.notes;
-      document.getElementById('profileAgentName').value = p.agentName;
-      document.getElementById('profileAgentPersonality').value = p.agentPersonality;
-      ensureAgentColorPicker(p.agentColor);
       fillSelect(
         document.getElementById('profileTone'),
         Profile.TONE_KEYS,
         Profile.TONE_LABELS,
         p.tone
-      );
-      fillSelect(
-        document.getElementById('profileAgentStatus'),
-        Profile.AGENT_STATUS_KEYS,
-        Profile.AGENT_STATUS_LABELS,
-        p.agentStatus
       );
       renderFeatures(p.features);
       resize();
@@ -173,10 +133,7 @@
       'profileDisplayName',
       'profileRole',
       'profileNotes',
-      'profileAgentName',
-      'profileAgentPersonality',
-      'profileTone',
-      'profileAgentStatus'
+      'profileTone'
     ].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -185,21 +142,6 @@
         el.addEventListener('input', scheduleSave);
       }
     });
-
-    document.getElementById('profileAgentReroll').addEventListener('click', function () {
-      var color = getAgentColorValue();
-      document.getElementById('profileAgentName').value =
-        Profile.pickAgentNameForColor(color);
-      scheduleSave();
-    });
-
-    document
-      .getElementById('profileAgentPersonalityReroll')
-      .addEventListener('click', function () {
-        var el = document.getElementById('profileAgentPersonality');
-        el.value = Profile.pickRandomAgentPersonality(el.value);
-        scheduleSave();
-      });
 
     document.getElementById('profileFeatures').addEventListener('change', scheduleSave);
 
@@ -222,6 +164,13 @@
       fillList('settingsHumanSheetState', sheet.state);
       document.getElementById('settingsHumanSheetEmpty').hidden =
         sheet.durable.length + sheet.state.length > 0;
+    }
+
+    // The assistant gear links to ?section=assistant (the hash carries the Trello context).
+    if (new URLSearchParams(location.search).get('section') === 'assistant') {
+      var assistant = document.getElementById('assistantPrefSection');
+      assistant.open = true;
+      assistant.scrollIntoView({ block: 'start' });
     }
 
     // The account menu links to #profileSettingsSection.

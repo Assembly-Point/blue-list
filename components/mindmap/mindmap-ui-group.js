@@ -135,9 +135,8 @@
         M.gGuides.textContent = '';
         if (moved) { M.state.groupTap = null; M.paintGroupSelection(); return; }
         M.selectGroup(g.id);
-        if (!again) return;
         if (kind === 'label') M.renameGroupInline(g);
-        else M.toggleGroup(g.id);
+        else if (again) M.toggleGroup(g.id);
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -307,7 +306,7 @@
           M.gGroups.appendChild(hit);
           var top = pts[0];
           pts.forEach(function (p) { if (p.y - p.h / 2 < top.y - top.h / 2) top = p; });
-          M.gTop.appendChild(M.hullLabel(g, top.x, top.y - top.h / 2 - 22 / k, g.label));
+          M.gTop.appendChild(M.hullLabel(g, top.x, top.y - top.h / 2 - 18 - 14 / k, g.label));
           return;
         }
         if (g.anchorId && byNode[g.anchorId] && !scene.hidden[g.anchorId]) {
@@ -569,7 +568,7 @@
       var cr = M.els.canvas.getBoundingClientRect();
       var input = S.h('input', {
         class: 'mm-title-edit', type: 'text', maxlength: '80', 'aria-label': 'Nom du groupe', value: g.label || g.name || '',
-        style: 'left:' + (r.left - cr.left).toFixed(1) + 'px;top:' + (r.top - cr.top).toFixed(1) + 'px;width:' + Math.max(140, r.width + 28).toFixed(1) + 'px;height:28px;font-size:13px',
+        style: 'text-align:center;left:' + (r.left + r.width / 2 - cr.left - Math.max(140, r.width + 28) / 2).toFixed(1) + 'px;top:' + (r.top - cr.top).toFixed(1) + 'px;width:' + Math.max(140, r.width + 28).toFixed(1) + 'px;height:28px;font-size:13px',
       });
       var done = false;
       function finish(save) {
@@ -826,8 +825,9 @@
       var groupHit = ev.target.closest && ev.target.closest('[data-group]');
       var gid = groupHit && groupHit.getAttribute('data-group');
       var manualHit = gid && M.state.manual.filter(function (g) { return g.id === gid; })[0];
+      var namedHit = gid && M.groupById(gid);
+      if (namedHit) items.push(['Renommer le groupe', '', function () { M.renameGroupInline(namedHit); }, false, 'group']);
       if (manualHit) {
-        items.push(['Renommer le groupe', '', function () { M.renameGroupInline(manualHit); }, false, 'group']);
         items.push(['Dissoudre le groupe', '', function () { M.dissolveGroup(manualHit.id); }, false, 'trash']);
       }
       if (global.Isolation && n) {

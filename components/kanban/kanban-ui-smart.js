@@ -271,6 +271,7 @@
           M.paintCount();
         },
       });
+      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderBoard(); M.paintCount(); });
       var done = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var viewed = S.KM().rowsInView(M.state.rows, M.state.lists, { filter: M.state.filter, hideDone: M.state.hideDone });
       var counts = S.KM().facetCounts(viewed, S.todayIso());
@@ -566,7 +567,7 @@
           },
         }, [ring]);
         prog = S.h('div', {
-          class: 'kb-prog' + (p >= 100 ? ' is-done' : ''),
+          class: 'kb-prog' + (p >= 100 ? ' is-done' : '') + (p === 0 ? ' is-zero' : ''),
           onclick: function (e) { e.stopPropagation(); },
         }, [
           ringBtn,
@@ -1033,6 +1034,16 @@
       if (!folded) block.tasks.forEach(function (row) { shell.appendChild(M.tile(row, list)); });
       return shell;
     };
+    /** "N masquées" note in a column whose completed cards are hidden; a click shows completed tasks everywhere. */
+    M.unhideNote = function unhideNote(col) {
+      return S.h('button', {
+        type: 'button',
+        class: 'kb-empty is-link',
+        title: 'Afficher les tâches terminées',
+        text: col.total + ' masquée' + (col.total > 1 ? 's' : ''),
+        onclick: function () { M.HD.set(false); },
+      });
+    };
     M.column = function column(col) {
       var list = col.list;
       var body = S.h('div', { class: 'kb-cards' });
@@ -1046,7 +1057,7 @@
       var shown = M.state.projects && col.blocks ? col.blocks.length + col.guests.length + col.loose.length : col.cards.length;
       // An empty column shows no placeholder: the "+ Ajouter une carte" button below is also a drop target (the whole column accepts drops).
       if (!shown && (col.hidden || M.filtering())) {
-        body.appendChild(S.h('div', { class: 'kb-empty', text: col.hidden ? col.total + ' masquée' + (col.total > 1 ? 's' : '') : 'Aucune carte' }));
+        body.appendChild(col.hidden ? M.unhideNote(col) : S.h('div', { class: 'kb-empty', text: 'Aucune carte' }));
       }
       var colEl = S.h('section', {
         class: 'kb-col' + (S.KM().isClosedKey(list.category) ? ' is-closed' : ''),
@@ -1131,7 +1142,7 @@
       var inner = S.h('div', { class: 'kb-colhead-box' });
       inner.appendChild(M.colHead(col, box));
       if (col.hidden && !col.cards.length) {
-        inner.appendChild(S.h('div', { class: 'kb-empty', text: col.total + ' masquée' + (col.total > 1 ? 's' : '') }));
+        inner.appendChild(M.unhideNote(col));
       }
       if (M.state.composer === list.id) inner.appendChild(M.composer(list));
       box.appendChild(inner);
@@ -1171,7 +1182,7 @@
       rows: [],
       places: {},
       goals: { nodes: [], links: [] },
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       facets: { blocked: false, overdue: false },
       lanes: S.readStored(S.LANES_KEY, false) === true, // rows = priority tiers (Y axis), columns stay the board's lists
       lanesFolded: S.readStored(S.LANES_FOLDED_KEY, {}) || {}, // lane key -> true when its row is folded

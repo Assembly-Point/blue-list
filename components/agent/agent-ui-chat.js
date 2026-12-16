@@ -403,6 +403,53 @@
     M.chatBusy = function chatBusy() {
       return !!(M.pending || M.messageQueue.length > 0 || M.activeLaneCount > 0 || M.interviewActive);
     };
+    /** Only what cannot be left behind blocks switching: a plain answer in flight is parked and finishes in the background. */
+    M.chatLocked = function chatLocked() {
+      return !!(M.messageQueue.length > 0 || M.activeLaneCount > 0 || M.interviewActive);
+    };
+    M.turnStale = function turnStale(gen) {
+      return gen !== M.chatTurnGen && !M.parked[gen];
+    };
+    /** Leaves the running answer to finish on its own: the conversation shows "working" in the list, then "new answer". */
+    M.parkRunningTurn = function parkRunningTurn() {
+      if (!M.chats || !M.pending || M.apiTurnGen !== M.chatTurnGen) return;
+      var id = M.chats.current().id;
+      if (!M.chats.view().isDraft || M.history.length) {
+        M.parked[M.chatTurnGen] = id;
+        M.chats.setWorking(id, true);
+      }
+    };
+    /**
+     * A parked answer arrived: tool actions still apply, the reply is stored with the conversation and flagged unread.
+     * When the user came back to it meanwhile, the conversation is simply shown again.
+     */
+    M.finishParkedTurn = async function finishParkedTurn(gen, turn, err) {
+      var id = M.parked[gen];
+      delete M.parked[gen];
+      if (!id || !M.chats) return;
+      var msgs = M.chats.messagesOf(id);
+      var text = '';
+      if (turn) {
+        text = turn.message || '';
+        var actions = (turn.actions || []).filter(function (a) { return a; });
+        if (actions.length) {
+          try {
+            var done = await M.Agent.executeActions(M.bridge, actions);
+            if (done && done.summary && done.summary !== 'OK') text += (text ? '\n\n' : '') + done.summary;
+          } catch (e) {
+            text += (text ? '\n\n' : '') + 'Je n’ai pas pu appliquer les modifications.';
+          }
+        }
+      } else {
+        text = (err && err.message) || 'Erreur de l’assistant';
+      }
+      if (text) msgs.push({ role: 'assistant', content: text });
+      var chat = M.chats.saveBackground(id, msgs);
+      if (chat && M.chats.current().id === id) {
+        M.chats.open(id);
+        M.showConversation(chat);
+      }
+    };
     M.chatsNarrow = function chatsNarrow() {
       return !!(global.matchMedia && global.matchMedia('(max-width: 759px)').matches);
     };
@@ -483,6 +530,11 @@
         M.chatRestored = true;
         M.scrollMessagesToBottom();
       }
+      if (chat && M.chats && M.chats.isWorking(chat.id)) {
+        M.pending = true; // its answer is still on the way: the composer waits, like for a live answer
+        M.appendPendingMessage();
+        M.updateComposerEnabled();
+      }
       M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || M.Agent.isConfigured(M.provider));
       if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
       M.notifyLayout();
@@ -490,8 +542,9 @@
       M.focusComposerInput();
     };
     M.newConversation = function newConversation() {
-      if (!M.chats || M.chatBusy()) return;
+      if (!M.chats || M.chatLocked()) return;
       M.flushChatPersist();
+      M.parkRunningTurn();
       if (M.chats.view().isDraft && !M.history.length) {
         M.focusComposerInput(); // already on an empty conversation
       } else {
@@ -501,13 +554,14 @@
       M.closeChatsOverlay();
     };
     M.openConversation = function openConversation(id) {
-      if (!M.chats || M.chatBusy()) return;
+      if (!M.chats || M.chatLocked()) return;
       if (M.chats.current().id === id) {
         M.focusComposerInput();
         M.closeChatsOverlay();
         return;
       }
       M.flushChatPersist();
+      M.parkRunningTurn();
       var chat = M.chats.open(id);
       if (!chat) return;
       M.showConversation(chat);
@@ -520,6 +574,21 @@
       M.flushChatPersist();
       var res = M.chats.archive(id);
       if (res.wasCurrent) M.showConversation(null);
+    };
+    M.pinConversation = function pinConversation(arg) {
+      if (M.chats && arg) M.chats.pin(arg.id, arg.on);
+    };
+    M.setConversationUnread = function setConversationUnread(arg) {
+      if (M.chats && arg) M.chats.setUnread(arg.id, arg.on);
+    };
+    M.renameConversation = function renameConversation(arg) {
+      if (M.chats && arg) M.chats.rename(arg.id, arg.title);
+    };
+    M.forkConversation = function forkConversation(id) {
+      if (!M.chats || M.chatLocked()) return;
+      M.flushChatPersist();
+      var copy = M.chats.fork(id);
+      if (copy) M.openConversation(copy.id);
     };
     M.restoreConversation = function restoreConversation(arg) {
       if (!M.chats || !arg) return;

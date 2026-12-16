@@ -331,6 +331,8 @@
       agentFace: 'classic',
       /** Opt-in console diagnostics (member-scoped; not sent to the LLM). */
       debugLogging: false,
+      /** Shows technical details and copy-ID tools (member-scoped). */
+      developerMode: false,
       /** Open the Blue List editor modal automatically when a card is opened. */
       autoOpenCerveau: true,
       updatedAt: ''
@@ -843,6 +845,7 @@
       agentColor: normalizeAgentColor(src.agentColor),
       agentFace: normalizeAgentFace(src.agentFace),
       debugLogging: src.debugLogging === true,
+      developerMode: src.developerMode === true,
       // Default ON — only an explicit false disables auto-open.
       autoOpenCerveau: src.autoOpenCerveau !== false,
       updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : ''
@@ -859,6 +862,10 @@
     var p = normalizeProfile(profile);
     if (EXPERIMENTAL_KEYS.indexOf(key) === -1) return false;
     return p.experimental[key] === true;
+  }
+
+  function isDeveloperMode(profile) {
+    return normalizeProfile(profile).developerMode === true;
   }
 
   function isDebugLoggingEnabled(profile) {
@@ -1242,6 +1249,7 @@
     ensureAgentIdentity: ensureAgentIdentity,
     isFeatureEnabled: isFeatureEnabled,
     isExperimentalEnabled: isExperimentalEnabled,
+    isDeveloperMode: isDeveloperMode,
     isDebugLoggingEnabled: isDebugLoggingEnabled,
     isAutoOpenCerveauEnabled: isAutoOpenCerveauEnabled,
     applyFeaturesToCard: applyFeaturesToCard,

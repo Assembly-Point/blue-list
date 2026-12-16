@@ -20,7 +20,7 @@
   border-radius: 12px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  font: 13px/1.3 system-ui, sans-serif;
+  font: 13px/1.3 var(--tp-font, Lexend, system-ui, sans-serif);
 }
 .qf-input {
   box-sizing: border-box;
@@ -69,4 +69,20 @@
   .qf-scrim { padding-top: 8px; }
   .qf-hint { display: none; }
   .qf-hit { grid-template-columns: 18px minmax(0, 1fr) 76px; }
+}
+/* The same list dropped under the top search box (the box itself stays the input). */
+.qf-pop {
+  position: fixed;
+  z-index: 11000;
+  max-height: min(460px, 70dvh);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--tp-surface, #fff);
+  color: var(--tp-text, #172b4d);
+  border: 1px solid var(--tp-border-strong, rgba(9, 30, 66, 0.3));
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  font: 13px/1.3 var(--tp-font, Lexend, system-ui, sans-serif);
 }

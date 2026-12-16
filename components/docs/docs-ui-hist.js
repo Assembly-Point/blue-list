@@ -478,6 +478,7 @@
             M.sortDocs();
             M.state.filter = '';
             M.els.search.value = '';
+            if (window.SearchScope) window.SearchScope.set('', M.els.search);
             var placed = Promise.resolve();
             if (folderId) {
               M.setFolderOpen(folderId, true);

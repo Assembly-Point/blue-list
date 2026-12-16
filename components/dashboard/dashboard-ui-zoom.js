@@ -373,6 +373,14 @@
       return {
         t: M.t,
         today: M.today,
+        expand: {
+          on: function () { return !!M.state.paneWide; },
+          toggle: function () {
+            M.state.paneWide = !M.state.paneWide;
+            var page = M.els.main.querySelector('.db-page--split');
+            if (page) page.classList.toggle('is-wide', M.state.paneWide);
+          },
+        },
         save: M.save,
         perform: M.perform,
         openCard: M.openCard,
@@ -390,6 +398,7 @@
         refreshRow: M.refreshRow,
         setProgress: M.setProgress,
         toggleSub: M.toggleSubtask,
+        subEstimateMenu: M.subEstimateMenu,
         addSub: M.addSubtask,
         hintOf: M.exitHint,
         dayLabel: function (iso) { return S.dayLabel(iso, M.today); },
@@ -526,7 +535,7 @@
       return S.h('div', { class: 'db-split-gripbox' }, [grip]);
     };
     M.splitPage = function splitPage(l, r) {
-      var page = S.h('div', { class: 'db-page db-page--split' }, [l, r]);
+      var page = S.h('div', { class: 'db-page db-page--split' + (M.state.paneWide ? ' is-wide' : '') }, [l, r]);
       page.insertBefore(M.splitGrip(page), r);
       return page;
     };
@@ -938,7 +947,7 @@
       var root = M.els.main.querySelector('.db-zoom');
       if (!root || !layout) return;
       var range = root.querySelector('.db-zoom-range');
-      if (range && document.activeElement !== range) range.value = String(S.DM().zoomSlider(layout.pxPerDay));
+      if (range && !M.zoomDrag && document.activeElement !== range) range.value = String(S.DM().zoomSlider(layout.pxPerDay));
       var bounds = S.DM().zoomBounds();
       var btns = root.querySelectorAll('.db-zoom-btn');
       if (btns[0]) btns[0].disabled = layout.pxPerDay >= bounds.max * 0.985;
@@ -952,10 +961,12 @@
       var strip = M.els.main.querySelector('.db-board-days');
       var x = M.pointerOnStrip(clientX, strip);
       var focal = M.readFocalMs(x, prevCol);
+      var prevP = M.state.zoomP;
       var layout = S.DM().zoomLayout(px);
       M.state.zoomP = layout.pxPerDay;
       M.state.zoomColPx = layout.colPx;
       if (layout.scale !== prevScale) {
+        M.state.zoomFlip = layout.pxPerDay > prevP ? 'in' : 'out';
         M.state.zoomFocalMs = focal;
         M.state.zoomFocalX = x;
         if (focal != null) M.state.zoomDay = M.isoFromMs(focal);
@@ -1014,7 +1025,7 @@
     };
     M.MONTHS_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     M.zoomAnim = { raf: 0, cur: 0, target: 0, x: 0 };
-    M.ZOOM_COUNTS = { minute: 12, hour: 12, day: 7, week: 8, month: 12, year: 5, years: 12, vague: 8 };
+    M.ZOOM_COUNTS = { minute: 12, hour: 12, day: 7, week: 8, month: 12, year: 5, years: 12, decade: 8, vague: 8 };
     M.els.main.addEventListener('wheel', function (e) {
       if (M.state.section !== 'orchestrator') return;
       if (e.ctrlKey || e.metaKey) return;

@@ -154,6 +154,8 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
 @media (max-width: 760px) { .db-split-gripbox { display: none; } }
 .db-split-l { flex: 0 0 var(--db-split-w, min(420px, 45%)); min-width: 0; padding: 20px 0 0; border-right: 1px solid var(--tp-border); overflow: auto; }
 .db-split-l .db-head { padding: 0 16px; }
+/* The right pane widened with its button: the list narrows to a strip. */
+.db-page--split.is-wide .db-split-l { flex-basis: 260px; }
 .db-split-r { flex: 1; min-width: 0; padding: 0; overflow: auto; container-type: inline-size; }
 .tri-row.is-sel { box-shadow: inset 2px 0 0 var(--tp-primary); }
 
@@ -218,8 +220,16 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
 .db-zoom-btn:disabled { opacity: 0.35; cursor: default; }
 .db-zoom-btn:focus { outline: none; }
 .db-zoom-btn:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 1px; }
+.db-board-days.is-flip-in { animation: db-flip-in 0.22s ease-out; }
+.db-board-days.is-flip-out { animation: db-flip-out 0.22s ease-out; }
+@keyframes db-flip-in { from { opacity: 0.25; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes db-flip-out { from { opacity: 0.25; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .db-board-days.is-flip-in, .db-board-days.is-flip-out { animation: none; }
+}
 .db-zoom-range {
-  width: 132px;
+  width: 220px;
+  touch-action: none;
   margin: 0 2px;
   accent-color: var(--tp-primary);
   cursor: pointer;

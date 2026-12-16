@@ -6,6 +6,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LIMITS, NativeBoard, metaOf, normalizeState, starterState } from './native.js';
 import { GoogleAccessError, runSaves } from './google.js';
+import { applyRoadmap, emptyState } from '../roadmap.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
 const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google'];
@@ -28,6 +29,14 @@ export class WorkStore extends DurableObject {
   getValue(bucket, key) {
     const rows = this.sql.exec('SELECT value FROM kv WHERE bucket = ? AND key = ?', bucket, key).toArray();
     return rows.length ? JSON.parse(rows[0].value) : null;
+  }
+
+  /** The public roadmap (its own instance, named 'roadmap'): one row holds every idea and vote. */
+  roadmapApply(op) {
+    const state = this.getValue('roadmap', 'state') || emptyState();
+    const { result, changed } = applyRoadmap(state, op);
+    if (changed) this.put('roadmap', { state });
+    return result;
   }
 
   getBucket(bucket) {

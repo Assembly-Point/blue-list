@@ -8,3 +8,5 @@ handoffs/OPEN.md merge=union
 handoffs/MEMORY.md merge=union
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+.githooks/* text eol=lf

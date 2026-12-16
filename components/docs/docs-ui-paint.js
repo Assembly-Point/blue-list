@@ -869,7 +869,38 @@
         M.paintProps();
       });
     };
+    // A task's page shows the shared task editor on the right (the same one as the Dashboard and the Mindmap).
+    M.paintTaskPanel = function paintTaskPanel() {
+      var aside = M.els.task;
+      var sub = M.state.current && M.state.current.subject;
+      var id = sub && sub.k === 'task' && !(M.state.face && M.state.face.missing) ? sub.id : '';
+      var ok = !!(id && global.TaskPanel && global.TriageUI && global.DashboardTrello);
+      if (!ok) {
+        if (M.taskPanel) { M.taskPanel.destroy(); M.taskPanel = null; }
+        M.taskPanelId = '';
+        aside.hidden = true;
+        aside.textContent = '';
+        M.shell.classList.remove('has-taskpanel');
+        return;
+      }
+      M.shell.classList.add('has-taskpanel');
+      if (M.taskPanel && M.taskPanelId === id) return;
+      if (M.taskPanel) M.taskPanel.destroy();
+      aside.hidden = false;
+      M.taskPanelId = id;
+      M.taskPanel = global.TaskPanel.fill(aside, {
+        t: M.t,
+        cardId: id,
+        container: aside,
+        key: 'docs',
+        onChange: function () {
+          clearTimeout(M.taskPanelTimer);
+          M.taskPanelTimer = setTimeout(function () { if (M.taskPanelId === id) M.loadFace(); }, 1500);
+        },
+      });
+    };
     M.paintProps = function paintProps() {
+      M.paintTaskPanel();
       var active = document.activeElement;
       if (active && M.els.props.contains(active) && active.tagName === 'INPUT') return;
       M.els.props.textContent = '';

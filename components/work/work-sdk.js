@@ -22,6 +22,9 @@
   var IS_OPEN_APP = CFG.app === 'app';
   var API = BASE + 'api/';
   var COLOR_KEY = 'trello-priority-powerup/color-mode';
+  // Open app only: work-saves.js keeps a local journal, so a change is never lost offline or on a failed save.
+  var SAVES = IS_OPEN_APP && window.WorkSaves ? window.WorkSaves : null;
+  function noop() { /* nothing to do */ }
 
   function topWindow() {
     try {
@@ -34,7 +37,7 @@
   var TOP = topWindow();
   var DOC = TOP.document;
   // One state per tab, shared by the page and the modals it opens (same origin).
-  var STATE = TOP.__workState || (TOP.__workState = { data: null, ready: null, since: 0, writes: Promise.resolve(), reads: {}, calls: [] });
+  var STATE = TOP.__workState || (TOP.__workState = { data: null, ready: null, since: 0, writes: Promise.resolve(), reads: {}, calls: [], ops: [] });
 
   function theme() {
     try {
@@ -61,6 +64,7 @@
         var target = rewrite(url);
         var send = function () { return typeof input === 'string' ? nativeFetch(target, init) : nativeFetch(new Request(target, input), init); };
         var p = window.__workOnChange && typeof input === 'string' && isWrite(method) ? recorded(target, method, send) : send();
+        if (SAVES && target.indexOf(API) === 0) p = offlineAware(p, target, method, init);
         return p.then(function (res) {
           if (res.status === 401 && target.indexOf(API) === 0) signedOut();
           if (res.ok && isWrite(method)) wrote();
@@ -69,6 +73,35 @@
       }
       return nativeFetch(input, init);
     };
+  }
+  /**
+   * Open app: a card read keeps its last answer for offline use, and a card edit (PUT, DELETE) that cannot be sent
+   * is journaled and replayed when the network is back. A creation (POST) needs the server's id, so it still fails.
+   */
+  function offlineAware(p, target, method, init) {
+    var verb = String(method).toUpperCase();
+    return p.then(function (res) {
+      if (verb === 'GET' && res.ok) res.clone().text().then(function (text) { SAVES.cacheRead('GET ' + target, text); }, noop);
+      return res;
+    }, function (err) {
+      if (!SAVES.isNetworkError(err)) throw err;
+      var json = { status: 200, headers: { 'Content-Type': 'application/json' } };
+      if (verb === 'GET') {
+        return SAVES.readCache('GET ' + target).then(function (text) {
+          if (text == null) throw err;
+          SAVES.report({ offline: true });
+          scheduleRetry();
+          return new Response(text, json);
+        });
+      }
+      var body = init && init.body ? init.body : '';
+      if ((verb !== 'PUT' && verb !== 'DELETE') || typeof body !== 'string') throw err;
+      var parsed = {};
+      try { parsed = body ? JSON.parse(body) : {}; } catch (e) { parsed = {}; }
+      var id = target.split('?')[0].slice((API + 'trello/1/').length).split('/')[1] || '';
+      enqueue({ kind: 'rest', url: target, method: verb, body: body, type: body && body.charAt(0) !== '{' ? 'application/x-www-form-urlencoded' : 'application/json' }).catch(noop);
+      return new Response(JSON.stringify(verb === 'PUT' ? Object.assign({ id: id }, parsed) : {}), json);
+    });
   }
   function cardUrl(id) {
     return API + 'trello/1/cards/' + encodeURIComponent(id);
@@ -130,13 +163,34 @@
         throw new Error('Session expirée');
       }
       return res.json().then(function (body) {
-        if (!res.ok) throw new Error((body && body.error) || 'http-' + res.status);
+        if (!res.ok) throw Object.assign(new Error((body && body.error) || 'http-' + res.status), { status: res.status });
         return body;
+      }, function (err) {
+        if (!res.ok) throw Object.assign(new Error('http-' + res.status), { status: res.status });
+        throw err;
       });
     });
   }
   function post(path, body) {
     return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  /** A board read; the open app keeps the last answer and serves it when the network is down. */
+  function rpcRead(name, a, ctx) {
+    var p = post('rpc', { method: name, args: a, ctx: ctx });
+    if (!SAVES) return p;
+    var key = 'rpc ' + name + JSON.stringify([a, ctx.card, ctx.list]);
+    return p.then(function (r) {
+      if (r && !r.error) SAVES.cacheRead(key, JSON.stringify(r));
+      return r;
+    }, function (err) {
+      if (!SAVES.isNetworkError(err)) throw err;
+      return SAVES.readCache(key).then(function (text) {
+        if (text == null) throw err;
+        SAVES.report({ offline: true });
+        scheduleRetry();
+        return JSON.parse(text);
+      });
+    });
   }
 
   /* ── plugin data, in memory ──────────────────────────────────────────── */
@@ -158,6 +212,18 @@
       STATE.data = r.buckets || {};
       pointSheetAtThisSite();
       STATE.since = r.now || Date.now();
+      return restoreJournal(false);
+    }, function (err) {
+      // Offline at start: the last local copy, plus the changes that never reached the server.
+      if (!SAVES || !SAVES.isNetworkError(err)) throw err;
+      return SAVES.loadSnapshot().then(function (snap) {
+        if (!snap) throw err;
+        STATE.data = snap;
+        STATE.fromSnapshot = true;
+        SAVES.report({ offline: true });
+        scheduleRetry();
+        return restoreJournal(true);
+      });
     });
     STATE.ready.catch(function () { STATE.ready = null; });
     return STATE.ready;
@@ -192,7 +258,154 @@
     if (!document.hidden) catchUp();
   });
 
-  function queueWrite(method, args, ctx) {
+  /* ── journal: every write is kept on this device until the server accepted it (open app) ── */
+  function persistable(op) {
+    var o = {};
+    Object.keys(op).forEach(function (k) { if (k !== 'resolve' && k !== 'reject') o[k] = op[k]; });
+    return o;
+  }
+  function enqueue(op) {
+    op.id = SAVES.nextId();
+    return new Promise(function (resolve, reject) {
+      op.resolve = resolve;
+      op.reject = reject;
+      STATE.ops.push(op);
+      var go = function () { SAVES.report({ pending: STATE.ops.length }); pump(); };
+      SAVES.saveOp(persistable(op)).then(go, go);
+    });
+  }
+  function sendOp(op) {
+    if (op.kind === 'rest') {
+      var init = { method: op.method, credentials: 'same-origin' };
+      if (op.body) { init.body = op.body; init.headers = { 'Content-Type': op.type || 'application/json' }; }
+      return nativeFetch(op.url, init).then(function (res) {
+        if (res.status === 401) { signedOut(); throw Object.assign(new Error('Session expirée'), { status: 401 }); }
+        if (!res.ok) throw Object.assign(new Error('http-' + res.status), { status: res.status });
+        STATE.reads = {};
+        return null;
+      });
+    }
+    return post('rpc', { method: op.method, args: op.args, ctx: op.ctx }).then(function (r) {
+      if (r && r.error) throw Object.assign(new Error(r.error.message), { name: r.error.name || 'Error', status: 400 });
+      return null;
+    });
+  }
+  function scheduleRetry() {
+    if (STATE.timer) return;
+    STATE.retry = Math.min(60000, (STATE.retry || 1500) * 2);
+    STATE.timer = setTimeout(tick, STATE.retry);
+  }
+  function tick() {
+    STATE.timer = 0;
+    if (STATE.ops.length) return pump();
+    if (STATE.fromSnapshot) return resync();
+    return nativeFetch(API + 'me', { credentials: 'same-origin' }).then(function () { SAVES.report({ offline: false }); }, scheduleRetry);
+  }
+  /** Back online after starting from the local copy: take what other devices saved meanwhile. */
+  function resync() {
+    return api('data').then(function (r) {
+      STATE.data = r.buckets || {};
+      STATE.since = r.now || Date.now();
+      STATE.fromSnapshot = false;
+      STATE.retry = 0;
+      SAVES.snapshot(STATE.data);
+      SAVES.report({ offline: false, error: '' });
+      wrote();
+    }, function (err) {
+      if (SAVES.isNetworkError(err)) scheduleRetry();
+    });
+  }
+  /** Sends the journal in order. A network failure or a server error keeps every change and tries again later. */
+  function pump() {
+    if (STATE.pumping || !STATE.ops.length) return;
+    STATE.pumping = true;
+    (function next() {
+      var op = STATE.ops[0];
+      if (!op) {
+        STATE.pumping = false;
+        SAVES.report({ pending: 0, offline: false, error: Date.now() < (STATE.keepErrorUntil || 0) ? undefined : '' });
+        if (STATE.fromSnapshot) resync();
+        return;
+      }
+      sendOp(op).then(function () {
+        STATE.ops.shift();
+        SAVES.dropOp(op.id);
+        STATE.retry = 0;
+        SAVES.report({ pending: STATE.ops.length, offline: false });
+        wrote();
+        if (op.resolve) op.resolve(null);
+        next();
+      }, function (err) {
+        var status = err && err.status;
+        if (SAVES.isNetworkError(err) || status >= 500 || status === 429 || status === 408) {
+          STATE.pumping = false;
+          var down = SAVES.isNetworkError(err);
+          SAVES.report({ offline: down, error: down ? '' : 'le serveur n’a pas pu enregistrer, nouvel essai en cours', pending: STATE.ops.length });
+          if (op.resolve) { op.resolve(null); op.resolve = null; } // kept on this device: the view carries on
+          scheduleRetry();
+          return;
+        }
+        if (status === 401) { STATE.pumping = false; return; }
+        // The server refused this change for good: drop it, say so, and go on with the others.
+        STATE.ops.shift();
+        SAVES.dropOp(op.id);
+        STATE.keepErrorUntil = Date.now() + 20000;
+        SAVES.report({ pending: STATE.ops.length, error: 'un changement a été refusé (' + String((err && err.message) || 'erreur') + ')' });
+        setTimeout(function () { if (Date.now() >= STATE.keepErrorUntil && !STATE.ops.length) SAVES.report({ error: '' }); }, 20500);
+        if (op.reject) op.reject(err);
+        next();
+      });
+    })();
+  }
+  window.addEventListener('online', function () { if (SAVES) tick(); });
+  document.addEventListener('visibilitychange', function () { if (SAVES && !document.hidden && STATE.ops.length) pump(); });
+
+  /** Puts what the journal holds back on top of the board, once per tab, and starts sending it. */
+  function restoreJournal(fromSnapshot) {
+    if (!SAVES || STATE.restored) return null;
+    STATE.restored = true;
+    return SAVES.loadOps().then(function (ops) {
+      if (ops.length && !fromSnapshot) {
+        var clashes = SAVES.reconcile(ops, STATE.data);
+        if (clashes) getHost().alert({ message: clashes + ' valeur(s) modifiée(s) ailleurs ont été remplacées par vos changements (une copie est gardée sur cet appareil).', duration: 8 });
+      }
+      ops.forEach(function (op) {
+        applyLocal(op);
+        STATE.ops.push(op);
+      });
+      SAVES.snapshot(STATE.data);
+      SAVES.report({ pending: STATE.ops.length });
+      pump();
+    });
+  }
+  function applyLocal(op) {
+    if (op.kind !== 'rpc' || (op.method !== 'set' && op.method !== 'remove')) return;
+    var b = STATE.data[op.bucket] = STATE.data[op.bucket] || {};
+    if (op.method === 'remove') [].concat(op.args[2]).forEach(function (k) { delete b[k]; });
+    else Object.keys(op.args[2] || {}).forEach(function (k) {
+      var v = op.args[2][k];
+      if (v === undefined || v === null) delete b[k];
+      else b[k] = clone(v);
+    });
+  }
+
+  /** What each key held before an edit (a short hash), so a replay can tell another device changed it meanwhile. */
+  function signatures(bucket, keys) {
+    var out = {};
+    keys.forEach(function (k) { out[k] = SAVES ? SAVES.sig(Object.prototype.hasOwnProperty.call(bucket, k) ? bucket[k] : null) : ''; });
+    return out;
+  }
+
+  function queueWrite(method, args, ctx, base) {
+    if (SAVES) {
+      SAVES.snapshot(STATE.data);
+      var op = { kind: 'rpc', method: method, args: args, ctx: ctx };
+      if (method === 'set' || method === 'remove') {
+        op.bucket = bucketKey(args[0], args[1], ctx);
+        op.base = base || null;
+      }
+      return enqueue(op).then(function (r) { return r; });
+    }
     var run = function () { return post('rpc', { method: method, args: args, ctx: ctx }); };
     STATE.writes = STATE.writes.then(run, run);
     return STATE.writes.then(function (r) {
@@ -231,16 +444,16 @@
     '.wk-backdrop{position:fixed;inset:0;background:rgba(9,30,66,.54);z-index:2147483000;display:flex;align-items:center;justify-content:center}' +
     '.wk-modal{background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 24px rgba(9,30,66,.4);display:flex;flex-direction:column;overflow:hidden;max-width:100vw;max-height:100vh}' +
     '.wk-modal.wk-full{width:min(1400px,calc(100vw - 32px));height:calc(100vh - 32px)}' +
-    '.wk-head{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 16px;font:600 14px system-ui,sans-serif;background:#22272b;color:#fff}' +
+    '.wk-head{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 16px;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);background:#22272b;color:#fff}' +
     '.wk-x{background:transparent;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:4px}' +
     '.wk-x:hover{background:rgba(255,255,255,.14)}' +
     '.wk-modal iframe{border:0;flex:1;width:100%;min-height:0;background:#fff}' +
     'html[data-color-mode="dark"] .wk-modal iframe{background:#1d2125}' +
-    '.wk-pop{position:fixed;z-index:2147483100;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);width:304px;font:14px system-ui,sans-serif;overflow:hidden}' +
+    '.wk-pop{position:fixed;z-index:2147483100;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);width:304px;font:14px var(--tp-font,Lexend,system-ui,sans-serif);overflow:hidden}' +
     '.wk-pop h4{margin:0;padding:10px 12px;font-size:14px;border-bottom:1px solid #dfe1e6;display:flex;justify-content:space-between}' +
     '.wk-pop button.wk-item{display:block;width:100%;text-align:left;padding:8px 12px;border:0;background:none;cursor:pointer;font:inherit}' +
     '.wk-pop button.wk-item:hover{background:#f1f2f4}.wk-pop iframe{border:0;width:100%;display:block}' +
-    '.wk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172b4d;color:#fff;padding:10px 16px;border-radius:6px;z-index:2147483200;font:14px system-ui,sans-serif}';
+    '.wk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172b4d;color:#fff;padding:10px 16px;border-radius:6px;z-index:2147483200;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}';
 
   function Host() {
     this.modal = null;
@@ -391,11 +604,11 @@
   // (view-tabs.js calls WorkAccount.mount); a page without one gets it pinned top right.
   var ACCOUNT_TEXT = { profile: 'Mon profil', backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
   var ACCOUNT_CSS =
-    '.wk-acct{position:relative;margin-left:4px;font:14px system-ui,sans-serif}' +
+    '.wk-acct{position:relative;display:flex;align-items:center;margin-left:4px;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}' +
     '.wk-acct.is-floating{position:fixed;right:12px;top:11px;z-index:2147482000}' +
-    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
     '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
-    '.wk-acct-menu{position:fixed;font:14px system-ui,sans-serif;z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-menu{position:fixed;font:14px var(--tp-font,Lexend,system-ui,sans-serif);z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
     '.wk-acct-menu[hidden]{display:none}' +
     '.wk-acct-who{padding:10px 12px;border-bottom:1px solid #dfe1e6;overflow-wrap:anywhere}' +
     '.wk-acct-menu a,.wk-acct-menu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
@@ -425,6 +638,8 @@
     var box = doc.createElement('div');
     box.className = parent ? 'wk-acct' : 'wk-acct is-floating';
     box.id = 'wk-acct';
+    // Save status (this device, cloud) sits left of the account button.
+    if (window.WorkSaves) box.appendChild(window.WorkSaves.chip(doc));
     var button = doc.createElement('button');
     button.type = 'button';
     button.className = 'wk-acct-btn';
@@ -452,6 +667,7 @@
     var out = menuItem(doc, 'button', 'logout', ACCOUNT_TEXT.signOut);
     out.type = 'button';
     out.addEventListener('click', function () {
+      if (SAVES) SAVES.clearPrivate();
       nativeFetch(API + 'auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { TOP.location.assign(BASE); }, function () { TOP.location.assign(BASE); });
     });
     menu.appendChild(who);
@@ -517,7 +733,7 @@
         var cacheable = ['board', 'lists', 'cards', 'card', 'list', 'member', 'organization'].indexOf(name) >= 0;
         var key = cacheable ? name + JSON.stringify([a, ctx.card, ctx.list]) : '';
         if (cacheable && STATE.reads[key]) return chain(STATE.reads[key].then(clone));
-        var p = post('rpc', { method: name, args: a, ctx: ctx }).then(function (r) {
+        var p = rpcRead(name, a, ctx).then(function (r) {
           if (r.error) throw Object.assign(new Error(r.error.message), { name: r.error.name || 'Error' });
           return r.result;
         });
@@ -560,11 +776,12 @@
         var bk = bucketKey(scope, visibility, ctx);
         report(scope, visibility, values);
         var b = STATE.data[bk] = STATE.data[bk] || {};
+        var base = signatures(b, Object.keys(values));
         Object.keys(values).forEach(function (k) {
           if (values[k] === undefined || values[k] === null) delete b[k];
           else b[k] = clone(values[k]);
         });
-        return queueWrite('set', [scope, visibility, values], ctx);
+        return queueWrite('set', [scope, visibility, values], ctx, base);
       }));
     };
     t.remove = function (scope, visibility, keys) {
@@ -574,8 +791,9 @@
         var gone = {};
         [].concat(keys).forEach(function (k) { gone[k] = null; });
         report(scope, visibility, gone);
+        var base = signatures(b || {}, [].concat(keys));
         [].concat(keys).forEach(function (k) { if (b) delete b[k]; });
-        return queueWrite('remove', [scope, visibility, keys], ctx);
+        return queueWrite('remove', [scope, visibility, keys], ctx, base);
       }));
     };
     t.getAll = function () {
