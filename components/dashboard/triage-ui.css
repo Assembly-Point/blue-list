@@ -413,7 +413,8 @@
 
 /* Too narrow for one row: "do it" and Annuler on the first row, "park it" under them. */
 @container (max-width: 760px) {
-  .tri-act--end { order: 1; }
+  .tri-group--do { order: 0; }
+  .tri-act--end { order: 1; margin-left: 0; }
   .tri-group--park { order: 2; flex-basis: 100%; }
 }
 

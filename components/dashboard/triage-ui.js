@@ -993,7 +993,7 @@
     /* ── Decision: always at the bottom of the pane ──────────────── */
     var decide = h('div', { class: 'tri-decide', role: 'group', 'aria-label': 'Décision' });
     var groups = {
-      do: h('div', { class: 'tri-group' }),
+      do: h('div', { class: 'tri-group tri-group--do' }),
       park: h('div', { class: 'tri-group tri-group--park' }),
     };
     decide.appendChild(groups.do);

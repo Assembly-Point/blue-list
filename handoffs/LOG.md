@@ -43,3 +43,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: Gantt right-click menu gets « Ajouter une sous-tâche » (context-menu-builders.js, gantt-ui-chart.js)
 - 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
 - 2026-12-16 claude: assistant dock (phone composer under nav bar, log height cap, 40px input/send, primary send). Files: assistant-dock.js/.css, mobile-nav.css, view-shell.css
+2026-12-16 claude: fix triage decision buttons wrapping on narrow screens (Annuler stranded right) - components/dashboard/triage-ui.css, triage-ui.js
