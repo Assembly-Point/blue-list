@@ -580,7 +580,7 @@
               e.stopPropagation(); // the grid's own Enter handler is for the selected cell
               toggleSort(e);
             },
-          }, [S.icon(spec.icon, 'tb-th-icon'), S.h('span', { class: 'tb-th-text', text: spec.header }), S.icon(sortIcon, 'tb-sort'), M.state.sorts.length > 1 && active ? S.h('span', { class: 'tb-sort-n', text: String(M.state.sorts.indexOf(cur) + 1) }) : null, M.resizer(key)])
+          }, [key === 'name' ? global.TableMenu.selectBox(false, 'Tout sélectionner / désélectionner', function (e) { M.pickAll(e.target.checked); }) : null, S.icon(spec.icon, 'tb-th-icon'), S.h('span', { class: 'tb-th-text', text: spec.header }), S.icon(sortIcon, 'tb-sort'), M.state.sorts.length > 1 && active ? S.h('span', { class: 'tb-sort-n', text: String(M.state.sorts.indexOf(cur) + 1) }) : null, M.resizer(key)])
         );
       });
       table.style.width = tableWidth + 'px';
@@ -717,6 +717,7 @@
       table.appendChild(body);
       M.els.wrap.innerHTML = '';
       M.els.wrap.appendChild(table);
+      M.paintSelectAll();
       M.els.wrap.scrollTop = scrollTop;
       M.els.wrap.scrollLeft = scrollLeft;
       var ae = document.activeElement;
@@ -1080,6 +1081,9 @@
       if (key === 'name') {
         td.classList.add('tb-cell--name'); // frozen next to the row gutter (see table-ui.css)
         td.title = row.name;
+        td.appendChild(global.TableMenu.selectBox(M.state.multi && M.state.multi[row.id], 'Sélectionner', function (e) {
+          M.pickClick(row, { shiftKey: e.shiftKey, ctrlKey: true });
+        }));
         td.appendChild(M.subToggle(row));
         td.appendChild(S.h('span', { class: 'tb-name', text: row.name }));
         var stepText = global.WorkOS && global.WorkOS.stepText(row);
@@ -1188,7 +1192,7 @@
         td.classList.add('tb-cell--name');
         td.title = sub.name;
         // 36px matches the card's fold slot, then one step per nesting level.
-        td.style.paddingLeft = (8 + 36 + 16 * sub.depth) + 'px';
+        td.style.paddingLeft = (8 + 58 + 16 * sub.depth) + 'px'; // selection box + fold slot
         td.appendChild(S.icon(sub.done ? 'circle-check' : 'circle', 'tb-sub-icon'));
         td.appendChild(S.h('span', { class: 'tb-name' + (sub.done ? ' is-done' : ''), text: sub.name }));
       } else if (key === 'progress') {
