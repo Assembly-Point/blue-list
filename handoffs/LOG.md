@@ -78,3 +78,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: progress cell tint matches bar colour (components/table/table-ui-statut.js, table-ui.css)
 2026-12-16 claude: removed every all-caps style (55 rules) and added a guard in scripts/check-structure.js.
 2026-12-16 claude: Automations rebuilt as node workflows (vvd-photo-metadata Studio model) on GraphCanvas; components/automations/, test/automations-model.test.js.
+- 2026-12-16 claude: Notes search offers to configure the AI assistant (keep-ai, keep-ui, agent-ui-lane ?connect=1).

@@ -796,6 +796,13 @@
       M.openProviderFold();
     });
     if (global.AgentConnect) M.mountConnectCards();
+    if (M.options.settingsOnly && /[?&]connect=1/.test(global.location.search)) {
+      // After SettingsNav has scrolled to the card that holds it.
+      global.setTimeout(function () {
+        M.openProviderFold();
+        M.providerDetails.scrollIntoView({ block: 'start' });
+      }, 800);
+    }
     M.saveBtn.addEventListener('click', function () {
       M.saveSettings();
     });

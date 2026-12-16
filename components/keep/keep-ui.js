@@ -290,12 +290,21 @@
       }, function (err) {
         if (ui.ai !== mine) return;
         mine.status = 'error';
+        mine.setup = !!err && err.reason === 'no-provider';
         mine.answer = (err && err.message) || 'Assistant indisponible : recherche simple.';
       }).then(function () {
         if (ui.ai !== mine) return;
         drawAi();
         drawGrid();
       });
+    }
+
+    function openAiSettings() {
+      var url = new URL(global.ViewTabs.hrefFor('./settings.html', global.location));
+      url.searchParams.set('section', 'assistant');
+      url.searchParams.set('open', 'assistantPrefSection');
+      url.searchParams.set('connect', '1'); // Settings scrolls to the AI provider card
+      global.location.assign(url.href);
     }
 
     function drawAi() {
@@ -307,6 +316,11 @@
       strip.appendChild(icon(a.status === 'busy' ? 'loader-2' : 'sparkles'));
       if (a.status === 'busy') strip.firstChild.classList.add('k-spin');
       strip.appendChild(el('span', 'k-ai-text', { text: a.status === 'busy' ? 'Je cherche…' : a.answer || (a.ids && a.ids.length ? '' : 'Aucune note ne correspond.') }));
+      if (a.setup) {
+        var setup = el('button', 'k-ai-setup', { type: 'button', text: 'Configurer' });
+        setup.addEventListener('click', openAiSettings);
+        strip.appendChild(setup);
+      }
       strip.appendChild(btn('x', 'Fermer la réponse', function () { ui.ai = null; drawAi(); drawGrid(); }, 'k-ai-close'));
       aiSlot.appendChild(strip);
     }
