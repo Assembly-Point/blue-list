@@ -992,6 +992,11 @@
       S.fillMessageContent(bubble, text || '', blocks || [], { streaming: false });
     };
     M.endTurnStatus = function endTurnStatus(row) {
+      if (row && row._turnBar) {
+        clearTimeout(row._turnBarTimer);
+        row._turnBar.remove();
+        row._turnBar = null;
+      }
       if (!row || !row._turnStatus) return;
       var waited = row._turnStatus.elapsed();
       if (waited > 400) {
