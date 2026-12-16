@@ -17,7 +17,8 @@
   var CFG = window.__WORK__ || { board: '', member: '', user: null };
   var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
   var REST_BASE = 'https://api.trello.com/1/';
-  var BASE = window.location.pathname.indexOf('/app') === 0 ? '/app/' : window.location.pathname.indexOf('/life') === 0 ? '/life/' : '/work/';
+  // /demo has no server: scripts/demo/backend.mjs answers its api calls from the tab's own data.
+  var BASE = window.location.pathname.indexOf('/app') === 0 ? '/app/' : window.location.pathname.indexOf('/demo') === 0 ? '/demo/' : window.location.pathname.indexOf('/life') === 0 ? '/life/' : '/work/';
   // The open app has no Trello Sheet sync: its saves to Google live in Settings.
   var IS_OPEN_APP = CFG.app === 'app';
   var API = BASE + 'api/';
@@ -253,7 +254,7 @@
 
   /** The Sheet sync is reached through this site (the session replaces the shared secret), whatever URL was saved. */
   function pointSheetAtThisSite() {
-    if (IS_OPEN_APP) return;
+    if (IS_OPEN_APP || CFG.app === 'demo') return;
     var url = location.origin + API + 'sheet';
     var shared = STATE.data['board:' + CFG.board + '|shared'];
     var priv = STATE.data['board:' + CFG.board + '|private'] = STATE.data['board:' + CFG.board + '|private'] || {};

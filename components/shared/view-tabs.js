@@ -178,6 +178,8 @@
   function firstRun(active) {
     var loc = global.location;
     var VS = global.ViewStack;
+    // The demo opens on the app itself (and must not mark the visitor's real first launch as done).
+    if (global.__WORK__ && global.__WORK__.app === 'demo') return;
     if (!loc || !loc.replace || !VIEWS.some(function (v) { return v.key === active; })) return;
     var root = global.document && global.document.documentElement;
     if ((VS && !VS.isShown(global)) || (root && root.classList && root.classList.contains('is-embed'))) return;

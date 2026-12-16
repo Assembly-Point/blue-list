@@ -3,6 +3,7 @@
 //   node scripts/build-site.js
 const fs = require('fs');
 const path = require('path');
+const { buildDemo } = require('./build-demo.js');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist');
@@ -64,6 +65,10 @@ const HEADERS = `/*.html
   Cache-Control: public, max-age=3600
 /app/assets/*
   Cache-Control: public, max-age=86400
+/demo/components/*
+  Cache-Control: public, max-age=3600
+/demo/assets/*
+  Cache-Control: public, max-age=86400
 # Loaded without ?v= by the data Worker's pages: always revalidated, so a deploy shows at once.
 /app/components/work/*
   ! Cache-Control
@@ -72,6 +77,7 @@ const HEADERS = `/*.html
 
 fs.rmSync(out, { recursive: true, force: true });
 copy(root, out);
+buildDemo(out);
 if (!process.env.NO_MINIFY) minify(out);
 // The open app asks for these under /app/: a second copy lets Cloudflare answer without running a Worker.
 for (const name of ['components', 'assets', 'build-info.json']) {
