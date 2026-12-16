@@ -418,6 +418,8 @@
 
     var api = {
       record: record,
+      /** Keeps an entry the caller changed in place. */
+      save: function () { persist(); changed(); },
       toggle: toggle,
       undoLast: undoLast,
       redoLast: redoLast,

@@ -205,6 +205,15 @@
 
   global.ViewStack = {
     show: show,
+    /** Draws the view in this window again, behind the old one so there is no blank. */
+    reload: function (win) {
+      Object.keys(entries).forEach(function (k) {
+        var entry = entries[k];
+        if (winOf(entry) !== win) return;
+        entry.loading = false;
+        refresh(entry);
+      });
+    },
     /** Called by a framed view when its own URL changes. */
     mirror: function (win) {
       if (!active.frame || active.frame.contentWindow !== win) return;

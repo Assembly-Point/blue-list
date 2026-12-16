@@ -3,6 +3,8 @@
  * A "Nouvelle conversation" button, the earlier conversations grouped by day, and a folded "Archivées"
  * list. Click a row to open it, the icon on its right (or right-click) archives it. Draws only; the
  * Assistant (agent-ui.js) decides what opening / archiving does to the chat on screen.
+ * With the wide side panel (side-nav.js) the list moves under the Assistant tab: "Nouvelle conversation", then a
+ * foldable "Conversations" showing the latest ones with "Afficher plus".
  *
  *   AgentChatsUI.mount(host, { getView, onNew, onOpen, onArchive, onRestore, isLocked })
  *     getView () => AgentChats view ({ currentId, isDraft, persisted, groups, archived })
@@ -13,6 +15,29 @@
   'use strict';
 
   var LOCKED_TITLE = 'L’assistant répond…';
+  var FIRST = 5;
+  var MORE = 10;
+  var FOLD_KEY = 'trello-priority-powerup/chats-folded';
+
+  /** The day groups cut to `limit` chats, never hiding the open one. `hidden` counts what is left. */
+  function limitGroups(groups, limit, currentId) {
+    var seen = 0;
+    var needed = limit;
+    groups.forEach(function (g) {
+      g.chats.forEach(function (c) {
+        seen += 1;
+        if (c.id === currentId && seen > needed) needed = seen;
+      });
+    });
+    var left = needed;
+    var out = [];
+    groups.forEach(function (g) {
+      var chats = g.chats.slice(0, Math.max(0, left));
+      left -= chats.length;
+      if (chats.length) out.push({ label: g.label, chats: chats });
+    });
+    return { groups: out, hidden: Math.max(0, seen - needed) };
+  }
 
   function el(tag, cls, text) {
     var n = global.document.createElement(tag);
@@ -30,6 +55,10 @@
   function mount(host, opts) {
     opts = opts || {};
     var showArchived = false;
+    var docked = false;
+    var limit = FIRST;
+    var folded = false;
+    try { folded = global.localStorage.getItem(FOLD_KEY) === '1'; } catch (e) {}
     host.classList.add('agent-chats');
     host.setAttribute('aria-label', 'Conversations');
 
@@ -37,8 +66,15 @@
     newBtn.type = 'button';
     newBtn.appendChild(icon('plus'));
     newBtn.appendChild(el('span', 'agent-chats-new-label', 'Nouvelle conversation'));
+    var foldBtn = el('button', 'agent-chats-fold');
+    foldBtn.type = 'button';
+    var foldChevron = icon('chevron-down');
+    foldBtn.appendChild(foldChevron);
+    foldBtn.appendChild(el('span', 'agent-chats-fold-label', 'Conversations'));
     var listEl = el('div', 'agent-chats-list');
     listEl.setAttribute('role', 'list');
+    var moreBtn = el('button', 'agent-chats-more', 'Afficher plus');
+    moreBtn.type = 'button';
     var archToggle = el('button', 'agent-chats-archived-toggle');
     archToggle.type = 'button';
     var archChevron = icon('chevron-right');
@@ -51,7 +87,9 @@
     var note = el('div', 'agent-chats-note', 'Historique non enregistré');
     note.title = 'Le navigateur refuse le stockage local : les conversations disparaissent à la fermeture.';
     host.appendChild(newBtn);
+    host.appendChild(foldBtn);
     host.appendChild(listEl);
+    host.appendChild(moreBtn);
     host.appendChild(archToggle);
     host.appendChild(archEl);
     host.appendChild(note);
@@ -109,7 +147,14 @@
       if (!view) return;
       newBtn.classList.toggle('is-current', !!view.isDraft);
       listEl.textContent = '';
-      view.groups.forEach(function (group) {
+      var shown = docked ? limitGroups(view.groups, limit, view.currentId) : { groups: view.groups, hidden: 0 };
+      var closed = docked && folded;
+      foldBtn.hidden = !docked;
+      foldBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      foldChevron.className = 'ti ti-chevron-' + (closed ? 'right' : 'down');
+      listEl.hidden = closed;
+      moreBtn.hidden = closed || !shown.hidden;
+      shown.groups.forEach(function (group) {
         var box = el('div', 'agent-chats-group');
         box.appendChild(el('div', 'agent-chats-group-title', group.label));
         group.chats.forEach(function (c) { box.appendChild(buildRow(c, false, view.currentId)); });
@@ -121,11 +166,12 @@
       archToggle.classList.toggle('is-empty', !view.archived.length);
       archToggle.disabled = !view.archived.length;
       archCount.textContent = view.archived.length ? String(view.archived.length) : '';
-      var open = showArchived && view.archived.length > 0;
+      var open = !closed && showArchived && view.archived.length > 0;
+      archToggle.hidden = closed || (docked && !view.archived.length);
       archEl.hidden = !open;
       archToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       archChevron.className = 'ti ti-chevron-' + (open ? 'down' : 'right');
-      note.hidden = view.persisted !== false;
+      note.hidden = closed || view.persisted !== false;
       syncLock();
     }
 
@@ -145,9 +191,38 @@
       render();
     });
 
-    render();
+    foldBtn.addEventListener('click', function () {
+      folded = !folded;
+      try { global.localStorage.setItem(FOLD_KEY, folded ? '1' : '0'); } catch (e) {}
+      render();
+    });
+    moreBtn.addEventListener('click', function () {
+      limit += MORE;
+      render();
+    });
+
+    // Wide screens: the list is a child of the Assistant tab; narrow ones give it back to the page.
+    var doc = global.document;
+    var home = host.parentNode;
+    var tab = doc.body && doc.body.classList.contains('has-side-nav') && doc.querySelector('.vt-tabs > .vt-tab.is-on');
+    if (tab && home && global.matchMedia) {
+      var wide = global.matchMedia('(min-width: 761px)');
+      var place = function () {
+        docked = wide.matches;
+        if (docked) tab.parentNode.insertBefore(host, tab.nextSibling);
+        else home.insertBefore(host, home.firstChild);
+        host.classList.toggle('is-docked', docked);
+        doc.body.classList.toggle('has-docked-chats', docked);
+        render();
+      };
+      wide.addEventListener('change', place);
+      place();
+    } else {
+      render();
+    }
     return { render: render, syncLock: syncLock };
   }
 
-  global.AgentChatsUI = { mount: mount };
+  global.AgentChatsUI = { mount: mount, limitGroups: limitGroups };
+  if (typeof module === 'object' && module.exports) module.exports = global.AgentChatsUI;
 })(typeof window !== 'undefined' ? window : this);

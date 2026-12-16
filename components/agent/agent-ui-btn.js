@@ -408,6 +408,7 @@
     }
     M.section = S.el('div', 'variant-chat-section' + (M.standalone ? ' variant-chat-section--standalone' : ''));
     M.field = S.el('div', 'field field--chat' + (M.standalone ? ' is-enabled' : ''));
+    if (M.options.settingsOnly) M.field.classList.add('field--settings-only');
     M.agentIdentity = {
       agentName: '',
       agentPersonality: '',

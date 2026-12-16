@@ -1,6 +1,6 @@
 /*
  * Role: back, forward, undo, redo and history buttons in the tab strip of every page. Undo, redo and history act on
- * the page's HistoryPanel; a page that records no history shows them disabled. Exposes window.NavTools.
+ * the page's HistoryPanel; records none of its own gets auto-history.js (standalone app). Exposes window.NavTools.
  */
 (function (global) {
   'use strict';
@@ -14,7 +14,26 @@
     }
   }
 
+  /** Pages with no history of their own: load the shared recorder (auto-history.js). */
+  var AUTO = ['dashboard', 'journey', 'keep', 'entities', 'assistant', 'settings'];
+  function autoHistory() {
+    var doc = global.document;
+    var page = String((global.location && global.location.pathname) || '').split('/').pop().replace(/\.html$/, '');
+    if (!global.__WORK__ || AUTO.indexOf(page) < 0) return;
+    function add(tag, attrs, done) {
+      var el = doc.createElement(tag);
+      Object.keys(attrs).forEach(function (k) { el[k] = attrs[k]; });
+      if (done) el.onload = done;
+      doc.head.appendChild(el);
+    }
+    function recorder() { add('script', { src: './components/shared/auto-history.js' }); }
+    add('link', { rel: 'stylesheet', href: './components/shared/history-panel.css' });
+    if (global.HistoryPanel) recorder();
+    else add('script', { src: './components/shared/history-panel.js' }, recorder);
+  }
+
   function mount(parent) {
+    autoHistory();
     var doc = global.document;
     var top = topWindow();
     var box = doc.createElement('div');

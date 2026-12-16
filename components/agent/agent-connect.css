@@ -1,0 +1,122 @@
+/* AI account connect card (agent-connect.js), plus the settings-only mount in Settings > Assistant. */
+.agent-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin: 24px auto;
+}
+
+.agent-connect-title {
+  margin: 0 0 4px;
+  font-size: 1.1em;
+  text-align: center;
+}
+
+.agent-connect-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.agent-connect-option:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.agent-connect-option.is-primary {
+  border-color: #6750a4;
+  background: #6750a4;
+  color: #fff;
+}
+
+.agent-connect-option.is-primary:hover {
+  background: #59448f;
+}
+
+.agent-connect-option:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.agent-connect-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-connect-key[hidden] {
+  display: none;
+}
+
+.agent-connect-key input {
+  flex: 1 1 180px;
+}
+
+.agent-connect-other {
+  align-self: center;
+  opacity: 0.55;
+}
+
+.agent-connect-other:hover {
+  opacity: 0.9;
+}
+
+.agent-connect-status {
+  margin: 0;
+  text-align: center;
+}
+
+.agent-connect-status.is-fail {
+  color: #c9372c;
+}
+
+.agent-provider-advanced > summary {
+  cursor: pointer;
+  opacity: 0.55;
+  margin-bottom: 8px;
+}
+
+.agent-provider-advanced > summary:hover {
+  opacity: 0.9;
+}
+
+/* Settings > Assistant: the panel alone, without the chat around it. */
+.field--settings-only.field { box-shadow: none; }
+.field--settings-only .agent-standalone-head,
+.field--settings-only .agent-chat-panel,
+.field--settings-only .agent-settings-done {
+  display: none !important;
+}
+
+.field--settings-only,
+.field--settings-only .agent-chat-body,
+.field--settings-only .agent-settings {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+/* The chat shell is a flex column that fills a page: here it takes its content's height. */
+.field--settings-only .section-toggle-shell,
+.field--settings-only .agent-chat-body,
+.field--settings-only .agent-settings {
+  flex: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}

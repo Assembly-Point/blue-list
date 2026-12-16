@@ -59,7 +59,8 @@
         var method = (init && init.method) || (input && input.method) || 'GET';
         if (isWrite(method)) STATE.reads = {}; // what was read may have changed
         var target = rewrite(url);
-        var p = typeof input === 'string' ? nativeFetch(target, init) : nativeFetch(new Request(target, input), init);
+        var send = function () { return typeof input === 'string' ? nativeFetch(target, init) : nativeFetch(new Request(target, input), init); };
+        var p = window.__workOnChange && typeof input === 'string' && isWrite(method) ? recorded(target, method, send) : send();
         return p.then(function (res) {
           if (res.status === 401 && target.indexOf(API) === 0) signedOut();
           if (res.ok && isWrite(method)) wrote();
@@ -69,6 +70,38 @@
       return nativeFetch(input, init);
     };
   }
+  function cardUrl(id) {
+    return API + 'trello/1/cards/' + encodeURIComponent(id);
+  }
+  function readCard(id) {
+    return nativeFetch(cardUrl(id), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+  }
+  /** A card write, reported to auto-history.js with what the card held before. Other writes are only sent. */
+  function recorded(target, method, send) {
+    var path = target.split('?')[0].slice((API + 'trello/1/').length).split('/');
+    var verb = String(method).toUpperCase();
+    var report = function (change) { if (window.__workOnChange) window.__workOnChange(change); };
+    if (path[0] !== 'cards' || (verb === 'POST' && path.length > 1) || (verb === 'PUT' && path.length !== 2) || (verb !== 'PUT' && verb !== 'POST')) return send();
+    var before = verb === 'PUT' ? readCard(path[1]) : Promise.resolve(null);
+    return before.then(function (old) {
+      return send().then(function (res) {
+        if (!res.ok) return res;
+        // Reported before the caller resumes, so entries keep the order of the writes.
+        return res.clone().json().then(function (card) {
+          if (verb === 'POST') return report({ type: 'created', id: card.id, name: card.name, before: {}, after: {} });
+          if (!old) return;
+          var change = { type: 'card', id: card.id, name: card.name, before: {}, after: {} };
+          ['name', 'desc', 'idList', 'pos', 'closed', 'due', 'dueComplete', 'idMembers', 'idLabels'].forEach(function (k) {
+            if (JSON.stringify(old[k]) === JSON.stringify(card[k])) return;
+            change.before[k] = old[k] === undefined ? null : old[k];
+            change.after[k] = card[k] === undefined ? null : card[k];
+          });
+          if (Object.keys(change.after).length) report(change);
+        }).then(function () { return res; }, function () { return res; });
+      });
+    });
+  }
+
   var xhrOpen = window.XMLHttpRequest && XMLHttpRequest.prototype.open;
   if (xhrOpen) {
     XMLHttpRequest.prototype.open = function (method, url) {
@@ -168,6 +201,30 @@
       return null;
     });
   }
+
+  /** Undoes (back) or redoes one change reported to auto-history.js. */
+  window.__workReplay = function (change, back) {
+    var values = back ? change.before : change.after;
+    if (change.type === 'data') {
+      return loadData().then(function () {
+        var bk = bucketKey(change.scope, change.visibility, change.ctx);
+        var b = STATE.data[bk] = STATE.data[bk] || {};
+        Object.keys(values).forEach(function (k) {
+          if (values[k] === null) delete b[k];
+          else b[k] = clone(values[k]);
+        });
+        return queueWrite('set', [change.scope, change.visibility, values], change.ctx);
+      });
+    }
+    var body = {};
+    if (change.type === 'created') body.closed = back;
+    else Object.keys(values).forEach(function (k) { body[k] = Array.isArray(values[k]) ? values[k].join(',') : values[k]; });
+    return nativeFetch(cardUrl(change.id), { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+      if (!res.ok) throw new Error('http-' + res.status);
+      STATE.reads = {};
+      wrote();
+    });
+  };
 
   /* ── Host: modals, popups, alerts (drawn by the top window) ───────────── */
   var HOST_CSS =
@@ -485,10 +542,23 @@
         return clone(v === undefined ? (def === undefined ? null : def) : v);
       }));
     };
+    /** Tells auto-history.js what a plugin data write replaces. */
+    function report(scope, visibility, values) {
+      if (!window.__workOnChange) return;
+      var held = STATE.data[bucketKey(scope, visibility, ctx)] || {};
+      var before = {};
+      var after = {};
+      Object.keys(values).forEach(function (k) {
+        before[k] = held[k] === undefined ? null : clone(held[k]);
+        after[k] = values[k] === undefined || values[k] === null ? null : clone(values[k]);
+      });
+      window.__workOnChange({ type: 'data', scope: scope, visibility: visibility, ctx: clone(ctx), before: before, after: after });
+    }
     t.set = function (scope, visibility, key, value) {
       var values = key && typeof key === 'object' ? key : (function () { var o = {}; o[key] = value; return o; })();
       return chain(loadData().then(function () {
         var bk = bucketKey(scope, visibility, ctx);
+        report(scope, visibility, values);
         var b = STATE.data[bk] = STATE.data[bk] || {};
         Object.keys(values).forEach(function (k) {
           if (values[k] === undefined || values[k] === null) delete b[k];
@@ -501,6 +571,9 @@
       return chain(loadData().then(function () {
         var bk = bucketKey(scope, visibility, ctx);
         var b = STATE.data[bk];
+        var gone = {};
+        [].concat(keys).forEach(function (k) { gone[k] = null; });
+        report(scope, visibility, gone);
         [].concat(keys).forEach(function (k) { if (b) delete b[k]; });
         return queueWrite('remove', [scope, visibility, keys], ctx);
       }));

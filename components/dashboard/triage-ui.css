@@ -371,6 +371,16 @@
 .tri-scale--plain { gap: 1px; }
 .tri-scale--plain .tri-opt { --tri-c: var(--tp-primary); min-width: 44px; padding: 0 6px; }
 .tri-scale--plain.is-done .tri-opt { --tri-c: var(--tp-success); }
+/* Completion circle of each step, filled to --p percent in the text colour. */
+.tri-pie {
+  box-sizing: border-box;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--p) * 1%), transparent 0);
+}
 .tri-prop--subs { align-items: start; }
 .tri-prop--subs .tri-k { padding-top: 5px; }
 .tri-subs { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 1px; }
