@@ -1,6 +1,6 @@
 /*
- * Role: screen of the Notes app, header with search, navigation drawer on phones (Notes, Épinglées, Archive),
- * "Prendre une note…" composer above a masonry grid of cards, note editor dialog. Rich content like Documents. Everything is
+ * Role: screen of the Notes app, header with one search and new-note field, navigation drawer on phones (Notes, Épinglées, Archive),
+ * composer above a masonry grid of cards, note editor dialog. Rich content like Documents. Everything is
  * written to the device first (KeepSync.save) and sent to Trello in the background, so it works offline. DOM only, no Trello
  * calls except through KeepSync. Exposes window.KeepUI.mount(root).
  */
@@ -136,23 +136,24 @@
     brand.appendChild(menuBtn);
     var pill = el('div', 'k-pill');
     pill.appendChild(icon('search'));
-    var search = el('input', 'k-search', { type: 'search', placeholder: 'Rechercher', 'aria-label': 'Rechercher' });
+    var search = el('input', 'k-search', { type: 'search', placeholder: 'Rechercher ou prendre une note…', 'aria-label': 'Rechercher ou prendre une note' });
     var askBtn = btn('sparkles', 'Demander à l’assistant', function () { askAssistant(); }, 'k-ask');
     var clear = btn('x', 'Effacer la recherche', function () {
-      search.value = '';
-      ui.query = '';
-      ui.ai = null;
-      clear.hidden = true;
-      askBtn.classList.remove('is-ready');
-      drawAi();
-      drawGrid();
+      resetSearch();
       search.focus();
     }, 'k-clear');
+    var newNote = btn('edit', 'Nouvelle note (Maj+Entrée)', function () {}, 'k-new');
+    var newList = btn('checkbox', 'Nouvelle liste', function () {}, 'k-new');
+    // Stopped here: the outside-click handler would close the composer this click opens.
+    newNote.addEventListener('click', function (e) { e.stopPropagation(); takeNote(false); });
+    newList.addEventListener('click', function (e) { e.stopPropagation(); takeNote(true); });
     clear.hidden = true;
     var statusEl = el('span', 'k-status');
     pill.appendChild(search);
     pill.appendChild(askBtn);
     pill.appendChild(clear);
+    pill.appendChild(newNote);
+    pill.appendChild(newList);
     pill.appendChild(statusEl);
     header.appendChild(brand);
     header.appendChild(pill);
@@ -246,12 +247,32 @@
     search.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        askAssistant();
+        if (e.shiftKey) takeNote(false);
+        else askAssistant();
       } else if (e.key === 'Escape' && (ui.query || ui.ai)) {
         e.stopPropagation();
         clear.click();
       }
     });
+
+    function resetSearch() {
+      search.value = '';
+      ui.query = '';
+      ui.ai = null;
+      clear.hidden = true;
+      askBtn.classList.remove('is-ready');
+      drawAi();
+      drawGrid();
+    }
+
+    /** A new note from the search field: what was typed there becomes its text. */
+    function takeNote(asList) {
+      var typed = search.value.trim();
+      if (ui.composing) { ui.composing.ed.focusBody(); return; }
+      if (typed) resetSearch();
+      if (ui.archive || ui.pinnedOnly) setSection('');
+      openComposer(asList, typed);
+    }
 
     /* assistant: Enter asks, the answer strip sits above the ranked notes; typing or clearing goes back to the plain filter */
     function askAssistant() {
@@ -356,31 +377,24 @@
     function draw() {
       navs.forEach(function (it) { it.btn.classList.toggle('is-on', it.key === sectionKey()); });
       if (global.ViewTabs && global.ViewTabs.showSection) global.ViewTabs.showSection(sectionKey());
-      composerSlot.hidden = ui.archive || ui.pinnedOnly;
+      composerSlot.hidden = !ui.composing || ui.archive || ui.pinnedOnly;
       drawGrid();
     }
 
-    /* composer: "Prendre une note…" folds open in place, into the same editor as a note */
+    /* composer: opened from the search field, the same editor as a note */
     function renderComposer() {
       composerSlot.textContent = '';
-      if (ui.composing) {
-        composerSlot.appendChild(composingBox(ui.composing));
-        return;
-      }
-      var bar = el('div', 'k-composer');
-      var take = el('button', 'k-composer-take', { type: 'button', text: 'Prendre une note…' });
-      take.addEventListener('click', function () { openComposer(false); });
-      bar.appendChild(take);
-      bar.appendChild(btn('checkbox', 'Nouvelle liste', function () { openComposer(true); }));
-      composerSlot.appendChild(bar);
+      composerSlot.hidden = !ui.composing;
+      if (ui.composing) composerSlot.appendChild(composingBox(ui.composing));
     }
 
-    function openComposer(asList) {
+    function openComposer(asList, text) {
       if (ui.composing) { ui.composing.ed.focusBody(); return; }
       var n = KM().blank('');
       n.id = '';
       var ed = buildEditor(n, null);
-      if (asList) ed.setBody('- [ ] ');
+      if (asList) ed.setBody('- [ ] ' + (text || ''));
+      else if (text) ed.setBody(text);
       ui.composing = { ed: ed, box: null };
       renderComposer();
       global.setTimeout(function () { ed.focusBody(); }, 0);

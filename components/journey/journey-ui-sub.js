@@ -362,7 +362,7 @@
     M.deleteSub = function deleteSub(n) {
       var gt = S.GT();
       if (!n.itemId || !gt || typeof gt.removeTopLevelItem !== 'function') return null;
-      return M.editItems(n.parent, 'Sous-tâche supprimée', function (data) {
+      return M.editItems(n.parent, 'Sous-tâche archivée', function (data) {
         return { data: n.parentItemId ? S.CT().removeChecklistItem(data, n.parentItemId, n.itemId) : gt.removeTopLevelItem(data, n.itemId) };
       });
     };
@@ -568,7 +568,7 @@
       items.push({ sep: true });
       items.push({ id: 'open', label: 'Ouvrir la carte', icon: 'external-link', action: function () { M.openCard(n.parent); } });
       items.push({ sep: true });
-      items.push({ id: 'delete', label: 'Supprimer', icon: 'trash', danger: true, action: function () { M.deleteSub(n); } });
+      items.push({ id: 'delete', label: 'Archiver la sous-tâche', icon: 'archive', danger: true, action: function () { M.deleteSub(n); } });
       if (global.Isolation && n.parent && n.itemId) {
         items = items.concat(global.Isolation.menuItems({
           cardId: n.parent,
@@ -859,6 +859,15 @@
           ref.ends = [tw.p1, tw.p2];
           return;
         }
+        var around = global.GraphRoute.route(a, b, Object.keys(byPos).map(function (k) { return byPos[k]; }));
+        if (around) {
+          var tip = gcm.arrowJoin(around.p2);
+          ref.line.setAttribute('d', gcm.roundedPath(around.pts.slice(0, -1).concat([tip.base]), 10));
+          ref.hit.setAttribute('d', gcm.roundedPath(around.pts, 10));
+          ref.arrow.setAttribute('d', tip.d);
+          ref.ends = [around.p1, around.p2];
+          return;
+        }
         var w = gcm.wireBetween(a, b);
         var dist = Math.sqrt(Math.pow(w.p2.x - w.p1.x, 2) + Math.pow(w.p2.y - w.p1.y, 2));
         var j = gcm.arrowJoin(w.p2, dist);
@@ -887,10 +896,8 @@
         drawEdge(refs[e.id]);
       });
 
-      function redrawAround(id) {
-        Object.keys(refs).forEach(function (k) {
-          if (nodeIds(refs[k].e).indexOf(id) >= 0) drawEdge(refs[k]);
-        });
+      function redrawAround() {
+        Object.keys(refs).forEach(function (k) { drawEdge(refs[k]); });
         drawHandles();
       }
 

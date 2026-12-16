@@ -1,5 +1,5 @@
 /*
- * Role: the "Sauvegardes Google Drive" section of Settings in the open app (https://bluelist.io/app/settings#sauvegardes).
+ * Role: the Google Drive part of the Sauvegardes section of Settings in the open app (https://bluelist.io/app/settings#sauvegardes).
  * Once Google is connected the board is saved to Drive by itself after every change. The section shows where, whether the
  * copy is up to date, switches the Google Sheet on or off, restores, exports or disconnects. Nothing here is needed
  * to use the app: the board lives in the app and these saves are copies in the person's own Drive.

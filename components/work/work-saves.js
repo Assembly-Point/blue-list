@@ -135,6 +135,18 @@
     tx('lost', 'readwrite', function (s) { return s.add(Object.assign({ uid: UID, at: new Date().toISOString() }, entry)); }).catch(function () { /* best effort */ });
   }
 
+  /** Everything this device keeps, for the Sauvegardes settings. Rejects when the browser refuses storage. */
+  function localInfo() {
+    var mine = function (rows) { return (rows || []).filter(function (r) { return r.uid === UID; }); };
+    return Promise.all([
+      tx('kv', 'readonly', function (s) { return s.get('snap|' + UID); }),
+      tx('ops', 'readonly', function (s) { return s.getAll(); }),
+      tx('lost', 'readonly', function (s) { return s.getAll(); }),
+    ]).then(function (all) {
+      return { snapshot: all[0] && all[0].data ? all[0] : null, pending: mine(all[1]), lost: mine(all[2]) };
+    });
+  }
+
   /** A short hash of a value (FNV-1a), enough to tell "the same as before" from "changed". */
   function sig(value) {
     var s = JSON.stringify(value === undefined ? null : value);
@@ -444,7 +456,7 @@
     [['folder', 'Vos fichiers vont dans Mon Drive › Blue List'],
       ['database', 'Une copie complète, pour tout restaurer'],
       ['file-text', 'Une fiche par carte, et les images'],
-      ['brand-google-drive', 'Modifiable dans Paramètres › Sauvegardes Google Drive']].forEach(function (row) {
+      ['brand-google-drive', 'Modifiable dans Paramètres › Sauvegardes']].forEach(function (row) {
       var li = node('li');
       var i = node('i', '', 'ti ti-' + row[0]);
       i.setAttribute('aria-hidden', 'true');
@@ -493,6 +505,7 @@
     loadSnapshot: loadSnapshot,
     cacheRead: cacheRead,
     readCache: readCache,
+    localInfo: localInfo,
     reconcile: reconcile,
     sig: sig,
     clearPrivate: clearPrivate,
