@@ -507,8 +507,7 @@
         id: n.id,
         timer: setTimeout(function () {
           M.pendingPick = null;
-          if (n.kind === 'check') M.selectNode(n.parent, 'task');
-          else M.selectNode(n.id, n.kind === 'task' ? 'task' : 'project');
+          M.inspect(n.kind === 'check' ? n.parent : n.id);
         }, 260),
       };
     };
@@ -648,6 +647,9 @@
     M.paint = function paint() {
       M.live = null;
       var search = M.container.querySelector('.jy-search');
+      var shown = M.container.querySelector('.jy-insp-scroll');
+      M.container.jyScroll = shown && M.state.selected === M.container.jyScrollId ? shown.scrollTop : 0;
+      M.container.jyScrollId = M.state.selected;
       var keepFocus = search && document.activeElement === search;
       var caret = keepFocus ? search.selectionStart : null;
       M.blurGuard = true;
@@ -697,11 +699,13 @@
       var body = S.el('div', 'jy-body');
       var stage = S.el('div', 'jy-stage');
       stage.appendChild(M.mapOf(graph, view, byPos));
-      stage.appendChild(M.detail(graph, full));
       body.appendChild(stage);
-      body.appendChild(M.queue(full, here));
+      var scrolled = M.container.jyScroll || 0;
+      var inspector = M.inspector(graph, full);
+      body.appendChild(inspector || M.queue(full, here));
       root.appendChild(body);
       M.container.appendChild(root);
+      if (inspector && scrolled) inspector.querySelector('.jy-insp-scroll').scrollTop = scrolled;
       global.Skeleton.remember('journey', { nodes: view.nodes.length, now: Math.min(full.now.length, 10), blocked: Math.min(full.blocked.length, 6) });
 
       if (keepFocus) {

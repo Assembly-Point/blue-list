@@ -31,7 +31,8 @@
   var MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   var NODE_W = 208;
   var NODE_H = 56;
-  var STEP_X = 248;
+  var STEP_X = 304; // column pitch: room for the wires between two columns
+  var GAP_Y = 36; // between two tasks (with what hangs under them) in a column
   var PAD = 28;
   var BABY_INDENT = 32;
   var NEST_STEP = 20; // each level of subtask sits this much further in
@@ -39,7 +40,7 @@
   var META_CHARS = 22; // and the smaller, indented details
   var PROGRESS_H = 14; // the progress row every task box carries under its name and details
   var BABY_CHARS = 20; // characters per line in a subtask box (its pause button takes the right-hand side)
-  var WRAP_H = 640; // a column of tasks taller than this is folded into a grid
+  var WRAP_H = 800; // a column of tasks taller than this is folded into a grid
   var WRAP_COLS = 4;
   var ADD_SIZE = 24; // the "+" under a task's subtasks
 
@@ -626,7 +627,7 @@
         var bottom = kids.reduce(function (m, b) { return Math.max(m, b.y + b.h); }, n.y + n.h);
         return { n: n, kids: kids, h: bottom - n.y };
       });
-      var total = blocks.reduce(function (sum, b) { return sum + b.h + 16; }, 0);
+      var total = blocks.reduce(function (sum, b) { return sum + b.h + GAP_Y; }, 0);
       var count = blocks[0].n.kind === 'task' && total > WRAP_H ? Math.min(WRAP_COLS, Math.ceil(total / WRAP_H)) : 1;
       var target = total / count;
       var sub = 0;
@@ -637,8 +638,8 @@
         var dx = (shift + (count > 1 ? sub : 0)) * STEP_X;
         var dy = count > 1 ? y - b.n.y : 0;
         [b.n].concat(b.kids).forEach(function (box) { box.x += dx; box.y += dy; });
-        y += b.h + 16;
-        done += b.h + 16;
+        y += b.h + GAP_Y;
+        done += b.h + GAP_Y;
       });
       shift += count - 1;
     });
@@ -909,7 +910,7 @@
         n.h = 29 + lines * 17 + metaLines * 16 + (n.kind === 'task' ? PROGRESS_H : 0);
         n.x = PAD + n.col * STEP_X;
         n.y = y;
-        y += n.h + 16;
+        y += n.h + GAP_Y;
         width = Math.max(width, n.x + n.w + PAD);
         height = Math.max(height, n.y + n.h + PAD);
         if (n.kind !== 'task') return;
@@ -1023,7 +1024,7 @@
           width = Math.max(width, adder.x + adder.w + PAD);
           height = Math.max(height, below + PAD);
         }
-        if (below > n.y + n.h) y = below + 16;
+        if (below > n.y + n.h) y = below + GAP_Y;
       });
     });
     wrapColumns(byCol, babies);

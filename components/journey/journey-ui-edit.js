@@ -415,7 +415,8 @@
         box.appendChild(S.el('div', 'jy-detail-meta', M.state.board.cards.length ? '' : 'Aucune tâche'));
         return box;
       }
-      box.appendChild(S.el('div', 'jy-detail-name', node.name));
+      // the shared editor under it starts with the title
+      if (node.kind !== 'task' || !global.TaskPanel) box.appendChild(S.el('div', 'jy-detail-name', node.name));
       var item = null;
       full.now.concat(full.blocked).forEach(function (a) { if (a.id === id) item = a; });
       var meta = [];
