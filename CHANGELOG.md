@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Notes : le titre se place en haut à gauche de la fenêtre, avec de l'espace sous l'éditeur avant la barre d'outils.
 - Les boutons à bascule et les menus déroulants (Carte, Projet, Tâche, Jour, Semaine, etc.) ont maintenant une icône.
 - Nouveau réglage « Afficher les raccourcis » (Paramètres, Apparence) : désactivé, les indications comme Ctrl K disparaissent.
 - Document de tâche : clic droit puis « Nouveau sous-document » pour en créer un sous la tâche.
