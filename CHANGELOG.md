@@ -23,6 +23,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Panneau latéral : les sous-éléments (Épinglées, Archive, etc.) ont la même taille de texte et d’icône que les autres onglets.
 - Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
+- Parcours et Mindmap : les liens superposés s’écartent un peu pour être plus faciles à suivre.
 - Mindmap : les liens contournent aussi les cartes.
 - Parcours : les liens contournent les cartes au lieu de passer à travers.
 - Le « + » d'insertion suit la souris à l'horizontale.
