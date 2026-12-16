@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Sur grand écran, les vues sont maintenant dans un panneau à gauche, redimensionnable et repliable, avec la recherche en haut.
 - Réglages, rôles des assignés : Sous-titres a maintenant son icône, les champs sont alignés et « Retirer » devient une corbeille.
 - Lieux et Personnes : le menu propose maintenant « Créer un nouveau lieu » ou « Créer une nouvelle personne » pour créer directement sur place.
 - Page d’accueil : les pastilles du bas sont retirées et le choix FR/EN est maintenant une liste déroulante en haut à droite.

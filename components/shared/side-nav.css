@@ -1,0 +1,85 @@
+/* Wide screens: top bar + resizable left panel built from the view tab strip (side-nav.js). */
+.sn-top { display: none; }
+.sn-grip { display: none; }
+
+@media (min-width: 761px) {
+  html { --sn-open-w: 240px; --sn-w: var(--sn-open-w); --sn-h: 52px; }
+  html.sn-closed { --sn-w: 56px; }
+
+  html body.has-side-nav {
+    box-sizing: border-box !important;
+    padding: var(--sn-h) 0 0 var(--sn-w) !important;
+  }
+
+  .sn-top {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--sn-h); z-index: 60;
+    display: flex; align-items: center; gap: 8px; box-sizing: border-box; padding: 0 12px 0 10px;
+    background: var(--tp-surface); color: var(--tp-text);
+  }
+  /* The rounded corner where the page meets the bar and the panel. */
+  .sn-top::after {
+    content: ''; position: absolute; top: 100%; left: var(--sn-w); width: 14px; height: 14px; pointer-events: none;
+    background: radial-gradient(circle at 100% 100%, transparent 13px, var(--tp-surface) 14px);
+  }
+  .sn-menu {
+    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none;
+    border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 20px; cursor: pointer;
+  }
+  .sn-menu:hover { background: var(--tp-surface-hover); }
+  .sn-brand { font-size: 17px; font-weight: 600; white-space: nowrap; margin-right: 24px; }
+  .sn-search {
+    display: flex; align-items: center; gap: 8px; flex: 1; max-width: 640px; height: 36px; margin: 0 auto;
+    padding: 0 10px 0 14px; border: 1px solid var(--tp-border); border-radius: 8px; background: var(--tp-surface-hover);
+    color: var(--tp-text-muted); font: inherit; font-size: 14px; text-align: left; cursor: text;
+  }
+  .sn-search:hover { color: var(--tp-text); border-color: var(--tp-text-muted); }
+  .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }
+
+  html body.has-side-nav .vt-bar {
+    position: fixed; top: var(--sn-h); left: 0; bottom: 0; right: auto; width: var(--sn-w); height: auto; z-index: 55;
+    display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box;
+    padding: 8px 8px 8px 0; border: 0; background: var(--tp-surface);
+  }
+  .has-side-nav .vt-tabs {
+    flex: 1; min-height: 0; flex-direction: column; gap: 2px; margin: 0; padding: 0; overflow: hidden auto;
+  }
+  .has-side-nav .vt-tab {
+    gap: 14px; height: 36px; margin: 0; padding: 0 12px 0 17px; box-sizing: border-box; font-size: 14px;
+    border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; color: var(--tp-text);
+  }
+  .has-side-nav .vt-tab .ti { font-size: 18px; flex: none; opacity: 0.75; }
+  .has-side-nav .vt-tab.is-on,
+  .has-side-nav .vt-tab.is-on:hover {
+    border-left-color: var(--tp-primary);
+    background: color-mix(in srgb, var(--tp-primary) 18%, transparent);
+  }
+  .has-side-nav .vt-tab.is-on .ti { opacity: 1; }
+  .has-side-nav .vt-tab:focus-visible { border-radius: 0 10px 10px 0; }
+
+  /* Bottom of the panel: history buttons, isolation chip. The account circle (work-sdk) sits under them. */
+  .has-side-nav .vt-utils { flex-wrap: wrap; margin: 0; padding: 8px 0 0 12px; align-self: stretch; }
+  .has-side-nav .vt-utils .vt-search { display: none; }
+  .has-side-nav .vt-hist { flex-wrap: wrap; margin: 0; }
+  .has-side-nav .vt-hist-btn span { display: none; }
+  body.has-side-nav:has(~ .wk-acct) .vt-bar,
+  html:has(.wk-acct) body.has-side-nav .vt-bar { padding-bottom: 60px; }
+
+  html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; }
+  html.sn-closed .has-side-nav .vt-utils { padding-left: 8px; }
+  html.sn-closed .has-side-nav .vt-iso-label,
+  html.sn-closed .has-side-nav .vt-iso-x { display: none; }
+
+  /* The page lost the width of the panel: toolbars go to a second line instead of being cut. */
+  .has-side-nav .kb-bar { flex-wrap: wrap; row-gap: 6px; }
+
+  .has-side-nav .sn-grip {
+    display: block; position: absolute; top: 0; right: 0; bottom: 0; width: 6px; cursor: col-resize; touch-action: none;
+  }
+  .has-side-nav .sn-grip:hover,
+  .has-side-nav .sn-grip:focus-visible,
+  html.sn-resizing .sn-grip { background: color-mix(in srgb, var(--tp-primary) 55%, transparent); outline: none; }
+  html.sn-closed .sn-grip { display: none; }
+  html.sn-resizing * { cursor: col-resize !important; user-select: none !important; }
+}
+html.is-embed .sn-top { display: none !important; }
+html.is-embed body.has-side-nav { padding: 0 !important; }
