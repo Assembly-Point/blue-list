@@ -147,6 +147,12 @@ function dbg() {
       baseUrl: DEFAULT_OPENROUTER_BASE,
       model: 'openai/gpt-5.4-mini'
     },
+    gemini: {
+      id: 'gemini',
+      label: 'Gemini',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      model: 'gemini-flash-latest'
+    },
     custom: {
       id: 'custom',
       label: 'Personnalis\u00e9',
@@ -306,7 +312,7 @@ function dbg() {
     var id = stripModelPrefix(modelId).toLowerCase();
     if (!id) return 'unknown';
     if (id.indexOf('nano') >= 0) return MODEL_TIERS.efficient;
-    if (id.indexOf('mini') >= 0 || /^o[0-9]/.test(id)) return MODEL_TIERS.balanced;
+    if (/(^|[-_.])mini($|[-_.:])/.test(id) || /^o[0-9]/.test(id)) return MODEL_TIERS.balanced;
     if (/^gpt-5/.test(id) || /^gpt-4/.test(id)) return MODEL_TIERS.capable;
     return 'unknown';
   }

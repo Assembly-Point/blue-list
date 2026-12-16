@@ -39,6 +39,7 @@
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/search-scope.js"></script>
   <script src="./components/shared/side-nav.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
@@ -88,6 +89,11 @@
   <script src="./components/priority/priority-trello-sort-actions.js"></script>
   <script src="./components/shared/tab-autocomplete.js"></script>
   <script src="./components/shared/vvd-link.js"></script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/command-palette.js"></script>
+  <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/quick-find.js"></script>
   <script src="./components/agent/agent-base.js"></script>
   <script src="./components/agent/agent-provider-provider-settings-http.js"></script>
   <script src="./components/agent/agent-provider-highlight.js"></script>
@@ -157,6 +163,13 @@
           if (on) TpDebug.log('assistant', 'page.init');
         });
       }
+      // No rows on this page: give the search box the board's cards.
+      var cards = [];
+      CommandPalette.attach({
+        cards: function () { return cards; },
+        onCard: function (id) { t.showCard(id); },
+      });
+      Promise.resolve(t.cards('id', 'name')).then(function (list) { cards = list || []; }, function () {});
       return AssistantMount.mount(document.getElementById('assistantMount'), t, { resizeBody: false });
     }).catch(function (err) {
       console.error('assistant init failed', err);

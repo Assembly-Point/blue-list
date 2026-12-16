@@ -73,6 +73,11 @@
     else root.setAttribute('data-theme', s);
     var forced = mode();
     var effective = forced !== 'auto' ? forced : root.getAttribute('data-color-mode');
+    // Pages Trello does not drive (console, changelog...) follow the last mode seen, else the OS, so themes apply there too.
+    if (!effective) {
+      effective = read(COLOR_MODE_KEY) || (global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      root.setAttribute('data-color-mode', effective);
+    }
     if (forced !== 'auto') {
       root.setAttribute('data-color-mode', forced);
       write(COLOR_MODE_KEY, forced);
