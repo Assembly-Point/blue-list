@@ -73,18 +73,15 @@
   function topBar() {
     var bar = el('header', 'sn-top');
 
-    var menu = el('button', 'sn-menu');
-    menu.type = 'button';
-    menu.title = 'Réduire ou ouvrir le menu';
+    var menu = el('a', 'sn-menu');
+    var vt = global.ViewTabs;
+    menu.href = vt && vt.hrefFor ? vt.hrefFor('./dashboard.html', global.location) : './dashboard.html';
+    menu.title = 'Dashboard';
     menu.setAttribute('aria-label', menu.title);
     var logo = el('img', 'sn-logo');
     logo.src = (global.PriorityBrand && global.PriorityBrand.iconSvg) || './assets/icon.svg';
     logo.alt = '';
     menu.appendChild(logo);
-    menu.addEventListener('click', function () {
-      save(CLOSED_KEY, global.document.documentElement.classList.contains('sn-closed') ? '0' : '1');
-      apply();
-    });
     bar.appendChild(menu);
 
     var brand = el('span', 'sn-brand');
