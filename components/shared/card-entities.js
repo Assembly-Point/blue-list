@@ -153,6 +153,35 @@
    * onPick(item) -> Promise, create?(name) -> Promise, newLabel?, newPlaceholder? }.
    * The list repaints after every pick, so several can be toggled without closing.
    */
+  function avatarSrc(m) {
+    if (!m) return '';
+    if (typeof m.avatar === 'string' && /^https:\/\//.test(m.avatar)) return m.avatar;
+    if (typeof m.avatarUrl === 'string' && /^https:\/\//.test(m.avatarUrl)) {
+      var base = m.avatarUrl.replace(/\/$/, '');
+      return /\.png($|\?)/i.test(base) ? base : base + '/50.png';
+    }
+    if (m.id && typeof m.avatarHash === 'string' && m.avatarHash) {
+      return 'https://trello-members.s3.amazonaws.com/' + encodeURIComponent(String(m.id)) + '/' + encodeURIComponent(m.avatarHash) + '/50.png';
+    }
+    return '';
+  }
+
+  function initialsOf(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return ((parts[0] || '').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase() || '?';
+  }
+
+  /** Round photo when Trello has one, otherwise initials. */
+  function personIcon(m, name) {
+    var span = el('span', 'ce-avatar', { 'aria-hidden': 'true', text: m.initials || initialsOf(name) });
+    var src = avatarSrc(m);
+    if (src) {
+      var img = el('img', null, { src: src, alt: '', loading: 'lazy' });
+      img.addEventListener('load', function () { span.textContent = ''; span.appendChild(img); });
+    }
+    return span;
+  }
+
   function pickerPopover(opts, cfg) {
     close();
     var pop = el('div', 'ce-pop', { role: 'dialog', 'aria-label': cfg.title });
@@ -185,6 +214,7 @@
       var b = el('button', 'ce-row' + (it.checked ? ' is-on' : ''), { type: 'button', role: 'option', 'aria-selected': it.checked ? 'true' : 'false', title: it.name }, [
         el('span', 'ce-check', null, [el('i', 'ti ti-check', { 'aria-hidden': 'true' })]),
         it.color ? el('span', 'ce-dot', { style: 'background:' + it.color }) : null,
+        it.person ? personIcon(it.person, it.name) : null,
         el('span', 'ce-name', { text: it.name || '·' }),
         it.sub ? el('span', 'ce-sub', { text: it.sub }) : null,
       ]);
@@ -285,11 +315,11 @@
     function items() {
       var out = members.map(function (m) {
         var name = m.fullName || m.username || m.id;
-        return { kind: 'member', id: String(m.id), name: name, sub: m.username && m.username !== name ? '@' + m.username : '', checked: isOn({ id: String(m.id) }) };
+        return { kind: 'member', id: String(m.id), name: name, sub: m.username && m.username !== name ? '@' + m.username : '', person: m, checked: isOn({ id: String(m.id) }) };
       });
       catalog.forEach(function (c) {
         if (c.trelloMemberId && members.some(function (m) { return String(m.id) === String(c.trelloMemberId); })) return;
-        out.push({ kind: 'custom', id: String(c.id), name: c.name, sub: 'Hors Trello', entry: c, checked: isOn({ id: String(c.id) }) });
+        out.push({ kind: 'custom', id: String(c.id), name: c.name, sub: 'Hors Trello', person: c, entry: c, checked: isOn({ id: String(c.id) }) });
       });
       return out;
     }
