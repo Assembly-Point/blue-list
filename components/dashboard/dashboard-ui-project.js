@@ -176,7 +176,7 @@
         return {
           id: 'est:' + m,
           label: m ? S.DM().formatMinutes(m) : 'Non estimée',
-          icon: m ? 'clock' : 'clock-off',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
           checked: (row.estimate || 0) === m,
           action: function () { M.setEstimate(row, m); },
         };
@@ -912,7 +912,7 @@
         return {
           id: 'est:' + m,
           label: m ? S.DM().formatMinutes(m) : 'Non estimée',
-          icon: m ? 'clock' : 'clock-off',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
           checked: cur === m,
           action: function () { onPick(m); },
         };

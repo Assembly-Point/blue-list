@@ -257,6 +257,7 @@
   cursor: pointer;
 }
 .tri-opt .ti { font-size: 14px; flex: none; }
+.tri-opt .tri-glyph { width: 14px; height: 14px; flex: none; }
 .tri-opt:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
 .tri-opt[aria-checked="true"] {
   background: var(--tp-elev-4, var(--tp-surface));

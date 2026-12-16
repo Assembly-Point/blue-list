@@ -529,7 +529,7 @@
       if (n.dueDate) dues.push({ id: 'dnone', label: 'Retirer la date', icon: 'calendar-off', action: function () { M.setSubDue(n, ''); } });
       items.push({ id: 'due', label: 'Échéance', icon: 'calendar-event', children: dues });
       var efforts = [5, 15, 30, 60, 120, 240].map(function (m) {
-        return { id: 'e' + m, label: S.JM().formatMinutes(m), icon: 'clock', checked: n.minutes === m, action: function () { M.setSubEstimate(n, m); } };
+        return { id: 'e' + m, label: S.JM().formatMinutes(m), icon: global.CardFields.estimateIcon(m), checked: n.minutes === m, action: function () { M.setSubEstimate(n, m); } };
       });
       if (n.minutes) efforts.push({ id: 'enone', label: 'Non estimée', icon: 'clock-off', action: function () { M.setSubEstimate(n, 0); } });
       items.push({ id: 'estimate', label: 'Effort', icon: 'clock', children: efforts });

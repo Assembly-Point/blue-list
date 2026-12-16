@@ -401,6 +401,13 @@
     return n >= 8.6 ? 0 : n >= 7.2 ? 1 : n >= 5.8 ? 2 : n >= 4.3 ? 3 : 4;
   }
 
+  /** The estimate presets, each with its icon, then the full menu. */
+  function estimateOptions(D) {
+    return D.ESTIMATE_CHIPS.map(function (m) {
+      return { id: m, label: D.formatMinutes(m), glyph: global.CardFields.estimateIcon(m) };
+    }).concat({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
+  }
+
   function segmented(spec) {
     var el = h('div', { class: 'tri-seg' + (spec.cls ? ' ' + spec.cls : ''), role: 'radiogroup', 'aria-label': spec.label });
     var buttons = spec.options.map(function (o, i) {
@@ -413,6 +420,8 @@
         title: o.title || null,
         'data-fk': spec.key + ':' + o.id,
       }, [o.icon ? icon(o.icon) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
+      // glyph: a shared-set icon (Tabler has no rabbit nor biceps).
+      if (o.glyph && global.VvdIcons) b.insertAdjacentHTML('afterbegin', global.VvdIcons.svg(o.glyph, 'tri-glyph'));
       if (spec.fill === true) b.setAttribute('data-tier', String(impactTier(Number(o.id))));
       b.addEventListener('click', function () { spec.onPick(o); });
       b.addEventListener('focus', function () {
@@ -614,8 +623,7 @@
       var m = row.estimate || 0;
       return !m ? '' : D.ESTIMATE_CHIPS.indexOf(m) >= 0 ? m : 'other';
     }
-    var estOptions = D.ESTIMATE_CHIPS.map(function (m) { return { id: m, label: D.formatMinutes(m) }; });
-    estOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
+    var estOptions = estimateOptions(D);
     var est = segmented({
       label: 'Estimation',
       key: 'est',
@@ -1056,8 +1064,7 @@
       var m = minutesOf();
       return !m ? '' : D.ESTIMATE_CHIPS.indexOf(m) >= 0 ? m : 'other';
     }
-    var estOptions = D.ESTIMATE_CHIPS.map(function (m) { return { id: m, label: D.formatMinutes(m) }; });
-    estOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
+    var estOptions = estimateOptions(D);
     var est = segmented({
       label: 'Estimation',
       key: 'est',

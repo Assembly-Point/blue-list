@@ -22,6 +22,7 @@ describe('Dashboard card menu', () => {
   ];
 
   before(() => {
+    loadComponent('shared/card-fields.js');
     loadComponent('table/table-model.js');
     loadComponent('dashboard/dashboard-model.js');
     loadComponent('dashboard/dashboard-ui.js');
