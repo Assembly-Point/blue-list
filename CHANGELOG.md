@@ -11,6 +11,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Kanban : cliquer sur « 2 masquées » dans une colonne affiche les tâches terminées.
 - Toute l’application utilise la police Lexend, peu importe le style choisi.
 - Assistant : « Nouvelle conversation » et les conversations sont maintenant sous Assistant dans le menu de gauche, avec une liste repliable et « Afficher plus ».
+- Notes : l’adresse de la page se termine maintenant par « notes » au lieu de « keep »; les anciens raccourcis continuent de fonctionner.
 - Les réglages de l’assistant sont maintenant dans Paramètres › Assistant ; la page Assistant ne contient que la conversation.
 - Connexion à l’IA en un clic avec OpenRouter, ou avec une clé OpenAI.
 - Avancement : chaque bouton (0 à 100 %) a maintenant un cercle rempli selon le pourcentage.

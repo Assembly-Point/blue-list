@@ -24,7 +24,7 @@
     { key: 'journey', label: 'Parcours', icon: 'route', page: './journey.html' },
     { key: 'docs', label: 'Documents', icon: 'file-text', page: './docs.html' },
     // A child of Documents in the wide side panel, with its own children.
-    { key: 'keep', label: 'Notes', icon: 'notes', page: './keep.html', parent: 'docs', sections: [
+    { key: 'notes', label: 'Notes', icon: 'notes', page: './notes.html', parent: 'docs', sections: [
       { key: 'pinned', label: 'Épinglées', icon: 'pin' },
       { key: 'archive', label: 'Archive', icon: 'archive' },
     ] },

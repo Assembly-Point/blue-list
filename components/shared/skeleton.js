@@ -584,7 +584,7 @@
     docs: docs,
     'docs.list': docsList,
     'docs.main': docsMainInner,
-    keep: keep,
+    notes: keep,
     statistics: statistics,
     entities: entities,
     'entities.list': entitiesList,
@@ -592,7 +592,7 @@
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'keep', 'entities', 'statistics'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'entities', 'statistics'];
 
   function html(name) {
     var build = BUILDERS[name];
