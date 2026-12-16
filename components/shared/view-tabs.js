@@ -32,7 +32,6 @@
     { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
     { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'advanced' },
     { key: 'history', label: 'Historique', icon: 'history', page: './history.html', parent: 'advanced' },
-    { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive', page: './saves.html', parent: 'advanced' },
     { key: 'onboarding', label: 'Onboarding', icon: 'sparkles', page: './onboarding.html', parent: 'advanced' },
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
@@ -51,6 +50,8 @@
       { key: 'people', label: 'Profil et annuaires', icon: 'user' },
       { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
       { key: 'developer', label: 'Développeur', icon: 'code' },
+      // Only the open app (bluelist.io/app) saves to Google Drive.
+      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }] : []),
     ] },
   ];
 

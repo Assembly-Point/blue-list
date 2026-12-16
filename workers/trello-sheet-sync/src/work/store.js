@@ -258,11 +258,13 @@ export class WorkStore extends DurableObject {
     if (!c) throw new Error('not_connected');
     try {
       const saved = await runSaves(this.env, { ...c, drive: { ...(c.drive || {}), on: true } }, this.exportAccount(user));
-      const next = { ...c, ...saved, error: '', tries: 0 };
-      this.saveConnection(next);
+      const { more, ...pieces } = saved;
+      this.saveConnection({ ...c, ...pieces, error: '', tries: 0 });
+      // Card files still waiting go in the next run.
+      if (more) await this.ctx.storage.setAlarm(Date.now() + 2000);
     } catch (err) {
       const revoked = err instanceof GoogleAccessError;
-      this.saveConnection({ ...c, error: revoked ? 'revoked' : 'failed', tries: (c.tries || 0) + 1 });
+      this.saveConnection({ ...c, ...err.partial, error: revoked ? 'revoked' : 'failed', tries: (c.tries || 0) + 1 });
       if (!revoked) console.error('google save failed', err);
     }
     return this.connectionView();

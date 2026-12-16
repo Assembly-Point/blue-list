@@ -212,10 +212,11 @@ function fakeGoogle({ existing = new Set(), refreshStatus = 200 } = {}) {
   const calls = [];
   let next = 1;
   const fetchImpl = async (url, init = {}) => {
-    const text = typeof init.body === 'string' ? init.body : init.body ? String(init.body) : '';
+    const text = typeof init.body === 'string' ? init.body : init.body instanceof Blob ? await init.body.text() : init.body ? String(init.body) : '';
     calls.push({ url: String(url), method: init.method || 'GET', body: text, headers: init.headers || {} });
     if (String(url).includes('oauth2.googleapis.com/token')) return new Response(JSON.stringify({ access_token: 'at-1' }), { status: refreshStatus });
-    if ((init.method || 'GET') === 'PATCH') {
+    const method = init.method || 'GET';
+    if (method === 'PATCH' || (method === 'GET' && String(url).includes('/drive/v3/files/'))) {
       const id = decodeURIComponent(String(url).split('/files/')[1].split('?')[0]);
       if (!existing.has(id)) return new Response('{}', { status: 404 });
       return new Response(JSON.stringify({ id, webViewLink: `https://drive.test/${id}` }), { status: 200 });
@@ -227,28 +228,58 @@ function fakeGoogle({ existing = new Set(), refreshStatus = 200 } = {}) {
   return { fetchImpl, calls, existing };
 }
 
-test('google: the first save creates the files, the next ones replace them, a deleted file is created again', async () => {
-  const { runSaves, SHEET_NAME, BACKUP_NAME } = await load('google.js');
+/** Runs a save and keeps what it returned, as the store does. */
+async function saveOnce(google, connection, input, now) {
+  const { runSaves } = await load('google.js');
+  const { more, ...pieces } = await runSaves(ENV, connection, input, google.fetchImpl, now);
+  return { connection: { ...connection, ...pieces }, more };
+}
+
+const uploads = (calls) => calls.filter((c) => c.url.includes('uploadType=multipart')).map((c) => /"name":"([^"]+)"/.exec(c.body)[1]);
+
+test('google: a save fills a folder, later saves send only what changed, a deleted folder is made again', async () => {
+  const { SHEET_NAME, BACKUP_NAME } = await load('google.js');
   const board = await freshBoard();
+  const card = board.state.cards[0];
+  card.desc = 'Photo : data:image/png;base64,aGVsbG8=';
   const input = { state: board.state, buckets: {} };
   const google = fakeGoogle();
-  const connection = { refreshToken: 'rt', drive: { on: true }, sheet: { on: true } };
 
-  const first = await runSaves(ENV, connection, input, google.fetchImpl, new Date('2026-12-16T10:00:00Z'));
-  const creates = google.calls.filter((c) => c.method === 'POST' && c.url.includes('/upload/drive/v3/files?uploadType=multipart'));
-  assert.equal(creates.length, 2);
-  assert.ok(creates[0].body.includes(`"name":"${BACKUP_NAME}"`));
-  assert.ok(creates[1].body.includes(`"name":"${SHEET_NAME}"`) && creates[1].body.includes('application/vnd.google-apps.spreadsheet'), 'the Sheet is a CSV converted by Drive');
+  const first = await saveOnce(google, { refreshToken: 'rt', drive: { on: true }, sheet: { on: true } }, input, new Date('2026-12-16T10:00:00Z'));
+  const names = uploads(google.calls);
+  assert.deepEqual(names.slice(0, 3), [BACKUP_NAME, SHEET_NAME, 'LISEZ-MOI.md']);
+  assert.ok(names.some((n) => n.startsWith('Bienvenue dans Blue List (') && n.endsWith('.md')), 'one file per card');
+  assert.ok(names.some((n) => n.endsWith('.png')), 'the pasted picture is a real file');
   assert.ok(google.calls.every((c) => !c.url.includes('sheets.googleapis.com')), 'the sensitive Sheets API is never used');
-  assert.equal(first.sheet.savedAt, '2026-12-16T10:00:00.000Z');
+  assert.equal(first.connection.sheet.savedAt, '2026-12-16T10:00:00.000Z');
 
-  const second = await runSaves(ENV, { ...connection, drive: { on: true, fileId: first.drive.fileId }, sheet: { on: true, fileId: first.sheet.fileId } }, input, google.fetchImpl);
-  assert.equal(second.drive.fileId, first.drive.fileId, 'same file, new content');
-  assert.equal(google.calls.filter((c) => c.method === 'PATCH').length, 2);
+  google.calls.length = 0;
+  const second = await saveOnce(google, first.connection, input);
+  assert.deepEqual(uploads(google.calls), [], 'nothing new to create');
+  assert.equal(google.calls.filter((c) => c.url.includes('/upload/')).length, 2, 'only the full copy and the Sheet are rewritten');
+
+  google.calls.length = 0;
+  card.closed = true;
+  await saveOnce(google, second.connection, input);
+  assert.ok(google.calls.some((c) => c.method === 'PATCH' && c.body === '{"trashed":true}'), 'the file of a removed card goes to the trash');
 
   google.existing.clear();
-  const third = await runSaves(ENV, { ...connection, drive: { on: true, fileId: first.drive.fileId } }, input, google.fetchImpl);
-  assert.notEqual(third.drive.fileId, first.drive.fileId, 'the person deleted it in Drive: it is created again');
+  const third = await saveOnce(google, second.connection, input);
+  assert.notEqual(third.connection.drive.folderId, first.connection.drive.folderId, 'the person deleted it in Drive: it is created again');
+  assert.notEqual(third.connection.drive.fileId, first.connection.drive.fileId);
+});
+
+test('google: a large board is sent over several runs', async () => {
+  const board = await freshBoard();
+  const card = board.state.cards[0];
+  board.state.cards = Array.from({ length: 45 }, (_, i) => ({ ...card, id: `card${String(i).padStart(6, '0')}` }));
+  const input = { state: board.state, buckets: {} };
+  const google = fakeGoogle();
+  const first = await saveOnce(google, { refreshToken: 'rt', drive: { on: true } }, input);
+  assert.equal(first.more, true);
+  const second = await saveOnce(google, first.connection, input);
+  assert.equal(second.more, undefined);
+  assert.equal(uploads(google.calls).filter((n) => n.endsWith('.md')).length, 46);
 });
 
 test('google: a save that is switched off writes nothing, and revoked access is told apart from a failure', async () => {

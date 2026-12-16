@@ -589,7 +589,6 @@
     performance: statistics,
     console: statistics,
     history: statistics,
-    saves: statistics,
     onboarding: statistics,
     entities: entities,
     'entities.list': entitiesList,
@@ -597,7 +596,7 @@
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'saves', 'onboarding', 'statistics', 'entities'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'onboarding', 'statistics', 'entities'];
 
   function html(name) {
     var build = BUILDERS[name];

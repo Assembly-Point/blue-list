@@ -1,10 +1,6 @@
-/* The Google save page of the open app (/app/backup). Builds on site-page.css for the page frame. */
+/* The "Sauvegardes Google Drive" section of Settings (backup-ui.js). */
 
-.bk-main { max-width: 520px; }
-.bk-main .sp-nav a { text-decoration: none; }
-.bk-main h1 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; }
-
-.bk-panel { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.bk-panel { display: flex; flex-direction: column; gap: 16px; }
 
 .bk-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bk-state-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -19,7 +15,7 @@
 .bk-row + .bk-row { border-top: 1px solid var(--tp-border); }
 .bk-row > .ti { font-size: 20px; opacity: 0.7; }
 .bk-name { overflow-wrap: anywhere; }
-.sp-main a.bk-open { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; text-decoration: none; }
+.bk-panel a.bk-open { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; text-decoration: none; }
 
 .bk-switch { width: 44px; height: 24px; position: relative; border: 0; border-radius: 12px; background: rgba(128, 128, 128, 0.45); cursor: pointer; padding: 0; }
 /* Selection changes colour only; the knob moves inside the fixed-size track. */
@@ -31,12 +27,12 @@
 .bk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .bk-btn,
-.sp-main a.bk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: var(--tp-r-ctl); background: var(--tp-surface-subtle); color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.bk-panel a.bk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: var(--tp-r-ctl); background: var(--tp-surface-subtle); color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .bk-btn:hover { background: var(--tp-surface-active); }
 .bk-btn--primary,
-.sp-main a.bk-btn--primary { background: var(--tp-primary); color: var(--tp-primary-text); }
+.bk-panel a.bk-btn--primary { background: var(--tp-primary); color: var(--tp-primary-text); }
 .bk-btn--primary:hover,
-.sp-main a.bk-btn--primary:hover { background: var(--tp-primary-hover); }
+.bk-panel a.bk-btn--primary:hover { background: var(--tp-primary-hover); }
 .bk-btn--danger,
 .bk-btn--danger:hover { background: #c9372c; color: #fff; }
 .bk-btn[aria-busy='true'],
