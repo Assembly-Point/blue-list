@@ -128,6 +128,7 @@
       title.appendChild(icon(cur.icon));
       title.appendChild(el('span', '', cur.label));
       container.insertBefore(title, container.firstChild);
+      doc.body.classList.add('has-mn-title');
     }
 
     doc.body.appendChild(bar);

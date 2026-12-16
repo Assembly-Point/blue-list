@@ -18,6 +18,7 @@
     people: ['profileSettingsSection', 'peopleSection', 'placesSection'],
     assistant: ['assistantPrefSection'],
     saves: ['sauvegardes'],
+    trello: ['trello-sync'],
     developer: ['debugSettingsSection', 'experimentalSettingsSection', 'devModeSection', 'demoSettingsSection'],
   };
   var DEFAULT = 'appearance';

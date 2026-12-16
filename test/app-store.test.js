@@ -31,7 +31,7 @@ async function loadStoreClass() {
   const { DatabaseSync } = require('node:sqlite');
   let source = fs.readFileSync(path.join(workDir, 'store.js'), 'utf8');
   source = source.replace("import { DurableObject } from 'cloudflare:workers';", 'class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }');
-  source = source.replace(/from '(\.\.?\/\w+\.js)'/g, (_, rel) => `from '${pathToFileURL(path.join(workDir, rel)).href}'`);
+  source = source.replace(/from '(\.\.?\/[\w-]+\.js)'/g,(_, rel) => `from '${pathToFileURL(path.join(workDir, rel)).href}'`);
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'app-store-')), 'store.mjs');
   fs.writeFileSync(file, source);
   const { WorkStore } = await import(pathToFileURL(file).href);
@@ -216,4 +216,23 @@ storeTest('store: a backup restores the board and the settings, and another acco
   const other = JSON.parse(JSON.stringify(backup));
   other.state.board.id = 'bsomeoneelse';
   await assert.rejects(() => store.restoreAccount(USER, other), /backup_other_account/);
+});
+
+storeTest('store: Drive is asked for by default, never again after a no, and the Trello token stays on the server', async () => {
+  const newStore = await loadStoreClass();
+  const { store } = newStore();
+  assert.equal(store.wantsDrive(), true);
+  store.declineDrive();
+  assert.equal(store.wantsDrive(), false);
+  await store.connectGoogle({ refreshToken: 'rt', email: USER.email });
+  assert.equal(store.wantsDrive(), false, 'already connected');
+  store.disconnectGoogle();
+  assert.equal(store.wantsDrive(), false, 'disconnecting is a no');
+
+  store.saveTrelloLink({ token: 'secret-token', boardId: 'x', boardName: 'X', lists: {}, labels: {}, cards: { a: {} }, syncedAt: '', error: '' });
+  await store.setValues('board:b|shared', { theme: 'dark' });
+  const seen = JSON.stringify([store.trelloView(), store.getAllBuckets(), store.changesSince(0), store.exportAccount(USER)]);
+  assert.ok(!seen.includes('secret-token'));
+  assert.equal(store.unlinkTrello(), 'secret-token');
+  assert.deepEqual(store.trelloView(), { linked: false });
 });
