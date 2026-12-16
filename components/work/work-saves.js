@@ -299,7 +299,7 @@
     box.className = 'wk-saves';
     var local = item(doc, 'span');
     var cloud = item(doc, 'a');
-    cloud.href = BASE + 'backup';
+    cloud.href = BASE + 'settings?section=saves#sauvegardes';
     cloud.target = '_top';
     box.appendChild(local);
     box.appendChild(cloud);
@@ -324,6 +324,68 @@
       navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).catch(function () { /* the app still works online */ });
     });
   }
+
+  /* ── first visit: offer the Drive saves and say where the files go ──────── */
+  var INTRO_KEY = 'bl:drive-intro';
+  var INTRO_CSS = '.wk-intro{position:fixed;inset:0;margin:auto;height:fit-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:20px;border:1px solid rgba(128,128,128,.35);border-radius:12px;background:Canvas;color:CanvasText;color-scheme:light dark;font:15px/1.45 system-ui,sans-serif}' +
+    '.wk-intro::backdrop{background:rgba(0,0,0,.45)}' +
+    '.wk-intro h2{margin:0 0 12px;font-size:18px}' +
+    '.wk-intro ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}' +
+    '.wk-intro li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center}' +
+    '.wk-intro div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}' +
+    '.wk-intro a,.wk-intro button{padding:8px 12px;border:0;border-radius:8px;font:inherit;text-decoration:none;cursor:pointer;background:rgba(128,128,128,.16);color:inherit}' +
+    '.wk-intro a{background:#0b4fb3;color:#fff}';
+
+  function node(tag, text, className) {
+    var el = document.createElement(tag);
+    if (text) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+
+  function showIntro() {
+    var style = node('style', INTRO_CSS);
+    var box = node('dialog', '', 'wk-intro');
+    var list = node('ul');
+    [['folder', 'Vos fichiers vont dans Mon Drive › Blue List'],
+      ['database', 'Une copie complète, pour tout restaurer'],
+      ['file-text', 'Une fiche par carte, et les images'],
+      ['brand-google-drive', 'Modifiable dans Paramètres › Sauvegardes Google Drive']].forEach(function (row) {
+      var li = node('li');
+      var i = node('i', '', 'ti ti-' + row[0]);
+      i.setAttribute('aria-hidden', 'true');
+      li.appendChild(i);
+      li.appendChild(node('span', row[1]));
+      list.appendChild(li);
+    });
+    var later = node('button', 'Plus tard');
+    later.type = 'button';
+    later.addEventListener('click', function () { box.close(); });
+    var connect = node('a', 'Connecter Google Drive');
+    connect.href = BASE + 'api/auth/google/connect';
+    var actions = node('div');
+    actions.appendChild(later);
+    actions.appendChild(connect);
+    box.appendChild(node('h2', 'Sauvegarder dans Google Drive'));
+    box.appendChild(list);
+    box.appendChild(actions);
+    box.addEventListener('close', function () { box.remove(); });
+    document.head.appendChild(style);
+    document.body.appendChild(box);
+    box.showModal();
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* shown again next time */ }
+  }
+
+  function offerDrive() {
+    // Settings already shows the same thing.
+    if (window !== TOP || /\/settings$/.test(location.pathname)) return;
+    try { if (localStorage.getItem(INTRO_KEY)) return; } catch (e) { return; }
+    fetch(BASE + 'api/google', { credentials: 'same-origin' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (s) { if (s && s.configured && !s.connected) showIntro(); })
+      .catch(function () { /* offline: asked another time */ });
+  }
+  window.addEventListener('load', offerDrive);
 
   TOP.__workSavesCore = window.WorkSaves = {
     state: S,

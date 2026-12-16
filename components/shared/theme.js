@@ -48,6 +48,13 @@
     return DEFAULT_STYLE;
   }
 
+  /** Back to blue, once: a saved Sauge (green) is dropped. Picking it again afterwards sticks. */
+  function resetGreenOnce() {
+    if (read('tp-theme-blue-reset')) return;
+    if (read(STYLE_KEY) === 'sauge') write(STYLE_KEY, DEFAULT_STYLE);
+    write('tp-theme-blue-reset', '1');
+  }
+
   function mode() {
     var m = read(MODE_KEY);
     return m === 'light' || m === 'dark' ? m : 'auto';
@@ -73,6 +80,11 @@
     else root.setAttribute('data-theme', s);
     var forced = mode();
     var effective = forced !== 'auto' ? forced : root.getAttribute('data-color-mode');
+    // Pages Trello does not drive (console, changelog...) follow the last mode seen, else the OS, so themes apply there too.
+    if (!effective) {
+      effective = read(COLOR_MODE_KEY) || (global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      root.setAttribute('data-color-mode', effective);
+    }
     if (forced !== 'auto') {
       root.setAttribute('data-color-mode', forced);
       write(COLOR_MODE_KEY, forced);
@@ -104,5 +116,6 @@
     apply: apply,
   };
 
+  resetGreenOnce();
   apply();
 })(typeof window !== 'undefined' ? window : this);

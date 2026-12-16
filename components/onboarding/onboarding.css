@@ -1,0 +1,24 @@
+.ob-main { max-width: 560px; }
+.ob-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 20px; padding: 0; list-style: none; }
+.ob-steps li { flex: 1 1 0; border-bottom: 2px solid var(--tp-border); }
+.ob-steps li.is-active { border-bottom-color: var(--tp-primary); }
+.ob-step { width: 100%; border: 0; background: none; padding: 6px 4px; font: inherit; font-size: 13px; color: var(--tp-text-muted); cursor: pointer; }
+.ob-step:hover, .ob-steps li.is-active .ob-step { color: var(--tp-text); }
+.ob-body { display: flex; flex-direction: column; gap: 14px; min-height: 260px; }
+.ob-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.ob-field .tp-input, .ob-field .tp-select { width: 100%; box-sizing: border-box; }
+.ob-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.ob-views { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.ob-view { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 8px; border: 0; border-radius: var(--tp-r-panel, 12px); background: var(--tp-surface-subtle); box-shadow: 0 0 0 1px var(--tp-border); color: var(--tp-text); font: inherit; cursor: pointer; }
+.ob-view i { font-size: 24px; }
+.ob-view:hover { background: var(--tp-surface-hover); }
+.ob-view.is-active { box-shadow: 0 0 0 2px var(--tp-primary); }
+.ob-status { min-height: 1em; margin: 8px 0; font-size: 13px; color: var(--tp-danger, #c9372c); }
+.ob-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-spacer { flex: 1; }
+.ob-btn:not(.ob-step) { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--tp-surface-subtle); color: var(--tp-text); font: inherit; cursor: pointer; }
+.ob-btn:not(.ob-step):hover { background: var(--tp-surface-hover); }
+.ob-btn.ob-skip { background: none; color: var(--tp-text-muted); }
+.ob-btn.ob-primary { background: var(--tp-primary); color: var(--tp-on-primary, #fff); }
+.ob-btn.ob-primary:hover { background: var(--tp-primary); filter: brightness(1.08); }
+.ob-btn:focus-visible, .ob-view:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }

@@ -1117,14 +1117,13 @@
       var rec = n.kind === 'task' ? n.rec : null;
       if (rec) {
         var tab = M.state.panelTab === 'props' ? 'props' : 'info';
-        M.els.panel.appendChild(S.h('div', { class: 'mm-tabs', role: 'tablist' }, [['info', 'Information'], ['props', 'Propriétés']].map(function (d) {
+        M.els.panel.appendChild(S.h('div', { class: 'mm-tabs', role: 'tablist' }, [['info', 'Information', 'info-circle'], ['props', 'Propriétés', 'adjustments']].map(function (d) {
           return S.h('button', {
             class: 'mm-tab' + (tab === d[0] ? ' is-active' : ''),
             role: 'tab',
             'aria-selected': tab === d[0] ? 'true' : 'false',
-            text: d[1],
             onclick: function () { M.state.panelTab = d[0]; M.renderPanel(); },
-          });
+          }, [S.icon(d[2]), S.h('span', { text: d[1] })]);
         })));
         if (tab === 'info') {
           if (sharedEditor) return M.mountTaskPanel(rec);

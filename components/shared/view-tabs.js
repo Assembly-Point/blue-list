@@ -32,7 +32,7 @@
     { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
     { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'advanced' },
     { key: 'history', label: 'Historique', icon: 'history', page: './history.html', parent: 'advanced' },
-    { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive', page: './saves.html', parent: 'advanced' },
+    { key: 'onboarding', label: 'Onboarding', icon: 'sparkles', page: './onboarding.html', parent: 'advanced' },
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
   ];
@@ -50,6 +50,8 @@
       { key: 'people', label: 'Profil et annuaires', icon: 'user' },
       { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
       { key: 'developer', label: 'Développeur', icon: 'code' },
+      // Only the open app (bluelist.io/app) saves to Google Drive.
+      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }] : []),
     ] },
   ];
 
@@ -169,9 +171,31 @@
     return true;
   }
 
+  var ONBOARDED_KEY = 'tp-onboarded';
+
+  /** First launch in this browser: open the Onboarding instead of the view. Seeing it once is enough. */
+  function firstRun(active) {
+    var loc = global.location;
+    var VS = global.ViewStack;
+    if (!loc || !loc.replace || !VIEWS.some(function (v) { return v.key === active; })) return;
+    var root = global.document && global.document.documentElement;
+    if ((VS && !VS.isShown(global)) || (root && root.classList && root.classList.contains('is-embed'))) return;
+    try {
+      if (active !== 'onboarding' && global.localStorage.getItem(ONBOARDED_KEY)) return;
+      global.localStorage.setItem(ONBOARDED_KEY, '1');
+    } catch (e) {
+      return; // nothing to remember it with: never loop
+    }
+    if (active === 'onboarding') return;
+    var url = new URL(hrefFor('./onboarding.html', loc));
+    url.searchParams.set('from', active);
+    loc.replace(url.href);
+  }
+
   function mount(container, opts) {
     if (!container) return null;
     var active = (opts && opts.active) || '';
+    firstRun(active);
     container.textContent = '';
     container.classList.add('vt-bar');
     var nav = document.createElement('nav');

@@ -23,7 +23,7 @@
     html[data-color-mode="dark"] { background: #1d2125; color-scheme: dark; }
     html[data-color-mode="light"] { color-scheme: light; }
   </style>
-  <title>Table</title>
+  <title>Blue List · Tableau</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/theme.js"></script>
@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
   <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
@@ -165,6 +166,7 @@
   <script src="./components/agent/agent-ui-listen.js"></script>
   <script src="./components/agent/agent-ui-suggestion.js"></script>
   <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
   <script src="./components/agent/agent-ui-lane.js"></script>
   <script src="./components/agent/agent-ui.js"></script>
   <script src="./components/agent/assistant-mount.js"></script>
@@ -235,5 +237,6 @@
       ViewTabs.highlightFromUrl(function (id) { return 'tr[data-id="' + id + '"]'; });
     });
   </script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

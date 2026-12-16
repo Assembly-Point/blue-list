@@ -328,7 +328,7 @@
         if (epoch !== M.laneEpoch) return;
         S.dbgError('agentUi', 'lane.end', err, { lane: laneNo });
         if (row.parentNode) row.remove();
-        M.appendChatError((err && err.message) || 'Erreur de l\'assistant');
+        M.appendTurnError((err && err.message) || 'Erreur de l\'assistant', userRow, text);
       } finally {
         M.endTurnStatus(row);
         M.activeLaneCount = Math.max(0, M.activeLaneCount - 1);
@@ -403,6 +403,7 @@
       var turnKind = 'chatTurn';
       S.dbgLog('agentUi', 'turn.start', { kind: turnKind });
       var thinking = M.appendPendingMessage();
+      M.decorateWait(thinking, userRow, silentUser ? null : msg);
       var bubble = thinking.querySelector('.agent-msg-bubble');
       var streamed = false;
       var queuedSelfPromptFocus = null;
@@ -655,7 +656,7 @@
         thinking.classList.remove('is-pending', 'is-streaming');
         var errText = (err && err.message) || 'Erreur de l\'assistant';
         if (thinking && thinking.parentNode) thinking.remove();
-        M.appendChatError(errText);
+        M.appendTurnError(errText, userRow, silentUser ? null : msg);
         M.setError('');
         M.refreshSuggestions({ animate: true });
         M.scrollMessagesToBottom();
@@ -697,7 +698,6 @@
       M.sendUserMessage(fu.label);
     };
     M.onSend = function onSend() {
-      if (M.pending) return;
       var typed = (M.input.value || '').trim();
       var selected = M.getSelectedSuggestionTexts();
       var msg = selected.length
@@ -705,7 +705,9 @@
         : typed;
       M.stopSuggestionConfirmTimer();
       M.clearSendConfirmCountdown();
+      if (msg && M.editing && M.submitEdit(msg)) return;
       M.sendUserMessage(msg, { fromComposer: true });
+      M.saveDraft();
     };
     },
     run: function (M) {
@@ -842,8 +844,11 @@
     M.input.addEventListener('input', function () {
       M.refreshComposerTypingGaze();
       M.cancelSuggestionConfirmOnComposerInput();
+      M.saveDraft();
     });
+    M.restoreDraft();
     M.input.addEventListener('keydown', function (e) {
+      if (e.isComposing || M.onRecallKey(e)) return;
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         M.onSend();

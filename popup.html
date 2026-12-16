@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blue List</title>
+  <title>Blue List · Tâche</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
   <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css?v=memory-settings-1" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
@@ -158,6 +159,7 @@
   <script src="./components/agent/agent-ui-listen.js"></script>
   <script src="./components/agent/agent-ui-suggestion.js"></script>
   <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
   <script src="./components/agent/agent-ui-lane.js"></script>
   <script src="./components/agent/agent-ui.js"></script>
   <script src="./components/history/card-history-history.js"></script>
@@ -2456,10 +2458,9 @@
       var trimmed = typeof name === 'string' ? name.trim() : '';
       if (trimmed) cardNameCache = trimmed;
       document.title =
-        trimmed ||
-        (window.PriorityBrand && typeof PriorityBrand.getAppName === 'function'
-          ? PriorityBrand.getAppName()
-          : 'Blue List');
+        window.PriorityBrand && typeof PriorityBrand.pageTitle === 'function'
+          ? PriorityBrand.pageTitle(trimmed || 'Tâche')
+          : 'Blue List · ' + (trimmed || 'Tâche');
       if (infoUi && typeof infoUi.setTitle === 'function') {
         infoUi.setTitle(name || '');
       } else {
@@ -8525,5 +8526,8 @@
       }
     });
   </script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

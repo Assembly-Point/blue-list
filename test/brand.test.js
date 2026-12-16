@@ -26,7 +26,24 @@ describe('PriorityBrand', () => {
     assert.equal(g.PriorityBrand.getAppName(), 'Blue List');
   });
 
-  it('PriorityUI DEFINE_PRIORITY_LABEL follows brand name', () => {
+  it('pageTitle is "App · Page" with a middle dot, or the app name alone', () => {
+  const g = loadComponent('shared/brand.js');
+  assert.equal(g.PriorityBrand.pageTitle('Gantt'), 'Blue List · Gantt');
+  assert.equal(g.PriorityBrand.pageTitle(' Marque '), 'Blue List · Marque');
+  assert.equal(g.PriorityBrand.pageTitle(''), 'Blue List');
+  assert.equal(g.PriorityBrand.pageTitle(), 'Blue List');
+ });
+
+ it('applyDocumentTitle writes the page title on the given document', () => {
+  const g = loadComponent('shared/brand.js');
+  const doc = { title: '' };
+  assert.equal(g.PriorityBrand.applyDocumentTitle(doc, 'Bienvenue'), 'Blue List · Bienvenue');
+  assert.equal(doc.title, 'Blue List · Bienvenue');
+  g.PriorityBrand.applyDocumentTitle(doc);
+  assert.equal(doc.title, 'Blue List');
+ });
+
+ it('PriorityUI DEFINE_PRIORITY_LABEL follows brand name', () => {
     loadComponent('shared/brand.js');
     const g = loadComponent('priority/priority-ui.js');
     assert.equal(g.PriorityUI.DEFINE_PRIORITY_LABEL, 'Blue List');

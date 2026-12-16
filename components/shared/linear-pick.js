@@ -6,7 +6,8 @@
  *   LinearPick.open({
  *     anchor,                 // element the popover hangs from (or a { x, y } point)
  *     placeholder,            // filter field text, e.g. 'Changer le statut…'
- *     items: [{ id, label, icon?, color?, hint? }],
+ *     items: [{ id, label, icon?, svg?, color?, hint? }],
+ *     search,                 // false: no filter field (short lists)
  *     current,                // id of the checked item
  *     digits,                 // false: no 1-9 shortcuts (a palette where digits are typed)
  *     create(query),          // optional: the extra choice offered for text that matches nothing, { id, label, icon? } or null
@@ -107,7 +108,7 @@
     input.autocomplete = 'off';
     input.spellcheck = false;
     var list = el('div', 'lp-list');
-    root.appendChild(input);
+    if (opts.search !== false) root.appendChild(input);
     root.appendChild(list);
     var shown = [];
     var active = 0;
@@ -128,7 +129,12 @@
         var row = el('button', 'lp-item' + (i === active ? ' is-active' : ''));
         row.type = 'button';
         row.setAttribute('role', 'option');
-        if (it.icon) {
+        if (it.svg) {
+          var pic = el('span', 'lp-svg');
+          pic.innerHTML = it.svg; // our own constant markup (select-icons.js), never user text
+          if (it.color) pic.style.color = it.color;
+          row.appendChild(pic);
+        } else if (it.icon) {
           var ic = el('i', 'ti ti-' + it.icon + ' lp-icon');
           if (it.color) ic.style.color = it.color;
           row.appendChild(ic);
@@ -174,14 +180,16 @@
     function onDown(e) { if (!root.contains(e.target)) close(); }
 
     current = { root: root, opts: opts, onKey: onKey, onDown: onDown };
-    document.body.appendChild(root);
+    // Inside a modal <dialog> the popover must live in it, or it opens behind the backdrop.
+    var host = opts.anchor && opts.anchor.closest && opts.anchor.closest('dialog[open]');
+    (host || document.body).appendChild(root);
     active = Math.max(0, items.map(function (it) { return it.id; }).indexOf(opts.current));
     paint();
     place(root, opts.anchor);
     document.addEventListener('keydown', onKey, true);
     // Registered on the next tick so the click that opened the popover does not close it at once.
     setTimeout(function () { if (current && current.root === root) document.addEventListener('pointerdown', onDown, true); }, 0); // iOS sends no mousedown for a tap on a plain area
-    if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) input.focus(); // on a phone the keyboard would cover the sheet
+    if (opts.search !== false && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) input.focus(); // on a phone the keyboard would cover the sheet
     return true;
   }
 

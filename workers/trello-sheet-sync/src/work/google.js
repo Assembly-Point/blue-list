@@ -1,15 +1,18 @@
 // Optional saves of the standalone app (bluelist.io/app) to the signed-in person's own Google Drive.
 //
-// Two copies, each switched on separately and neither needed to use the app:
+// Everything goes in one "Blue List" folder, and none of it is needed to use the app:
 //   - "Blue List.json"   a full backup (board, lists, cards, labels and every Power-Up setting) that can be
 //                        read back to restore the board;
-//   - "Blue List"        a Google Sheet with one row per card, to read or share outside the app.
+//   - cartes/, images/   one readable file per card and the pictures of the board (drive-folder.js);
+//   - "Blue List"        an optional Google Sheet with one row per card.
 //
 // Only the `drive.file` permission is requested: the app can see the files it created and nothing else in the
 // Drive. That permission is not "sensitive" for Google's verification, which is why the Sheet is written as CSV
 // that Drive converts (mimeType google-apps.spreadsheet) instead of through the Sheets API.
 //
 // Every network call goes through the `fetchImpl` argument so tests can answer for Google.
+
+import { FOLDER_NAME, folderFiles } from './drive-folder.js';
 
 const TOKEN = 'https://oauth2.googleapis.com/token';
 const DRIVE = 'https://www.googleapis.com/drive/v3';
@@ -19,6 +22,9 @@ export const BACKUP_NAME = 'Blue List.json';
 export const SHEET_NAME = 'Blue List';
 export const BACKUP_FORMAT = 'blue-list-backup';
 const SHEET_MIME = 'application/vnd.google-apps.spreadsheet';
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+/** Extra files sent in one run (a Worker may only make so many calls); the rest follow a moment later. */
+export const MAX_UPLOADS = 30;
 
 /** Google no longer accepts the saved refresh token (the person revoked access): the connection must be redone. */
 export class GoogleAccessError extends Error {}
@@ -58,7 +64,9 @@ export async function revokeToken(refreshToken, fetchImpl = fetch) {
 /** The body of a Drive "multipart" upload: the file's description, then its content. */
 function multipartBody(metadata, content, contentType) {
   const boundary = `bl${crypto.randomUUID().replace(/-/g, '')}`;
-  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n${content}\r\n--${boundary}--`;
+  const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`;
+  const tail = `\r\n--${boundary}--`;
+  const body = typeof content === 'string' ? head + content + tail : new Blob([head, content, tail]);
   return { body, type: `multipart/related; boundary=${boundary}` };
 }
 
@@ -66,7 +74,7 @@ function multipartBody(metadata, content, contentType) {
  * Writes a file: replaces the content of `fileId` when it still exists, otherwise creates it.
  * Returns { id, url, created }. A file the person deleted in Drive (404) or moved to the trash is created again.
  */
-export async function saveFile(token, { fileId, name, mimeType, content, contentType }, fetchImpl = fetch) {
+export async function saveFile(token, { fileId, name, mimeType, content, contentType, parent }, fetchImpl = fetch) {
   const auth = { authorization: `Bearer ${token}` };
   if (fileId) {
     const res = await fetchImpl(`${UPLOAD}/files/${encodeURIComponent(fileId)}?uploadType=media&fields=id,webViewLink,trashed`, {
@@ -81,7 +89,7 @@ export async function saveFile(token, { fileId, name, mimeType, content, content
       throw new Error(`Drive update failed: ${res.status}`);
     }
   }
-  const { body, type } = multipartBody({ name, mimeType: mimeType || contentType }, content, contentType);
+  const { body, type } = multipartBody({ name, mimeType: mimeType || contentType, ...(parent ? { parents: [parent] } : {}) }, content, contentType);
   const res = await fetchImpl(`${UPLOAD}/files?uploadType=multipart&fields=id,webViewLink`, { method: 'POST', headers: { ...auth, 'content-type': type }, body });
   if (res.status === 401 || res.status === 403) throw new GoogleAccessError('Drive refused the save');
   if (!res.ok) throw new Error(`Drive create failed: ${res.status}`);
@@ -166,21 +174,103 @@ export function sheetCsv(state, buckets) {
   return [SHEET_HEADERS, ...sheetRows(state, buckets)].map(csvLine).join('\r\n');
 }
 
+/** Renames, moves or trashes a file. A file that no longer exists is left alone. */
+async function patchFile(token, fileId, change, query, fetchImpl) {
+  const res = await fetchImpl(`${DRIVE}/files/${encodeURIComponent(fileId)}${query}`, {
+    method: 'PATCH',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(change),
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`Drive change failed: ${res.status}`);
+}
+
+/** True while the folder is still there (not deleted, not in the trash). */
+async function folderAlive(token, folderId, fetchImpl) {
+  const res = await fetchImpl(`${DRIVE}/files/${encodeURIComponent(folderId)}?fields=id,trashed`, { headers: { authorization: `Bearer ${token}` } });
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`Drive read failed: ${res.status}`);
+  return !(await res.json()).trashed;
+}
+
+async function createFolder(token, name, parent, fetchImpl) {
+  const res = await fetchImpl(`${DRIVE}/files?fields=id,webViewLink`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: FOLDER_MIME, ...(parent ? { parents: [parent] } : {}) }),
+  });
+  if (res.status === 401 || res.status === 403) throw new GoogleAccessError('Drive refused the save');
+  if (!res.ok) throw new Error(`Drive folder failed: ${res.status}`);
+  const folder = await res.json();
+  return { id: folder.id, url: folder.webViewLink || '' };
+}
+
+/** Sends the card files and pictures that changed, and trashes those that are gone. Returns true when some remain. */
+async function syncFiles(token, drive, data, fetchImpl) {
+  const wanted = folderFiles(data.state, data.buckets);
+  let budget = MAX_UPLOADS;
+  for (const file of wanted) {
+    const known = drive.files[file.key];
+    if (known && known.hash === file.hash) continue;
+    if (budget === 0) return true;
+    budget -= 1;
+    if (file.folder && !drive.folders[file.folder]) drive.folders[file.folder] = (await createFolder(token, file.folder, drive.folderId, fetchImpl)).id;
+    if (known && known.name !== file.name) await patchFile(token, known.id, { name: file.name }, '', fetchImpl);
+    const parent = file.folder ? drive.folders[file.folder] : drive.folderId;
+    const saved = await saveFile(token, { fileId: known && known.id, name: file.name, contentType: file.contentType, content: file.content(), parent }, fetchImpl);
+    drive.files[file.key] = { id: saved.id, hash: file.hash, name: file.name };
+  }
+  const keys = new Set(wanted.map((file) => file.key));
+  for (const [key, known] of Object.entries(drive.files)) {
+    if (keys.has(key)) continue;
+    if (budget === 0) return true;
+    budget -= 1;
+    await patchFile(token, known.id, { trashed: true }, '', fetchImpl);
+    delete drive.files[key];
+  }
+  return false;
+}
+
 /**
- * Runs the saves the person switched on. `connection` is what the store keeps: { refreshToken, drive: {on, fileId},
- * sheet: {on, fileId} }. Returns the new connection pieces to store (file ids change when a file is created again).
+ * Runs the saves the person switched on. `connection` is what the store keeps: { refreshToken,
+ * drive: {on, fileId, folderId, folders, files}, sheet: {on, fileId} }. Returns the new connection pieces to store,
+ * plus `more: true` when card files are still waiting. A failure carries what was already done in `err.partial`.
  */
 export async function runSaves(env, connection, { state, buckets }, fetchImpl = fetch, now = new Date()) {
   const token = await accessToken(env, connection.refreshToken, fetchImpl);
   const result = {};
-  if (connection.drive && connection.drive.on) {
-    const doc = backupDocument({ state, buckets, savedAt: now.toISOString() });
-    const file = await saveFile(token, { fileId: connection.drive.fileId, name: BACKUP_NAME, contentType: 'application/json', content: JSON.stringify(doc) }, fetchImpl);
-    result.drive = { fileId: file.id, url: file.url, savedAt: now.toISOString() };
-  }
-  if (connection.sheet && connection.sheet.on) {
-    const file = await saveFile(token, { fileId: connection.sheet.fileId, name: SHEET_NAME, mimeType: SHEET_MIME, contentType: 'text/csv', content: sheetCsv(state, buckets) }, fetchImpl);
-    result.sheet = { fileId: file.id, url: file.url, savedAt: now.toISOString() };
+  const driveOn = Boolean(connection.drive && connection.drive.on);
+  const sheet = { ...connection.sheet };
+  if (!driveOn && !sheet.on) return result;
+  const before = connection.drive || {};
+  const drive = { ...before, folders: { ...before.folders }, files: { ...before.files } };
+  try {
+    if (drive.folderId && !(await folderAlive(token, drive.folderId, fetchImpl))) {
+      Object.assign(drive, { folderId: '', folders: {}, files: {}, fileId: '' });
+      sheet.fileId = '';
+    }
+    if (!drive.folderId) {
+      const folder = await createFolder(token, FOLDER_NAME, '', fetchImpl);
+      Object.assign(drive, { folderId: folder.id, url: folder.url });
+      result.drive = drive;
+      // Copies made before there was a folder move into it.
+      for (const id of [drive.fileId, sheet.fileId]) {
+        if (id) await patchFile(token, id, {}, `?addParents=${encodeURIComponent(folder.id)}&removeParents=root`, fetchImpl);
+      }
+    }
+    result.drive = drive;
+    if (driveOn) {
+      const doc = backupDocument({ state, buckets, savedAt: now.toISOString() });
+      const file = await saveFile(token, { fileId: drive.fileId, name: BACKUP_NAME, contentType: 'application/json', content: JSON.stringify(doc, null, 2), parent: drive.folderId }, fetchImpl);
+      Object.assign(drive, { fileId: file.id, savedAt: now.toISOString() });
+    }
+    if (sheet.on) {
+      const file = await saveFile(token, { fileId: sheet.fileId, name: SHEET_NAME, mimeType: SHEET_MIME, contentType: 'text/csv', content: sheetCsv(state, buckets), parent: drive.folderId }, fetchImpl);
+      result.sheet = { ...sheet, fileId: file.id, url: file.url, savedAt: now.toISOString() };
+    }
+    if (driveOn && (await syncFiles(token, drive, { state, buckets }, fetchImpl))) result.more = true;
+  } catch (err) {
+    err.partial = result;
+    throw err;
   }
   return result;
 }
