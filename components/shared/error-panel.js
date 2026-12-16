@@ -77,6 +77,7 @@
       '.tp-err-btn{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#1f2937;cursor:pointer}' +
       '.tp-err-btn:hover{background:#f3f4f6}' +
       '.tp-err-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}.tp-err-btn.primary:hover{background:#1d4ed8}' +
+      '.tp-err-inline-copy{margin:4px 0 0 40px;font-size:12px;padding:4px 10px;align-self:flex-start}' +
       '.tp-err-toast{position:fixed;right:16px;bottom:16px;z-index:2147483645;max-width:min(380px,calc(100vw - 32px));display:flex;gap:10px;align-items:center;background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font:13px/1.4 system-ui,sans-serif}' +
       '.tp-err-toast span{overflow-wrap:anywhere;flex:1}' +
       '@media (prefers-color-scheme:dark){.tp-err-panel{background:#1f2937;color:#f3f4f6}.tp-err-panel h2{color:#fca5a5}.tp-err-panel pre{background:#111827}.tp-err-btn{background:#374151;border-color:#4b5563;color:#f3f4f6}.tp-err-btn:hover{background:#4b5563}}';
@@ -168,5 +169,14 @@
     });
   }
 
-  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf };
+  /** A "copy details" button for any inline error (e.g. an assistant message), same copy logic as the panel. */
+  function copyButton(err, ctx) {
+    ensureStyle();
+    var details = buildDetails(err, ctx);
+    var b = button('Copier les détails', false, function (el) { copy(details, el); });
+    b.classList.add('tp-err-inline-copy');
+    return b;
+  }
+
+  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton };
 })(typeof window !== 'undefined' ? window : this);

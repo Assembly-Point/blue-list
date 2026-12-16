@@ -865,7 +865,10 @@
         ) {
           M.attachFeedbackControls(row);
         }
-        if (!(meta && meta.offer)) {
+        if (meta && meta.error && global.TpErrors) {
+          // Errors get a visible "copy details" button (message + recent console) to paste to an AI.
+          row.appendChild(global.TpErrors.copyButton({ message: text }, { source: 'assistant' }));
+        } else if (!(meta && meta.offer)) {
           M.attachMessageCopyControl(row);
         }
       }
