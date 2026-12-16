@@ -7,11 +7,12 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Document de tâche : clic droit puis « Nouveau sous-document » pour en créer un sous la tâche.
 - Parcours : glisser une sous-tâche sur une autre la range dessous, comme une sous-sous-tâche.
 - Assistant : la boîte en bas a maintenant des réglages (accès aux outils, puissance, taille du contexte, modèle) et apparaît aussi dans Paramètres, Statistiques, Performance, Parcours et Notes.
+- Recherche unifiée : la barre du haut (Ctrl K) filtre la page et la suite des pages, montre d’abord ce qui est à l’écran avec « Voir plus », les vues à rejoindre et « Demander à l’IA ». Chaque vue reprend le même filtre.
 - Tâche : le même éditeur que le triage du Dashboard (Impact, Urgence, Priorité, Estimation, Jour prévu, Avancement, sous-tâches…) s’affiche à droite dans la Mindmap et dans Documents quand on choisit une tâche, avec un bouton pour agrandir ou réduire le panneau (aussi dans le triage).
 - Icône : un bleuet sans fond remplace le cerveau, plus grand dans l’onglet, le logo et la page /brand.
 - Mindmap : les liens entre cartes côte à côte sortent toujours par les côtés qui se font face, en courbes douces (plus de boucle par le bas).
 - Téléphone : barre du bas (Dashboard, Tableau, Kanban, Assistant, Plus) à la place de la rangée d'onglets, feuille « Plus » pour les autres vues, titre de la vue en haut, Kanban colonne par colonne.
-- Avancé : nouvelle page Console qui affiche les messages, avertissements et erreurs de toute l'application, avec filtre, copie et effacement.
+- Avancé : nouvelle page Console qui affiche les messages, avertissements et erreurs de toute l'application, avec recherche, filtre, copie et effacement.
 - Parcours : une sous-tâche peut avoir ses propres sous-tâches (menu clic droit « Nouvelle sous-tâche »), avec progrès, effort, échéance, renommage et suppression.
 - Panneau de gauche : nouveau groupe « Avancé » qui replie Performance (nouvelle page), Statistiques et Entités.
 - Tableau de bord : une seule recherche, celle du haut de la page (la deuxième, dans le panneau de gauche, est retirée).

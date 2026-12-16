@@ -2,6 +2,8 @@
 .cs-page { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .cs-page .st-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cs-count { color: var(--tp-text-muted); font-size: 13px; margin-right: auto; }
+.cs-search { font: inherit; font-size: 13px; width: 180px; max-width: 100%; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--tp-border); background: transparent; color: inherit; }
+.cs-search:focus { outline: none; border-color: var(--tp-accent, #2563eb); }
 .cs-tabs { display: flex; gap: 4px; }
 .cs-tab, .cs-btn { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--tp-border); background: transparent; color: inherit; cursor: pointer; }
 .cs-tab:hover, .cs-btn:hover:not(:disabled) { background: var(--tp-surface-hover, rgba(127, 127, 127, .12)); }
