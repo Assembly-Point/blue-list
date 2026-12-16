@@ -1048,7 +1048,7 @@
       // Keep the draft editable while a reply is pending.
       M.composer.hidden = !configured;
       M.composerFoot.hidden = !configured;
-      M.sendBtn.disabled = !configured || M.pending;
+      M.sendBtn.disabled = !configured;
       M.modelModeSelect.disabled = !configured;
       M.input.disabled = !configured;
       if (!configured) {

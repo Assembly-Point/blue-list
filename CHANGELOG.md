@@ -6,6 +6,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 
 - Nouveau : au premier lancement, un accueil en quatre étapes règle l’apparence, le profil, la journée et la vue de départ. On y revient par Avancé, Onboarding.
+- Assistant : envoyez pendant qu’il répond, flèche haut pour modifier un message, boutons Arrêter et Réessayer, erreurs expliquées et attente détaillée.
 - Google Drive : la sauvegarde est maintenant un dossier « Blue List » (copie complète, une fiche par carte, images, feuille au choix).
 - Les sauvegardes Google Drive sont dans Paramètres, avec le même style que le reste de l’application.
 - À la première visite, Blue List propose de connecter Google Drive et explique où vont les fichiers.
