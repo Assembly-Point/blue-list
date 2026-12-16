@@ -1,6 +1,6 @@
 /*
- * Role: the Google save page of the open app (https://bluelist.io/app/backup).
- * Once Google is connected the board is saved to Drive by itself after every change. The page shows whether the
+ * Role: the "Sauvegardes Google Drive" section of Settings in the open app (https://bluelist.io/app/settings#sauvegardes).
+ * Once Google is connected the board is saved to Drive by itself after every change. The section shows where, whether the
  * copy is up to date, switches the Google Sheet on or off, restores, exports or disconnects. Nothing here is needed
  * to use the app: the board lives in the app and these saves are copies in the person's own Drive.
  * Talks to /app/api/google/* (see workers/trello-sheet-sync/src/work/app.js). Browser only, no bundler.
@@ -9,15 +9,26 @@
   'use strict';
 
   var API = '/app/api/';
+  var section = document.getElementById('sauvegardes');
+  // Only the open app (bluelist.io/app) saves to Drive.
+  if (!section || !window.__WORK__ || window.__WORK__.app !== 'app') return;
+  section.hidden = false;
+  if (window.location.hash === '#sauvegardes') {
+    section.open = true;
+    // The sections above fill in after this runs, so the scroll waits for them.
+    setTimeout(function () { section.scrollIntoView(); }, 600);
+  }
 
   /* ── text (French first, English when the page asks for it) ───────────── */
   var TEXT = {
     fr: {
-      title: 'Sauvegarde Google',
       connect: 'Connecter Google Drive',
       reconnect: 'Reconnecter',
       retry: 'Réessayer',
-      drive: 'Copie du tableau',
+      drive: 'Mon Drive › Blue List',
+      full: 'Copie complète (Blue List.json)',
+      cards: 'Une fiche par carte (cartes/)',
+      images: 'Images (images/)',
       sheet: 'Feuille Google Sheets',
       restore: 'Restaurer',
       restoreConfirm: 'Confirmer la restauration',
@@ -46,11 +57,13 @@
       },
     },
     en: {
-      title: 'Google backup',
       connect: 'Connect Google Drive',
       reconnect: 'Reconnect',
       retry: 'Retry',
-      drive: 'Board copy',
+      drive: 'My Drive › Blue List',
+      full: 'Full copy (Blue List.json)',
+      cards: 'One file per card (cartes/)',
+      images: 'Pictures (images/)',
       sheet: 'Google Sheet',
       restore: 'Restore',
       restoreConfirm: 'Confirm restore',
@@ -84,7 +97,6 @@
   // French first, like the rest of the app; English only when the address asks for it (?lang=en).
   var language = query.get('lang') === 'en' ? 'en' : 'fr';
   var T = TEXT[language];
-  document.documentElement.lang = language;
 
   var panel = document.getElementById('panel');
   var notice = document.getElementById('notice');
@@ -167,6 +179,17 @@
     return el('div', { class: 'bk-row' }, [icon(iconName), el('span', { class: 'bk-name', text: label }), link, toggle || el('span')]);
   }
 
+  /** Where the files are: the folder, then what is inside it. */
+  function files(folderUrl, sheetUrl, sheetSwitch) {
+    return el('div', { class: 'bk-files' }, [
+      fileRow('folder', T.drive, folderUrl),
+      fileRow('database', T.full, ''),
+      fileRow('file-text', T.cards, ''),
+      fileRow('photo', T.images, ''),
+      fileRow('table', T.sheet, sheetUrl, sheetSwitch),
+    ]);
+  }
+
   /** The one line that matters: is the copy up to date? */
   function statusBar() {
     var kind = 'ok';
@@ -195,6 +218,7 @@
     var exportLink = button('a', 'download', T.exportJson, { href: API + 'export' });
     if (!state.connected) {
       var connect = button('a', 'brand-google-drive', T.connect, { href: API + 'auth/google/connect', target: '_top' }, 'primary');
+      panel.appendChild(files('', ''));
       panel.appendChild(el('div', { class: 'bk-actions' }, [connect, exportLink]));
       return;
     }
@@ -203,10 +227,7 @@
       type: 'button', class: 'bk-switch', role: 'switch', 'aria-checked': String(state.sheet.on), 'aria-label': T.sheet,
       onclick: function () { configure({ sheet: !state.sheet.on }); },
     });
-    panel.appendChild(el('div', { class: 'bk-files' }, [
-      fileRow('file-database', T.drive, state.drive.url),
-      fileRow('table', T.sheet, state.sheet.on ? state.sheet.url : '', sheetSwitch),
-    ]));
+    panel.appendChild(files(state.drive.url, state.sheet.on ? state.sheet.url : '', sheetSwitch));
     var armed = Date.now() < restoreArmedUntil;
     var restoreButton = button('button', 'history', armed ? T.restoreConfirm : T.restore, { onclick: restore }, armed ? 'danger' : '');
     restoreButton.disabled = !state.drive.url;
@@ -281,14 +302,12 @@
 
   /* ── start ────────────────────────────────────────────────────────────── */
 
-  document.title = T.title + ' · Blue List';
-
   // The page the person comes back to from Google says what went wrong; the address is cleaned so a refresh does not repeat it.
   if (query.get('error')) say(errorText(query.get('error')), 'error');
   if (query.has('connected') || query.has('error')) {
     query.delete('connected');
     query.delete('error');
-    history.replaceState(null, '', window.location.pathname + (query.toString() ? '?' + query : ''));
+    history.replaceState(null, '', window.location.pathname + (query.toString() ? '?' + query : '') + window.location.hash);
   }
 
   panel.textContent = T.loading;
