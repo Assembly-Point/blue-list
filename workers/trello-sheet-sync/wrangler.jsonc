@@ -20,6 +20,9 @@
     { "pattern": "alderoberge.com/life", "zone_name": "alderoberge.com" },
     { "pattern": "alderoberge.com/life/*", "zone_name": "alderoberge.com" }
   ],
+  // The open app (bluelist.io/app) is reached through the site Worker "bluelist"; this binding lets it read the site's
+  // static files back from that Worker (a public fetch of bluelist.io from inside its own request loops).
+  "services": [{ "binding": "SITE", "service": "bluelist" }],
   // /work keeps the Power-Up data here (SQLite, no setup)
   "durable_objects": { "bindings": [{ "name": "WORK_STORE", "class_name": "WorkStore" }] },
   "migrations": [{ "tag": "work-store-v1", "new_sqlite_classes": ["WorkStore"] }]

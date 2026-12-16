@@ -173,12 +173,25 @@ export function rewriteHtml(html, config, app = WORK_APP) {
   return body.replace('</head>', `${FAVICON.replace('/work/', `${app.prefix}/`)}</head>`);
 }
 
+/**
+ * A static file of the site. When the Worker is reached through the site Worker (bluelist.io/app) the file is asked
+ * from that Worker over the SITE service binding: fetching bluelist.io over the network from inside a request
+ * that came from bluelist.io loops back into the same Worker and fails (502). /work and /life, which come in on
+ * alderoberge.com, and local development, which has no SITE binding, fetch the public site as before.
+ */
 async function fetchAsset(env, path, request) {
-  return fetch(`${assetsOrigin(env)}/${path}`, {
-    method: 'GET',
-    headers: { accept: request.headers.get('accept') || '*/*' },
-    cf: { cacheEverything: true, cacheTtl: 60 },
-  });
+  const headers = { accept: request.headers.get('accept') || '*/*' };
+  if (env.SITE && env.APP_NAME === 'app') {
+    try {
+      const res = await env.SITE.fetch(`${assetsOrigin(env)}/${path}`, { method: 'GET', headers });
+      // A binding that points at nothing (local development) answers 5xx instead of throwing.
+      if (res.status < 500) return res;
+      console.error('SITE binding answered', res.status, 'fetching the public site');
+    } catch (err) {
+      console.error('SITE binding unavailable, fetching the public site', err);
+    }
+  }
+  return fetch(`${assetsOrigin(env)}/${path}`, { method: 'GET', headers, cf: { cacheEverything: true, cacheTtl: 60 } });
 }
 
 const htmlHeaders = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' };

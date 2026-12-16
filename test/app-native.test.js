@@ -385,3 +385,32 @@ test('app: a page gets the stand-in SDK and the signed-in identity, without the 
     global.fetch = realFetch;
   }
 });
+
+test('app: the open app reads the site files over the SITE binding, and falls back to the public site if it is missing', async () => {
+  const { handleWork } = await load('index.js');
+  const { env } = await appEnv(await memoryStore());
+  const asked = [];
+  const site = { fetch: async (url) => (asked.push(String(url)), new Response('<head></head><body>from binding</body>', { status: 200, headers: { 'content-type': 'text/html' } })) };
+  const realFetch = global.fetch;
+  global.fetch = async () => {
+    throw new Error('the public site must not be fetched by the open app');
+  };
+  try {
+    const res = await handleWork(new Request('https://bluelist.io/app/table', { headers: { cookie: await signedInCookie() } }), { ...env, SITE: site }, {}, null);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /from binding/);
+    assert.deepEqual(asked, ['https://assets.test/table.html']);
+
+    // a broken binding falls back to the public site instead of failing the page
+    global.fetch = async () => new Response('<head></head><body>from the network</body>', { status: 200, headers: { 'content-type': 'text/html' } });
+    const broken = { fetch: async () => { throw new Error('no such worker'); } };
+    const fallback = await handleWork(new Request('https://bluelist.io/app/table', { headers: { cookie: await signedInCookie() } }), { ...env, SITE: broken }, {}, null);
+    assert.match(await fallback.text(), /from the network/);
+    const unreachable = { fetch: async () => new Response('', { status: 503 }) };
+    const fallback503 = await handleWork(new Request('https://bluelist.io/app/table', { headers: { cookie: await signedInCookie() } }), { ...env, SITE: unreachable }, {}, null);
+    assert.match(await fallback503.text(), /from the network/);
+
+  } finally {
+    global.fetch = realFetch;
+  }
+});
