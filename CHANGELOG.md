@@ -4,6 +4,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Sur téléphone, une seule disquette en haut à droite montre l’enregistrement (crochet vert, croix rouge ou roue qui tourne) et ouvre le détail et l’historique.
+- Historique : les filtres sans aucune entrée ne sont plus affichés.
 - Gantt : « Ajouter une sous-tâche » dans le menu du clic droit.
 - Sur téléphone, le titre d’une page n’est plus répété sous la barre du haut.
 - Sur téléphone, les boutons Précédent et Suivant de l’accueil restent au bas de l’écran.

@@ -261,6 +261,18 @@
     return { kind: 'ok', icon: 'cloud-check', text: 'Enregistré dans Google Drive · ' + ago(d.drive.savedAt) };
   }
 
+  /** Phones have room for one icon only: the worse of the two, shown as a badge on a floppy disk. */
+  function bothView() {
+    var views = [localView(), cloudView()];
+    function find(kinds) { return views.filter(function (v) { return kinds.indexOf(v.kind) >= 0; })[0]; }
+    // Offline counts as an issue: the change has not reached the server.
+    var issue = find(['error']) || find(['warn']);
+    var busy = find(['busy']);
+    var kind = issue ? 'error' : busy ? 'busy' : find(['idle']) ? 'idle' : 'ok';
+    var text = issue ? issue.text : busy ? busy.text : views[0].text + '. ' + views[1].text;
+    return { kind: kind, icon: 'device-floppy', text: text };
+  }
+
   var CSS =
     '.wk-saves{display:inline-flex;align-items:center;gap:2px;margin-right:2px}' +
     '.wk-save{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;font-size:18px;line-height:1;color:var(--tp-muted,#8590a2);text-decoration:none;background:none;border:0;padding:0}' +
@@ -269,7 +281,21 @@
     'html[data-color-mode="dark"] .wk-save[data-kind="ok"]{color:#4bce97}html[data-color-mode="dark"] .wk-save[data-kind="busy"],html[data-color-mode="dark"] .wk-save[data-kind="warn"]{color:#e2b203}html[data-color-mode="dark"] .wk-save[data-kind="error"]{color:#f87168}' +
     '.wk-save[data-kind="busy"] i{animation:wk-pulse 1s ease-in-out infinite}' +
     '@keyframes wk-pulse{50%{opacity:.35}}' +
-    '@media (prefers-reduced-motion:reduce){.wk-save[data-kind="busy"] i{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.wk-save[data-kind="busy"] i{animation:none}}' +
+    '.wk-saves button.wk-save-both{display:none}.wk-save-menu[hidden]{display:none}' +
+    '.wk-save-menu{position:fixed;z-index:100000;box-sizing:border-box;width:min(280px,calc(100vw - 16px));padding:4px;border-radius:8px;background:#fff;color:#172b4d;box-shadow:0 8px 24px rgba(9,30,66,.28);font:13px/1.35 system-ui,sans-serif}' +
+    '.wk-save-row{display:flex;gap:8px;align-items:flex-start;box-sizing:border-box;width:100%;padding:8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}' +
+    '.wk-save-row>i{flex:none;font-size:18px}a.wk-save-row:hover,button.wk-save-row:hover{background:rgba(128,128,128,.16);cursor:pointer}' +
+    '.wk-save-row[data-kind="ok"]>i{color:#1f845a}.wk-save-row[data-kind="busy"]>i,.wk-save-row[data-kind="warn"]>i{color:#b38600}.wk-save-row[data-kind="error"]>i{color:#c9372c}' +
+    'html[data-color-mode="dark"] .wk-save-menu{background:#22272b;color:#dfe6ee}' +
+    '@media (max-width:640px){.wk-saves .wk-save{display:none}.wk-saves button.wk-save-both{display:inline-flex;position:relative;cursor:pointer;color:var(--tp-muted,#8590a2)}' +
+      'body:has(.wk-saves) .vt-hist [data-nav="history"]{display:none}' +
+      '.wk-save-both[data-kind="busy"] i{animation:none}' +
+      '.wk-save-both::after{position:absolute;right:1px;bottom:1px;box-sizing:border-box;width:13px;height:13px;border-radius:50%;font:700 9px/13px system-ui,sans-serif;text-align:center;color:#fff}' +
+      '.wk-save-both[data-kind="ok"]::after{content:"✓";background:#1f845a}' +
+      '.wk-save-both[data-kind="error"]::after{content:"✕";background:#c9372c}' +
+      '.wk-save-both[data-kind="busy"]::after{content:"";border:2px solid rgba(179,134,0,.3);border-top-color:#b38600;animation:wk-spin .8s linear infinite}}' +
+    '@keyframes wk-spin{to{transform:rotate(360deg)}}';
 
   function item(doc, tag) {
     var el = doc.createElement(tag);
@@ -287,6 +313,65 @@
     el.firstChild.className = 'ti ti-' + view.icon;
   }
 
+  /** The phone menu behind the floppy disk: both save states, then the page's Historique. */
+  function saveMenu(doc, button) {
+    var menu = doc.createElement('div');
+    menu.className = 'wk-save-menu';
+    menu.hidden = true;
+    function row(tag, icon, text, kind) {
+      var el = doc.createElement(tag);
+      el.className = 'wk-save-row';
+      el.setAttribute('data-kind', kind || 'idle');
+      var i = doc.createElement('i');
+      i.className = 'ti ti-' + icon;
+      i.setAttribute('aria-hidden', 'true');
+      var label = doc.createElement('span');
+      label.textContent = text;
+      el.appendChild(i);
+      el.appendChild(label);
+      menu.appendChild(el);
+      return el;
+    }
+    function fill() {
+      menu.textContent = '';
+      var local = localView();
+      var cloud = cloudView();
+      row('div', local.icon, local.text, local.kind);
+      var link = row('a', cloud.icon, cloud.text, cloud.kind);
+      link.href = BASE + 'backup';
+      link.target = '_top';
+      // nav-tools.js owns the history button (hidden on phones): the row presses it.
+      var history = doc.querySelector('.vt-hist [data-nav="history"]');
+      if (history && !history.disabled) {
+        var open = row('button', 'history', 'Historique');
+        open.type = 'button';
+        open.addEventListener('click', function () { setOpen(false); history.click(); });
+      }
+    }
+    function setOpen(open) {
+      if (open) {
+        fill();
+        if (!menu.isConnected) doc.body.appendChild(menu);
+        var rect = button.getBoundingClientRect();
+        menu.style.top = rect.bottom + 6 + 'px';
+        menu.style.right = Math.max(8, doc.documentElement.clientWidth - rect.right) + 'px';
+      }
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      doc.body.click(); // closes the account menu, which listens on the document
+      setOpen(open);
+    });
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    doc.addEventListener('click', function () { setOpen(false); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    return function () { if (!menu.hidden) fill(); };
+  }
+
   /** The two icons, ready to be placed next to the account button. */
   function chip(doc) {
     if (!doc.getElementById('wk-saves-css')) {
@@ -301,8 +386,14 @@
     var cloud = item(doc, 'a');
     cloud.href = BASE + 'settings?section=saves#sauvegardes';
     cloud.target = '_top';
+    var both = item(doc, 'button');
+    both.type = 'button';
+    both.removeAttribute('role');
+    both.classList.add('wk-save-both');
+    var refreshMenu = saveMenu(doc, both);
     box.appendChild(local);
     box.appendChild(cloud);
+    box.appendChild(both);
     function draw() {
       if (!box.isConnected) {
         subscribers = subscribers.filter(function (f) { return f !== draw; });
@@ -310,12 +401,15 @@
       }
       paint(local, localView());
       paint(cloud, cloudView());
+      paint(both, bothView());
+      refreshMenu();
     }
     subscribers.push(draw);
     // The "ago" text moves on without a new event.
     setInterval(draw, 30000);
     paint(local, localView());
     paint(cloud, cloudView());
+    paint(both, bothView());
     return box;
   }
 
