@@ -92,7 +92,7 @@
     brand.textContent = 'Blue List';
     bar.appendChild(brand);
 
-    // Assistant and Réglages have nothing to search.
+    // Only on pages that load Quick Find (Réglages has its own search).
     if (global.QuickFind || global.CommandPalette) {
       var find = el('label', 'sn-search');
       find.appendChild(icon('search'));
