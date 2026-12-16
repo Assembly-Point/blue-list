@@ -321,3 +321,19 @@ body.tp-page--gantt #ganttMount {
   margin: 12px auto 0;
   text-align: left;
 }
+
+/* The time strip keeps a clean background (day separators only): off-hours tint the rows. */
+.gantt-timeline--timed.gantt-timeline--week .gantt-timeline-header {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(var(--gantt-day-w) - 1px),
+    var(--gantt-grid-line) calc(var(--gantt-day-w) - 1px),
+    var(--gantt-grid-line) var(--gantt-day-w)
+  );
+  background-size: var(--gantt-day-w) 100%;
+}
+
+.gantt-twist[aria-expanded='true'] .ti {
+  transform: rotate(90deg);
+}
