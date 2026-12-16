@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Sur la page d’accueil, « Se connecter avec Google » mène directement à Google, sans écran intermédiaire.
+- L’accueil est plus agréable : étapes numérotées avec icônes, titres clairs, navigation avec flèches et une icône dans chaque menu déroulant.
 - Les menus Outils, Puissance, Contexte et Modèle de l’assistant, les regroupements de la Mindmap et le tri du Kanban ont une icône par choix.
 - Six nouveaux styles (Paramètres, Apparence), comme dans Folding : Biseau rétro, Vitre bleutée, Vitre ciel, Rayures fines, Studio doux et Pop bonbon.
 
