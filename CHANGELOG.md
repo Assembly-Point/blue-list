@@ -7,6 +7,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Google Drive : la sauvegarde est maintenant un dossier « Blue List » (copie complète, une fiche par carte, images, feuille au choix).
 - Les sauvegardes Google Drive sont dans Paramètres, avec le même style que le reste de l’application.
 - À la première visite, Blue List propose de connecter Google Drive et explique où vont les fichiers.
+- Orchestrateur : les tâches en Triage qui ont une date apparaissent maintenant au calendrier.
 - Les icônes des boutons Blue List dans Trello s’affichent plus vite : elles sont servies par l’application.
 - Mindmap et Parcours : même fond, mêmes commandes de zoom en bas à droite, pavé tactile mieux géré, Parcours lisible à l’ouverture.
 - Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
