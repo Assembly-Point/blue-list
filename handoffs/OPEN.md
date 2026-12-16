@@ -27,3 +27,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: Annuler, Rétablir and Historique are disabled on Dashboard, Parcours, Notes, Entités, Assistant, Réglages (no HistoryPanel there); give each a HistoryPanel.create with its own apply.
 2026-12-16 claude: a goal link drawn in the Mindmap starts at `t:<cardId>`, but `WorkOS.places` keys on the card id, so check that Tableau "Projet" shows it (components/shared/work-os.js `places`, `withTaskProject`).
 - 2026-12-16 claude: try "Se connecter avec OpenRouter" with a real account on bluelist.io and inside Trello (only tested with a mock).
+2026-12-16 claude: Google verification (owner, Console > Google Auth Platform): Branding = home https://bluelist.io, privacy https://bluelist.io/privacy, domain bluelist.io; Data access = only openid, email, profile, drive.file; Audience = publish; then verify branding.

@@ -11,14 +11,23 @@
   'use strict';
 
   var VIEWS = [
-    { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', page: './dashboard.html' },
+    // `sections` show as children of the tab in the wide side panel (?section=), and as the Dashboard's own list on phones.
+    { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', page: './dashboard.html', sections: [
+      { key: 'triage', label: 'Triage', icon: 'circle-arrow-down', hint: '1' },
+      { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '2' },
+      { key: 'today', label: 'Aujourd’hui', icon: 'sun', hint: '3' },
+    ] },
     { key: 'gantt', label: 'Gantt', icon: 'timeline', page: './gantt.html' },
     { key: 'table', label: 'Tableau', icon: 'table', page: './table.html' },
     { key: 'kanban', label: 'Kanban', icon: 'layout-kanban', page: './kanban.html' },
     { key: 'mindmap', label: 'Mindmap', icon: 'hierarchy-2', page: './mindmap.html' },
     { key: 'journey', label: 'Parcours', icon: 'route', page: './journey.html' },
     { key: 'docs', label: 'Documents', icon: 'file-text', page: './docs.html' },
-    { key: 'keep', label: 'Notes', icon: 'notes', page: './keep.html' },
+    // A child of Documents in the wide side panel, with its own children.
+    { key: 'keep', label: 'Notes', icon: 'notes', page: './keep.html', parent: 'docs', sections: [
+      { key: 'pinned', label: 'Épinglées', icon: 'pin' },
+      { key: 'archive', label: 'Archive', icon: 'archive' },
+    ] },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html' },
   ];
 
@@ -50,9 +59,53 @@
   /** URL of a sibling page carrying over the current search + hash (pure; used by tests). */
   function hrefFor(page, loc) {
     var u = new URL(page, loc.href);
-    u.search = loc.search || '';
+    // ?section= is the Dashboard's own: another view has no use for it.
+    u.search = (loc.search || '').replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
     u.hash = loc.hash || '';
     return u.href;
+  }
+
+  var sectionHandler = null;
+
+  /** The Dashboard page takes over its child links: switches in place instead of loading. */
+  function onSection(fn) { sectionHandler = fn; }
+
+  /** Marks the open section and writes the counts on the child links. */
+  function showSection(key, counts) {
+    var links = global.document ? global.document.querySelectorAll('.vt-sub') : [];
+    Array.prototype.forEach.call(links, function (a) {
+      var k = a.getAttribute('data-section');
+      a.classList.toggle('is-on', k === key);
+      var n = a.querySelector('.vt-count');
+      if (n) n.textContent = counts && counts[k] ? String(counts[k]) : '';
+    });
+  }
+
+  function sectionLink(view, s, active) {
+    var a = document.createElement('a');
+    a.className = 'vt-sub' + (view.parent ? ' vt-sub--deep' : '');
+    a.setAttribute('data-section', s.key);
+    a.title = s.hint ? s.label + ' (' + s.hint + ')' : s.label;
+    a.setAttribute('aria-label', s.label);
+    var u = new URL(hrefFor(view.page, global.location));
+    u.searchParams.set('section', s.key);
+    a.href = u.href;
+    var i = document.createElement('i');
+    i.className = 'ti ti-' + s.icon;
+    a.appendChild(i);
+    var label = document.createElement('span');
+    label.className = 'vt-sub-label';
+    label.textContent = s.label;
+    a.appendChild(label);
+    var n = document.createElement('span');
+    n.className = 'vt-count';
+    a.appendChild(n);
+    a.addEventListener('click', function (e) {
+      if (!sectionHandler || view.key !== active || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      sectionHandler(s.key);
+    });
+    return a;
   }
 
   /** The search icon of the tab strip. QuickFind (projects, tasks, documents, entities, "ask the assistant") when loaded, else the palette. */
@@ -153,7 +206,8 @@
 
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
-      nav.appendChild(link(v, 'vt-tab', true));
+      nav.appendChild(link(v, v.parent ? 'vt-tab vt-child' : 'vt-tab', true));
+      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
       // The Assistant is a labelled tab right after the Dashboard (it is not a view of the cards).
       if (v.key === 'dashboard') nav.appendChild(link(UTILS[0], 'vt-tab', true));
     });
@@ -340,6 +394,8 @@
     lastView: lastView,
     rememberView: rememberView,
     mount: mount,
+    onSection: onSection,
+    showSection: showSection,
     go: go,
     hrefFor: hrefFor,
     hrefForCard: hrefForCard,

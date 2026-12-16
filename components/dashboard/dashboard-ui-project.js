@@ -126,6 +126,7 @@
           n ? S.h('span', { class: 'sp-count db-badge', text: String(n) }) : null,
         ]));
       });
+      if (global.ViewTabs) global.ViewTabs.showSection(M.state.section, c);
     };
     M.buildSide = function buildSide() {
       M.els.side.appendChild(global.SidePanel.head({
@@ -136,6 +137,14 @@
       M.els.side.appendChild(M.els.nav);
       global.SidePanel.resizable(M.els.side, 'dashboard');
     };
+    /** The open section lives in the URL, so a link restores it. */
+    M.urlSection = function urlSection() {
+      var u = new URL(global.location.href);
+      if (u.searchParams.get('section') === M.state.section) return;
+      u.searchParams.set('section', M.state.section);
+      global.history.replaceState(global.history.state, '', u.href);
+    };
+    if (global.ViewTabs) global.ViewTabs.onSection(function (key) { M.go(key); });
     M.go = function go(key) {
       M.state.section = key;
       M.render();

@@ -24,11 +24,7 @@
   var OWNER_TYPE = 'application/x-tp-owner';
   var ME = 'me'; // the key of my own row (PeopleBoardModel.ME)
 
-  var SECTIONS = [
-    { key: 'triage', label: 'Triage', icon: 'circle-arrow-down', hint: '1' },
-    { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '2' },
-    { key: 'today', label: 'Aujourd’hui', icon: 'sun', hint: '3' },
-  ];
+  var SECTIONS = global.ViewTabs ? global.ViewTabs.VIEWS[0].sections : [];
   var URGENCIES = global.DashboardModel.URGENCIES;
   var QUICK_ESTIMATES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 0];
   var DAYS_FR =['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];

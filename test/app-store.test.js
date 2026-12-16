@@ -84,38 +84,37 @@ storeTest('store: nothing but Power-Up settings is handed to the browser, never 
   store.boardSnapshot(USER);
   await store.connectGoogle({ refreshToken: 'REFRESH-SECRET', email: USER.email });
   await store.setValues('card:c1|shared', { cardPriority: { impact: 4 } });
-  const everything = JSON.stringify([store.getAllBuckets(), store.changesSince(0), store.connectionView()]);
+  const everything = JSON.stringify([store.getAllBuckets(), store.changesSince(0), await store.connectionView()]);
   assert.ok(everything.includes('"impact":4'));
   assert.ok(!everything.includes('REFRESH-SECRET'), 'the refresh token stays in the store');
   assert.ok(!everything.includes('Bienvenue'), 'the board rows are served by the REST routes, not as plugin data');
 });
 
-storeTest('store: connecting Drive turns the Drive backup and the automatic save on, the Sheet stays off until chosen', async () => {
+storeTest('store: connecting Drive saves at once, the Sheet stays off until chosen', async () => {
   const newStore = await loadStoreClass();
-  const { store } = newStore();
-  assert.deepEqual(store.connectionView(), { connected: false });
+  const { store, ctx } = newStore();
+  assert.deepEqual(await store.connectionView(), { connected: false });
   await store.connectGoogle({ refreshToken: 'rt', email: USER.email });
-  let view = store.connectionView();
+  assert.ok(ctx.alarm <= Date.now(), 'the first save runs right away');
+  let view = await store.connectionView();
   assert.equal(view.connected, true);
-  assert.equal(view.drive.on, true);
+  assert.equal(view.pending, true);
   assert.equal(view.sheet.on, false);
-  assert.equal(view.autosave, true);
 
-  await store.configureGoogle({ sheet: true, autosave: false });
-  view = store.connectionView();
+  await store.configureGoogle({ sheet: true });
+  view = await store.connectionView();
   assert.equal(view.sheet.on, true);
-  assert.equal(view.autosave, false);
   // reconnecting (a new refresh token) keeps what the person already chose
   await store.connectGoogle({ refreshToken: 'rt-2', email: USER.email });
-  assert.equal(store.connectionView().sheet.on, true);
+  assert.equal((await store.connectionView()).sheet.on, true);
   assert.equal(store.connection().refreshToken, 'rt-2');
-  await assert.rejects(() => newStore().store.configureGoogle({ drive: true }), /not_connected/);
+  await assert.rejects(() => newStore().store.configureGoogle({ sheet: true }), /not_connected/);
 
   assert.equal(store.disconnectGoogle(), 'rt-2');
-  assert.deepEqual(store.connectionView(), { connected: false });
+  assert.deepEqual(await store.connectionView(), { connected: false });
 });
 
-storeTest('store: a change schedules one automatic save a little later, and only when automatic saving is on', async () => {
+storeTest('store: every change schedules one save a moment later', async () => {
   const newStore = await loadStoreClass();
   const { store, ctx } = newStore();
   await store.setValues('card:c1|shared', { a: 1 });
@@ -125,18 +124,12 @@ storeTest('store: a change schedules one automatic save a little later, and only
   ctx.alarm = null;
   const before = Date.now();
   await store.setValues('card:c1|shared', { a: 2 });
-  assert.ok(ctx.alarm >= before + 25 * 1000 && ctx.alarm <= before + 40 * 1000, 'about 30 seconds later');
+  assert.ok(ctx.alarm >= before + 5 * 1000 && ctx.alarm <= before + 15 * 1000, 'about 10 seconds later');
   const first = ctx.alarm;
   await store.setValues('card:c1|shared', { a: 3 });
   assert.equal(ctx.alarm, first, 'a burst of edits is one save');
 
-  await store.configureGoogle({ autosave: false });
-  ctx.alarm = null;
-  await store.setValues('card:c1|shared', { a: 4 });
-  assert.equal(ctx.alarm, null, 'automatic saving is off');
-
   // a change of the bookkeeping buckets is not a reason to save
-  await store.configureGoogle({ autosave: true });
   ctx.alarm = null;
   await store.setValues('meta', { importedAt: 'x' });
   assert.equal(ctx.alarm, null);
@@ -170,7 +163,7 @@ storeTest('store: a save writes through Google, records when it ran, and revoked
   }
 });
 
-storeTest('store: the alarm saves, retries a failure a few times, and stops once access is revoked', async () => {
+storeTest('store: the alarm saves, keeps retrying a failure, and stops once access is revoked', async () => {
   const newStore = await loadStoreClass();
   const realFetch = global.fetch;
   const realError = console.error;
@@ -184,13 +177,13 @@ storeTest('store: the alarm saves, retries a failure a few times, and stops once
     ctx.alarm = null;
     await store.alarm();
     assert.equal(store.connection().error, 'failed');
-    assert.ok(ctx.alarm > Date.now() + 4 * 60 * 1000, 'retry in about five minutes');
+    assert.ok(ctx.alarm > Date.now() + 30 * 1000, 'retry in about a minute');
     assert.equal(store.connection().tries, 1);
 
-    store.saveConnection({ ...store.connection(), error: '', tries: 5 });
+    store.saveConnection({ ...store.connection(), tries: 500 });
     ctx.alarm = null;
     await store.alarm();
-    assert.equal(ctx.alarm, null, 'after five failures it waits for the person');
+    assert.ok(ctx.alarm > Date.now() + 50 * 60 * 1000 && ctx.alarm <= Date.now() + 61 * 60 * 1000, 'never gives up, at most hourly');
 
     global.fetch = async () => new Response('{}', { status: 401 });
     store.saveConnection({ ...store.connection(), error: '', tries: 0 });
