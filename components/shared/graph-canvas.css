@@ -2,7 +2,7 @@
 /* One canvas background for every graph view (Mindmap, Parcours): the dots pan and zoom with the graph. */
 .gc,
 .gc-surface {
-  background-color: var(--tp-surface);
+  background-color: var(--tp-bg);
   background-image: radial-gradient(color-mix(in srgb, var(--tp-text) 13%, transparent) 1px, transparent 1.3px);
   background-size: 18px 18px;
 }
