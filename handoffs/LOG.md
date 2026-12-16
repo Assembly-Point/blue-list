@@ -76,3 +76,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: privacy link stays visible on the landing page (index.html, components/landing/landing-page.css)
 2026-12-16 claude: landing footer stays at the bottom of the window (components/landing/landing-page.css)
 - 2026-12-16 claude: progress cell tint matches bar colour (components/table/table-ui-statut.js, table-ui.css)
+2026-12-16 claude: Automations rebuilt as node workflows (vvd-photo-metadata Studio model) on GraphCanvas; components/automations/, test/automations-model.test.js.

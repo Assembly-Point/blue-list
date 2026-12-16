@@ -1,6 +1,6 @@
 /*
- * Role: the Automatisations page (concept, browser only). Rows of automations edited in place, the channels
- * they use, and a test line showing what a message would start. The open item and channel are in the URL.
+ * Role: the Automatisations page (concept, browser only). The list of workflows and the channels they use; a
+ * workflow opens in the node editor (automations-editor.js). The open one and the channel are in the URL.
  * Exposes window.AutomationsUI.
  */
 (function (global) {
@@ -24,19 +24,6 @@
     if (label) b.appendChild(el('span', '', label));
     b.addEventListener('click', onClick);
     return b;
-  }
-
-  function select(options, value, label, onChange) {
-    var s = el('select', 'tp-input au-input');
-    s.setAttribute('aria-label', label);
-    options.forEach(function (o) {
-      var opt = el('option', '', o.name || o.label);
-      opt.value = o.id;
-      s.appendChild(opt);
-    });
-    s.value = value;
-    s.addEventListener('change', function () { onChange(s.value); });
-    return s;
   }
 
   function input(value, placeholder, label, onChange) {
@@ -64,7 +51,9 @@
     var openId = params.get('id') || '';
     var openProvider = params.get('provider') || '';
     var undo = [];
-    var test = { provider: 'telegram', event: 'message', text: '' };
+    // What the editor keeps between redraws (view, selection, test message) for the open workflow.
+    var memo = null;
+    var redo = [];
     var failed = false;
 
     function url() {
@@ -78,6 +67,7 @@
 
     function commit(change) {
       undo.push(JSON.stringify(state));
+      redo = [];
       change();
       failed = !M.save(storage, state);
       url();
@@ -87,28 +77,31 @@
     function add(template) {
       var a = M.create(template);
       openId = a.id;
-      commit(function () { state.automations.unshift(a); });
+      commit(function () { state.workflows.unshift(a); });
     }
 
     function remove(a) {
       if (openId === a.id) openId = '';
-      commit(function () { state.automations.splice(state.automations.indexOf(a), 1); });
+      commit(function () { state.workflows = state.workflows.filter(function (x) { return x.id !== a.id; }); });
     }
 
     function duplicate(a) {
-      var c = M.create(a);
-      c.name = a.name + ' (copie)';
-      c.enabled = a.enabled;
-      commit(function () { state.automations.splice(state.automations.indexOf(a) + 1, 0, c); });
+      var copy = M.cloneNodes(a.nodes, a.edges);
+      var w = M.create({ name: a.name + ' (copie)' });
+      w.enabled = a.enabled;
+      w.nodes = copy.nodes;
+      w.edges = copy.edges;
+      commit(function () { state.workflows.splice(state.workflows.indexOf(a) + 1, 0, w); });
     }
 
-    function toggle(id) {
-      openId = openId === id ? '' : id;
+    function open(id) {
+      openId = id;
       url();
       draw();
     }
 
     function connect(id) {
+      openId = '';
       openProvider = id;
       url();
       draw();
@@ -116,59 +109,8 @@
       if (n) n.scrollIntoView({ block: 'nearest' });
     }
 
-    function editor(a) {
-      var box = el('div', 'au-editor');
-      var p = M.provider(a.trigger.provider) || M.providers[0];
-      box.appendChild(field('Nom', input(a.name, '', 'Nom', function (v) {
-        commit(function () { a.name = v.trim() || a.name; });
-      })));
-
-      var when = el('div', 'au-line');
-      when.appendChild(field('Quand', select(M.providers, p.id, 'Source', function (v) {
-        commit(function () { a.trigger.provider = v; a.trigger.event = M.provider(v).events[0].id; });
-      })));
-      when.appendChild(field('Événement', select(p.events, a.trigger.event, 'Événement', function (v) {
-        commit(function () { a.trigger.event = v; });
-      })));
-      when.appendChild(field('Contient', input(a.trigger.contains, 'Tout', 'Contient', function (v) {
-        commit(function () { a.trigger.contains = v; });
-      })));
-      box.appendChild(when);
-
-      a.actions.forEach(function (s, i) {
-        var def = M.action(s.type);
-        var line = el('div', 'au-line au-step');
-        line.appendChild(field(i ? 'Puis' : 'Faire', select(M.actions, s.type, 'Action', function (v) {
-          commit(function () {
-            s.type = v;
-            if (M.action(v).needsProvider && !s.provider) s.provider = a.trigger.provider;
-          });
-        })));
-        var senders = M.providers.filter(function (x) { return x.canSend; });
-        line.appendChild(def.needsProvider
-          ? field('Vers', select(senders, s.provider, 'Destination', function (v) { commit(function () { s.provider = v; }); }))
-          : el('span', 'au-field'));
-        line.appendChild(field('Contenu', input(s.value, def.placeholder, 'Contenu', function (v) {
-          commit(function () { s.value = v; });
-        })));
-        var del = button('au-icon-btn', 'x', '', function () { commit(function () { a.actions.splice(i, 1); }); });
-        del.title = 'Retirer l’étape';
-        del.setAttribute('aria-label', del.title);
-        line.appendChild(del);
-        box.appendChild(line);
-      });
-
-      var foot = el('div', 'au-foot');
-      foot.appendChild(button('tp-btn tp-btn--ghost', 'plus', 'Étape', function () {
-        commit(function () { a.actions.push({ type: 'send', provider: a.trigger.provider, value: '{{message}}' }); });
-      }));
-      foot.appendChild(button('tp-btn tp-btn--ghost au-danger', 'trash', 'Supprimer', function () { remove(a); }));
-      box.appendChild(foot);
-      return box;
-    }
-
     function row(a) {
-      var item = el('li', 'au-item' + (a.enabled ? '' : ' is-off') + (openId === a.id ? ' is-open' : ''));
+      var item = el('li', 'au-item' + (a.enabled ? '' : ' is-off'));
       var head = el('div', 'au-row');
       var sw = el('input', 'au-switch');
       sw.type = 'checkbox';
@@ -177,33 +119,29 @@
       sw.setAttribute('aria-label', 'Activer ' + a.name);
       sw.addEventListener('change', function () { commit(function () { a.enabled = sw.checked; }); });
       head.appendChild(sw);
+      head.appendChild(button('au-name', '', a.name, function () { open(a.id); }));
 
-      var name = button('au-name', '', a.name, function () { toggle(a.id); });
-      name.setAttribute('aria-expanded', String(openId === a.id));
-      head.appendChild(name);
-
-      var p = M.provider(a.trigger.provider);
       var flow = el('span', 'au-flow');
-      if (p) { flow.appendChild(icon(p.icon)); flow.appendChild(el('span', '', p.name)); }
-      flow.appendChild(icon('arrow-right'));
-      M.plan(a).forEach(function (s) {
-        var i = icon(s.icon);
-        i.title = s.label;
-        flow.appendChild(i);
+      M.order(a).forEach(function (id, i) {
+        var def = M.nodeType(M.findNode(a, id).type);
+        if (i) flow.appendChild(icon('arrow-right'));
+        var n = icon(def.icon);
+        n.title = def.name;
+        flow.appendChild(n);
       });
       head.appendChild(flow);
 
       var need = M.missing(state, a)[0];
+      var problem = M.issues(a)[0];
       head.appendChild(need
         ? button('au-need', 'plug', 'Connecter ' + M.provider(need).name, function () { connect(need); })
-        : el('span', 'au-ready', a.enabled ? 'Prête' : 'En pause'));
+        : el('span', problem ? 'au-warn' : 'au-ready', problem ? problem.text : a.enabled ? 'Prête' : 'En pause'));
       item.appendChild(head);
-      if (openId === a.id) item.appendChild(editor(a));
 
       if (global.ContextMenu) {
         global.ContextMenu.bind(head, function () {
           return [
-            { id: 'edit', label: 'Modifier', icon: 'pencil', action: function () { toggle(a.id); } },
+            { id: 'edit', label: 'Modifier', icon: 'pencil', action: function () { open(a.id); } },
             { id: 'toggle', label: a.enabled ? 'Mettre en pause' : 'Activer', icon: a.enabled ? 'player-pause' : 'player-play',
               action: function () { commit(function () { a.enabled = !a.enabled; }); } },
             { id: 'duplicate', label: 'Dupliquer', icon: 'copy', action: function () { duplicate(a); } },
@@ -274,82 +212,68 @@
       return sec;
     }
 
-    function tester() {
-      var sec = el('section', 'au-section');
-      sec.appendChild(el('h2', '', 'Essai'));
-      var line = el('form', 'au-test');
-      var p = M.provider(test.provider);
-      line.appendChild(select(M.providers, p.id, 'Source', function (v) {
-        test.provider = v;
-        test.event = M.provider(v).events[0].id;
-        draw();
-      }));
-      line.appendChild(select(p.events, test.event, 'Événement', function (v) { test.event = v; draw(); }));
-      var text = input(test.text, 'Message', 'Message');
-      text.addEventListener('input', function () { test.text = text.value; });
-      line.appendChild(text);
-      var go = el('button', 'tp-btn tp-btn--secondary', 'Simuler');
-      go.type = 'submit';
-      line.appendChild(go);
-      var out = el('div', 'au-result');
-      out.setAttribute('aria-live', 'polite');
-      line.addEventListener('submit', function (e) {
-        e.preventDefault();
-        out.textContent = '';
-        var hits = M.match(state, test);
-        if (!hits.length) out.appendChild(el('p', 'au-muted', 'Aucune automatisation ne réagit.'));
-        hits.forEach(function (a) {
-          out.appendChild(el('strong', '', a.name));
-          var ol = el('ol');
-          M.plan(a, test).forEach(function (s) {
-            var li = el('li');
-            li.appendChild(icon(s.icon));
-            li.appendChild(el('span', '', s.label + (s.value ? ' : ' + s.value : '')));
-            ol.appendChild(li);
-          });
-          out.appendChild(ol);
-        });
-      });
-      sec.appendChild(line);
-      sec.appendChild(out);
-      return sec;
-    }
-
     function draw() {
       root.textContent = '';
+      var current = state.workflows.filter(function (x) { return x.id === openId; })[0];
+      if (!current) openId = '';
+      root.className = 'au-page' + (current ? ' is-editor' : '');
+      if (failed) root.appendChild(el('p', 'au-error', 'Ce navigateur refuse l’enregistrement : les changements seront perdus.'));
+      if (current) return editor(current);
+
       var head = el('header', 'au-head');
       head.appendChild(el('h1', '', 'Automatisations'));
-      head.appendChild(el('span', 'au-badge', 'Concept : rien ne s’exécute encore'.replace(' :', ' :')));
+      head.appendChild(el('span', 'au-badge', 'Concept : rien ne s’exécute encore'));
       head.appendChild(button('tp-btn tp-btn--primary au-add', 'plus', 'Automatisation', function () { add(); }));
       root.appendChild(head);
-      if (failed) root.appendChild(el('p', 'au-error', 'Ce navigateur refuse l’enregistrement : les changements seront perdus.'.replace(' :', ' :')));
 
-      if (state.automations.length) {
+      if (state.workflows.length) {
         var list = el('ul', 'au-list');
-        state.automations.forEach(function (a) { list.appendChild(row(a)); });
+        state.workflows.forEach(function (a) { list.appendChild(row(a)); });
         root.appendChild(list);
-      } else {
-        var empty = el('div', 'au-templates');
-        M.TEMPLATES.forEach(function (t) {
-          empty.appendChild(button('au-template', M.provider(t.trigger.provider).icon, t.name, function () { add(t); }));
-        });
-        root.appendChild(empty);
       }
+      var templates = el('div', 'au-templates');
+      M.TEMPLATES.forEach(function (t) {
+        templates.appendChild(button('au-template', t.icon, t.name, function () { add(t); }));
+      });
+      if (!state.workflows.length) root.appendChild(templates);
       root.appendChild(channels());
-      root.appendChild(tester());
+    }
+
+    function editor(current) {
+      if (!memo || memo.id !== current.id) memo = { id: current.id, view: null, selected: [], edge: '', event: '', result: null, clip: null };
+      global.AutomationsEditor.mount(root, {
+        el: el, icon: icon, button: button, input: input,
+        workflow: current, state: state, memo: memo,
+        commit: commit,
+        snapshot: function () { return JSON.stringify(state); },
+        changed: function (before) {
+          undo.push(before);
+          redo = [];
+          failed = !M.save(storage, state);
+        },
+        back: function () { open(''); },
+        remove: function () { remove(current); },
+        connect: connect,
+      });
     }
 
     // The page lives as long as its document, so the listener is never removed.
     global.document.addEventListener('keydown', function (e) {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || !undo.length) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      var key = e.key.toLowerCase();
+      var again = key === 'y' || (key === 'z' && e.shiftKey);
+      if (!again && key !== 'z') return;
       if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
+      var from = again ? redo : undo;
+      if (!from.length) return;
       e.preventDefault();
-      state = M.normalize(JSON.parse(undo.pop()));
+      (again ? undo : redo).push(JSON.stringify(state));
+      state = M.normalize(JSON.parse(from.pop()));
+      if (memo) { memo.result = null; memo.selected = []; memo.edge = ''; }
       failed = !M.save(storage, state);
       draw();
     });
 
-    root.className = 'au-page';
     draw();
   }
 
