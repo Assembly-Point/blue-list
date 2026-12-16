@@ -478,6 +478,7 @@
     anchor: anchor,
     facing: facing,
     wirePath: wirePath,
+    roundedPath: roundedPath,
     wireBetween: wireBetween,
     treeWire: treeWire,
     arrowJoin: arrowJoin,
