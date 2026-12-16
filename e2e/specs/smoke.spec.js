@@ -16,7 +16,6 @@ const PAGES = [
   { name: 'docs' },
   { name: 'entities' },
   { name: 'settings' },
-  { name: 'profile' },
   { name: 'welcome' },
   { name: 'memory-align' },
   { name: 'memory-chat' },

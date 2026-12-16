@@ -5318,12 +5318,6 @@ html[data-color-mode='dark'] .tp-completion-suggestion.is-link:hover {
 
 /* ── Profile (member preferences) ───────────────────────────────────────── */
 
-.tp-page--profile {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .tp-profile-intro {
   margin: 0 2px 4px;
   font-size: 13px;
