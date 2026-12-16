@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Page du jour : l’encadré « Document généré automatiquement » affiche une icône de synchronisation.
 - Page du jour : on peut fermer l’encadré « Document généré automatiquement » avec la croix, et il ne revient pas.
 - Notes : quand on trie par date de création ou de modification, chaque carte indique depuis combien de temps (« Modifiée il y a 3 h », « Créée il y a 2 j »).
 - La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
