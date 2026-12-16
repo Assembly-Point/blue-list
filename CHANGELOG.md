@@ -4,6 +4,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Application (bluelist.io/app) : passer d’un onglet à l’autre est maintenant instantané, et chaque vue reste où on l’a laissée.
+- En haut de chaque page : Précédent, Suivant, Annuler, Rétablir et Historique (les trois derniers sont grisés sur les pages sans historique).
 - Estimation : chaque durée courante a son icône (éclair, lapin, bras musclé, horloge, sablier).
 - Réglages, rôles des assignés : Sous-titres a maintenant son icône, les champs sont alignés et « Retirer » devient une corbeille.
 - Lieux et Personnes : le menu propose maintenant « Créer un nouveau lieu » ou « Créer une nouvelle personne » pour créer directement sur place.

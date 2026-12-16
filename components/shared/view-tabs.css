@@ -188,3 +188,32 @@ html body.tp-page--has-tabs {
 .vt-docpop-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: transparent; }
 @media (max-width: 640px) { .vt-docpop { padding: 0; } .vt-docpop-card { border-radius: 0; } }
 html.is-embed #viewTabs, html.is-embed .vt-bar { display: none !important; } /* ?embed=1: the document alone */
+
+/* Back, forward, undo, redo, history (nav-tools.js). */
+.vt-hist { display: inline-flex; align-items: center; gap: 2px; margin: 0 8px 4px 0; }
+.vt-hist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 26px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.vt-hist-btn .ti { font-size: 16px; }
+.vt-hist-btn:hover:not(:disabled) { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.05)); }
+.vt-hist-btn:disabled { opacity: 0.38; cursor: default; }
+@media (max-width: 1500px) { .vt-hist-btn span { display: none; } }
+/* One Historique button: the strip's. */
+body:has(.vt-hist) .hp-toolbar-btn { display: none; }
+/* A phone has its own back gesture, and the tabs need the room. */
+@media (max-width: 640px) {
+  .vt-hist [data-nav="back"], .vt-hist [data-nav="forward"], .vt-hist [data-nav="undo"]:disabled, .vt-hist [data-nav="redo"]:disabled, .vt-hist [data-nav="history"]:disabled { display: none; }
+}

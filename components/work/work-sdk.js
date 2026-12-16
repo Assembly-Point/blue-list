@@ -62,6 +62,7 @@
         var p = typeof input === 'string' ? nativeFetch(target, init) : nativeFetch(new Request(target, input), init);
         return p.then(function (res) {
           if (res.status === 401 && target.indexOf(API) === 0) signedOut();
+          if (res.ok && isWrite(method)) wrote();
           return res;
         });
       }
@@ -76,6 +77,11 @@
       if (isWrite(method)) STATE.reads = {};
       return xhrOpen.apply(this, args);
     };
+  }
+
+  /** Tells the view stack which page changed the board, so the other open views reload. */
+  function wrote() {
+    if (typeof TOP.__workOnWrite === 'function') TOP.__workOnWrite(window);
   }
 
   function signedOut() {
@@ -157,6 +163,7 @@
     var run = function () { return post('rpc', { method: method, args: args, ctx: ctx }); };
     STATE.writes = STATE.writes.then(run, run);
     return STATE.writes.then(function (r) {
+      wrote();
       if (r && r.error) throw Object.assign(new Error(r.error.message), { name: r.error.name || 'Error' });
       return null;
     });
