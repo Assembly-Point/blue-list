@@ -5,3 +5,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-10 claude: removed the duplicated stub block (360 lines) from priority-ui-mini-editors-api-mount.js (now 1377 lines), refreshed size-baseline.json; `npm run check` passes.
 - 2026-12-16 claude: assignee roles settings (subtitles icon, aligned rows, trash button): settings.html, trello-theme.css, priority-ui-catalogs-member.js
 2026-12-16 claude: account menu moved top right with icons and « Mon profil » link (work-sdk.js, view-tabs.js, side-nav.js/css, profile-settings.js).
+2026-12-16 claude: settings footer pinned to the bottom (components/shared/trello-theme.css)
