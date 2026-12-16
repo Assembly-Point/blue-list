@@ -186,6 +186,32 @@
     return isNaN(u) ? 0 : u;
   }
 
+  /** "il y a 3 h", "il y a 2 j", "il y a 1 an": how long ago `ms` was. */
+  function agoLabel(ms, now) {
+    var s = Math.max(0, Math.round(((now == null ? Date.now() : now) - ms) / 1000));
+    if (s < 60) return "à l\u2019instant";
+    var min = Math.floor(s / 60);
+    if (min < 60) return 'il y a ' + min + ' min';
+    var h = Math.floor(min / 60);
+    if (h < 24) return 'il y a ' + h + ' h';
+    var d = Math.floor(h / 24);
+    if (d < 30) return 'il y a ' + d + ' j';
+    var mo = Math.floor(d / 30.44);
+    if (mo < 12) return 'il y a ' + mo + ' mois';
+    var y = Math.floor(d / 365.25);
+    return 'il y a ' + y + (y > 1 ? ' ans' : ' an');
+  }
+
+  /** The date line a card shows for the active sort: created or edited, relative to now. '' when the sort is not a date one. */
+  function dateStamp(note, mode, now) {
+    var created = mode === 'created-desc' || mode === 'created-asc';
+    var edited = mode === 'updated-desc' || mode === 'updated-asc';
+    if (!created && !edited) return '';
+    var ms = created ? createdMs(note) : updatedMs(note);
+    if (!ms) return '';
+    return (created ? 'Créée ' : 'Modifiée ') + agoLabel(ms, now);
+  }
+
   var SORTS = [
     { id: 'manual', label: 'Ordre manuel', icon: 'hand-move' },
     { id: 'created-desc', label: 'Créées récemment', icon: 'calendar-plus' },
@@ -294,6 +320,8 @@
     blank: blank,
     isEmpty: isEmpty,
     sortNotes: sortNotes,
+    agoLabel: agoLabel,
+    dateStamp: dateStamp,
     SORTS: SORTS,
     createdMs: createdMs,
     reorderPlan: reorderPlan,

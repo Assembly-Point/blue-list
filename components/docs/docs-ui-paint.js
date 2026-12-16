@@ -1075,6 +1075,7 @@
       if (old) M.els.page.replaceChild(ed, old);
       else M.els.page.appendChild(ed);
       M.editor = ed;
+      ed.classList.toggle('dc-day', !!(doc.subject && doc.subject.k === 'day'));
       doc.savedCover = doc.cover || null;
       M.paintCover();
       M.attachEditor(ed);
@@ -1094,6 +1095,13 @@
       M.loadFace();
     };
     M.attachEditor = function attachEditor(ed) {
+      /* the generated-page warning has a × drawn in its right margin (CSS); clicking there closes it for good */
+      ed.addEventListener('click', function (e) {
+        var bq = ed.classList.contains('dc-day') && e.target && e.target.closest && e.target.closest('blockquote[data-callout="warning"]');
+        if (!bq || e.clientX < bq.getBoundingClientRect().right - 32) return;
+        bq.remove();
+        M.onEdit();
+      });
       ed.addEventListener('input', M.onInput);
       ed.addEventListener('keydown', M.onKeydown);
       ed.addEventListener('paste', M.onPaste);

@@ -1,19 +1,23 @@
 # Journal des nouveautés
 
+Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Les plus récentes en premier. Une section par jour : `## 2026-12-16
 - Une adresse inexistante ouvre Blue List si vous êtes connecté, sinon une page « Page introuvable » propose la connexion.
+- Accueil : « tout doux » retiré du titre.
 - Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
 
 ## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Page d’accueil : seuls le titre et les boutons restent ; la suite est expérimentale (Paramètres › Expérimental ou `?experimental=1`).
+- Parcours : les cartes grandissent avec leur texte, un long nom de personne ne chevauche plus la barre de progression.
+- Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
 - Page d’accueil : seuls le titre et les boutons restent ; la suite est expérimentale (`?experimental=1`).
 - La page Assistant a la même boîte de message que les autres pages : fichiers, images, accès aux outils, puissance, contexte et modèle.
 - Tableau et Kanban : une case à côté de chaque titre pour choisir des tâches, comme dans le Gantt.
 - Tableau : la barre des actions sur la sélection (Fusionner, Terminer, Archiver) s’affiche de nouveau.
 - Panneau latéral : les sous-éléments (Épinglées, Archive, etc.) ont la même taille de texte et d’icône que les autres onglets.
-- Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
 - Mindmap : les liens contournent aussi les cartes.
@@ -32,6 +36,18 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - L’Impact va maintenant de 0 à 5, avec des icônes : zéro, pouce, personne, équipe, organisation, monde.
 - La fenêtre « Échéance » est plus grande sur ordinateur : calendrier et horloge côte à côte, sans rien de coupé.
 - La couleur de la Facilité va maintenant du rouge (0) au bleu (10).
+- Dans le tri, les choix (Urgence, Impact, Facilité…) passent en icônes seulement quand il n'y a pas assez de place pour les mots, au lieu de se chevaucher.
+- Sur téléphone, les boutons de décision du tri (Accepter, Backlog, Annuler…) s'alignent proprement à gauche au lieu de laisser Annuler seul à droite.
+- Une flèche de retour en haut à gauche s’affiche quand une tâche ou une note est ouverte en plein écran dans l’application.
+- Notes : la page ne dépasse plus de l’écran, plus besoin de défiler de côté (les colonnes suivent la largeur disponible).
+- La page d’accueil n’affiche que son haut par défaut (le titre et « Se connecter avec Google ») ; l’aperçu des vues et les fonctionnalités sont dans Paramètres, Expérimental.
+- Si vous êtes déjà connecté, bluelist.io vous ouvre directement dans l’application.
+- Assistant : « Autre fournisseur » devient une section repliable avec cinq fournisseurs de plus (Mistral, Groq, DeepSeek, xAI, Together) et un bouton vers les réglages.
+- Page du jour : l’encadré « Document généré automatiquement » affiche une icône de synchronisation.
+- Page du jour : on peut fermer l’encadré « Document généré automatiquement » avec la croix, et il ne revient pas.
+- Notes : quand on trie par date de création ou de modification, chaque carte indique depuis combien de temps (« Modifiée il y a 3 h », « Créée il y a 2 j »).
+- Sur téléphone, « Plus » a un bouton « Modifier » : choisissez les pages épinglées dans la barre du bas (jusqu’à 5), masquez des pages et changez leur ordre.
+- Sur téléphone, la page « Plus » reprend les sous-pages du menu de bureau : Avancé et ses pages, Notes sous Documents, avec leurs sections.
 - La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
 - Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.
 - Nouvelle page d’accueil de bluelist.io : claire ou sombre, avec un aperçu interactif des cinq vues.
