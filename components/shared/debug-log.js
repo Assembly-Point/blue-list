@@ -216,6 +216,16 @@
 
   if (typeof global.addEventListener === 'function') installCapture();
 
+  // Load the shared error panel next to this file so every page that has the logger gets it.
+  try {
+    var self = global.document && global.document.currentScript;
+    if (self && self.src && !global.TpErrors) {
+      var panel = global.document.createElement('script');
+      panel.src = self.src.replace(/debug-log\.js(\?.*)?$/, 'error-panel.js$1');
+      global.document.head.appendChild(panel);
+    }
+  } catch (e) { /* optional */ }
+
   global.TpDebug = {
     consoleLines: consoleLines,
     clearConsole: clearConsole,
