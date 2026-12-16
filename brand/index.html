@@ -20,7 +20,7 @@
   <link rel="icon" type="image/png" href="../assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
@@ -133,6 +133,39 @@
     </a>
   </div>
 
+  <h2 id="logotype">
+    <span data-lang="fr">Logotype</span><span data-lang="en" hidden>Logotype</span>
+  </h2>
+  <div class="grid">
+    <figure style="margin:0">
+      <div class="tile tile--white"><span class="bl-word" style="font-size:44px"><em>Blue</em> List</span></div>
+      <figcaption class="caption">
+        <span data-lang="fr">Sur blanc</span><span data-lang="en" hidden>On white</span>
+      </figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="tile tile--night" style="--bl-blue:#5B9BFF;--bl-ink:#F1F5F9"><span class="bl-word" style="font-size:44px"><em>Blue</em> List</span></div>
+      <figcaption class="caption">
+        <span data-lang="fr">Sur nuit</span><span data-lang="en" hidden>On night</span>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="caption" style="margin-top:12px">
+    <span data-lang="fr">Le nom en Lexend 700 : « Blue » en bleu, « List » en marine. Le PNG sur fond est livré sur blanc.</span>
+    <span data-lang="en" hidden>The name in Lexend 700: “Blue” in blue, “List” in navy. The PNG on a background comes on white.</span>
+  </p>
+  <div class="downloads" style="margin-top:14px">
+    <a class="btn" href="../assets/logotype.svg" download>
+      <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+    </a>
+    <button type="button" class="btn" data-logotype="transparent">
+      <span data-lang="fr">Télécharger le PNG transparent</span><span data-lang="en" hidden>Download transparent PNG</span>
+    </button>
+    <button type="button" class="btn" data-logotype="background">
+      <span data-lang="fr">Télécharger le PNG sur fond</span><span data-lang="en" hidden>Download PNG on background</span>
+    </button>
+  </div>
+
   <h2>
     <span data-lang="fr">Couleurs</span><span data-lang="en" hidden>Colours</span>
   </h2>
@@ -188,6 +221,7 @@
 </main>
 
 <script src="../components/shared/brand.js"></script>
+<script src="brand-logotype.js"></script>
 <script>
   (function () {
     var brand = window.PriorityBrand;
