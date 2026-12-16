@@ -4,6 +4,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Sur téléphone, le titre d’une page n’est plus répété sous la barre du haut.
+- Sur téléphone, les boutons Précédent et Suivant de l’accueil restent au bas de l’écran.
+- L’accueil montre un aperçu des éléments sous le choix du style.
 - Sur la page d’accueil, « Se connecter avec Google » mène directement à Google, sans écran intermédiaire.
 - L’accueil est plus agréable : étapes numérotées avec icônes, titres clairs, navigation avec flèches et une icône dans chaque menu déroulant.
 - Les menus Outils, Puissance, Contexte et Modèle de l’assistant, les regroupements de la Mindmap et le tri du Kanban ont une icône par choix.
