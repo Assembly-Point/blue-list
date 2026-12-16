@@ -1,13 +1,13 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --surface-0:   #F7F6F3;
-  --surface-1:   #EFEDE8;
-  --surface-2:   #FFFFFF;
-  --border:      rgba(0,0,0,0.08);
-  --text-primary:   #1A1917;
-  --text-secondary: #6B6860;
-  --text-muted:     #A09D97;
+  --surface-0: var(--tp-bg, #ffffff);
+  --surface-1: var(--tp-surface-subtle, #f1f2f4);
+  --surface-2: var(--tp-surface, #ffffff);
+  --border: var(--tp-border, #091e4224);
+  --text-primary: var(--tp-text, #172b4d);
+  --text-secondary: var(--tp-text-subtle, #44546f);
+  --text-muted: var(--tp-text-muted, #626f86);
   --radius:      8px;
   --font-sans: var(--tp-font, 'Lexend', system-ui, sans-serif);
   --font-mono:   "SF Mono", "Fira Code", ui-monospace, monospace;
@@ -60,21 +60,13 @@
   --due-band-far-fill: #F0F1F4;
   --due-band-far-text: #44546F;
   --due-band-far-muted: #626F86;
-  --surface-hover: #F7F6F3;
+  --surface-hover: var(--tp-surface-hover, #091e420f);
+ --due-accent: var(--tp-primary, #0c66e4);
+ --due-accent-text: var(--tp-primary-text, #ffffff);
 }
 
 /* Trello iframe — light/dark via html[data-color-mode] (see trello-theme.css) */
 html[data-color-mode="light"] {
-  --surface-0: transparent;
-  --surface-1: #f1f2f4;
-  --surface-2: #ffffff;
-  --border: #091e4224;
-  --text-primary: #172b4d;
-  --text-secondary: #44546f;
-  --text-muted: #626f86;
-  --surface-hover: #091e420f;
-  --due-accent: #0c66e4;
-  --due-accent-text: #ffffff;
   --blocked-accent: #AE2E24;
   --blocked-text: #5D1A1A;
   --blocked-muted-text: #6E2424;
@@ -107,15 +99,6 @@ html[data-color-mode="light"] {
 
 html[data-color-mode="dark"] {
   /* Match trello-theme DN charcoal (neutral, no blue cast) */
-  --surface-0: var(--tp-elev-0, #1d2125);
-  --surface-1: var(--tp-elev-1, #22272b);
-  --surface-2: var(--tp-elev-2, #282e33);
-  --border: rgba(255, 255, 255, 0.12);
-  --text-primary: #f7f8f9;
-  --text-secondary: #9fadbc;
-  --text-muted: #8c9bab;
-  --due-accent: #579dff;
-  --due-accent-text: var(--tp-elev-0, #1d2125);
   --focus-ring: rgba(255, 255, 255, 0.28);
   --focus-ring-strong: rgba(255, 255, 255, 0.4);
   --modal-backdrop: rgba(0, 0, 0, 0.55);
@@ -163,7 +146,6 @@ html[data-color-mode="dark"] {
   --due-band-far-fill: #252a2f;
   --due-band-far-text: #B6C2CF;
   --due-band-far-muted: #8B98A8;
-  --surface-hover: rgba(255, 255, 255, 0.08);
 }
 
 /* Dark mode — prevent opacity stacking from dimming white text */

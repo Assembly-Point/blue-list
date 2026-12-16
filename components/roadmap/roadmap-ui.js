@@ -39,6 +39,8 @@
     },
   };
 
+  var ICONS = { ideas: 'bulb', projects: 'rocket', all: 'list', open: 'circle-dot', planned: 'calendar', progress: 'progress', done: 'circle-check', top: 'arrow-up', new: 'sparkles' };
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -96,7 +98,8 @@
       var bar = el('div', 'rm-tabs');
       bar.setAttribute('role', 'tablist');
       ['ideas', 'projects'].forEach(function (key) {
-        var a = el('a', 'rm-tab' + (state.tab === key ? ' is-on' : ''), T[key]);
+        var a = el('a', 'rm-tab' + (state.tab === key ? ' is-on' : ''));
+        a.append(el('i', 'ti ti-' + ICONS[key]), ' ' + T[key]);
         a.href = M.writeState({ tab: key });
         a.setAttribute('role', 'tab');
         a.setAttribute('aria-selected', String(state.tab === key));
@@ -212,14 +215,15 @@
       entries.forEach(function (e) {
         var b = el('button', 'rm-chip' + (state.status === e[0] ? ' is-on' : ''));
         b.type = 'button';
-        b.appendChild(document.createTextNode(e[1] + ' '));
+        b.append(el('i', 'ti ti-' + ICONS[e[0] || 'all']), ' ' + e[1] + ' ');
         b.appendChild(el('span', 'rm-chip-n', String(e[2])));
         b.addEventListener('click', function () { go({ status: e[0] }); });
         bar.appendChild(b);
       });
       var sort = el('div', 'rm-sort');
       [['top', T.top], ['new', T.newest]].forEach(function (s) {
-        var b = el('button', 'rm-chip' + (state.sort === s[0] ? ' is-on' : ''), s[1]);
+        var b = el('button', 'rm-chip' + (state.sort === s[0] ? ' is-on' : ''));
+        b.append(el('i', 'ti ti-' + ICONS[s[0]]), ' ' + s[1]);
         b.type = 'button';
         b.addEventListener('click', function () { go({ sort: s[0] }); });
         sort.appendChild(b);

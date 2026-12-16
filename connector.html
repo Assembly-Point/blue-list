@@ -260,6 +260,8 @@
         return Promise.resolve(appName);
       }
       var sign = function (url) { return typeof t.signUrl === 'function' ? t.signUrl(url) : url; };
+      // Served by the app itself (assets/trello, written by `npm run icons`).
+      var buttonIcon = function (name) { return PriorityTrello.pageUrl('./assets/trello/' + name + '.svg'); };
       return BuildVersion.titleWithAge(appName, sign('./build-info.json'), sign('./index.html'));
     }
 
@@ -307,7 +309,7 @@
             var done = !!(card && card.dueComplete);
             return [
               {
-                icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/' + (done ? 'rotate-ccw' : 'check-circle-2') + '.svg',
+                icon: buttonIcon(done ? 'arrow-back-up' : 'circle-check'),
                 text: done ? 'Rouvrir' : 'Marquer comme complété',
                 callback: function (tt) {
                   return PriorityTrello.setCardDueComplete(tt, !done).then(function (res) {
@@ -444,7 +446,7 @@
           {
             // Monochrome SVG — Trello recolors board-button icons; multi-color brand art
             // becomes an opaque white square.
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/settings.svg',
+            icon: buttonIcon('settings'),
             text: label,
             callback: function(t) {
               // Same tabbed full-screen modal as the views (cogwheel at the top right of the strip).
@@ -452,56 +454,56 @@
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/bot.svg',
+            icon: buttonIcon('message-chatbot'),
             text: 'Assistant',
             callback: function(t) {
               return openView(t, 'assistant', 'Assistant');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/gantt-chart.svg',
+            icon: buttonIcon('timeline'),
             text: 'Gantt',
             callback: function(t) {
               return openView(t, 'gantt', 'Gantt');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/table.svg',
+            icon: buttonIcon('table'),
             text: 'Table',
             callback: function(t) {
               return openView(t, 'table', 'Table');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/kanban.svg',
+            icon: buttonIcon('layout-kanban'),
             text: 'Kanban',
             callback: function(t) {
               return openView(t, 'kanban', 'Kanban');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/network.svg',
+            icon: buttonIcon('topology-star-3'),
             text: 'Mindmap',
             callback: function(t) {
               return openView(t, 'mindmap', 'Mindmap');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/route.svg',
+            icon: buttonIcon('route'),
             text: 'Parcours',
             callback: function(t) {
               return openView(t, 'journey', 'Parcours');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/layout-dashboard.svg',
+            icon: buttonIcon('layout-dashboard'),
             text: 'Dashboard',
             callback: function(t) {
               return openView(t, 'dashboard', 'Dashboard');
             },
           },
           {
-            icon: 'https://cdn.jsdelivr.net/npm/lucide-static@0.263.0/icons/file-text.svg',
+            icon: buttonIcon('file-text'),
             text: 'Documents',
             callback: function(t) {
               return openView(t, 'docs', 'Documents');

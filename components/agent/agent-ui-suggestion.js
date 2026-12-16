@@ -137,10 +137,20 @@
       return AgentBlocks.appendResultBlocks(host, blocks);
     };
     M.appendChatError = function appendChatError(text) {
-      return M.appendMessage('assistant', text || 'Erreur de l\'assistant', {
+      var row = M.appendMessage('assistant', text || 'Erreur de l\'assistant', {
         note: 'Erreur',
         error: true
       });
+      if (row && /crédits|quota|api.?key|unauthorized|user not found/i.test(String(text || ''))) {
+        var swap = S.el('button', 'tp-button agent-btn', { type: 'button' });
+        swap.textContent = 'Changer de fournisseur';
+        swap.addEventListener('click', function () {
+          M.setSettingsOpen(true);
+          if (M.openProviderFold) M.openProviderFold();
+        });
+        row.appendChild(swap);
+      }
+      return row;
     };
     M.closeToolVerifyTips = function closeToolVerifyTips(exceptWrap) {
       Array.prototype.forEach.call(
