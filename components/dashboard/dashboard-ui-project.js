@@ -1186,7 +1186,7 @@
     },
     run: function (M) {
     M.state = {
-      section: 'triage',
+      section: 'today',
       lists: [],
       rows: [],
       projects: [],

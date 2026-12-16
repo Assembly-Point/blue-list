@@ -736,7 +736,7 @@
 /* ── Narrow screens: widgets stack and the page scrolls ─────────────── */
 .td-page.is-narrow { height: auto; min-height: 100%; }
 .td-page.is-narrow .td-board { overflow: visible; flex: none; }
-.td-page.is-narrow .td-scroll { overflow: visible; }
+.td-page.is-narrow .td-scroll { overflow: auto; }
 .td-page.is-narrow .td-plan-scroll { height: min(72vh, 640px); flex: none; }
 @container td (max-width: 520px) {
   .td-title { font-size: 22px; }
@@ -775,3 +775,12 @@
   .td-widget--focus .td-focus-meta,
   .td-widget--focus .td-focus-card { display: none; }
 }
+
+/* ── Phone preview (today-ui-phone.js) ───────────────────────────── */
+.td-stage { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 8px; }
+.td-frame-size { font-size: 11px; color: var(--tp-text-subtle); font-variant-numeric: tabular-nums; }
+.td-frame { position: relative; flex: none; box-sizing: border-box; border: 8px solid #22272b; border-radius: 36px; background: var(--tp-surface-subtle); }
+.td-frame-screen { container: td / inline-size; height: 100%; box-sizing: border-box; overflow: auto; border-radius: 28px; padding: 12px 8px; }
+.td-frame-grip { position: absolute; right: -12px; bottom: -12px; width: 28px; height: 28px; cursor: nwse-resize; touch-action: none; border-right: 3px solid var(--tp-text-subtle); border-bottom: 3px solid var(--tp-text-subtle); border-radius: 0 0 14px 0; opacity: 0.6; }
+.td-frame-grip:hover { opacity: 1; }
+.td-page.is-framed.is-narrow { height: 100%; min-height: 0; }
