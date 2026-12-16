@@ -549,7 +549,7 @@
         fitting = false;
       };
       if (global.ResizeObserver) new global.ResizeObserver(fit).observe(el);
-      else global.addEventListener('resize', fit);
+      else if (global.addEventListener) global.addEventListener('resize', fit);
     }
     return { el: el, buttons: buttons, set: set };
   }
