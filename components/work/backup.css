@@ -1,0 +1,151 @@
+/* The Google save page of the open app (/app/backup). Builds on site-page.css for the page frame. */
+
+.bk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bk-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 8px;
+}
+
+.bk-name {
+  font-weight: 500;
+}
+
+/* The date of the last save and the link to the file: data readouts, dimmer than the name. */
+.bk-status {
+  grid-column: 1;
+  opacity: 0.7;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.bk-switch {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 24px;
+  position: relative;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.45);
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Selection changes colour only; the knob moves inside the fixed-size track. */
+.bk-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.bk-switch[aria-checked='true'] {
+  background: #0b4fb3;
+}
+
+.bk-switch[aria-checked='true']::after {
+  left: 23px;
+}
+
+.bk-switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bk-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid #0b4fb3;
+  border-radius: 8px;
+  background: transparent;
+  color: #0b4fb3;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bk-btn:hover {
+  background: rgba(11, 79, 179, 0.1);
+}
+
+/* .sp-main a (site-page.css) colours every link blue; a filled button needs its own text colour to win. */
+.sp-main a.bk-btn--primary,
+.bk-btn--primary {
+  background: #0b4fb3;
+  color: #fff;
+}
+
+.bk-btn--primary:hover {
+  background: #0a3f8f;
+}
+
+.bk-btn[aria-busy='true'],
+.bk-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.bk-btn--danger {
+  border-color: #c9372c;
+  color: #c9372c;
+}
+
+.bk-btn--danger:hover {
+  background: rgba(201, 55, 44, 0.1);
+}
+
+.bk-notice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(11, 79, 179, 0.12);
+}
+
+.bk-notice[data-kind='error'] {
+  background: rgba(201, 55, 44, 0.14);
+}
+
+.bk-account {
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bk-btn {
+    border-color: #7db3ff;
+    color: #7db3ff;
+  }
+
+  .bk-btn--primary {
+    background: #0b4fb3;
+    border-color: #0b4fb3;
+    color: #fff;
+  }
+
+  .bk-btn--danger {
+    border-color: #ff8f86;
+    color: #ff8f86;
+  }
+}

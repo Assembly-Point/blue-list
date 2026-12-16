@@ -3,6 +3,10 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-16
+- Connexion avec Google sur bluelist.io : le bouton de l’accueil ouvre l’application (bluelist.io/app) sans Trello, avec un tableau à soi (Inbox, À faire, En cours, Terminé) prêt à l’emploi.
+- Sauvegardes facultatives dans votre Google Drive : une copie complète qu’on peut restaurer, une feuille Google Sheets avec une ligne par carte, et la sauvegarde automatique. Le rond de compte en bas à gauche mène à la page « Sauvegarde Google » (aussi : exporter en JSON, se déconnecter).
+
 ## 2026-12-14
 - Lien « Marque » dans le pied des réglages : la page de l’identité visuelle (logo, couleurs, police) est maintenant accessible d’un clic.
 

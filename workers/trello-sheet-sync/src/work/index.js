@@ -1,4 +1,5 @@
-// Router for https://alderoberge.com/work/* and /life/* (Worker routes next to /storage on the same zone).
+// Router for https://alderoberge.com/work/* and /life/* (Worker routes next to /storage on the same zone) and for
+// https://bluelist.io/app/* (the open app: any Google account, a board of its own, see app.js).
 //   /<app>/api/*   JSON API, Google sign-in and the session cookie (see api.js)
 //   /<app>/sdk.js  the Trello SDK stand-in
 //   /<app>/*.html  the Power-Up pages, served from bluelist.io through this Worker with the Trello SDK
@@ -7,8 +8,10 @@
 // /work reads the work board (TRELLO_BOARD_ID), /life the home board (LIFE_BOARD_ID). Each keeps its own
 // Power-Up data and its own session cookie; only /work is wired to the Google Sheet sync.
 
-import { NotAllowedError, WORK_APP, finishGoogleSignIn, isConfigured, publicOrigin, readSession, sessionCookie, startGoogleSignIn } from './auth.js';
+import { NotAllowedError, OPEN_APP, WORK_APP, finishGoogleSignIn, isConfigured, publicOrigin, readSession, sessionCookie, startGoogleSignIn } from './auth.js';
 import { allData, boot, changes, jsonResponse, proxyTrello, rpc } from './api.js';
+import { handleAppApi, handleAppAuth } from './app.js';
+import { identityOf } from './native.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
 const DEFAULT_ASSETS = 'https://bluelist.io';
@@ -21,14 +24,20 @@ const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 
 /** Which app a path belongs to, or null. */
 export function appOf(pathname) {
-  for (const app of [WORK_APP, LIFE_APP]) if (pathname === app.prefix || pathname.startsWith(`${app.prefix}/`)) return app;
+  for (const app of [WORK_APP, LIFE_APP, OPEN_APP]) if (pathname === app.prefix || pathname.startsWith(`${app.prefix}/`)) return app;
   return null;
 }
 
 /** The environment as seen by one app: its own board and its own store. */
 export function scopedEnv(env, app) {
+  if (app.name === 'app') return { ...env, APP_NAME: 'app' };
   if (app.name !== 'life') return { ...env, APP_NAME: 'work' };
   return { ...env, APP_NAME: 'life', TRELLO_BOARD_ID: env.LIFE_BOARD_ID || DEFAULT_LIFE_BOARD };
+}
+
+/** The environment of a signed-in person of the open app: their account and the ids of their own board. */
+export function accountEnv(env, user) {
+  return { ...env, APP_USER: user, TRELLO_BOARD_ID: identityOf(user).boardId };
 }
 
 const FAVICON = '<link rel="icon" type="image/svg+xml" href="/work/assets/icon.svg">';
@@ -41,7 +50,7 @@ export function signInPage(reason, app = WORK_APP) {
     failed: 'La connexion a échoué. Réessayez.',
     unconfigured: 'La connexion Google n’est pas configurée.',
   };
-  const title = app.name === 'life' ? 'Life' : 'Work';
+  const title = app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work';
   const icon = `<svg class="logo" aria-hidden="true" focusable="false" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="32" fill="#161B22"/><path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/><path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/><g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M67 58H55c-5 0-9-4-9-9"/><path d="M67 84H52c-5 0-8-3-8-8"/><path d="M77 58h12c5 0 9-4 9-9"/><path d="M77 84h15c5 0 8-3 8-8"/></g></svg>`;
   const note = reason && messages[reason] ? `<p class="n" role="alert">${escapeHtml(messages[reason])}</p>` : '';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title>${FAVICON.replace('/work/', `${app.prefix}/`)}
@@ -76,7 +85,8 @@ function sameOrigin(request) {
   const origin = request.headers.get('origin');
   if (!origin) return true;
   try {
-    return new URL(origin).host === request.headers.get('host');
+    const host = new URL(origin).host;
+    return host === request.headers.get('host') || host === new URL(request.url).host;
   } catch {
     return false;
   }
@@ -84,8 +94,13 @@ function sameOrigin(request) {
 
 async function handleAuth(request, env, url, app) {
   const route = url.pathname.slice(`${app.prefix}/api/auth`.length);
+  if (app.open) {
+    if (route === '/logout' && request.method === 'POST') return logout(request, app);
+    const handled = await handleAppAuth(request, env, url, await readSession(request, env, app), route);
+    return handled || jsonResponse({ error: 'not found' }, 404);
+  }
   if (route === '/google') {
-    if (!isConfigured(env)) return redirect(`${app.prefix}/?signin=unconfigured`);
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/?signin=unconfigured`);
     return redirect(await startGoogleSignIn(env, request.url, app));
   }
   if (route === '/google/callback') {
@@ -98,23 +113,30 @@ async function handleAuth(request, env, url, app) {
       return redirect(`${app.prefix}/?signin=${reason}`);
     }
   }
-  if (route === '/logout' && request.method === 'POST') {
-    if (!sameOrigin(request) || !request.headers.get('origin')) return jsonResponse({ error: 'bad_origin' }, 403);
-    return jsonResponse({ ok: true }, 200, { 'set-cookie': `${app.cookie}=; Path=${app.prefix}; HttpOnly; Max-Age=0` });
-  }
+  if (route === '/logout' && request.method === 'POST') return logout(request, app);
   return jsonResponse({ error: 'not found' }, 404);
+}
+
+function logout(request, app) {
+  if (!sameOrigin(request) || !request.headers.get('origin')) return jsonResponse({ error: 'bad_origin' }, 403);
+  return jsonResponse({ ok: true }, 200, { 'set-cookie': `${app.cookie}=; Path=${app.prefix}; HttpOnly; Max-Age=0` });
 }
 
 async function handleApi(request, env, ctx, url, worker, app) {
   const base = `${app.prefix}/api`;
-  if (url.pathname === `${base}/health`) return jsonResponse({ ok: true, signInConfigured: isConfigured(env) });
+  if (url.pathname === `${base}/health`) return jsonResponse({ ok: true, signInConfigured: isConfigured(env, app) });
   if (url.pathname.startsWith(`${base}/auth/`)) return handleAuth(request, env, url, app);
 
   const user = await readSession(request, env, app);
   if (!user) return jsonResponse({ error: 'unauthorized' }, 401);
   if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOrigin(request)) return jsonResponse({ error: 'bad_origin' }, 403);
+  if (app.open) env = accountEnv(env, user);
 
   try {
+    if (app.open) {
+      const handled = await handleAppApi(request, env, url, user);
+      if (handled) return handled;
+    }
     if (url.pathname === `${base}/me`) return jsonResponse({ user });
     if (url.pathname === `${base}/boot`) return jsonResponse(await boot(env, user, publicOrigin(request, env)));
     if (url.pathname === `${base}/rpc` && request.method === 'POST') return jsonResponse(await rpc(env, request));
@@ -180,8 +202,9 @@ async function handlePage(request, env, url, app) {
   if (isHtml) {
     const user = await readSession(request, env, app);
     if (!user) return new Response(signInPage(undefined, app), { status: 401, headers: htmlHeaders });
-    const info = await boot(env, user, publicOrigin(request, env));
-    config = { board: info.board, member: info.member, user };
+    const info = await boot(app.open ? accountEnv(env, user) : env, user, publicOrigin(request, env));
+    // The account id stays on the server: the page only needs who is signed in.
+    config = { board: info.board, member: info.member, user: { email: user.email, name: user.name, picture: user.picture }, app: app.name };
   }
   const res = await fetchAsset(env, path, request);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });

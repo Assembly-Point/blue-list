@@ -1,5 +1,6 @@
 /*
- * Role: stand-in for https://p.trellocdn.com/power-up.min.js on https://alderoberge.com/work.
+ * Role: stand-in for https://p.trellocdn.com/power-up.min.js on https://alderoberge.com/work, /life and
+ * https://bluelist.io/app (the open app: same stand-in, but the Worker answers from a board of its own).
  * The views are unchanged: they call TrelloPowerUp.iframe() and get a client `t`. Here the client does
  * not talk to a Trello host window but to the Worker:
  *   - plugin data (t.get / t.set / t.getAll) is kept in memory and loaded once in one request, so a read
@@ -16,7 +17,9 @@
   var CFG = window.__WORK__ || { board: '', member: '', user: null };
   var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
   var REST_BASE = 'https://api.trello.com/1/';
-  var BASE = window.location.pathname.indexOf('/life') === 0 ? '/life/' : '/work/';
+  var BASE = window.location.pathname.indexOf('/app') === 0 ? '/app/' : window.location.pathname.indexOf('/life') === 0 ? '/life/' : '/work/';
+  // The open app has no Trello Sheet sync: its saves to Google live on the backup page.
+  var IS_OPEN_APP = CFG.app === 'app';
   var API = BASE + 'api/';
   var COLOR_KEY = 'trello-priority-powerup/color-mode';
 
@@ -125,6 +128,7 @@
 
   /** The Sheet sync is reached through this site (the session replaces the shared secret), whatever URL was saved. */
   function pointSheetAtThisSite() {
+    if (IS_OPEN_APP) return;
     var url = location.origin + API + 'sheet';
     var shared = STATE.data['board:' + CFG.board + '|shared'];
     var priv = STATE.data['board:' + CFG.board + '|private'] = STATE.data['board:' + CFG.board + '|private'] || {};
@@ -316,6 +320,78 @@
     var h = getHost();
     if (TOP === window) return h[name].apply(h, args);
     return h[name].apply(h, args);
+  }
+
+  /* ── account chip (open app only) ────────────────────────────────────── */
+  // Who is signed in, where the Google saves are, and how to sign out. Drawn once, by the top page only (the
+  // modals are iframes of the same site and must not each get one).
+  var ACCOUNT_TEXT = { backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
+  var ACCOUNT_CSS =
+    '.wk-acct{position:fixed;left:12px;bottom:12px;z-index:2147482000;font:14px system-ui,sans-serif}' +
+    '.wk-acct-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
+    '.wk-acct-menu{position:absolute;left:0;bottom:44px;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-who{padding:10px 12px;border-bottom:1px solid #dfe1e6;overflow-wrap:anywhere}' +
+    '.wk-acct-menu a,.wk-acct-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
+    '.wk-acct-menu a:hover,.wk-acct-menu button:hover{background:#f1f2f4}' +
+    'html[data-color-mode="dark"] .wk-acct-menu{background:#22272b;color:#dfe6ee}' +
+    'html[data-color-mode="dark"] .wk-acct-who{border-bottom-color:#38414a}' +
+    'html[data-color-mode="dark"] .wk-acct-menu a:hover,html[data-color-mode="dark"] .wk-acct-menu button:hover{background:#2c333a}';
+
+  function mountAccountChip() {
+    if (!IS_OPEN_APP || TOP !== window || !CFG.user || DOC.getElementById('wk-acct')) return;
+    var style = DOC.createElement('style');
+    style.textContent = ACCOUNT_CSS;
+    DOC.head.appendChild(style);
+    var box = DOC.createElement('div');
+    box.className = 'wk-acct';
+    box.id = 'wk-acct';
+    var button = DOC.createElement('button');
+    button.type = 'button';
+    button.className = 'wk-acct-btn';
+    button.setAttribute('aria-label', ACCOUNT_TEXT.account);
+    button.setAttribute('aria-expanded', 'false');
+    if (CFG.user.picture) {
+      var photo = DOC.createElement('img');
+      photo.src = CFG.user.picture;
+      photo.alt = '';
+      photo.referrerPolicy = 'no-referrer';
+      button.appendChild(photo);
+    } else {
+      button.textContent = String(CFG.user.name || CFG.user.email || '?').charAt(0).toUpperCase();
+    }
+    var menu = DOC.createElement('div');
+    menu.className = 'wk-acct-menu';
+    menu.hidden = true;
+    var who = DOC.createElement('div');
+    who.className = 'wk-acct-who';
+    who.textContent = CFG.user.email || '';
+    var backup = DOC.createElement('a');
+    backup.href = BASE + 'backup';
+    backup.textContent = ACCOUNT_TEXT.backup;
+    var out = DOC.createElement('button');
+    out.type = 'button';
+    out.textContent = ACCOUNT_TEXT.signOut;
+    out.addEventListener('click', function () {
+      nativeFetch(API + 'auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { TOP.location.assign(BASE); }, function () { TOP.location.assign(BASE); });
+    });
+    menu.appendChild(who);
+    menu.appendChild(backup);
+    menu.appendChild(out);
+    function setOpen(open) {
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+    button.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+    DOC.addEventListener('click', function () { setOpen(false); });
+    DOC.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    box.appendChild(button);
+    box.appendChild(menu);
+    DOC.body.appendChild(box);
+  }
+  if (IS_OPEN_APP) {
+    if (DOC.body) mountAccountChip();
+    else DOC.addEventListener('DOMContentLoaded', mountAccountChip);
   }
 
   /* ── client (what TrelloPowerUp.iframe() returns) ────────────────────── */

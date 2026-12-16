@@ -1,4 +1,4 @@
-# Deploys Blue List to Cloudflare (bluelist.io) on every push to main, after the unit tests pass.
+# Deploys Blue List to Cloudflare (bluelist.io) and the data Worker behind /app on every push to main, after the unit tests pass.
 # One-time setup: run setup-bluelist.bat (adds the Cloudflare secrets and the DEPLOY_RUNNER variable).
 # Runner: GitHub-hosted by default. After setup-bluelist.bat installs a self-hosted runner (private repos only),
 # set the repository variable DEPLOY_RUNNER to ["self-hosted","windows"].
@@ -59,6 +59,13 @@ jobs:
       - name: Build site
         shell: bash
         run: node scripts/build-site.js
+
+      # The data Worker first: the site Worker below holds a service binding to it, and the open app (/app)
+      # signs people in and keeps their boards there. Its secrets (Google client, session) were set by setup:work.
+      - name: Deploy the data Worker (sign-in and saves of /app)
+        shell: bash
+        working-directory: workers/trello-sheet-sync
+        run: npx --yes wrangler@4 deploy
 
       - name: Deploy to Cloudflare
         shell: bash

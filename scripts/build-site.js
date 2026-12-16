@@ -11,7 +11,7 @@ const out = path.join(root, 'dist');
 const SKIP = new Set([
   'node_modules', '.git', '.github', '.claude', '.cursor', '.tokenade', '.idea', '.dev-cert', '.fastembed_cache',
   'dist', 'tmp', 'coverage', 'e2e', 'test', 'test-results', 'playwright-report', 'sandbox', 'scripts', 'setup',
-  'handoffs', 'workers', 'wrangler.jsonc', 'package.json', 'package-lock.json', 'playwright.config.js',
+  'handoffs', 'workers', 'worker', 'wrangler.jsonc', 'package.json', 'package-lock.json', 'playwright.config.js',
   'setup-bluelist.bat', 'AGENTS.md', 'CLAUDE.md', 'trello-api-config.js'
 ]);
 
