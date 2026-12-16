@@ -47,7 +47,8 @@
   border: 0;
   border-radius: 50%;
   background: var(--tp-primary) !important;
-  color: var(--tp-primary-text, #fff);
+  color: var(--tp-primary-text, #fff) !important;
 }
 .tp-page--priority.tp-page--assistant .agent-composer--dock .agent-send-btn.ad-dock-send:hover { background: var(--tp-primary-hover) !important; }
 .tp-page--priority.tp-page--assistant .agent-composer--dock:not(.has-files):has(.agent-composer-input:placeholder-shown) .ad-dock-send { opacity: 0.55; }
+.tp-page--priority.tp-page--assistant .agent-composer--dock .ad-dock-send .ti { color: inherit !important; }
