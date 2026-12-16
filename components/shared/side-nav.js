@@ -89,7 +89,8 @@
     brand.href = menu.href;
     brand.title = menu.title;
     brand.tabIndex = -1;
-    brand.textContent = 'Blue List';
+    brand.appendChild(el('span', 'sn-brand-blue')).textContent = 'Blue';
+    brand.appendChild(document.createTextNode(' List'));
     bar.appendChild(brand);
 
     // Only on pages that load Quick Find (Réglages has its own search).
