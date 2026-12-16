@@ -114,3 +114,10 @@
 }
 html.is-embed .sn-top { display: none !important; }
 html.is-embed body.has-side-nav { padding: 0 !important; }
+
+/* Folding groups in the side panel (view-tabs.js collapsible) */
+.vt-collapsed { display: none !important; }
+.has-side-nav .vt-chev { margin-left: auto; display: inline-flex; align-items: center; padding: 2px 4px; border-radius: 6px; opacity: 0.55; cursor: pointer; }
+.has-side-nav .vt-chev:hover { opacity: 1; background: var(--tp-surface-hover); }
+.has-side-nav .vt-chev .ti { font-size: 14px; opacity: 1; }
+html.sn-closed .has-side-nav .vt-chev { display: none; }
