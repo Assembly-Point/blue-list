@@ -274,28 +274,48 @@
   color: var(--tp-text);
   box-shadow: 0 0 0 1px var(--tp-border), 0 1px 2px rgba(9, 30, 66, 0.14);
 }
-/* Urgence: the selected level takes its color (the same ones as the S / P / D picker). */
-.tri-opt--u1[aria-checked="true"] { background: color-mix(in srgb, #9fadbc 24%, var(--tp-elev-4, var(--tp-surface))); }
-.tri-opt--u2[aria-checked="true"] { background: color-mix(in srgb, #e2b203 22%, var(--tp-elev-4, var(--tp-surface))); }
-.tri-opt--u3[aria-checked="true"] { background: color-mix(in srgb, #f38a3f 24%, var(--tp-elev-4, var(--tp-surface))); }
-.tri-opt--u4[aria-checked="true"] { background: color-mix(in srgb, #e34935 24%, var(--tp-elev-4, var(--tp-surface))); }
-.tri-opt--u1[aria-checked="true"] .ti { color: #9fadbc; }
-.tri-opt--u2[aria-checked="true"] .ti { color: #e2b203; }
-.tri-opt--u3[aria-checked="true"] .ti { color: #f38a3f; }
-.tri-opt--u4[aria-checked="true"] .ti { color: #e34935; }
+/* Urgence: each level has a faint tint of its colour, stronger once chosen. */
+.tri-opt--u0 { --tri-u: #388bff; }
+.tri-opt--u1 { --tri-u: #22a06b; }
+.tri-opt--u2 { --tri-u: #f38a3f; }
+.tri-opt--u3 { --tri-u: #e34935; }
+.tri-opt--u4 { --tri-u: #c9100b; }
+.tri-opt[class*="tri-opt--u"] { background: color-mix(in srgb, var(--tri-u) 11%, transparent); }
+.tri-opt.tri-opt--u4 { background: color-mix(in srgb, var(--tri-u) 22%, transparent); }
+.tri-opt[class*="tri-opt--u"]:hover { background: color-mix(in srgb, var(--tri-u) 26%, transparent); }
+.tri-opt[class*="tri-opt--u"][aria-checked="true"] {
+  background: color-mix(in srgb, var(--tri-u) 38%, var(--tp-elev-4, var(--tp-surface)));
+  box-shadow: 0 0 0 1px var(--tri-u);
+}
+.tri-opt[class*="tri-opt--u"] .ti { color: var(--tri-u); }
+/* Jour prévu: a disc for today, a ring with a core for tomorrow, an empty ring for Monday. */
+.tri-day { box-sizing: border-box; flex: none; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%; }
+.tri-day--today { background: currentColor; }
+.tri-day--tomorrow { background: radial-gradient(circle, currentColor 0 2.5px, transparent 3px); }
 /* Impact: a scale. Everything up to the value is tinted, the value itself is solid. */
 .tri-scale { gap: 1px; }
 .tri-scale .tri-opt { min-width: 28px; padding: 0; font-variant-numeric: tabular-nums; }
-/* Each step takes the colour of the priority tier its value falls in (same palette as .db-prio). */
-.tri-scale .tri-opt { --tri-c: #8590a2; }
-.tri-scale .tri-opt[data-tier="0"] { --tri-c: #c9372c; }
-.tri-scale .tri-opt[data-tier="1"] { --tri-c: #e2740b; }
-.tri-scale .tri-opt[data-tier="2"] { --tri-c: #b38600; }
-.tri-scale .tri-opt[data-tier="3"] { --tri-c: #5e6ad2; }
-.tri-scale .tri-opt.is-fill { background: color-mix(in srgb, var(--tri-c) 38%, transparent); color: var(--tp-text); }
-.tri-scale .tri-opt:hover { background: color-mix(in srgb, var(--tri-c) 55%, transparent); color: var(--tp-text); }
-.tri-scale .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
-.tri-scale.is-default .tri-opt.is-fill, .tri-scale.is-default .tri-opt[aria-checked="true"] { opacity: 0.55; }
+/* Impact: a bar dragged from 0 to 10, one colour up to the value (that of its priority tier). */
+.tri-bar { position: relative; isolation: isolate; --tri-c: #388bff; touch-action: none; }
+.tri-bar[data-tier="0"] { --tri-c: #c9372c; }
+.tri-bar[data-tier="1"] { --tri-c: #e2740b; }
+.tri-bar[data-tier="2"] { --tri-c: #b38600; }
+.tri-bar[data-tier="3"] { --tri-c: #5e6ad2; }
+.tri-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) * var(--fill, 0));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tri-c) 48%, transparent);
+}
+.tri-bar .tri-opt { color: var(--tp-text); }
+.tri-bar .tri-opt:hover { background: color-mix(in srgb, var(--tri-c) 30%, transparent); }
+.tri-bar .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
+.tri-bar.is-default::before, .tri-bar.is-default .tri-opt[aria-checked="true"] { opacity: 0.55; }
 
 /* Impact, Urgence and Facilité: one width, every button the same share of it. */
 .tri-seg.tri-wide { display: flex; width: min(100%, 440px); box-sizing: border-box; }
@@ -408,8 +428,14 @@
 
 /* Avancement: a scale in one colour (green once complete). Sous-tâches: ticks in place. */
 .tri-scale--plain { gap: 1px; }
+.tri-scale:not(.tri-bar):not(.tri-scale--plain) .tri-opt { --tri-c: var(--tp-primary); }
+.tri-scale:not(.tri-bar):not(.tri-scale--plain) .tri-opt.is-fill { background: color-mix(in srgb, var(--tri-c) 38%, transparent); color: var(--tp-text); }
+.tri-scale:not(.tri-bar):not(.tri-scale--plain) .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
 .tri-scale--plain .tri-opt { --tri-c: var(--tp-primary); min-width: 44px; padding: 0 6px; }
 .tri-scale--plain.is-done .tri-opt { --tri-c: var(--tp-success); }
+.tri-scale--plain .tri-opt.is-fill { background: color-mix(in srgb, var(--tri-c) 38%, transparent); color: var(--tp-text); }
+.tri-scale--plain .tri-opt:hover { background: color-mix(in srgb, var(--tri-c) 55%, transparent); color: var(--tp-text); }
+.tri-scale--plain .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
 /* Completion circle of each step, filled to --p percent in the text colour. */
 .tri-pie {
   box-sizing: border-box;
