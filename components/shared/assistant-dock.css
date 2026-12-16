@@ -407,7 +407,7 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 /* Pages that are not board views (assistant-dock-boot.js): the box sits at the bottom of the window. */
 .ad-dock-fixed {
   position: fixed;
-  left: 0;
+  left: var(--sn-w, 0px); /* clear of the side panel, like the page content */
   right: 0;
   bottom: 0;
   z-index: 50;
