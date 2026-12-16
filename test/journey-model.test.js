@@ -257,8 +257,8 @@ describe('JourneyModel', () => {
     assert.ok(view.truncated > 0);
     const byCol = {};
     tasks.forEach((n) => {
-      if (!byCol[n.col]) byCol[n.col] = [];
-      byCol[n.col].push(n.y);
+      if (!byCol[n.x]) byCol[n.x] = [];
+      byCol[n.x].push(n.y);
     });
     Object.keys(byCol).forEach((col) => {
       assert.equal(new Set(byCol[col]).size, byCol[col].length, 'column ' + col);
@@ -409,6 +409,22 @@ describe('JourneyModel', () => {
           assert.equal(clash, false, n.id + ' overlaps the next card');
         });
       });
+    });
+  });
+
+  describe('layout: a long column folds into a grid', () => {
+    const cards = Array.from({ length: 24 }, (_, i) => card({ id: 't' + i, name: 'Tâche ' + String(i).padStart(2, '0') }));
+    const view = () => JM.layout(JM.prepare(cards, { nodes: [], links: [] }), { zoom: 'all', hideDone: false, now: NOW });
+
+    it('spreads the tasks over several columns without overlaps', () => {
+      const boxes = view().nodes.filter((n) => n.kind === 'task' || n.kind === 'add');
+      assert.equal(new Set(boxes.filter((n) => n.kind === 'task').map((n) => n.x)).size, 4);
+      for (const a of boxes) {
+        for (const b of boxes) {
+          if (a === b) continue;
+          assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, a.id + ' / ' + b.id);
+        }
+      }
     });
   });
 });

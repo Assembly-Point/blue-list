@@ -5,6 +5,14 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - L’application revient au thème bleu par défaut ; le thème vert « Sauge » reste offert dans Paramètres.
+- Google Drive : la sauvegarde est maintenant un dossier « Blue List » (copie complète, une fiche par carte, images, feuille au choix).
+- Les sauvegardes Google Drive sont dans Paramètres, avec le même style que le reste de l’application.
+- À la première visite, Blue List propose de connecter Google Drive et explique où vont les fichiers.
+- Parcours : une longue colonne de tâches se replie en grille, sans l’éventail de liens vers « Sans projet ».
+- Ouvrir une vue sur bluelist.io hors de Trello mène maintenant à l’application (/app) au lieu d’afficher une erreur.
+- Assistant : sans crédits OpenRouter, un modèle gratuit prend le relais, et une clé Gemini (gratuite) peut remplacer OpenRouter.
+- Style unifié : même fond de page, mêmes couches (colonnes, cartes) et mêmes couleurs dans toutes les vues et les pages publiques, dans chaque thème. Nouveau gym des composants à /testing/gym.
+- Des icônes sur les onglets et filtres (Console, Mindmap, Feuille de route, configuration).
 - Orchestrateur : les tâches en Triage qui ont une date apparaissent maintenant au calendrier.
 - Les icônes des boutons Blue List dans Trello s’affichent plus vite : elles sont servies par l’application.
 - Mindmap et Parcours : même fond, mêmes commandes de zoom en bas à droite, pavé tactile mieux géré, Parcours lisible à l’ouverture.

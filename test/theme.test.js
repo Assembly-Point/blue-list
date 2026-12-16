@@ -72,3 +72,8 @@ test('a saved green style goes back to blue once, and can be picked again', () =
   first.Theme.setStyle('sauge');
   assert.equal(load(first.store).Theme.style(), 'sauge');
 });
+
+test('a page Trello does not drive gets a colour mode, so the chosen style applies', () => {
+  const { attrs } = load();
+  assert.equal(attrs['data-color-mode'], 'light');
+});

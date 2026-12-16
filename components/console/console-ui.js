@@ -6,9 +6,9 @@
   'use strict';
 
   var LEVELS = [
-    { key: 'all', label: 'Tout' },
-    { key: 'warn', label: 'Avertissements' },
-    { key: 'error', label: 'Erreurs' },
+    { key: 'all', label: 'Tout', icon: 'ti-list' },
+    { key: 'warn', label: 'Avertissements', icon: 'ti-alert-triangle' },
+    { key: 'error', label: 'Erreurs', icon: 'ti-circle-x' },
   ];
   var ICONS = { error: 'ti-circle-x', warn: 'ti-alert-triangle' };
 
@@ -103,8 +103,8 @@
     var tabs = h('div', { class: 'cs-tabs' });
     var search = h('input', { type: 'search', class: 'cs-search', placeholder: 'Chercher…', 'aria-label': 'Chercher dans la console' });
     search.value = query;
-    var copy = h('button', { type: 'button', class: 'cs-btn', text: 'Copier' });
-    var clear = h('button', { type: 'button', class: 'cs-btn', text: 'Effacer' });
+    var copy = h('button', { type: 'button', class: 'cs-btn' }, [icon('ti-copy'), h('span', { text: 'Copier' })]);
+    var clear = h('button', { type: 'button', class: 'cs-btn' }, [icon('ti-trash'), h('span', { text: 'Effacer' })]);
 
     function redraw() { drawn = null; draw(); }
 
@@ -136,7 +136,7 @@
 
     LEVELS.forEach(function (l) {
       var b = h('button', { type: 'button', class: 'cs-tab cs-tab-' + l.key, 'data-level': l.key }, [
-        h('span', { text: l.label }), h('span', { class: 'cs-badge' }),
+        icon(l.icon), h('span', { text: l.label }), h('span', { class: 'cs-badge' }),
       ]);
       b.addEventListener('click', function () {
         level = l.key;

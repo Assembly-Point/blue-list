@@ -32,5 +32,8 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: background answer path (finishParkedTurn in agent-ui-chat.js) is untested end to end; send a message, switch conversation, wait, check badge and stored reply.
 
 - 2026-12-16 claude: move the Dashboard triage host (dashboard-ui-project.js / dashboard-ui-zoom.js: setProgress, plan, subtasks, images, project) into shared code so components/shared/task-panel.js stops duplicating it; then use TaskPanel for the Gantt, Kanban and Tableau side views (they open the TaskFocus modal today).
+- 2026-12-16 claude: Drive folder saves not tried against real Google; connect Drive on bluelist.io and check Mon Drive > Blue List.
+- 2026-12-16 claude: try the assistant on bluelist.io with an empty-credit OpenRouter account and with a real Gemini key (only mocked).
+2026-12-16 claude: style: move hard-coded hex colours left in agent-blocks, docs-*, work-sdk, weather-ui to --tp-* tokens (rg "background: *#" components), and add the context menu, TaskPanel and side nav real widgets to /testing/gym.
 2026-12-16 claude: the Parcours map lays a project with many tasks in one long column with a fan of wires (components/journey/journey-model.js layout): wrap it into a grid.
 - 2026-12-16 claude: on a 375x812 phone the Assistant composer sits partly under the bottom bar (assistant.html, mobile-nav.css).

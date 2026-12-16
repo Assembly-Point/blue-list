@@ -1,0 +1,46 @@
+/* The component gym (/testing/gym): layout only, every colour comes from the tokens. */
+.gym-head { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: var(--tp-surface); border-bottom: 1px solid var(--tp-border); }
+.gym-head h1 { flex: 1; font-size: 18px; font-weight: 500; }
+.gym-head label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tp-text-subtle); }
+.gym-head .tp-select { width: auto; }
+.gym-main { max-width: 960px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+.gym-section h2 { margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--tp-text-subtle); }
+.gym-panel { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; padding: 16px; background: var(--tp-surface); border: 1px solid var(--tp-border); border-radius: var(--tp-r-panel); box-shadow: var(--tp-shadow); }
+.gym-panel .tp-btn { flex: none; margin: 0; width: auto; }
+.gym-panel .tp-input, .gym-panel .tp-select { width: 220px; }
+
+/* Layers, stacked as they are in the app: page > rail or column > card. */
+.gym-layer { flex: 1 1 100%; padding: 12px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-panel); background: var(--tp-bg); font-size: 13px; }
+.gym-layer .gym-layer { margin-top: 8px; background: var(--tp-surface-subtle); }
+.gym-layer .gym-layer .gym-layer { background: var(--tp-surface); }
+
+.gym-swatch { width: 140px; font-size: 12px; overflow-wrap: anywhere; }
+.gym-swatch i { display: block; height: 40px; margin-bottom: 4px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); }
+.gym-swatch span { display: block; color: var(--tp-text-muted); }
+
+/* Rows share fixed columns, like every list in the app. */
+.gym-rows { flex: 1 1 100%; }
+.gym-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 48px 96px 20px; align-items: center; gap: 12px; padding: 8px; border-radius: var(--tp-r-ctl); }
+.gym-row:hover { background: var(--tp-surface-hover); }
+.gym-row + .gym-row { border-top: 1px solid var(--tp-border); }
+.gym-row.is-done .gym-title { color: var(--tp-text-muted); }
+.gym-row.is-blocked .gym-title { color: var(--tp-danger-text); }
+.gym-title { overflow-wrap: anywhere; }
+.gym-muted { font-size: 13px; color: var(--tp-text-muted); }
+.gym-empty { opacity: 0.55; }
+.gym-empty:hover { opacity: 0.75; }
+.gym-pill { padding: 1px 10px; border-radius: 999px; font-size: 12px; text-align: center; background: var(--tp-surface-subtle); color: var(--tp-text-subtle); }
+.gym-pill--on { background: color-mix(in srgb, var(--tp-primary) 14%, transparent); color: var(--tp-primary); }
+.gym-pill--ok { background: var(--tp-success-bg); color: var(--tp-success); }
+.gym-pill--bad { background: color-mix(in srgb, var(--tp-danger-text) 12%, transparent); color: var(--tp-danger-text); }
+.gym-panel .tp-context-menu { position: static; }
+.gym-panel .vt-bar { flex: 1 1 100%; }
+.gym-col { flex: 1 1 220px; max-width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: var(--tp-r-panel); background: var(--tp-surface-subtle); }
+.gym-card { padding: 10px 12px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); background: var(--tp-surface); box-shadow: var(--tp-shadow); }
+.gym-bar { flex: 1 1 100%; height: 6px; border-radius: 3px; background: var(--tp-surface-subtle); overflow: hidden; }
+.gym-bar i { display: block; height: 100%; width: 60%; background: var(--tp-primary); }
+
+@media (max-width: 480px) {
+  .gym-head, .gym-main { padding-left: 12px; padding-right: 12px; }
+  .gym-row { grid-template-columns: 20px minmax(0, 1fr) 40px 80px 20px; gap: 8px; }
+}

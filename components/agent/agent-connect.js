@@ -113,18 +113,21 @@
 
     var openRouter = button('agent-connect-option is-primary', 'ti-login-2', 'Se connecter avec OpenRouter');
     var openAi = button('agent-connect-option', 'ti-key', 'Utiliser une clé OpenAI');
+    var gemini = button('agent-connect-option', 'ti-key', 'Utiliser une clé Gemini (gratuit)');
+    var KEY_PRESETS = {
+      openai: { label: 'Clé API OpenAI', hint: 'sk-…', url: 'https://platform.openai.com/api-keys' },
+      gemini: { label: 'Clé API Gemini', hint: 'AIza…', url: 'https://aistudio.google.com/apikey' }
+    };
+    var keyPreset = 'openai';
 
     var form = node('form', 'agent-connect-key');
     form.hidden = true;
     var input = node('input', 'agent-input');
     input.type = 'password';
-    input.placeholder = 'sk-…';
     input.autocomplete = 'off';
-    input.setAttribute('aria-label', 'Clé API OpenAI');
     var submit = node('button', 'tp-button agent-btn', 'Connecter');
     submit.type = 'submit';
     var keys = node('a', 'tp-link', 'Obtenir une clé');
-    keys.href = 'https://platform.openai.com/api-keys';
     keys.target = '_blank';
     keys.rel = 'noopener';
     form.appendChild(input);
@@ -164,20 +167,26 @@
     openRouter.addEventListener('click', function () {
       connect('openrouter', loginOpenRouter());
     });
-    openAi.addEventListener('click', function () {
-      form.hidden = !form.hidden;
+    function toggleKeyForm(id) {
+      form.hidden = !form.hidden && keyPreset === id;
+      keyPreset = id;
+      input.placeholder = KEY_PRESETS[id].hint;
+      input.setAttribute('aria-label', KEY_PRESETS[id].label);
+      keys.href = KEY_PRESETS[id].url;
       if (!form.hidden) input.focus();
-    });
+    }
+    openAi.addEventListener('click', function () { toggleKeyForm('openai'); });
+    gemini.addEventListener('click', function () { toggleKeyForm('gemini'); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var key = input.value.trim();
-      if (key) connect('openai', Promise.resolve(key));
+      if (key) connect(keyPreset, Promise.resolve(key));
     });
     other.addEventListener('click', function () {
       options.onAdvanced();
     });
 
-    [openRouter, openAi, form, other, status].forEach(function (el) {
+    [openRouter, openAi, gemini, form, other, status].forEach(function (el) {
       card.appendChild(el);
     });
     return card;
