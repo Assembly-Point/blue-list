@@ -894,67 +894,66 @@
       }
       return layout;
     };
-    M.pointerOnStrip = function pointerOnStrip(clientX, strip) {
-      if (!strip) return clientX;
-      var rect = strip.getBoundingClientRect();
-      if (clientX == null || clientX < rect.left || clientX > rect.right) return rect.left + rect.width / 2;
-      return clientX;
+    M.stacked = function stacked() {
+      return !!(global.matchMedia && global.matchMedia('(max-width: 760px)').matches);
     };
-    M.readFocalMs = function readFocalMs(clientX, colPx) {
+    /** How many columns of the current zoom fit the strip; the strip never scrolls sideways. */
+    M.fitCount = function fitCount(strip, total) {
+      if (M.stacked()) return total;
+      var min = M.state.scale === 'vague' ? 168 : (M.state.zoomTouched && M.state.zoomColPx) || 148;
+      var room = strip.clientWidth - 10;
+      return Math.max(1, Math.min(total, Math.floor((room + 4) / (min + 4))));
+    };
+    /** Keeps only the columns that fit (my row and the people rows), around the instant being zoomed on. */
+    M.fitStrip = function fitStrip(page) {
+      var strip = page && page.querySelector('.db-board-days');
+      if (!strip || !strip.children.length) return;
+      var cols = [].slice.call(strip.children);
+      var total = cols.length;
+      var n = M.fitCount(strip, total);
+      var start = M.state.zoomStart || 0;
+      var ms = M.state.zoomFocalMs;
+      if (ms != null) {
+        var i = 0;
+        while (i < total - 1 && !(ms < +cols[i].getAttribute('data-zoom-end'))) i++;
+        start = i - Math.floor((M.state.zoomFocalFrac || 0) * n);
+      }
+      start = Math.max(0, Math.min(total - n, start));
+      M.state.zoomStart = start;
+      M.state.zoomShown = n;
+      M.state.zoomTotal = total;
+      M.state.zoomStacked = M.stacked();
+      var strips = [strip].concat([].slice.call(page.querySelectorAll('.pb-days')));
+      strips.forEach(function (el) {
+        [].slice.call(el.children).forEach(function (child, index) {
+          if (index < start || index >= start + n) el.removeChild(child);
+        });
+        el.style.gridTemplateColumns = M.stacked() ? '' : 'repeat(' + n + ', minmax(0, 1fr))';
+      });
+    };
+    /** Moves the visible columns earlier (negative) or later. */
+    M.panStrip = function panStrip(by) {
+      var max = (M.state.zoomTotal || 0) - (M.state.zoomShown || 0);
+      var next = Math.max(0, Math.min(max, (M.state.zoomStart || 0) + by));
+      if (next === M.state.zoomStart) return;
+      M.state.zoomStart = next;
+      M.render();
+    };
+    M.readFocal = function readFocal(clientX) {
       var strip = M.els.main.querySelector('.db-board-days');
       if (!strip) return null;
       var cols = strip.querySelectorAll('[data-zoom-start]');
       if (!cols.length) return null;
       var rect = strip.getBoundingClientRect();
-      var local = (clientX == null ? rect.left + rect.width / 2 : clientX) - rect.left;
-      var x = strip.scrollLeft + local;
-      var col = colPx > 0 ? colPx : (M.state.zoomColPx || 160);
-      var stride = col + 4;
-      var i = Math.floor(x / stride);
-      if (i < 0) i = 0;
-      if (i >= cols.length) i = cols.length - 1;
-      var frac = (x - i * stride) / col;
-      if (frac < 0) frac = 0;
-      if (frac > 1) frac = 1;
+      var x = clientX == null || clientX < rect.left || clientX > rect.right ? rect.left + rect.width / 2 : clientX;
+      var i = 0;
+      while (i < cols.length - 1 && x > cols[i].getBoundingClientRect().right) i++;
+      var box = cols[i].getBoundingClientRect();
+      var frac = Math.max(0, Math.min(1, (x - box.left) / Math.max(1, box.width)));
       var a = +cols[i].getAttribute('data-zoom-start');
       var b = +cols[i].getAttribute('data-zoom-end');
       if (!isFinite(a) || !isFinite(b) || b <= a) return null;
-      return a + frac * (b - a);
-    };
-    M.scrollStripTo = function scrollStripTo(strip, ms, clientX) {
-      if (!strip || ms == null) return;
-      var cols = strip.querySelectorAll('[data-zoom-start]');
-      if (!cols.length) return;
-      var col = M.state.zoomColPx || 160;
-      var x = 0;
-      for (var i = 0; i < cols.length; i++) {
-        var a = +cols[i].getAttribute('data-zoom-start');
-        var b = +cols[i].getAttribute('data-zoom-end');
-        if (ms < b || i === cols.length - 1) {
-          var frac = b > a ? (ms - a) / (b - a) : 0;
-          if (frac < 0) frac = 0;
-          if (frac > 1) frac = 1;
-          x += frac * col;
-          break;
-        }
-        x += col + 4;
-      }
-      var rect = strip.getBoundingClientRect();
-      var local = clientX == null ? rect.width / 2 : clientX - rect.left;
-      if (local < 0) local = 0;
-      if (rect.width > 0 && local > rect.width) local = rect.width;
-      strip.scrollLeft = Math.max(0, x - local);
-    };
-    M.anchorScroll = function anchorScroll(strip, clientX, oldCol, newCol) {
-      if (!strip || !(oldCol > 0) || !(newCol > 0)) return;
-      var rect = strip.getBoundingClientRect();
-      var local = (clientX == null ? rect.left + rect.width / 2 : clientX) - rect.left;
-      var x = strip.scrollLeft + local;
-      var i = Math.floor(x / (oldCol + 4));
-      var frac = (x - i * (oldCol + 4)) / oldCol;
-      if (frac < 0) frac = 0;
-      if (frac > 1) frac = 1;
-      strip.scrollLeft = Math.max(0, i * (newCol + 4) + frac * newCol - local);
+      return { ms: a + frac * (b - a), frac: (x - rect.left) / Math.max(1, rect.width) };
     };
     M.paintZoom = function paintZoom(layout) {
       var root = M.els.main.querySelector('.db-zoom');
@@ -969,29 +968,26 @@
     M.applyZoom = function applyZoom(px, clientX) {
       if (!S.DM().zoomLayout) return;
       M.state.zoomTouched = true;
-      var prevCol = M.state.zoomColPx;
       var prevScale = M.state.scale;
       var strip = M.els.main.querySelector('.db-board-days');
-      var x = M.pointerOnStrip(clientX, strip);
-      var focal = M.readFocalMs(x, prevCol);
+      var focal = M.readFocal(clientX);
       var prevP = M.state.zoomP;
       var layout = S.DM().zoomLayout(px);
       M.state.zoomP = layout.pxPerDay;
       M.state.zoomColPx = layout.colPx;
-      if (layout.scale !== prevScale) {
+      var rescaled = layout.scale !== prevScale;
+      if (rescaled) {
         M.state.zoomFlip = layout.pxPerDay > prevP ? 'in' : 'out';
-        M.state.zoomFocalMs = focal;
-        M.state.zoomFocalX = x;
-        if (focal != null) M.state.zoomDay = M.isoFromMs(focal);
+        M.state.zoomStart = 0;
         M.state.scale = layout.scale;
+        if (focal) M.state.zoomDay = M.isoFromMs(focal.ms);
         if (S.DT().setScale) S.DT().setScale(M.state.scale);
+      }
+      if (rescaled || (strip && M.fitCount(strip, M.state.zoomTotal) !== M.state.zoomShown)) {
+        M.state.zoomFocalMs = focal ? focal.ms : null;
+        M.state.zoomFocalFrac = focal ? focal.frac : 0;
         M.render();
         return;
-      }
-      if (strip && layout.scale !== 'vague' && prevCol > 0) {
-        strip.style.gridTemplateColumns = 'repeat(' + strip.children.length + ', ' + layout.colPx + 'px)';
-        M.anchorScroll(strip, x, prevCol, layout.colPx);
-        if (global.PeopleBoardUI) global.PeopleBoardUI.sync(M.els.main);
       }
       M.paintZoom(layout);
     };
@@ -1044,19 +1040,19 @@
       if (e.ctrlKey || e.metaKey) return;
       var node = e.target;
       if (node && node.closest && node.closest('input, textarea, select, .db-zoom-range')) return;
-      // Over the people rows the wheel scrolls through the people (sideways it moves the columns with my row).
+      // Sideways (or with Shift) the wheel moves to earlier or later columns.
+      var side = e.shiftKey ? e.deltaY || e.deltaX : Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+      if (side) {
+        e.preventDefault();
+        M.wheelPan = (M.wheelPan || 0) + side * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1);
+        var steps = M.wheelPan > 0 ? Math.floor(M.wheelPan / 80) : Math.ceil(M.wheelPan / 80);
+        if (steps) { M.wheelPan -= steps * 80; M.panStrip(steps); }
+        return;
+      }
+      // Over the people rows the wheel scrolls through the people.
       // Without more people than fit, it zooms like everywhere else on the board.
       var crowd = node && node.closest ? node.closest('.pb-people') : null;
-      if (crowd) {
-        var days = M.els.main.querySelector('.db-board-days');
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-          if (days) days.scrollLeft += e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1);
-          e.preventDefault();
-          return;
-        }
-        if (crowd.scrollHeight > crowd.clientHeight + 1) return;
-      }
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (crowd && crowd.scrollHeight > crowd.clientHeight + 1) return;
       if (!e.deltaY || !(M.state.zoomP > 0)) return;
       e.preventDefault();
       var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1;
@@ -1065,6 +1061,15 @@
       if (f > 1.6) f = 1.6;
       M.easeZoom((M.zoomAnim.raf ? M.zoomAnim.target : M.state.zoomP) * f, e.clientX);
     }, { passive: false });
+    if (global.ResizeObserver) {
+      new global.ResizeObserver(function () {
+        if (M.state.section !== 'orchestrator' || !M.state.zoomTotal) return;
+        var strip = M.els.main.querySelector('.db-board-days');
+        if (!strip) return;
+        if (M.stacked() === M.state.zoomStacked && M.fitCount(strip, M.state.zoomTotal) === M.state.zoomShown) return;
+        global.requestAnimationFrame(function () { M.render(); });
+      }).observe(M.els.main);
+    }
     M.MIDDLE = 1;
     M.els.main.addEventListener('mousedown', function (e) {
       if (e.button !== M.MIDDLE || M.state.section !== 'orchestrator') return;
@@ -1081,33 +1086,23 @@
       if (!strip) return;
       e.preventDefault();
       e.stopPropagation();
-      var body = e.target.closest('.db-col-body') || e.target.closest('.pb-people');
-      var pan = {
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        left: strip.scrollLeft,
-        top: body ? body.scrollTop : 0,
-        body: body,
-      };
-      strip.classList.add('is-panning');
-      try { strip.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
+      var id = e.pointerId;
+      var x = e.clientX;
+      var step = Math.max(40, strip.clientWidth / Math.max(1, M.state.zoomShown || 1));
       function onMove(ev) {
-        if (ev.pointerId !== pan.id) return;
-        strip.scrollLeft = pan.left - (ev.clientX - pan.x);
-        if (pan.body) pan.body.scrollTop = pan.top - (ev.clientY - pan.y);
+        if (ev.pointerId !== id) return;
+        var steps = Math.round((x - ev.clientX) / step);
+        if (steps) { x -= steps * step; M.panStrip(steps); }
       }
       function onUp(ev) {
-        if (ev.pointerId !== pan.id) return;
-        strip.classList.remove('is-panning');
-        strip.removeEventListener('pointermove', onMove);
-        strip.removeEventListener('pointerup', onUp);
-        strip.removeEventListener('pointercancel', onUp);
-        try { strip.releasePointerCapture(pan.id); } catch (err2) { /* not captured */ }
+        if (ev.pointerId !== id) return;
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
       }
-      strip.addEventListener('pointermove', onMove);
-      strip.addEventListener('pointerup', onUp);
-      strip.addEventListener('pointercancel', onUp);
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
     });
     M.els.main.addEventListener('auxclick', function (e) {
       if (e.button === M.MIDDLE && M.state.section === 'orchestrator') e.preventDefault();

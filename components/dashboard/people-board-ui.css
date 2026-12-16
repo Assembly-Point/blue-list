@@ -97,9 +97,6 @@
   .pb-people { max-height: none; overflow: visible; }
   .pb-row { flex-direction: column; max-height: none; }
   .pb-row .pb-who { flex: none; width: auto; margin-right: 0; padding-right: 8px; border-right: 0; border-radius: 0; }
-  .pb-days { display: flex; padding-left: 0; }
-  .pb-row .pb-days .pb-cell { flex: 0 0 200px; min-height: 64px; }
-}
-@media (max-width: 640px) {
-  .pb-row .pb-days .pb-cell { flex-basis: min(280px, calc(100vw - 80px)); }
+  .pb-days { display: flex; flex-direction: column; padding-left: 0; }
+  .pb-row .pb-days .pb-cell { flex: none; min-height: 40px; }
 }

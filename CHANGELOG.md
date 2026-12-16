@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Barres d’outils : le bouton sélectionné reste lisible au survol, dans tous les thèmes.
+- Orchestrateur : les colonnes s'ajustent à la largeur et au zoom, sans défilement horizontal, et les heures affichent le jour (ex. demain).
 - Triage : l'urgence et la facilité se glissent comme l'impact.
 - Triage : « Agrandir le panneau » affiche la carte en pleine largeur au lieu d'écraser la liste.
 - La fenêtre Échéance a le même style sobre que le reste de l’application (sans halo coloré ni cartes flottantes).
