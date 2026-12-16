@@ -22,3 +22,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: icons on toggle/dropdown choices (Carte, Projet, Tâche...) | components/shared/button-icons.js, test/button-icons.test.js, CHANGELOG.md
 2026-12-16 claude: npm run sync + multi-agent git config + AGENTS.md sync line | scripts/sync.mjs, package.json, AGENTS.md
 2026-12-16 claude: skeletons draggable/clickable while loading | components/shared/skeleton.js, skeleton.css, CHANGELOG.md
+2026-12-16 claude: pre-push reminder (never blocks) when commits have nothing in handoffs/ | .githooks/pre-push, scripts/handoff-check.mjs, scripts/sync.mjs, test/handoff-check.test.js, AGENTS.md
+2026-12-16 claude: third-party script failures (Cloudflare beacon) no longer fatal; one line per console entry in error reports (components/shared/error-panel.js, test).
