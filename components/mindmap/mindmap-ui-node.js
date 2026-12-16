@@ -560,6 +560,20 @@
       var g = M.nodeEls[n.id];
       if (g) g.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')');
     };
+    /** The square path around the cards, or null when the curve crosses none. */
+    M.routeWire = function routeWire(a, b) {
+      var hidden = M.groupsShown() ? M.state.scene.hidden : {};
+      var ends = {};
+      var boxes = [];
+      M.state.graph.nodes.forEach(function (n) {
+        if (hidden[n.id] && n !== a && n !== b) return;
+        var box = { x: n.x - n.w / 2, y: n.y - n.h / 2, w: n.w, h: n.h };
+        if (n === a) ends.a = box;
+        if (n === b) ends.b = box;
+        boxes.push(box);
+      });
+      return ends.a && ends.b ? global.GraphRoute.route(ends.a, ends.b, boxes) : null;
+    };
     M.positionEdge = function positionEdge(e) {
       var ref = M.edgeEls[e.id];
       var read = S.MM().relationPhrase(e, M.state.selected, M.nodeById);
@@ -568,29 +582,33 @@
       if (!ref || !a || !b) return;
       if (ref.label) ref.label.textContent = read.text;
       if (ref.title) ref.title.textContent = read.text;
+      var around = M.routeWire(a, b);
       var sides = M.facing(a, b);
-      var p1 = M.anchor(a, sides[0]);
-      var p2 = M.anchor(b, sides[1]);
-      // the wire stops just outside each card so the pin and arrowhead stay visible
-      p1.x += p1.nx * S.PIN_GAP; p1.y += p1.ny * S.PIN_GAP;
-      p2.x += p2.nx * S.PIN_GAP; p2.y += p2.ny * S.PIN_GAP;
+      var p1 = around ? around.p1 : M.anchor(a, sides[0]);
+      var p2 = around ? around.p2 : M.anchor(b, sides[1]);
+      // the wire stops just outside each card so the pin and arrowhead stay visible (a routed one already does)
+      if (!around) {
+        p1.x += p1.nx * S.PIN_GAP; p1.y += p1.ny * S.PIN_GAP;
+        p2.x += p2.nx * S.PIN_GAP; p2.y += p2.ny * S.PIN_GAP;
+      }
       var dist = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
       var join = M.arrowJoin(p2, dist);
       var base = join.base;
       var room = Math.max(0, dist - 12);
       var neckLen = Math.min(16, room * 0.35);
       var end = base;
-      if (ref.neck && neckLen >= 6) {
+      if (ref.neck && neckLen >= 6 && !around) {
         var sx = base.x + base.nx * neckLen;
         var sy = base.y + base.ny * neckLen;
         ref.neck.setAttribute('display', '');
         ref.neck.setAttribute('d', 'M' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' L' + base.x.toFixed(1) + ',' + base.y.toFixed(1));
         end = { x: sx, y: sy, nx: base.nx, ny: base.ny };
       } else if (ref.neck) ref.neck.setAttribute('display', 'none');
-      var d = M.wirePath(p1, end);
+      var square = global.GraphCanvas.roundedPath;
+      var d = around ? square(around.pts.slice(0, -1).concat([base]), 10) : M.wirePath(p1, end);
       if (ref.line) ref.line.setAttribute('d', d);
       if (ref.glow) ref.glow.setAttribute('d', d);
-      if (ref.hit) ref.hit.setAttribute('d', M.wirePath(p1, p2));
+      if (ref.hit) ref.hit.setAttribute('d', around ? square(around.pts, 10) : M.wirePath(p1, p2));
       if (ref.arrow) ref.arrow.setAttribute('d', join.d);
       M.seatDash(ref.line);
       // sit the phrase nearer the object, off the wire, so several links from one node don't share one spot
@@ -815,6 +833,7 @@
           rect.removeEventListener('pointercancel', up);
           M.gGuides.textContent = '';
           if (!moved) M.select(null);
+          else M.state.graph.edges.forEach(M.positionEdge);
         }
         rect.addEventListener('pointermove', move);
         rect.addEventListener('pointerup', up);
@@ -892,6 +911,7 @@
           g.removeEventListener('pointercancel', up);
           M.gGuides.textContent = '';
           if (!moved) { if (modKey && !M.state.relink && !M.state.linkFrom) M.toggleMulti(n); else M.onNodeClick(n); return; }
+          M.state.graph.edges.forEach(M.positionEdge);
           if (me && me.altKey && M.state.selectedGroup) {
             var sel = M.groupById(M.state.selectedGroup);
             if (sel && sel.members.indexOf(n.id) >= 0) M.removeNodeFromGroup(M.state.selectedGroup, n);
