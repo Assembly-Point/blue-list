@@ -1,5 +1,5 @@
 /*
- * Role: the Onboarding page (shown once on first launch, reopened from Avancé). Four steps that write the same
+ * Role: the Onboarding page (shown once on first launch, reopened from Avancé), then an optional import. Settings steps that write the same
  * stored settings as Paramètres, each control saving as soon as it changes. The step lives in ?step=, and ?from=
  * names the view the first launch came from (preselected as the start view).
  *
@@ -13,6 +13,7 @@
     { key: 'profile', title: 'Profil', icon: 'user', heading: 'Faisons connaissance' },
     { key: 'day', title: 'Journée', icon: 'sun', heading: 'Votre journée type' },
     { key: 'start', title: 'Vue de départ', icon: 'rocket', heading: 'Par où commencer?' },
+    { key: 'import', title: 'Importer', icon: 'file-import', heading: 'Importez vos tâches' },
   ];
   var START_VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'docs'];
 
@@ -114,7 +115,12 @@
       return (keys || []).map(function (k) { return [k, (labels && labels[k]) || k]; });
     }
 
+    // Kept across steps: going back does not lose what was pasted.
+    var importer = global.ImportUI.create(function () { renderFoot(); });
+
     var panels = {
+      import: function () { body.appendChild(importer.el); },
+
       look: function () {
         var picker = el('div');
         body.appendChild(picker);
@@ -191,7 +197,7 @@
       render();
     }
 
-    /** Leave for the chosen view, after the pending saves. */
+    /** Leave for the chosen view (the Triage Document when there is something to import), after the pending saves. */
     function finish() {
       queue.then(function () {
         var url = new URL(global.location.href);
@@ -199,7 +205,10 @@
         url.searchParams.delete('from');
         global.history.replaceState(global.history.state, '', url.href);
         global.ViewTabs.rememberView(t, startView);
-        global.ViewTabs.go(startView);
+        if (!importer.commit()) return global.ViewTabs.go(startView);
+        url.searchParams.set('doc', '1');
+        global.history.replaceState(global.history.state, '', url.href);
+        global.ViewTabs.go('dashboard');
       });
     }
 
@@ -235,12 +244,16 @@
       head.append(badge, el('h2', '', current.heading));
       body.replaceChildren(head);
       panels[current.key]();
+      renderFoot();
+    }
+
+    function renderFoot() {
       var last = step === STEPS.length - 1;
       foot.replaceChildren(button('Passer', 'ob-skip', finish), el('span', 'ob-spacer'));
       foot.appendChild(el('span', 'ob-count', (step + 1) + ' / ' + STEPS.length));
       if (step) foot.appendChild(button('Précédent', '', function () { go(step - 1); }, 'arrow-left'));
       foot.appendChild(last
-        ? button('Terminer', 'ob-primary', finish, 'check')
+        ? button(importer.hasText() ? 'Importer' : 'Terminer', 'ob-primary', finish, 'check')
         : button('Suivant', 'ob-primary', function () { go(step + 1); }, null, 'arrow-right'));
     }
 

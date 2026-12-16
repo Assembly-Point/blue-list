@@ -554,6 +554,11 @@
     };
     M.renderTriage = function renderTriage() {
       var q = M.triageRows();
+      // An import waits until the board has a triage list (it may still have to be created).
+      if (M.state.docWanted && M.hasTriage()) {
+        M.state.docWanted = false;
+        M.state.docOpen = true;
+      }
       if (M.state.docOpen && global.TriageDocUI) {
         var open = M.triageListEl(q, null);
         M.els.main.appendChild(M.splitPage(
