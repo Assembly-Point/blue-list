@@ -7,8 +7,9 @@
 //   - "Blue List"        an optional Google Sheet with one row per card.
 //
 // Only the `drive.file` permission is requested: the app can see the files it created and nothing else in the
-// Drive. That permission is not "sensitive" for Google's verification, which is why the Sheet is written as CSV
-// that Drive converts (mimeType google-apps.spreadsheet) instead of through the Sheets API.
+// Drive. That permission is not "sensitive" for Google's verification. The Sheet's content is written as CSV
+// that Drive converts (mimeType google-apps.spreadsheet); its look is then set with the Sheets API, which the
+// same permission allows on files the app created (the API must be enabled in the Google Cloud project).
 //
 // Every network call goes through the `fetchImpl` argument so tests can answer for Google.
 
@@ -17,6 +18,7 @@ import { FOLDER_NAME, folderFiles } from './drive-folder.js';
 const TOKEN = 'https://oauth2.googleapis.com/token';
 const DRIVE = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 
 export const BACKUP_NAME = 'Blue List.json';
 export const SHEET_NAME = 'Blue List';
@@ -174,6 +176,39 @@ export function sheetCsv(state, buckets) {
   return [SHEET_HEADERS, ...sheetRows(state, buckets)].map(csvLine).join('\r\n');
 }
 
+/** The Sheets requests that dress up the imported CSV: Lexend, frozen header, no unused rows or columns. */
+export function sheetStyle(sheetId, rowCount) {
+  const columnCount = SHEET_HEADERS.length;
+  const column = (name) => ({ sheetId, dimension: 'COLUMNS', startIndex: SHEET_HEADERS.indexOf(name), endIndex: SHEET_HEADERS.indexOf(name) + 1 });
+  const cells = (range, format) => ({
+    repeatCell: { range: { sheetId, ...range }, cell: { userEnteredFormat: format }, fields: Object.keys(format).map((key) => `userEnteredFormat.${key}`).join(',') },
+  });
+  return [
+    // A frozen row needs at least one row under it, even on an empty board.
+    { updateSheetProperties: { properties: { sheetId, gridProperties: { rowCount: Math.max(rowCount, 2), columnCount, frozenRowCount: 1 } }, fields: 'gridProperties(rowCount,columnCount,frozenRowCount)' } },
+    cells({}, { textFormat: { fontFamily: 'Lexend' }, verticalAlignment: 'TOP', wrapStrategy: 'CLIP' }),
+    cells({ startRowIndex: 0, endRowIndex: 1 }, { textFormat: { fontFamily: 'Lexend', bold: true }, backgroundColor: { red: 0.93, green: 0.95, blue: 0.97 } }),
+    { autoResizeDimensions: { dimensions: { sheetId, dimension: 'COLUMNS', startIndex: 0, endIndex: columnCount } } },
+    // Long texts would make their column as wide as the screen.
+    ...['Titre', 'Description'].map((name) => ({ updateDimensionProperties: { range: column(name), properties: { pixelSize: 320 }, fields: 'pixelSize' } })),
+  ];
+}
+
+/** Applies sheetStyle. Looks are optional: a refusal is logged and the save stands. */
+async function styleSheet(token, fileId, rowCount, fetchImpl) {
+  const base = `${SHEETS}/${encodeURIComponent(fileId)}`;
+  const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };
+  try {
+    const info = await fetchImpl(`${base}?fields=sheets.properties.sheetId`, { headers });
+    if (!info.ok) throw new Error(`read ${info.status}`);
+    const sheetId = (await info.json()).sheets[0].properties.sheetId;
+    const res = await fetchImpl(`${base}:batchUpdate`, { method: 'POST', headers, body: JSON.stringify({ requests: sheetStyle(sheetId, rowCount) }) });
+    if (!res.ok) throw new Error(`batchUpdate ${res.status}`);
+  } catch (err) {
+    console.warn(`Sheet formatting skipped: ${err.message}`);
+  }
+}
+
 /** Renames, moves or trashes a file. A file that no longer exists is left alone. */
 async function patchFile(token, fileId, change, query, fetchImpl) {
   const res = await fetchImpl(`${DRIVE}/files/${encodeURIComponent(fileId)}${query}`, {
@@ -266,6 +301,7 @@ export async function runSaves(env, connection, { state, buckets }, fetchImpl = 
     if (sheet.on) {
       const file = await saveFile(token, { fileId: sheet.fileId, name: SHEET_NAME, mimeType: SHEET_MIME, contentType: 'text/csv', content: sheetCsv(state, buckets), parent: drive.folderId }, fetchImpl);
       result.sheet = { ...sheet, fileId: file.id, url: file.url, savedAt: now.toISOString() };
+      await styleSheet(token, file.id, sheetRows(state, buckets).length + 1, fetchImpl);
     }
     if (driveOn && (await syncFiles(token, drive, { state, buckets }, fetchImpl))) result.more = true;
   } catch (err) {
