@@ -603,8 +603,7 @@
     };
     M.applyView = function applyView() {
       var v = M.state.view;
-      var zl = M.els.bar && M.els.bar.querySelector('.mm-zoom');
-      if (zl) zl.textContent = Math.round(v.k * 100) + ' %';
+      if (M.zoomTools) M.zoomTools.sync(v.k);
       M.gView.setAttribute('transform', 'translate(' + v.x.toFixed(1) + ',' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')');
       // the dot grid pans and zooms with the graph
       M.els.canvas.style.backgroundSize = (18 * v.k).toFixed(2) + 'px ' + (18 * v.k).toFixed(2) + 'px';
@@ -616,7 +615,7 @@
       M.state.view = global.GraphCanvas.zoomAt(M.state.view, cx, cy, f, 0.1, 3);
       M.applyView();
     };
-    M.fit = function fit() {
+    M.fit = function fit(smooth) {
       var nodes = M.state.graph.nodes;
       var w = M.els.canvas.clientWidth || 800;
       var hgt = M.els.canvas.clientHeight || 500;
@@ -627,8 +626,10 @@
         x0 = Math.min(x0, n.x - b.w / 2); x1 = Math.max(x1, n.x + b.w / 2);
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
-      M.state.view = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, 0.15);
-      M.applyView();
+      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, 0.15);
+      function show(v) { M.state.view = v; M.applyView(); }
+      if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);
+      else show(to);
     };
     M.editTitleInline = function editTitleInline(n) {
       var rec = n.kind === 'task' ? n.rec : null;
@@ -1018,7 +1019,7 @@
       var r = M.svg.getBoundingClientRect();
       var px = ev.clientX - r.left;
       var py = ev.clientY - r.top;
-      M.state.view = global.GraphCanvas.zoomAt(M.state.view, px, py, ev.deltaY < 0 ? 1.12 : 1 / 1.12, 0.15, 3);
+      M.state.view = global.GraphCanvas.wheelView(M.state.view, ev, px, py, 0.15, 3);
       M.applyView();
     }, { passive: false });
     M.root.addEventListener('keydown', function (ev) {
@@ -1035,6 +1036,8 @@
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (ev.target && ev.target.isContentEditable)) return;
       var mod = ev.ctrlKey || ev.metaKey;
       var k = String(ev.key || '').toLowerCase();
+      var search = k === '/' && !mod && M.els.bar.querySelector('.mm-filter');
+      if (search) { ev.preventDefault(); search.focus(); return; }
       if (mod && k === 'a') { ev.preventDefault(); M.selectAll(); }
       else if (mod && k === 'c') { if (M.copySelection()) ev.preventDefault(); }
       else if (mod && k === 'x') { if (M.copySelection()) { ev.preventDefault(); M.deleteSelection({ force: true }); } }

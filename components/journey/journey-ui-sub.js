@@ -833,7 +833,7 @@
     M.mapOf = function mapOf(graph, view, byPos) {
       var gcm = M.GC();
       var wrap = S.el('div', 'jy-map');
-      var pct = S.el('span', 'jy-zoomtools-pct', M.state.view ? Math.round(M.state.view.k * 100) + ' %' : '100 %');
+      var zoom = null;
       var nodeEls = Object.create(null);
       var refs = Object.create(null);
       var handles = [];
@@ -841,7 +841,7 @@
         view: M.state.view || undefined,
         onView: function (v) {
           M.state.view = v;
-          pct.textContent = Math.round(v.k * 100) + ' %';
+          if (zoom) zoom.sync(v.k);
         },
         onBackground: function (target) {
           var w = target && target.closest && target.closest('.jy-wire');
@@ -1048,21 +1048,20 @@
       });
       drawHandles();
 
-      var tools = S.el('div', 'jy-zoomtools gc-nodrag');
-      function tool(name, title, fn) {
-        var b = S.el('button', 'jy-zoomtools-btn');
-        b.type = 'button';
-        b.title = title;
-        b.setAttribute('aria-label', title);
-        b.appendChild(S.icon(name));
-        b.addEventListener('click', fn);
-        tools.appendChild(b);
-      }
-      tool('zoom-out', 'Dézoomer', function () { gc.zoomBy(1 / 1.25); });
-      tools.appendChild(pct);
-      tool('zoom-in', 'Zoomer', function () { gc.zoomBy(1.25); });
-      tool('focus-2', 'Tout voir', function () { M.fitNow(); });
-      wrap.appendChild(tools);
+      var tools = gcm.zoomTools({
+        zoomBy: function (f) { gc.zoomBy(f); },
+        reset: function () { gc.zoomBy(1 / gc.view.k); },
+        fit: function () { M.fitNow(true); },
+      });
+      zoom = tools;
+      tools.sync(gc.view.k);
+      wrap.appendChild(tools.el);
+      // double-click on empty canvas: type the new card right away
+      gc.el.addEventListener('dblclick', function (ev) {
+        if (ev.target.closest && ev.target.closest('.gc-node, .gc-nodrag, .jy-wire, button, input')) return;
+        var add = wrap.querySelector('.ar-input');
+        if (add) add.focus({ preventScroll: true });
+      });
 
       if (M.state.toast) {
         var tip = S.el('div', 'jy-toast');
@@ -1102,7 +1101,7 @@
         M.toast('Pas créée');
       }
     };
-    M.fitNow = function fitNow() {
+    M.fitNow = function fitNow(smooth) {
       if (!M.live || !M.live.view.nodes.length) return;
       var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
       M.live.view.nodes.forEach(function (n) {
@@ -1110,7 +1109,13 @@
         box.x1 = Math.max(box.x1, n.x + n.w); box.y1 = Math.max(box.y1, n.y + n.h);
       });
       var s = M.live.gc.size();
-      M.live.gc.setView(M.GC().fitView(box, s.w, s.h, 40, 1, 0.3));
+      var gc = M.live.gc;
+      var to = M.GC().fitView(box, s.w, s.h, 40, 1, 0.3);
+      // opening a tall route: stay readable and start at its top; "Tout voir" still shows everything
+      var readable = 0.65;
+      if (!smooth && to.k < readable) to = { k: readable, x: s.w / 2 - ((box.x0 + box.x1) / 2) * readable, y: 40 - box.y0 * readable };
+      if (smooth) M.GC().glide(gc.view, to, gc.setView);
+      else gc.setView(to);
     };
     M.revealSmoothly = function revealSmoothly(gc, n) {
       var s = gc.size();

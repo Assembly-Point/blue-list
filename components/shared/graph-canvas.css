@@ -1,11 +1,56 @@
 /* Shared node-graph canvas (Parcours, and any view built on GraphCanvas). */
+/* One canvas background for every graph view (Mindmap, Parcours): the dots pan and zoom with the graph. */
+.gc,
+.gc-surface {
+  background-color: var(--tp-surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--tp-text) 13%, transparent) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+}
+
+/* Floating zoom control, bottom right of a canvas. */
+.gc-zoomtools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 2px;
+  border: 1px solid var(--tp-border);
+  border-radius: 8px;
+  background: var(--tp-surface);
+  color: var(--tp-text-subtle);
+}
+.gc-zoomtools button {
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gc-zoomtools button:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+.gc-zoomtools .gc-zoompct { width: 50px; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Phone: pinch zooms, so only "Tout voir" stays, out of the way of the add row and the + button. */
+@media (max-width: 600px) {
+  .gc-zoomtools { top: 8px; bottom: auto; right: 8px; }
+  .gc-zoomtools .gc-zoomout,
+  .gc-zoomtools .gc-zoompct,
+  .gc-zoomtools .gc-zoomin { display: none; }
+}
+
 .gc {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-color: var(--tp-bg);
-  background-image: radial-gradient(var(--tp-border) 1px, transparent 1px);
-  background-size: 18px 18px;
   cursor: grab;
   touch-action: none;
   user-select: none;

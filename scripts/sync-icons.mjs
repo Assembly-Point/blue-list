@@ -3,7 +3,7 @@
 //   node scripts/sync-icons.mjs
 // The output is a classic script (the pages load it with a plain <script> tag, no module, no fetch).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,3 +62,16 @@ ${Object.keys(markup).map((n) => `.ti-${n} { --vvd: ${url(markup[n])}; }`).join(
 `;
 writeFileSync(cssPath, css);
 console.log(`wrote ${cssPath}`);
+
+// Trello draws the Power-Up's buttons itself, so it needs one image file per icon (black: Trello recolors).
+const TRELLO = ['arrow-back-up', 'circle-check', 'settings', 'message-chatbot', 'timeline', 'table',
+  'layout-kanban', 'topology-star-3', 'route', 'layout-dashboard', 'file-text'];
+const trelloDir = join(root, 'assets', 'trello');
+mkdirSync(trelloDir, { recursive: true });
+for (const n of TRELLO) {
+  if (!markup[n]) throw new Error(`no icon "${n}" in the map`);
+  const inner = markup[n].replace(/currentColor/g, 'black');
+  writeFileSync(join(trelloDir, `${n}.svg`), `<svg ${ATTRS} width="24" height="24">${inner}</svg>
+`);
+}
+console.log(`wrote ${TRELLO.length} Trello button icons`);
