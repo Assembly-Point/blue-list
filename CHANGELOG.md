@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Toutes les icônes de l’application viennent maintenant de vvd-icons : même style partout, affichées sans police externe.
+- Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.
 - L’erreur grave s’affiche en icône; une erreur fermée ne revient plus.
 - Historique : tableau avec colonnes Action, Élément, Changement, Vue et Quand, chacune avec son icône ; cliquer un titre de colonne pour trier.
 - Précédent, Suivant, Annuler, Rétablir et Historique sont maintenant en haut à droite, à côté du profil.
