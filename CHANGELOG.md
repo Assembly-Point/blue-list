@@ -4,6 +4,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Le Dashboard s’ouvre sur Aujourd’hui, placé en premier, avec seulement la liste « À faire » ; le reste s’ajoute avec « + ».
+- Aujourd’hui : « Vue mobile » montre la page à la taille d’un téléphone, redimensionnable ; la disposition mobile est gardée et reprise sur le téléphone.
 - Aujourd’hui : chaque section (En retard, À faire, Bilan de la semaine, etc.) a son icône.
 - Toutes les icônes de l’application viennent maintenant de vvd-icons : même style partout, affichées sans police externe.
 - Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.

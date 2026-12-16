@@ -23,7 +23,7 @@
   var DROP_STEP = 5; // minutes: where a drop or a resize lands
   var CLICK_STEP = 15; // minutes: where a click on an empty hour lands
   var PRIO_COLORS = ['#c9372c', '#e2740b', '#b38600', '#5e6ad2'];
-  var KEYS = { zoom: 'tp-today-zoom', week: 'tp-today-week', sugg: 'tp-today-sugg', layout: 'tp-today-layout' };
+  var KEYS = { zoom: 'tp-today-zoom', week: 'tp-today-week', sugg: 'tp-today-sugg', layout: 'tp-today-layout', phone: 'tp-today-phone' };
 
   function TM() { return global.TodayModel; }
   function DM() { return global.DashboardModel; }

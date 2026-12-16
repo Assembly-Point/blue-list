@@ -13,9 +13,9 @@
   var VIEWS = [
     // `sections` show as children of the tab in the wide side panel (?section=), and as the Dashboard's own list on phones.
     { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', page: './dashboard.html', sections: [
-      { key: 'triage', label: 'Triage', icon: 'circle-arrow-down', hint: '1' },
-      { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '2' },
-      { key: 'today', label: 'Aujourd’hui', icon: 'sun', hint: '3' },
+      { key: 'today', label: 'Aujourd’hui', icon: 'sun', hint: '1' },
+      { key: 'triage', label: 'Triage', icon: 'circle-arrow-down', hint: '2' },
+      { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '3' },
     ] },
     { key: 'gantt', label: 'Gantt', icon: 'timeline', page: './gantt.html' },
     { key: 'table', label: 'Tableau', icon: 'table', page: './table.html' },
