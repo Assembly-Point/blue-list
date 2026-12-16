@@ -485,6 +485,10 @@
     return view('k-root', div('sk-krow', box('100%', 36, '40%', 'sk-box--field')) + div('sk-kgrid', keepWall()));
   }
 
+  function statistics() {
+    return view('st-root', div('', box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field'), 'display:flex;gap:10px;padding:16px') + div('', box('100%', 220, false, 'sk-box--field'), 'padding:0 16px'));
+  }
+
   function docs() {
     return view('dc-root', div('dc-main', docsSide() + docsMain() + docsOutline()) + dock());
   }
@@ -581,13 +585,14 @@
     'docs.list': docsList,
     'docs.main': docsMainInner,
     keep: keep,
+    statistics: statistics,
     entities: entities,
     'entities.list': entitiesList,
     'entities.main': entitiesPage,
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'keep', 'entities'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'keep', 'entities', 'statistics'];
 
   function html(name) {
     var build = BUILDERS[name];

@@ -29,6 +29,7 @@
       { key: 'archive', label: 'Archive', icon: 'archive' },
     ] },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html' },
+    { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html' },
   ];
 
   /** Icon-only pages pinned to the right of the strip (not views): the full AI chat and the settings. */
