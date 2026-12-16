@@ -155,7 +155,7 @@ test('page: the Trello SDK script is replaced by the stand-in with the identity 
   assert.equal(rewriteHtml('<p>no sdk</p>', {}), '<p>no sdk</p>');
   assert.match(signInPage('not_allowed'), /n’a pas accès/);
   assert.match(signInPage('not_allowed'), /rel="icon"/);
-  assert.doesNotMatch(signInPage('<b>'), /<b>/);
+  assert.match(signInPage('not_allowed'), /<title>Work · Connexion<\/title>/);  assert.doesNotMatch(signInPage('<b>'), /<b>/);
 });
 
 test('url: /work/docs.html moves to /work/docs and keeps the query', async () => {

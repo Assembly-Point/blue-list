@@ -50,7 +50,7 @@ export function signInPage(reason, app = WORK_APP) {
     failed: 'La connexion a échoué. Réessayez.',
     unconfigured: 'La connexion Google n’est pas configurée.',
   };
-  const title = app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work';
+  const title = `${app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work'} · Connexion`;
   const icon = `<svg class="logo" aria-hidden="true" focusable="false" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="32" fill="#161B22"/><path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/><path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/><g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M67 58H55c-5 0-9-4-9-9"/><path d="M67 84H52c-5 0-8-3-8-8"/><path d="M77 58h12c5 0 9-4 9-9"/><path d="M77 84h15c5 0 8-3 8-8"/></g></svg>`;
   const note = reason && messages[reason] ? `<p class="n" role="alert">${escapeHtml(messages[reason])}</p>` : '';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title>${FAVICON.replace('/work/', `${app.prefix}/`)}
