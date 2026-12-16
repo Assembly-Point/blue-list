@@ -1,5 +1,5 @@
 /*
- * Role: screen of the Notes app, laid out like Google Keep: header with logo and search pill, navigation drawer (Notes, Archive),
+ * Role: screen of the Notes app, header with search, navigation drawer on phones (Notes, Épinglées, Archive),
  * "Prendre une note…" composer above a masonry grid of cards, note editor dialog. Rich content like Documents. Everything is
  * written to the device first (KeepSync.save) and sent to Trello in the background, so it works offline. DOM only, no Trello
  * calls except through KeepSync. Exposes window.KeepUI.mount(root).
@@ -10,7 +10,7 @@
   var KM = function () { return global.KeepModel; };
   var POLL_MS = 10000;
   var DRAWER_WIDE = 960;
-  // Names and colours follow Google Keep's palette (values live in keep-ui.css).
+  // Note colour names (values live in keep-ui.css).
   var COLOR_LABEL = { yellow: 'Sable', green: 'Menthe', blue: 'Brume', pink: 'Corail', purple: 'Crépuscule', gray: 'Argile' };
 
   function el(tag, cls, attrs) {
@@ -120,7 +120,7 @@
     var sync = deps.sync;
     var store = deps.store;
     var ui = {
-      notes: [], query: '', archive: false, status: 'idle', composing: null, dialog: null,
+      notes: [], query: '', archive: false, pinnedOnly: false, status: 'idle', composing: null, dialog: null,
       ai: null, hidden: {}, dragId: null, undo: null, showHidden: false, sort: loadSort(),
       drawer: (global.innerWidth || 1200) >= DRAWER_WIDE,
     };
@@ -132,12 +132,8 @@
     /* header: menu, logo, search pill, sync status */
     var header = el('header', 'k-header');
     var menuBtn = btn('menu-2', 'Menu principal', function () { setDrawer(!ui.drawer); }, 'k-menu-btn');
-    var logo = el('div', 'k-logo');
-    logo.appendChild(el('i', 'ti ti-bulb-filled', { 'aria-hidden': 'true' }));
-    logo.appendChild(el('span', 'k-logo-name', { text: 'Keep' }));
     var brand = el('div', 'k-brand');
     brand.appendChild(menuBtn);
-    brand.appendChild(logo);
     var pill = el('div', 'k-pill');
     pill.appendChild(icon('search'));
     var search = el('input', 'k-search', { type: 'search', placeholder: 'Rechercher', 'aria-label': 'Rechercher' });
@@ -161,18 +157,18 @@
     header.appendChild(brand);
     header.appendChild(pill);
 
-    /* drawer: Notes and Archive (+ sign out) */
+    /* drawer (phones; wide screens have these in the side panel): Notes, Épinglées, Archive (+ sign out) */
     var body = el('div', 'k-body');
     var drawer = el('nav', 'k-drawer', { 'aria-label': 'Navigation des notes' });
     var navs = [
-      { archive: false, btn: navItem('bulb', 'Notes') },
-      { archive: true, btn: navItem('archive', 'Archive') },
+      { key: '', btn: navItem('notes', 'Notes') },
+      { key: 'pinned', btn: navItem('pin', 'Épinglées') },
+      { key: 'archive', btn: navItem('archive', 'Archive') },
     ];
     navs.forEach(function (it) {
       it.btn.addEventListener('click', function () {
-        ui.archive = it.archive;
         if ((global.innerWidth || 1200) < DRAWER_WIDE) setDrawer(false);
-        draw();
+        setSection(it.key);
       });
       drawer.appendChild(it.btn);
     });
@@ -328,9 +324,25 @@
       queueSync();
     }
 
+    function sectionKey() { return ui.archive ? 'archive' : ui.pinnedOnly ? 'pinned' : ''; }
+
+    /** Switches between all notes, pinned and archived; ?section= keeps it across reloads and links. */
+    function setSection(key, silent) {
+      ui.archive = key === 'archive';
+      ui.pinnedOnly = key === 'pinned';
+      if (!silent && global.history && global.location) {
+        var url = new URL(global.location.href);
+        if (key) url.searchParams.set('section', key);
+        else url.searchParams.delete('section');
+        global.history.replaceState(null, '', url.href);
+      }
+      draw();
+    }
+
     function draw() {
-      navs.forEach(function (it) { it.btn.classList.toggle('is-on', it.archive === ui.archive); });
-      composerSlot.hidden = ui.archive;
+      navs.forEach(function (it) { it.btn.classList.toggle('is-on', it.key === sectionKey()); });
+      if (global.ViewTabs && global.ViewTabs.showSection) global.ViewTabs.showSection(sectionKey());
+      composerSlot.hidden = ui.archive || ui.pinnedOnly;
       drawGrid();
     }
 
@@ -399,8 +411,8 @@
     /* grid */
     function emptyState() {
       var e = el('div', 'k-empty');
-      e.appendChild(icon(ui.archive ? 'archive' : ui.query ? 'search' : 'bulb'));
-      var txt = ui.archive ? 'Aucune note archivée' : ui.query ? 'Aucun résultat' : '';
+      e.appendChild(icon(ui.archive ? 'archive' : ui.query ? 'search' : ui.pinnedOnly ? 'pin' : 'notes'));
+      var txt = ui.archive ? 'Aucune note archivée' : ui.query ? 'Aucun résultat' : ui.pinnedOnly ? 'Aucune note épinglée' : '';
       if (txt) e.appendChild(el('p', '', { text: txt }));
       return e;
     }
@@ -442,7 +454,7 @@
         section('', ui.ai.ids.map(function (id) { return byId[id]; }).filter(Boolean), true);
         return;
       }
-      var list = KM().sortNotes(visible.filter(function (n) { return !!n.arch === ui.archive && KM().matches(n, ui.query); }), ui.sort);
+      var list = KM().sortNotes(visible.filter(function (n) { return !!n.arch === ui.archive && (!ui.pinnedOnly || n.pin) && KM().matches(n, ui.query); }), ui.sort);
       if (!list.length) {
         gridArea.appendChild(emptyState());
         return;
@@ -823,7 +835,8 @@
       if (!document.hidden && !ui.dialog && !ui.composing && global.navigator.onLine !== false) runSync();
     }, POLL_MS);
 
-    draw();
+    if (global.ViewTabs && global.ViewTabs.onSection) global.ViewTabs.onSection(setSection);
+    setSection(new URLSearchParams((global.location && global.location.search) || '').get('section') || '', true);
     renderComposer();
     reload().then(runSync);
     return { reload: reload, sync: runSync };

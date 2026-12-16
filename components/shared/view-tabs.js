@@ -23,7 +23,11 @@
     { key: 'mindmap', label: 'Mindmap', icon: 'hierarchy-2', page: './mindmap.html' },
     { key: 'journey', label: 'Parcours', icon: 'route', page: './journey.html' },
     { key: 'docs', label: 'Documents', icon: 'file-text', page: './docs.html' },
-    { key: 'keep', label: 'Notes', icon: 'notes', page: './keep.html' },
+    // A child of Documents in the wide side panel, with its own children.
+    { key: 'keep', label: 'Notes', icon: 'notes', page: './keep.html', parent: 'docs', sections: [
+      { key: 'pinned', label: 'Épinglées', icon: 'pin' },
+      { key: 'archive', label: 'Archive', icon: 'archive' },
+    ] },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html' },
   ];
 
@@ -77,11 +81,11 @@
     });
   }
 
-  function sectionLink(view, s) {
+  function sectionLink(view, s, active) {
     var a = document.createElement('a');
-    a.className = 'vt-sub';
+    a.className = 'vt-sub' + (view.parent ? ' vt-sub--deep' : '');
     a.setAttribute('data-section', s.key);
-    a.title = s.label + ' (' + s.hint + ')';
+    a.title = s.hint ? s.label + ' (' + s.hint + ')' : s.label;
     a.setAttribute('aria-label', s.label);
     var u = new URL(hrefFor(view.page, global.location));
     u.searchParams.set('section', s.key);
@@ -97,7 +101,7 @@
     n.className = 'vt-count';
     a.appendChild(n);
     a.addEventListener('click', function (e) {
-      if (!sectionHandler || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      if (!sectionHandler || view.key !== active || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
       e.preventDefault();
       sectionHandler(s.key);
     });
@@ -202,8 +206,8 @@
 
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
-      nav.appendChild(link(v, 'vt-tab', true));
-      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s)); });
+      nav.appendChild(link(v, v.parent ? 'vt-tab vt-child' : 'vt-tab', true));
+      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
       // The Assistant is a labelled tab right after the Dashboard (it is not a view of the cards).
       if (v.key === 'dashboard') nav.appendChild(link(UTILS[0], 'vt-tab', true));
     });
