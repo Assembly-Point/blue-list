@@ -9,10 +9,10 @@
   'use strict';
 
   var STEPS = [
-    { key: 'look', title: 'Apparence' },
-    { key: 'profile', title: 'Profil' },
-    { key: 'day', title: 'Journée' },
-    { key: 'start', title: 'Vue de départ' },
+    { key: 'look', title: 'Apparence', icon: 'palette', heading: 'Choisissez votre style' },
+    { key: 'profile', title: 'Profil', icon: 'user', heading: 'Faisons connaissance' },
+    { key: 'day', title: 'Journée', icon: 'sun', heading: 'Votre journée type' },
+    { key: 'start', title: 'Vue de départ', icon: 'rocket', heading: 'Par où commencer?' },
   ];
   var START_VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'docs'];
 
@@ -23,18 +23,29 @@
     return n;
   }
 
-  function field(label, control) {
+  function icon(name) {
+    var i = el('i', 'ti ti-' + name);
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+  }
+
+  function field(name, label, control) {
     var row = el('label', 'ob-field');
-    row.appendChild(el('span', '', label));
+    var head = el('span', 'ob-label');
+    head.append(icon(name), el('span', '', label));
+    row.appendChild(head);
     row.appendChild(control);
     return row;
   }
 
-  function select(options, value, onChange) {
+  /** `id` or `optionIcon` tells SelectIcons which icon each option gets. */
+  function select(id, options, value, onChange, optionIcon) {
     var s = el('select', 'tp-select');
+    s.id = id;
     options.forEach(function (o) {
       var opt = el('option', '', o[1]);
       opt.value = o[0];
+      if (optionIcon) opt.dataset.icon = optionIcon;
       s.appendChild(opt);
     });
     s.value = value;
@@ -50,14 +61,14 @@
     return i;
   }
 
-  function check(label, on, onChange) {
+  function check(name, label, on, onChange) {
     var row = el('label', 'ob-check');
+    row.append(icon(name), el('span', '', label));
     var box = el('input');
     box.type = 'checkbox';
     box.checked = !!on;
     box.addEventListener('change', function () { onChange(box.checked); });
     row.appendChild(box);
-    row.appendChild(el('span', '', label));
     return row;
   }
 
@@ -72,6 +83,12 @@
 
     var bar = el('ol', 'ob-steps');
     var body = el('div', 'ob-body');
+    body.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || step >= STEPS.length - 1) return;
+      e.preventDefault();
+      e.target.blur();
+      go(step + 1);
+    });
     var status = el('p', 'ob-status');
     status.setAttribute('role', 'status');
     var foot = el('div', 'ob-foot');
@@ -102,20 +119,20 @@
         var picker = el('div');
         body.appendChild(picker);
         global.ThemePicker.mount(picker);
-        if (global.SideNav) body.appendChild(check('Afficher les raccourcis', global.SideNav.showShortcuts(), global.SideNav.setShowShortcuts));
+        if (global.SideNav) body.appendChild(check('bolt', 'Afficher les raccourcis', global.SideNav.showShortcuts(), global.SideNav.setShowShortcuts));
       },
 
       profile: function () {
         if (!profile) return;
-        body.appendChild(field('Nom', input('text', profile.displayName, function (v) { saveProfile({ displayName: v }); })));
-        body.appendChild(field('Rôle', input('text', profile.role, function (v) { saveProfile({ role: v }); })));
-        body.appendChild(field('Ton de l’assistant', select(options(Profile.TONE_KEYS, Profile.TONE_LABELS), profile.tone, function (v) { saveProfile({ tone: v }); })));
-        body.appendChild(field('Langue', select(options(Profile.LANGUAGE_KEYS, Profile.LANGUAGE_LABELS), profile.language, function (v) {
+        body.appendChild(field('user', 'Nom', input('text', profile.displayName, function (v) { saveProfile({ displayName: v }); })));
+        body.appendChild(field('briefcase', 'Rôle', input('text', profile.role, function (v) { saveProfile({ role: v }); })));
+        body.appendChild(field('mood-smile', 'Ton de l’assistant', select('profileTone', options(Profile.TONE_KEYS, Profile.TONE_LABELS), profile.tone, function (v) { saveProfile({ tone: v }); })));
+        body.appendChild(field('language', 'Langue', select('settingsLanguage', options(Profile.LANGUAGE_KEYS, Profile.LANGUAGE_LABELS), profile.language, function (v) {
           saveProfile({ language: v, dialect: Profile.normalizeDialect(v) });
           render();
         })));
         var labels = Profile.dialectLabelsFor(profile.language);
-        body.appendChild(field('Dialecte', select(options(Profile.dialectKeysFor(profile.language), labels), profile.dialect, function (v) { saveProfile({ dialect: v }); })));
+        body.appendChild(field('message-circle', 'Dialecte', select('settingsDialect', options(Profile.dialectKeysFor(profile.language), labels), profile.dialect, function (v) { saveProfile({ dialect: v }); })));
       },
 
       day: function () {
@@ -125,20 +142,24 @@
           var saveDay = function () {
             save(function () { return GT.saveGanttSettings(t, gantt); });
           };
-          body.appendChild(field('Début de journée', input('time', gantt.dayStart, function (v) { gantt.dayStart = v; saveDay(); })));
-          body.appendChild(field('Fin de journée', input('time', gantt.dayEnd, function (v) { gantt.dayEnd = v; saveDay(); })));
+          var hours = el('div', 'ob-row');
+          hours.append(
+            field('sunrise', 'Début de journée', input('time', gantt.dayStart, function (v) { gantt.dayStart = v; saveDay(); })),
+            field('moon', 'Fin de journée', input('time', gantt.dayEnd, function (v) { gantt.dayEnd = v; saveDay(); }))
+          );
+          body.appendChild(hours);
         }
         if (DT) {
           var current = DT.getCapacity();
           var minutes = [240, 300, 360, 390, 420, 450, 480, 540, 600];
           if (minutes.indexOf(current) < 0) minutes = minutes.concat(current).sort(function (a, b) { return a - b; });
           var choices = minutes.map(function (m) { return [String(m), Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '')]; });
-          body.appendChild(field('Capacité par jour', select(choices, String(current), function (v) { DT.setCapacity(Number(v)); })));
+          body.appendChild(field('hourglass', 'Capacité par jour', select('capacityPerDay', choices, String(current), function (v) { DT.setCapacity(Number(v)); })));
         }
         if (profile) {
-          body.appendChild(field('Format de l’heure', select([['24', '24 h'], ['12', '12 h']], profile.timeFormat, function (v) { saveProfile({ timeFormat: v }); })));
+          body.appendChild(field('clock', 'Format de l’heure', select('timeFormat', [['24', '24 h'], ['12', '12 h']], profile.timeFormat, function (v) { saveProfile({ timeFormat: v }); }, 'clock')));
         }
-        if (global.HideDone) body.appendChild(check('Masquer les tâches terminées', global.HideDone.get(), global.HideDone.set));
+        if (global.HideDone) body.appendChild(check('eye-off', 'Masquer les tâches terminées', global.HideDone.get(), global.HideDone.set));
       },
 
       start: function () {
@@ -152,9 +173,7 @@
           b.type = 'button';
           b.setAttribute('role', 'radio');
           b.setAttribute('aria-checked', on ? 'true' : 'false');
-          var icon = el('i', 'ti ti-' + view.icon);
-          icon.setAttribute('aria-hidden', 'true');
-          b.appendChild(icon);
+          b.appendChild(icon(view.icon));
           b.appendChild(el('span', '', view.label));
           b.addEventListener('click', function () { startView = key; render(); });
           grid.appendChild(b);
@@ -183,9 +202,12 @@
       });
     }
 
-    function button(label, cls, onClick) {
-      var b = el('button', 'ob-btn ' + cls, label);
+    function button(label, cls, onClick, before, after) {
+      var b = el('button', 'ob-btn ' + cls);
       b.type = 'button';
+      if (before) b.appendChild(icon(before));
+      b.appendChild(el('span', '', label));
+      if (after) b.appendChild(icon(after));
       b.addEventListener('click', onClick);
       return b;
     }
@@ -193,21 +215,32 @@
     function render() {
       bar.replaceChildren();
       STEPS.forEach(function (s, i) {
-        var li = el('li', i === step ? 'is-active' : '');
-        var b = button(s.title, 'ob-step', function () { go(i); });
+        var state = i === step ? 'is-active' : (i < step ? 'is-done' : '');
+        var li = el('li', state);
+        var b = el('button', 'ob-step');
+        b.type = 'button';
+        b.addEventListener('click', function () { go(i); });
+        var dot = el('span', 'ob-dot');
+        dot.appendChild(icon(i < step ? 'check' : s.icon));
+        b.append(dot, el('span', 'ob-step-title', s.title));
         if (i === step) b.setAttribute('aria-current', 'step');
         li.appendChild(b);
         bar.appendChild(li);
       });
-      body.replaceChildren();
-      panels[STEPS[step].key]();
+      var current = STEPS[step];
+      var head = el('div', 'ob-head');
+      var badge = el('span', 'ob-badge');
+      badge.appendChild(icon(current.icon));
+      head.append(badge, el('h2', '', current.heading));
+      body.replaceChildren(head);
+      panels[current.key]();
       var last = step === STEPS.length - 1;
-      foot.replaceChildren(
-        button('Passer', 'ob-skip', finish),
-        el('span', 'ob-spacer')
-      );
-      if (step) foot.appendChild(button('Précédent', '', function () { go(step - 1); }));
-      foot.appendChild(button(last ? 'Terminer' : 'Suivant', 'ob-primary', last ? finish : function () { go(step + 1); }));
+      foot.replaceChildren(button('Passer', 'ob-skip', finish), el('span', 'ob-spacer'));
+      foot.appendChild(el('span', 'ob-count', (step + 1) + ' / ' + STEPS.length));
+      if (step) foot.appendChild(button('Précédent', '', function () { go(step - 1); }, 'arrow-left'));
+      foot.appendChild(last
+        ? button('Terminer', 'ob-primary', finish, 'check')
+        : button('Suivant', 'ob-primary', function () { go(step + 1); }, null, 'arrow-right'));
     }
 
     render();
