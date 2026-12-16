@@ -114,6 +114,11 @@
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/agent/agent-memory.js"></script>
   <script src="./components/profile/user-profile.js"></script>
+<script src="./components/people/people.js"></script>
+<script src="./components/places/places.js"></script>
+<script src="./components/profile/profile-people.js"></script>
+<script src="./components/profile/profile-places.js"></script>
+<script src="./components/profile/profile-settings.js"></script>
   <script src="./components/shared/theme.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
@@ -407,7 +412,7 @@
     </div>
   </details>
 
-  <details class="tp-settings-section" id="profileSettingsSection" open>
+  <details class="tp-settings-section" id="profileSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user"></i></span>
       <span class="tp-settings-summary-title">Mon profil</span>
@@ -415,27 +420,16 @@
     <div class="tp-settings-body">
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Prénom ou nom</span>
-        <input type="text" class="tp-input" id="settingsProfileDisplayName" maxlength="80" placeholder="ex. Alex" autocomplete="nickname" />
+        <input type="text" class="tp-input" id="profileDisplayName" maxlength="80" placeholder="ex. Alex" autocomplete="nickname" />
       </label>
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Rôle</span>
-        <input type="text" class="tp-input" id="settingsProfileRole" maxlength="80" placeholder="ex. Chef de projet" autocomplete="organization-title" />
+        <input type="text" class="tp-input" id="profileRole" maxlength="80" placeholder="ex. Chef de projet" autocomplete="organization-title" />
       </label>
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Notes pour l’assistant</span>
-        <textarea class="tp-input tp-textarea" id="settingsProfileNotes" maxlength="400" rows="3" placeholder="ex. Préfère les échéances le vendredi…"></textarea>
+        <textarea class="tp-input tp-textarea" id="profileNotes" maxlength="400" rows="3" placeholder="ex. Préfère les échéances le vendredi, évite le jargon technique…"></textarea>
       </label>
-
-      <div class="tp-profile-assistant-preview" id="settingsAssistantPreview" hidden>
-        <p class="tp-profile-field-label">Assistant</p>
-        <div class="tp-profile-assistant-row">
-          <span class="tp-profile-assistant-swatch" id="settingsAssistantSwatch" aria-hidden="true"></span>
-          <div class="tp-profile-assistant-meta">
-            <strong id="settingsAssistantName">—</strong>
-            <span id="settingsAssistantPersonality" class="tp-profile-assistant-personality"></span>
-          </div>
-        </div>
-      </div>
 
       <div class="tp-human-sheet" id="settingsHumanSheet">
         <p class="tp-profile-field-label">Fiche humaine</p>
@@ -444,12 +438,92 @@
         <ul class="tp-human-sheet-list tp-human-sheet-list--state" id="settingsHumanSheetState" hidden aria-label="État du jour"></ul>
       </div>
 
-      <p class="tp-profile-status" id="settingsProfileStatus" aria-live="polite"></p>
       <div class="tp-profile-actions">
-        <button type="button" class="tp-button tp-button--secondary" id="openProfile">Éditer le profil complet</button>
+        <button type="button" class="tp-button tp-button--secondary" id="profileReset">Réinitialiser</button>
       </div>
     </div>
   </details>
+
+  <details class="tp-settings-section" id="assistantPrefSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-message-chatbot"></i></span>
+      <span class="tp-settings-summary-title">Assistant</span>
+    </summary>
+    <div class="tp-settings-body">
+      <label class="tp-profile-field">
+        <span class="tp-profile-field-label">Nom</span>
+        <input type="text" class="tp-input" id="profileAgentName" maxlength="40" placeholder="ex. Clementine" autocomplete="off" />
+      </label>
+      <div class="tp-profile-field">
+        <span class="tp-profile-field-label">Couleur</span>
+        <div id="profileAgentColor" class="tp-agent-color-picker" aria-label="Couleur de l’assistant"></div>
+      </div>
+      <div class="tp-profile-field">
+        <div class="tp-profile-field-label-row">
+          <span class="tp-profile-field-label">Personnalité</span>
+          <button
+            type="button"
+            class="tp-profile-field-dice"
+            id="profileAgentPersonalityReroll"
+            aria-label="Personnalité aléatoire"
+            title="Personnalité aléatoire"
+          >
+            <i class="ti ti-dice" aria-hidden="true"></i>
+          </button>
+        </div>
+        <textarea class="tp-input tp-textarea" id="profileAgentPersonality" maxlength="900" rows="4" placeholder="ex. Pote attentionné, peu fan de productivité, préfère parler du ressenti…"></textarea>
+      </div>
+      <div class="tp-profile-actions" style="margin: 0 0 12px; justify-content: flex-start;">
+        <button type="button" class="tp-button tp-button--secondary" id="profileAgentReroll">Nouveau nom aléatoire</button>
+      </div>
+      <label class="tp-profile-field">
+        <span class="tp-profile-field-label">Ton</span>
+        <select id="profileTone" class="tp-select" aria-label="Ton de l’assistant"></select>
+      </label>
+      <label class="tp-profile-field">
+        <span class="tp-profile-field-label">Afficher le statut</span>
+        <select id="profileAgentStatus" class="tp-select" aria-label="Afficher le statut de l’assistant"></select>
+      </label>
+    </div>
+  </details>
+
+  <details class="tp-settings-section" id="peopleSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-users"></i></span>
+      <span class="tp-settings-summary-title">Personnes</span>
+    </summary>
+    <div class="tp-settings-body">
+      <div class="tp-people-toolbar">
+        <button type="button" class="tp-button tp-button--secondary" id="peopleAddBtn">Ajouter</button>
+      </div>
+      <div class="tp-people-list" id="peopleList" role="list" aria-label="Annuaire de personnes"></div>
+    </div>
+  </details>
+
+  <details class="tp-settings-section" id="placesSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
+      <span class="tp-settings-summary-title">Lieux</span>
+    </summary>
+    <div class="tp-settings-body">
+      <div class="tp-people-toolbar">
+        <button type="button" class="tp-button tp-button--secondary" id="placesAddBtn">Ajouter</button>
+      </div>
+      <div class="tp-people-list" id="placesList" role="list" aria-label="Annuaire de lieux"></div>
+    </div>
+  </details>
+
+  <details class="tp-settings-section" id="featuresSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-navbar"></i></span>
+      <span class="tp-settings-summary-title">Fonctionnalités</span>
+    </summary>
+    <div class="tp-settings-body">
+      <div class="tp-profile-features" id="profileFeatures" role="group" aria-label="Fonctionnalités de l’éditeur"></div>
+    </div>
+  </details>
+
+  <p class="tp-profile-status" id="profileStatus" aria-live="polite" hidden></p>
 
   <div class="tp-settings-footer">
     <div class="tp-settings-footer-links">
@@ -1813,171 +1887,7 @@
         });
     });
 
-    (function initProfileSettingsSection() {
-      var section = document.getElementById('profileSettingsSection');
-      var nameEl = document.getElementById('settingsProfileDisplayName');
-      var roleEl = document.getElementById('settingsProfileRole');
-      var notesEl = document.getElementById('settingsProfileNotes');
-      var statusEl = document.getElementById('settingsProfileStatus');
-      var assistantPreview = document.getElementById('settingsAssistantPreview');
-      var assistantSwatch = document.getElementById('settingsAssistantSwatch');
-      var assistantName = document.getElementById('settingsAssistantName');
-      var assistantPersonality = document.getElementById('settingsAssistantPersonality');
-      var sheetEmpty = document.getElementById('settingsHumanSheetEmpty');
-      var sheetDurable = document.getElementById('settingsHumanSheetDurable');
-      var sheetState = document.getElementById('settingsHumanSheetState');
-      var Profile = window.UserProfile;
-      if (!section || !nameEl || !roleEl || !notesEl || !Profile) return;
-
-      var profileState = null;
-      var saveTimer = null;
-      var saving = false;
-
-      function setStatus(msg, isError) {
-        if (!statusEl) return;
-        statusEl.textContent = msg || '';
-        statusEl.classList.toggle('is-error', !!isError);
-      }
-
-      function fillList(ul, lines) {
-        if (!ul) return;
-        ul.innerHTML = '';
-        if (!lines || !lines.length) {
-          ul.hidden = true;
-          return;
-        }
-        ul.hidden = false;
-        lines.forEach(function (text) {
-          var li = document.createElement('li');
-          li.textContent = text;
-          ul.appendChild(li);
-        });
-      }
-
-      function renderHumanSheet(memory) {
-        var sheet =
-          typeof Profile.humanSheetFromMemory === 'function'
-            ? Profile.humanSheetFromMemory(memory)
-            : { durable: [], state: [] };
-        fillList(sheetDurable, sheet.durable);
-        fillList(sheetState, sheet.state);
-        var hasAny = sheet.durable.length + sheet.state.length > 0;
-        if (sheetEmpty) sheetEmpty.hidden = hasAny;
-      }
-
-      function renderAssistant(profile) {
-        var p = Profile.normalizeProfile(profile || {});
-        if (!assistantPreview) return;
-        var has =
-          !!(p.agentName || p.agentPersonality || p.agentColor);
-        assistantPreview.hidden = !has;
-        if (!has) return;
-        if (assistantName) {
-          assistantName.textContent = p.agentName || 'Assistant';
-        }
-        if (assistantPersonality) {
-          var perso = String(p.agentPersonality || '').trim();
-          assistantPersonality.textContent = perso
-            ? perso.length > 140
-              ? perso.slice(0, 137) + '…'
-              : perso
-            : '';
-        }
-        if (assistantSwatch && Profile.agentColorPalette) {
-          var pal = Profile.agentColorPalette(p.agentColor || 'orange');
-          assistantSwatch.style.background =
-            'linear-gradient(135deg, ' +
-            pal.hi +
-            ', ' +
-            pal.mid +
-            ' 48%, ' +
-            pal.lo +
-            ')';
-        }
-      }
-
-      function applyForm(profile) {
-        var p = Profile.normalizeProfile(profile || {});
-        nameEl.value = p.displayName || '';
-        roleEl.value = p.role || '';
-        notesEl.value = p.notes || '';
-        renderAssistant(p);
-      }
-
-      function readPatch() {
-        return {
-          displayName: nameEl.value,
-          role: roleEl.value,
-          notes: notesEl.value
-        };
-      }
-
-      function scheduleSave() {
-        if (!profileState) return;
-        if (saveTimer) clearTimeout(saveTimer);
-        saveTimer = setTimeout(function () {
-          saveTimer = null;
-          persist();
-        }, 400);
-      }
-
-      function persist() {
-        if (!profileState || saving) return;
-        saving = true;
-        var next = Profile.normalizeProfile(
-          Object.assign({}, profileState, readPatch())
-        );
-        Profile.save(t, next)
-          .then(function (saved) {
-            profileState = saved;
-            setStatus('Profil enregistré.');
-            if (typeof resizeSettingsPopup === 'function') resizeSettingsPopup();
-          })
-          .catch(function (err) {
-            console.error('Settings profile save failed', err);
-            setStatus('Enregistrement impossible.', true);
-          })
-          .then(function () {
-            saving = false;
-          });
-      }
-
-      nameEl.addEventListener('input', scheduleSave);
-      roleEl.addEventListener('input', scheduleSave);
-      notesEl.addEventListener('input', scheduleSave);
-
-      (async function boot() {
-        try {
-          profileState = await Profile.load(t);
-          applyForm(profileState);
-        } catch (err) {
-          console.error('Settings profile load failed', err);
-          setStatus('Chargement du profil impossible.', true);
-        }
-        try {
-          if (window.AgentMemory && typeof AgentMemory.load === 'function') {
-            var mem = await AgentMemory.load(t);
-            renderHumanSheet(mem);
-          } else {
-            renderHumanSheet(null);
-          }
-        } catch (memErr) {
-          console.error('Settings human sheet load failed', memErr);
-          renderHumanSheet(null);
-        }
-        if (typeof resizeSettingsPopup === 'function') resizeSettingsPopup();
-      })();
-    })();
-
-    document.getElementById('openProfile').addEventListener('click', function () {
-      t.modal({
-        title: 'Mon profil',
-        url: PriorityTrello.pageUrl('./profile.html'),
-        height: 640,
-        fullscreen: false,
-        accentColor: '#22272B',
-      });
-    });
+    ProfileSettings.mount(t, { resize: resizeSettingsPopup });
 
     document.getElementById('showGuide').addEventListener('click', () => {
       var guideTitle =
