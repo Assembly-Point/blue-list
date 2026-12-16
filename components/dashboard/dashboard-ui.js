@@ -37,6 +37,7 @@
     month: 'calendar-month',
     year: 'calendar',
     years: 'calendar-stats',
+    decade: 'calendar-stats',
     vague: 'tilde',
   };
 

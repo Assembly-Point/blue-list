@@ -60,6 +60,7 @@
   function parseTime() { return S.parseTime.apply(this, arguments); }
   function priorityKey() { return S.priorityKey.apply(this, arguments); }
   function rangeDayCount() { return S.rangeDayCount.apply(this, arguments); }
+  function periodLabel() { return S.periodLabel.apply(this, arguments); }
   function realFracToVisual() { return S.realFracToVisual.apply(this, arguments); }
   function relativeDayKey() { return S.relativeDayKey.apply(this, arguments); }
   function relativeDayLabel() { return S.relativeDayLabel.apply(this, arguments); }
@@ -497,6 +498,7 @@
     addDays: addDays,
     dayDiff: dayDiff,
     relativeDayLabel: relativeDayLabel,
+    periodLabel: periodLabel,
     relativeDayKey: relativeDayKey,
     startOfWeek: startOfWeek,
     endOfWeek: endOfWeek,

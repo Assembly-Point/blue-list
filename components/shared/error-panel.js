@@ -1,0 +1,182 @@
+/**
+ * Global error surface (window.TpErrors), loaded by debug-log.js on every page.
+ * Any uncaught error or rejected promise is logged to the console and shown as a
+ * toast; a fatal one (page failed to start, a script failed to load, or
+ * TpErrors.fatal(err)) fills the screen with a panel and a "Copier les détails" button.
+ */
+(function (global) {
+  'use strict';
+
+  var doc = global.document;
+  var seen = {};
+  var fatalShown = false;
+  var loaded = false;
+
+  function messageOf(err) {
+    if (!err) return 'Erreur inconnue';
+    if (typeof err === 'string') return err;
+    return (err.name && err.name !== 'Error' ? err.name + ': ' : '') + (err.message || String(err));
+  }
+
+  /** Plain text meant to be pasted to an AI: what, where, when, and the last console lines. */
+  function buildDetails(err, ctx) {
+    ctx = ctx || {};
+    var loc = global.location ? global.location.href : '';
+    var lines = [
+      'Blue List error report',
+      'Message: ' + messageOf(err),
+      'Source: ' + (ctx.source || 'runtime'),
+      'Page: ' + loc,
+      'Time: ' + new Date().toISOString(),
+      'Browser: ' + (global.navigator ? global.navigator.userAgent : '')
+    ];
+    if (ctx.where) lines.push('Where: ' + ctx.where);
+    var stack = err && err.stack ? String(err.stack) : '';
+    if (stack) lines.push('', 'Stack:', stack);
+    try {
+      var recent = global.TpDebug && global.TpDebug.consoleLines ? global.TpDebug.consoleLines().slice(-15) : [];
+      if (recent.length) {
+        lines.push('', 'Recent console:');
+        recent.forEach(function (r) { lines.push('[' + r.l + '] ' + r.p + ': ' + r.m); });
+      }
+    } catch (e) { /* diagnostics only */ }
+    return lines.join('\n');
+  }
+
+  function copy(text, btn) {
+    function done(ok) {
+      if (!btn) return;
+      btn.textContent = ok ? 'Copié ✓' : 'Copie impossible, sélectionnez le texte';
+      setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 2500);
+    }
+    function fallback() {
+      try {
+        var ta = doc.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        doc.body.appendChild(ta); ta.select();
+        var ok = doc.execCommand('copy');
+        doc.body.removeChild(ta); done(ok);
+      } catch (e) { done(false); }
+    }
+    if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+      global.navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else fallback();
+  }
+
+  function ensureStyle() {
+    if (doc.getElementById('tp-err-style')) return;
+    var s = doc.createElement('style');
+    s.id = 'tp-err-style';
+    s.textContent =
+      '.tp-err-veil{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55);font:14px/1.45 system-ui,sans-serif}' +
+      '.tp-err-panel{box-sizing:border-box;width:min(640px,100%);max-height:90vh;overflow:auto;background:#fff;color:#1f2937;border-radius:14px;border-top:5px solid #dc2626;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
+      '.tp-err-panel h2{margin:0 0 6px;font-size:18px;color:#b91c1c}' +
+      '.tp-err-panel p{margin:0 0 12px;overflow-wrap:anywhere}' +
+      '.tp-err-panel pre{margin:0 0 14px;max-height:220px;overflow:auto;padding:10px;border-radius:8px;background:#f3f4f6;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}' +
+      '.tp-err-row{display:flex;flex-wrap:wrap;gap:8px}' +
+      '.tp-err-btn{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#1f2937;cursor:pointer}' +
+      '.tp-err-btn:hover{background:#f3f4f6}' +
+      '.tp-err-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}.tp-err-btn.primary:hover{background:#1d4ed8}' +
+      '.tp-err-inline-copy{margin:4px 0 0 40px;font-size:12px;padding:4px 10px;align-self:flex-start}' +
+      '.tp-err-toast{position:fixed;right:16px;bottom:16px;z-index:2147483645;max-width:min(380px,calc(100vw - 32px));display:flex;gap:10px;align-items:center;background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font:13px/1.4 system-ui,sans-serif}' +
+      '.tp-err-toast span{overflow-wrap:anywhere;flex:1}' +
+      '@media (prefers-color-scheme:dark){.tp-err-panel{background:#1f2937;color:#f3f4f6}.tp-err-panel h2{color:#fca5a5}.tp-err-panel pre{background:#111827}.tp-err-btn{background:#374151;border-color:#4b5563;color:#f3f4f6}.tp-err-btn:hover{background:#4b5563}}';
+    (doc.head || doc.documentElement).appendChild(s);
+  }
+
+  function mk(tag, cls, text) {
+    var e = doc.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function button(label, primary, onClick) {
+    var b = mk('button', 'tp-err-btn' + (primary ? ' primary' : ''), label);
+    b.type = 'button';
+    b.setAttribute('data-label', label);
+    b.addEventListener('click', function () { onClick(b); });
+    return b;
+  }
+
+  function showToast(err, details) {
+    var t = mk('div', 'tp-err-toast');
+    t.setAttribute('role', 'alert');
+    t.appendChild(mk('span', '', 'Une erreur est survenue : ' + messageOf(err)));
+    t.appendChild(button('Copier les détails', false, function (b) { copy(details, b); }));
+    var x = button('×', false, function () { t.remove(); });
+    x.setAttribute('aria-label', 'Fermer');
+    t.appendChild(x);
+    doc.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 12000);
+  }
+
+  function showFatal(err, details) {
+    if (fatalShown) return;
+    fatalShown = true;
+    var veil = mk('div', 'tp-err-veil');
+    veil.setAttribute('role', 'alertdialog');
+    veil.setAttribute('aria-modal', 'true');
+    var p = mk('div', 'tp-err-panel');
+    p.appendChild(mk('h2', '', 'Une erreur grave est survenue'));
+    p.appendChild(mk('p', '', messageOf(err)));
+    p.appendChild(mk('pre', '', details));
+    var row = mk('div', 'tp-err-row');
+    row.appendChild(button('Copier les détails de l’erreur', true, function (b) { copy(details, b); }));
+    row.appendChild(button('Recharger la page', false, function () { global.location.reload(); }));
+    row.appendChild(button('Fermer', false, function () { veil.remove(); fatalShown = false; }));
+    p.appendChild(row);
+    veil.appendChild(p);
+    doc.body.appendChild(veil);
+  }
+
+  /** Report an error: console always, toast or fatal panel when a page exists. */
+  function report(err, ctx) {
+    ctx = ctx || {};
+    var details = buildDetails(err, ctx);
+    var key = messageOf(err) + '|' + (ctx.fatal ? 'f' : 'n');
+    var now = Date.now();
+    if (seen[key] && now - seen[key] < 5000) return details; // same error in a loop: show once
+    seen[key] = now;
+    try { console.error('[Blue List] ' + (ctx.fatal ? 'FATAL ' : '') + details); } catch (e) { /* ignore */ }
+    if (!doc || !doc.body) return details;
+    try {
+      ensureStyle();
+      if (ctx.fatal) showFatal(err, details); else showToast(err, details);
+    } catch (e) { /* the error surface must never throw */ }
+    return details;
+  }
+
+  function fatal(err, ctx) {
+    ctx = ctx || {};
+    ctx.fatal = true;
+    return report(err, ctx);
+  }
+
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('load', function () { loaded = true; });
+    global.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t !== global && t.tagName) { // a script or stylesheet failed to load
+        if (t.tagName === 'SCRIPT') fatal(new Error('Fichier introuvable : ' + (t.src || '')), { source: 'resource' });
+        return;
+      }
+      var err = e.error || e.message;
+      report(err, { source: 'uncaught', fatal: !loaded, where: e.filename ? e.filename + ':' + e.lineno + ':' + e.colno : '' });
+    }, true);
+    global.addEventListener('unhandledrejection', function (e) {
+      report(e.reason, { source: 'promise', fatal: false });
+    });
+  }
+
+  /** A "copy details" button for any inline error (e.g. an assistant message), same copy logic as the panel. */
+  function copyButton(err, ctx) {
+    ensureStyle();
+    var details = buildDetails(err, ctx);
+    var b = button('Copier les détails', false, function (el) { copy(details, el); });
+    b.classList.add('tp-err-inline-copy');
+    return b;
+  }
+
+  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton };
+})(typeof window !== 'undefined' ? window : this);

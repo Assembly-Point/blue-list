@@ -64,11 +64,33 @@
         title: label,
       });
       range.addEventListener('input', function () {
-        if (M.zoomAnim.raf) { cancelAnimationFrame(M.zoomAnim.raf); M.zoomAnim.raf = 0; }
-        var p = S.DM().zoomFromSlider(range.value);
-        M.zoomAnim.cur = p;
-        M.zoomAnim.target = p;
-        M.applyZoom(p, null);
+        M.easeZoom(S.DM().zoomFromSlider(range.value), null);
+      });
+      // Changing scale rebuilds the page, and a rebuilt slider drops a native drag. So the drag is followed on the
+      // document instead, and each rebuilt slider is only repainted to where the pointer is.
+      range.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      range.addEventListener('pointerdown', function (e) {
+        if (e.button) return;
+        e.preventDefault();
+        M.zoomDrag = true;
+        function live() { return M.els.main.querySelector('.db-zoom-range') || range; }
+        function follow(ev) {
+          var box = live().getBoundingClientRect();
+          var t = (ev.clientX - box.left - 8) / Math.max(1, box.width - 16);
+          var v = Math.round(Math.max(0, Math.min(1, t)) * 1000);
+          live().value = String(v);
+          M.easeZoom(S.DM().zoomFromSlider(v), null);
+        }
+        function stop() {
+          M.zoomDrag = false;
+          document.removeEventListener('pointermove', follow);
+          document.removeEventListener('pointerup', stop);
+          document.removeEventListener('pointercancel', stop);
+        }
+        document.addEventListener('pointermove', follow);
+        document.addEventListener('pointerup', stop);
+        document.addEventListener('pointercancel', stop);
+        follow(e);
       });
       function nudge(dir) {
         var base = M.zoomAnim.raf ? M.zoomAnim.target : M.state.zoomP;
@@ -214,6 +236,7 @@
           var thisY = new Date(M.today + 'T00:00:00').getFullYear();
           return M.MONTHS_FR[d.getMonth()] + (y === thisY ? '' : ' ' + y);
         }
+        if (scale === 'decade') return b.key + '-' + (Number(b.key) + 9);
         return b.key;
       }
       function bucketIcon(b) {
@@ -307,17 +330,15 @@
         if (strip0 && n0) {
           var inner = strip0.clientWidth - 10;
           var col0 = (inner - Math.max(0, n0 - 1) * 4) / n0;
-          var days0 = S.DM().zoomSpanDays(scale);
-          if (days0 && col0 > 80) {
-            var fitted = S.DM().zoomLayout(col0 / days0);
+          if (S.DM().zoomSpanDays(scale) && col0 > 80) {
+            var fitted = S.DM().zoomLayout(S.DM().zoomFit(scale, inner, n0));
             if (fitted.scale === scale) {
               M.state.zoomP = fitted.pxPerDay;
               M.state.zoomColPx = fitted.colPx;
               strip0.style.gridTemplateColumns = 'repeat(' + n0 + ', ' + fitted.colPx + 'px)';
               var extra = strip0.scrollWidth - strip0.clientWidth;
               if (extra > 0) {
-                var tighter = Math.max(80, fitted.colPx - Math.ceil(extra / n0));
-                var again = S.DM().zoomLayout(tighter / days0);
+                var again = S.DM().zoomLayout(S.DM().zoomFit(scale, inner - extra, n0));
                 if (again.scale === scale) {
                   M.state.zoomP = again.pxPerDay;
                   M.state.zoomColPx = again.colPx;
@@ -326,10 +347,16 @@
                 }
               }
               var range0 = page.querySelector('.db-zoom-range');
-              if (range0) range0.value = String(S.DM().zoomSlider(fitted.pxPerDay));
+              if (range0 && !M.zoomDrag) range0.value = String(S.DM().zoomSlider(fitted.pxPerDay));
             }
           }
         }
+      }
+      if (M.state.zoomFlip) {
+        // A new scale replaces the columns: let them settle in instead of snapping.
+        var flipStrip = page.querySelector('.db-board-days');
+        if (flipStrip) flipStrip.classList.add('is-flip-' + M.state.zoomFlip);
+        M.state.zoomFlip = '';
       }
       if (M.state.zoomFocalMs != null) {
         M.scrollStripTo(page.querySelector('.db-board-days'), M.state.zoomFocalMs, M.state.zoomFocalX);

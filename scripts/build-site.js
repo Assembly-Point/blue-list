@@ -26,7 +26,45 @@ function copy(from, to) {
   }
 }
 
+// Minify JS/CSS in dist/ only (sources stay readable). Classic-script semantics are kept: no bundling,
+// no top-level renaming, so globals and load order are unchanged. A file esbuild cannot parse is shipped as is.
+function minify(dir) {
+  const esbuild = require('esbuild');
+  let before = 0;
+  let after = 0;
+  const walk = (d) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const file = path.join(d, entry.name);
+      if (entry.isDirectory()) { walk(file); continue; }
+      const loader = entry.name.endsWith('.js') && !entry.name.endsWith('.min.js') ? 'js' : entry.name.endsWith('.css') && !entry.name.endsWith('.min.css') ? 'css' : '';
+      if (!loader) continue;
+      const code = fs.readFileSync(file, 'utf8');
+      try {
+        const res = esbuild.transformSync(code, { loader, minify: true, legalComments: 'none', target: 'es2020' });
+        before += code.length;
+        after += res.code.length;
+        fs.writeFileSync(file, res.code);
+      } catch (e) { console.warn('Not minified: ' + path.relative(dir, file)); }
+    }
+  };
+  walk(dir);
+  console.log('Minified JS/CSS: ' + Math.round(before / 1024) + ' KB -> ' + Math.round(after / 1024) + ' KB');
+}
+
+// Pages revalidate on every visit; assets are cached an hour (a deploy changes their ?v= URL, so pages pick up new ones at once).
+const HEADERS = `/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/components/*
+  Cache-Control: public, max-age=3600
+/assets/*
+  Cache-Control: public, max-age=86400
+/brand/*
+  Cache-Control: public, max-age=86400
+`;
+
 fs.rmSync(out, { recursive: true, force: true });
 copy(root, out);
+if (!process.env.NO_MINIFY) minify(out);
+fs.writeFileSync(path.join(out, '_headers'), HEADERS);
 if (!fs.existsSync(path.join(out, 'index.html'))) throw new Error('dist/index.html is missing');
 console.log('Site copied to dist/');

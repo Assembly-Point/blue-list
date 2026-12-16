@@ -314,11 +314,11 @@
           var sectionCell = S.el('div', 'gantt-label-cell gantt-label-cell--section');
           var sectionTwist = S.el('button', 'gantt-twist gantt-section-twist', {
             type: 'button',
-            text: sectionOpen ? '\u25be' : '\u25b8',
             title: sectionOpen
               ? 'Replier la section'
               : 'D\u00e9plier la section',
           });
+          sectionTwist.appendChild(S.el('i', 'ti ti-chevron-right', { 'aria-hidden': 'true' }));
           sectionTwist.setAttribute(
             'aria-expanded',
             sectionOpen ? 'true' : 'false'
@@ -494,8 +494,10 @@
             (M.state.expanded[row.id] == null && row.depth === 0);
           var twist = S.el('button', 'gantt-twist', {
             type: 'button',
-            text: isOpen ? '\u25be' : '\u25b8',
           });
+          twist.appendChild(S.el('i', 'ti ti-chevron-right', { 'aria-hidden': 'true' }));
+          twist.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          twist.setAttribute('aria-label', isOpen ? 'Replier' : 'D\u00e9plier');
           twist.addEventListener('click', function (e) {
             e.stopPropagation();
             M.toggleExpand(row.id);
@@ -845,6 +847,16 @@
       }
       var spanReady = false;
       var spanLeft = scroll.scrollLeft;
+      // The "today" button names the period on screen ("Semaine prochaine"), following the scroll.
+      function syncPeriodLabel() {
+        var label = M.toolbar.querySelector('.gantt-period-label');
+        if (!label || !scroll.clientWidth) return;
+        var x = scroll.scrollLeft;
+        var todayVisible = todayLineX != null && todayLineX >= x && todayLineX <= x + scroll.clientWidth;
+        var centre = M.model.xToDateTime(x + scroll.clientWidth / 2, r, M.state.timelineWidth, mapOpts);
+        label.textContent = M.model.periodLabel(M.state.viewMode, todayVisible ? new Date() : centre);
+      }
+      scroll.addEventListener('scroll', syncPeriodLabel);
       scroll.addEventListener('scroll', function () {
         var left = scroll.scrollLeft;
         var delta = left - spanLeft;
@@ -911,6 +923,7 @@
         }
         spanReady = true;
         spanLeft = scroll.scrollLeft;
+        syncPeriodLabel();
       });
     };
     M.render = function render() {

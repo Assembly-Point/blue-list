@@ -1165,4 +1165,13 @@ describe('GanttModel', () => {
     const first = GanttModel.xToDate(-10, range, 700);
     assert.equal(GanttModel.toIsoDate(first), '2026-07-20');
   });
+  it('periodLabel names the period relative to today', () => {
+    const now = new Date(2026, 11, 16);
+    assert.equal(GanttModel.periodLabel('week', new Date(2026, 11, 20), now), "Aujourd'hui");
+    assert.equal(GanttModel.periodLabel('week', new Date(2026, 11, 21), now), 'Semaine prochaine');
+    assert.equal(GanttModel.periodLabel('week', new Date(2026, 11, 1), now), 'Il y a 2 semaines');
+    assert.equal(GanttModel.periodLabel('month', new Date(2027, 0, 5), now), 'Mois prochain');
+    assert.equal(GanttModel.periodLabel('day', new Date(2026, 11, 15), now), 'Hier');
+    assert.equal(GanttModel.periodLabel('year', new Date(2029, 0, 1), now), 'Dans 3 ans');
+  });
 });

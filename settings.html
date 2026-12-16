@@ -27,6 +27,9 @@
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
+  <script src="./components/shared/effects-sounds-sound.js"></script>
+  <script src="./components/shared/effects-sounds-play.js"></script>
+  <script src="./components/shared/effects-overlays.js"></script>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
   <script src="./components/priority/priority-matrix.js"></script>
   <script src="./components/priority/priority-ui-catalogs-member.js"></script>
@@ -111,6 +114,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/shared/markdown-dom.js?v=md-1"></script>
+  <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/agent/agent-memory.js"></script>
   <script src="./components/profile/user-profile.js"></script>
@@ -119,6 +124,7 @@
 <script src="./components/profile/profile-people.js"></script>
 <script src="./components/profile/profile-places.js"></script>
 <script src="./components/profile/profile-settings.js"></script>
+ <script src="./components/profile/dev-mode.js"></script>
   <script src="./components/sheets/sheets-trello.js"></script>
   <script src="./components/docs/docs-model-core-constants-naming-packing.js"></script>
   <script src="./components/docs/docs-model-core-html.js"></script>
@@ -128,6 +134,22 @@
   <script src="./components/entities/entities-model-core-relation.js"></script>
   <script src="./components/entities/entities-model-schema-graph.js"></script>
   <script src="./components/entities/entities-trello.js"></script>
+  <script src="./components/agent/memory-ui.js"></script>
+  <script src="./components/agent/agent-stats.js?v=stats-1"></script>
+  <script src="./components/agent/agent-chats.js?v=chats-1"></script>
+  <script src="./components/agent/agent-chats-ui.js?v=chats-1"></script>
+  <script src="./components/agent/agent-guides.js?v=guide-4"></script>
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
+  <script src="./components/agent/agent-ui-btn.js"></script>
+  <script src="./components/agent/agent-ui-agent.js"></script>
+  <script src="./components/agent/agent-ui-play.js"></script>
+  <script src="./components/agent/agent-ui-face.js"></script>
+  <script src="./components/agent/agent-ui-listen.js"></script>
+  <script src="./components/agent/agent-ui-suggestion.js"></script>
+  <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-lane.js"></script>
+  <script src="./components/agent/agent-ui.js"></script>
+  <script src="./components/agent/assistant-mount.js"></script>
   <script src="./components/mindmap/mindmap-model-level.js"></script>
   <script src="./components/mindmap/mindmap-model-hull.js"></script>
   <script src="./components/mindmap/mindmap-goals-trello.js"></script>
@@ -137,18 +159,31 @@
   <script src="./components/shared/theme.js"></script>
   <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/profile/dev-mode.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
+ <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
+ <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/view-stack.js"></script>
   <script src="./components/shared/theme-picker.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="stylesheet" href="./components/shared/effects.css" />
+  <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
+  <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
+  <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
+  <link rel="stylesheet" href="./components/agent/memory-ui.css" />
+  <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
 </head>
 <body class="tp-page tp-page--settings">
   <div id="viewTabs"></div>
@@ -173,6 +208,10 @@
     </summary>
     <div class="tp-settings-body">
       <div id="themePickerMount"></div>
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="showShortcutsToggle" />
+        <span>Afficher les raccourcis</span>
+      </label>
     </div>
   </details>
 
@@ -430,6 +469,26 @@
     </div>
   </details>
 
+  <details class="tp-settings-section" id="devModeSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-code"></i></span>
+      <span class="tp-settings-summary-title">Mode développeur</span>
+    </summary>
+    <div class="tp-settings-body">
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="devModeToggle" />
+        <span>Afficher les détails techniques</span>
+      </label>
+      <div id="devModePanel" hidden>
+        <div class="tp-dev-rows" id="devModeRows" role="list" aria-label="Détails techniques"></div>
+        <div class="tp-capabilities-actions">
+          <button type="button" class="tp-button tp-button--secondary" id="devModeCopyAll"><i class="ti ti-copy"></i> Copier tout</button>
+        </div>
+        <p class="tp-capabilities-copy-status" id="devModeStatus" aria-live="polite" hidden></p>
+      </div>
+    </div>
+  </details>
+
   <details class="tp-settings-section" id="profileSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user"></i></span>
@@ -469,39 +528,10 @@
     </summary>
     <div class="tp-settings-body">
       <label class="tp-profile-field">
-        <span class="tp-profile-field-label">Nom</span>
-        <input type="text" class="tp-input" id="profileAgentName" maxlength="40" placeholder="ex. Clementine" autocomplete="off" />
-      </label>
-      <div class="tp-profile-field">
-        <span class="tp-profile-field-label">Couleur</span>
-        <div id="profileAgentColor" class="tp-agent-color-picker" aria-label="Couleur de l’assistant"></div>
-      </div>
-      <div class="tp-profile-field">
-        <div class="tp-profile-field-label-row">
-          <span class="tp-profile-field-label">Personnalité</span>
-          <button
-            type="button"
-            class="tp-profile-field-dice"
-            id="profileAgentPersonalityReroll"
-            aria-label="Personnalité aléatoire"
-            title="Personnalité aléatoire"
-          >
-            <i class="ti ti-dice" aria-hidden="true"></i>
-          </button>
-        </div>
-        <textarea class="tp-input tp-textarea" id="profileAgentPersonality" maxlength="900" rows="4" placeholder="ex. Pote attentionné, peu fan de productivité, préfère parler du ressenti…"></textarea>
-      </div>
-      <div class="tp-profile-actions" style="margin: 0 0 12px; justify-content: flex-start;">
-        <button type="button" class="tp-button tp-button--secondary" id="profileAgentReroll">Nouveau nom aléatoire</button>
-      </div>
-      <label class="tp-profile-field">
         <span class="tp-profile-field-label">Ton</span>
         <select id="profileTone" class="tp-select" aria-label="Ton de l’assistant"></select>
       </label>
-      <label class="tp-profile-field">
-        <span class="tp-profile-field-label">Afficher le statut</span>
-        <select id="profileAgentStatus" class="tp-select" aria-label="Afficher le statut de l’assistant"></select>
-      </label>
+      <div id="assistantSettingsMount" class="tp-page--priority"></div>
     </div>
   </details>
 
@@ -561,6 +591,7 @@
     <div class="tp-settings-footer-links">
       <button type="button" class="tp-link" id="showGuide">Voir le guide de configuration</button>
       <a class="tp-link" href="./changelog" target="_blank" rel="noopener">Nouveautés</a>
+      <a class="tp-link" href="./roadmap" target="_blank" rel="noopener">Feuille de route</a>
       <a class="tp-link" href="./status" target="_blank" rel="noopener">État</a>
       <a class="tp-link" href="./brand" target="_blank" rel="noopener">Marque</a>
     </div>
@@ -572,6 +603,12 @@
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'settings' });
     ThemePicker.mount(document.getElementById('themePickerMount'));
+    (function () {
+      var box = document.getElementById('showShortcutsToggle');
+      if (!box || !window.SideNav) return;
+      box.checked = SideNav.showShortcuts();
+      box.addEventListener('change', function () { SideNav.setShowShortcuts(box.checked); });
+    })();
 
     function initCapacitySettings() {
       var section = document.getElementById('capacitySettingsSection');
@@ -1260,6 +1297,97 @@
       }
     }
 
+    async function initDevModeSettings() {
+      var section = document.getElementById('devModeSection');
+      var toggle = document.getElementById('devModeToggle');
+      var panel = document.getElementById('devModePanel');
+      var rowsEl = document.getElementById('devModeRows');
+      var statusEl = document.getElementById('devModeStatus');
+      var Profile = window.UserProfile;
+      var Dev = window.DevMode;
+      if (!section || !toggle || !Profile || !Dev) {
+        if (section) section.hidden = true;
+        return;
+      }
+      var profileState = null;
+      var rows = [];
+
+      function say(text) {
+        statusEl.hidden = !text;
+        statusEl.textContent = text || '';
+        resizeSettingsPopup();
+      }
+
+      function copy(text, label) {
+        Dev.copyText(text).then(
+          function () { say(label + ' copié.'); },
+          function () { say('Copie impossible : sélectionnez le texte manuellement.'); }
+        );
+      }
+
+      function renderRows() {
+        rowsEl.replaceChildren();
+        rows.forEach(function (r) {
+          var line = document.createElement('div');
+          line.className = 'tp-dev-row';
+          line.setAttribute('role', 'listitem');
+          var name = document.createElement('span');
+          name.className = 'tp-dev-row-label';
+          name.textContent = r.label;
+          var val = document.createElement('code');
+          val.className = 'tp-dev-row-value';
+          val.textContent = r.value || '-';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tp-dev-row-copy';
+          btn.title = 'Copier : ' + r.label;
+          btn.setAttribute('aria-label', 'Copier : ' + r.label);
+          btn.disabled = !r.value;
+          btn.innerHTML = '<i class="ti ti-copy"></i>';
+          btn.addEventListener('click', function () { copy(r.value, r.label); });
+          line.append(name, val, btn);
+          rowsEl.appendChild(line);
+        });
+        resizeSettingsPopup();
+      }
+
+      function applyMode(on) {
+        toggle.checked = on;
+        try { localStorage.setItem('trello-priority-powerup/dev-mode', on ? '1' : '0'); } catch (e) { /* private mode */ }
+        panel.hidden = !on;
+        if (!on) { resizeSettingsPopup(); return; }
+        Dev.collect(t, profileState).then(function (r) {
+          rows = r;
+          renderRows();
+        });
+      }
+
+      toggle.addEventListener('change', function () {
+        var next = Profile.normalizeProfile(
+          Object.assign({}, profileState, { developerMode: !!toggle.checked })
+        );
+        Profile.save(t, next).then(function (saved) {
+          profileState = saved;
+          say('');
+          applyMode(saved.developerMode === true);
+        }).catch(function (err) {
+          console.error('Developer mode save failed', err);
+          toggle.checked = !toggle.checked;
+        });
+      });
+      document.getElementById('devModeCopyAll').addEventListener('click', function () {
+        copy(Dev.formatReport(rows), 'Rapport de débogage');
+      });
+
+      try {
+        profileState = await Profile.load(t);
+        applyMode(profileState.developerMode === true);
+      } catch (err) {
+        console.error('Developer mode init failed', err);
+        section.hidden = true;
+      }
+    }
+
     async function initExperimentalSettings() {
       var section = document.getElementById('experimentalSettingsSection');
       var wrap = document.getElementById('experimentalFlags');
@@ -1920,6 +2048,10 @@
     });
 
     ProfileSettings.mount(t, { resize: resizeSettingsPopup });
+    AssistantMount.mount(document.getElementById('assistantSettingsMount'), t, {
+      settingsOnly: true,
+      resizeBody: false,
+    });
 
     document.getElementById('showGuide').addEventListener('click', () => {
       var guideTitle =
@@ -2036,6 +2168,7 @@
       initDisplaySettings(),
       initDebugSettings(),
       initExperimentalSettings(),
+      initDevModeSettings(),
     ]).then(function () {
       applySettingsSearch();
       resizeSettingsPopup();
@@ -2044,5 +2177,6 @@
       console.error('Priority settings init failed', err);
     });
   </script>
+  <script src="./components/shared/assistant-dock-boot.js"></script>
 </body>
 </html>

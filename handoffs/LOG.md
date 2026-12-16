@@ -5,6 +5,20 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-10 claude: removed the duplicated stub block (360 lines) from priority-ui-mini-editors-api-mount.js (now 1377 lines), refreshed size-baseline.json; `npm run check` passes.
 - 2026-12-16 claude: assignee roles settings (subtitles icon, aligned rows, trash button): settings.html, trello-theme.css, priority-ui-catalogs-member.js
 2026-12-16 claude: account menu moved top right with icons and « Mon profil » link (work-sdk.js, view-tabs.js, side-nav.js/css, profile-settings.js).
+2026-12-16 claude: Triage/Orchestrateur/Aujourd'hui nested under Dashboard in side panel (view-tabs.js, side-nav.css, dashboard-ui*.js)
+2026-12-16 claude: OpenRouter « can only afford N » error now retried once with a lower max_tokens (agent-parse-suggestion.js).
 2026-12-16 claude: settings footer pinned to the bottom (components/shared/trello-theme.css)
 2026-12-16 claude: Triage/Orchestrateur/Aujourd'hui nested under Dashboard in side panel (view-tabs.js, side-nav.css, dashboard-ui*.js)
+2026-12-16 claude: keep.html renamed notes.html with a redirect. Not looked at in a browser before push. (keep.html, notes.html, shared view lists)
 2026-12-16 claude: completion circle icons on Avancement steps (triage-ui.js, triage-ui.css, CHANGELOG.md)
+2026-12-16 claude: conversations nested under Assistant in the side panel (Afficher plus, fold) | components/agent/agent-chats-ui.js, agent-chats.css, test/agent-chats-list.test.js
+- 2026-12-16 claude: mindmap links between side-by-side cards always leave by the facing sides (no looping curve); components/mindmap/mindmap-ui-node.js
+2026-12-16 claude: task pane rows Priorité/Jour prévu/Sous-tâches expandable (calendar, per-subtask estimate), entities as property rows, no Affiner | components/dashboard/triage-ui.js, triage-ui.css, dashboard-trello.js, dashboard-ui-project.js, dashboard-ui-zoom.js
+2026-12-16 claude: conversation menu adds pin, rename, mark read/unread, fork, copy id; fixed broken string literals in agent-ui-chat.js | components/agent/agent-chats*.js, agent-ui-chat.js, agent-ui-btn.js, shared/context-menu-builders.js
+2026-12-16 claude: app icon is now a blueberry (assets/icon.svg/png, favicon.ico, brand/index.html text) | assets/icon.svg, assets/icon.png, favicon.ico, brand/index.html, CHANGELOG.md
+2026-12-16 claude: Parcours drag a subtask onto a sibling to nest it | components/journey/journey-ui-sub.js, CHANGELOG.md
+2026-12-16 claude: right-click a task note offers Nouveau sous-document, children nest under the task | components/docs/docs-ui-folder.js, docs-ui-cover.js
+- 2026-12-16 claude: Afficher les raccourcis (Paramètres > Apparence) hides Ctrl K and key hints when off
+2026-12-16 claude: icons on toggle/dropdown choices (Carte, Projet, Tâche...) | components/shared/button-icons.js, test/button-icons.test.js, CHANGELOG.md
+2026-12-16 claude: npm run sync + multi-agent git config + AGENTS.md sync line | scripts/sync.mjs, package.json, AGENTS.md
+2026-12-16 claude: skeletons draggable/clickable while loading | components/shared/skeleton.js, skeleton.css, CHANGELOG.md

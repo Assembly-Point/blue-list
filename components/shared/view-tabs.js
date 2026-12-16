@@ -24,12 +24,21 @@
     { key: 'journey', label: 'Parcours', icon: 'route', page: './journey.html' },
     { key: 'docs', label: 'Documents', icon: 'file-text', page: './docs.html' },
     // A child of Documents in the wide side panel, with its own children.
-    { key: 'keep', label: 'Notes', icon: 'notes', page: './keep.html', parent: 'docs', sections: [
+    { key: 'notes', label: 'Notes', icon: 'notes', page: './notes.html', parent: 'docs', sections: [
       { key: 'pinned', label: 'Épinglées', icon: 'pin' },
       { key: 'archive', label: 'Archive', icon: 'archive' },
     ] },
-    { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html' },
+    // Children of the "Avancé" group (ADVANCED) in the wide side panel.
+    { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
+    { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'advanced' },
+    { key: 'history', label: 'Historique', icon: 'history', page: './history.html', parent: 'advanced' },
+    { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive', page: './saves.html', parent: 'advanced' },
+    { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
+    { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
   ];
+
+  /** A folding header in the side panel with no page of its own: a click only folds or unfolds its children. */
+  var ADVANCED = { key: 'advanced', label: 'Avancé', icon: 'adjustments-horizontal' };
 
   /** Icon-only pages pinned to the right of the strip (not views): the full AI chat and the settings. */
   var UTILS = [
@@ -172,6 +181,7 @@
       a.setAttribute('role', 'tab');
       a.setAttribute('aria-selected', v.key === active ? 'true' : 'false');
       a.title = v.label;
+      a.setAttribute('data-view', v.key);
       a.setAttribute('aria-label', v.label);
       a.href = hrefFor(v.page, global.location);
       var i = document.createElement('i');
@@ -179,7 +189,7 @@
       a.appendChild(i);
       if (withLabel) a.appendChild(document.createTextNode(v.label));
       a.addEventListener('click', function (e) {
-        if (v.key === active) return e.preventDefault();
+        if (v.key === active) { e.preventDefault(); if (collapse) collapse.toggle(v.key); return; }
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
         e.preventDefault();
         keepColorMode();
@@ -204,8 +214,28 @@
       return a;
     }
 
+    function groupLink(g) {
+      var a = document.createElement('a');
+      a.className = 'vt-tab';
+      a.setAttribute('role', 'tab');
+      a.setAttribute('aria-selected', 'false');
+      a.title = g.label;
+      a.setAttribute('data-view', g.key);
+      a.setAttribute('aria-label', g.label);
+      a.tabIndex = 0;
+      var i = document.createElement('i');
+      i.className = 'ti ti-' + g.icon;
+      a.appendChild(i);
+      a.appendChild(document.createTextNode(g.label));
+      a.addEventListener('click', function (e) { e.preventDefault(); if (collapse) collapse.toggle(g.key); });
+      a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (collapse) collapse.toggle(g.key); } });
+      return a;
+    }
+
+    var collapse = null;
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
+      if (v.parent === ADVANCED.key && !nav.querySelector('[data-view="advanced"]')) nav.appendChild(groupLink(ADVANCED));
       nav.appendChild(link(v, v.parent ? 'vt-tab vt-child' : 'vt-tab', true));
       (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
       // The Assistant is a labelled tab right after the Dashboard (it is not a view of the cards).
@@ -227,9 +257,76 @@
     if (global.WorkAccount) global.WorkAccount.mount(utils);
     container.appendChild(nav);
     container.appendChild(utils);
+    collapse = collapsible(nav, active);
     var on = container.querySelector('.is-on');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return nav;
+  }
+
+  /**
+   * Side panel: every tab with children (Dashboard, Assistant, Documents, Notes...) folds with a chevron.
+   * Only the open tab's group starts unfolded, so moving to another view folds the previous one (each view is its own page).
+   * Groups are read from the flat nav (a tab, then its children), so children added later by another component fold too.
+   */
+  function collapsible(nav, active) {
+    var state = {};
+    var view = VIEWS.filter(function (v) { return v.key === active; })[0];
+    var chain = [active, view && view.parent];
+    var groups = [];
+
+    function build() {
+      groups = [];
+      var top = null, mid = null;
+      Array.prototype.forEach.call(nav.children, function (el) {
+        var tab = el.classList.contains('vt-tab');
+        if (tab && !el.classList.contains('vt-child')) { top = { el: el, kids: [], level: 1 }; mid = null; groups.push(top); return; }
+        if (!top) return;
+        top.kids.push(el);
+        if (tab) { mid = { el: el, kids: [], level: 2, top: top }; groups.push(mid); return; }
+        if (mid && el.classList.contains('vt-sub--deep')) mid.kids.push(el); else mid = null;
+      });
+    }
+
+    function isOpen(g) {
+      var key = g.el.getAttribute('data-view');
+      if (state[key] !== undefined) return state[key];
+      return chain.indexOf(key) >= 0 || g.kids.some(function (k) { return k.classList.contains('is-on') || (k.querySelector && k.querySelector('.is-on')); }) ||
+        (g.level === 1 && g.kids.some(function (k) { return chain.indexOf(k.getAttribute('data-view')) >= 0; }));
+    }
+
+    function apply() {
+      groups.forEach(function (g) {
+        var open = isOpen(g);
+        var parentClosed = !!g.top && !isOpen(g.top);
+        g.kids.forEach(function (k) { k.classList.toggle('vt-collapsed', !open || parentClosed); });
+        if (g.top) g.el.classList.toggle('vt-collapsed', parentClosed);
+        var chev = g.el.querySelector('.vt-chev');
+        if (!g.kids.length) { if (chev) g.el.removeChild(chev); return; }
+        if (!chev) {
+          chev = document.createElement('span');
+          chev.className = 'vt-chev';
+          chev.setAttribute('role', 'button');
+          chev.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(g.el.getAttribute('data-view')); });
+          g.el.appendChild(chev);
+          chev.icon = chev.appendChild(document.createElement('i'));
+        }
+        chev.icon.className = 'ti ti-chevron-' + (open ? 'down' : 'right');
+        chev.setAttribute('aria-label', open ? 'Replier' : 'Déplier');
+        g.el.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    function toggle(key) {
+      var g = groups.filter(function (x) { return x.el.getAttribute('data-view') === key; })[0];
+      if (!g || !g.kids.length) return;
+      state[key] = !isOpen(g);
+      apply();
+    }
+
+    function sync() { build(); apply(); }
+    sync();
+    if (global.MutationObserver) new global.MutationObserver(sync).observe(nav, { childList: true });
+    return { toggle: toggle };
   }
 
   /** URL of a view page that opens on (and highlights) one card. */

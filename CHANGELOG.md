@@ -5,6 +5,43 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Triage : glissez sur la barre Impact pour choisir de 0 à 10 (demi-points permis), elle se remplit jusqu’à la valeur. Les niveaux d’urgence ont leur couleur et les jours prévus leur cercle.
+- Personnes : la photo (ou les initiales) s'affiche aussi dans le champ de la carte. Lieux : les onglets Où, De et Vers ont chacun une icône.
+- Panneaux : les panneaux de droite (Parcours, Kanban, Mindmap), celui du bas (Parcours) et les barres du haut se redimensionnent en glissant leur bord, se replient avec la petite flèche, et reviennent à la taille d’origine par un double-clic ; la taille est retenue.
+- Tableau : une erreur s'affiche en phrase claire (le détail technique reste dans l'infobulle), et Logs, Activités, Synchroniser et Exporter sont réunis dans un menu « … ».
+- Touche ? : liste des raccourcis clavier. Kanban : la barre à 0 % est atténuée jusqu'au survol.
+- Les écrans de chargement (squelettes) restent utilisables : glisser pour défiler ou déplacer, cliquer pour sélectionner une ligne ou une carte.
+- Avancé : deux nouvelles pages, Historique (tous les changements de toutes les vues) et Sauvegardes (copie Google Drive).
+- Notes : le titre se place en haut à gauche de la fenêtre, avec de l'espace sous l'éditeur avant la barre d'outils.
+- Les boutons à bascule et les menus déroulants (Carte, Projet, Tâche, Jour, Semaine, etc.) ont maintenant une icône.
+- Nouveau réglage « Afficher les raccourcis » (Paramètres, Apparence) : désactivé, les indications comme Ctrl K disparaissent.
+- Document de tâche : clic droit puis « Nouveau sous-document » pour en créer un sous la tâche.
+- Parcours : glisser une sous-tâche sur une autre la range dessous, comme une sous-sous-tâche.
+- Assistant : la boîte en bas a maintenant des réglages (accès aux outils, puissance, taille du contexte, modèle) et apparaît aussi dans Paramètres, Statistiques, Performance, Parcours et Notes.
+- Recherche unifiée : la barre du haut (Ctrl K) filtre la page et la suite des pages, montre d’abord ce qui est à l’écran avec « Voir plus », les vues à rejoindre et « Demander à l’IA ». Chaque vue reprend le même filtre.
+- Tâche : le même éditeur que le triage du Dashboard (Impact, Urgence, Priorité, Estimation, Jour prévu, Avancement, sous-tâches…) s’affiche à droite dans la Mindmap et dans Documents quand on choisit une tâche, avec un bouton pour agrandir ou réduire le panneau (aussi dans le triage).
+- Icône : un bleuet sans fond remplace le cerveau, plus grand dans l’onglet, le logo et la page /brand.
+- Mindmap : les liens entre cartes côte à côte sortent toujours par les côtés qui se font face, en courbes douces (plus de boucle par le bas).
+- Téléphone : barre du bas (Dashboard, Tableau, Kanban, Assistant, Plus) à la place de la rangée d'onglets, feuille « Plus » pour les autres vues, titre de la vue en haut, Kanban colonne par colonne.
+- Avancé : nouvelle page Console qui affiche les messages, avertissements et erreurs de toute l'application, avec recherche, filtre, copie et effacement.
+- Parcours : une sous-tâche peut avoir ses propres sous-tâches (menu clic droit « Nouvelle sous-tâche »), avec progrès, effort, échéance, renommage et suppression.
+- Panneau de gauche : nouveau groupe « Avancé » qui replie Performance (nouvelle page), Statistiques et Entités.
+- Tableau de bord : une seule recherche, celle du haut de la page (la deuxième, dans le panneau de gauche, est retirée).
+- Statistiques : 17 nouveaux indicateurs (taux de complétion, retards, cartes inactives, âge médian, tendance sur 30 jours, séries de jours, meilleure semaine) et des graphiques par âge, délai, jour de la semaine, liste, étiquette et personne.
+- Mode développeur : clic droit sur une carte (ou une conversation) ajoute « Copier l’ID ».
+- Paramètres : nouvelle section « Mode développeur » (détails techniques : IDs du membre, du tableau et de la carte, version, navigateur) avec un bouton pour copier chaque valeur ou tout le rapport de débogage.
+- Assistant : le menu d’une conversation (clic droit) permet maintenant d’épingler, renommer (aussi par double-clic), marquer comme lue ou non lue, dupliquer et copier l’identifiant.
+- Orchestrateur : le curseur de zoom est plus long et plus fluide, passe en douceur de la minute à la décennie, et les colonnes ne font plus de gros sauts au changement d’échelle.
+- Fiche d’une tâche : Priorité (facilité, palier, score), Jour prévu (calendrier) et Sous-tâches (toutes, avec une durée chacune) se déplient d’un clic ; « Affiner » disparaît. Personnes, Lieux, Étiquettes et Projet sont maintenant des propriétés comme les autres.
+- Assistant : on peut changer de conversation pendant qu’il répond; la réponse arrive en arrière-plan avec un badge à gauche (cercle qui tourne, puis point bleu pour « nouvelle réponse »).
+- Nouvelle page Statistiques (/app/statistics) : vélocité, cartes créées et terminées par jour ou par semaine, cartes ouvertes et délai médian.
+- Fiche d’une tâche : Impact, Urgence, Priorité et Estimation ont maintenant chacun une icône devant leur nom.
+- Menu de gauche : chaque section a un chevron pour se replier, et seule la section de la page ouverte reste dépliée quand on change de vue.
+- Kanban : cliquer sur « 2 masquées » dans une colonne affiche les tâches terminées.
+- Toute l’application utilise la police Lexend, peu importe le style choisi.
+- Assistant : « Nouvelle conversation » et les conversations sont maintenant sous Assistant dans le menu de gauche, avec une liste repliable et « Afficher plus ».
+- Notes : l’adresse de la page se termine maintenant par « notes » au lieu de « keep »; les anciens raccourcis continuent de fonctionner.
+- Les réglages de l’assistant sont maintenant dans Paramètres › Assistant ; la page Assistant ne contient que la conversation.
+- Connexion à l’IA en un clic avec OpenRouter, ou avec une clé OpenAI.
 - Avancement : chaque bouton (0 à 100 %) a maintenant un cercle rempli selon le pourcentage.
 - Paramètres : le pied de page reste au bas de la fenêtre, même quand la page est courte (recherche sans résultat, sections fermées).
 - Annuler, Rétablir et Historique fonctionnent aussi sur Dashboard, Parcours, Notes, Entités, Assistant et Réglages (application bluelist.io/app).

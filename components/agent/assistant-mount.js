@@ -122,11 +122,13 @@
           };
         }
         global.AgentUI.mount(container, {
+          settingsOnly: !!options.settingsOnly,
+          settingsHref: options.settingsOnly ? '' : './settings.html',
           t: t,
           scope: 'project',
           standalone: true,
           initiallyOpen: true,
-          chatList: { key: res[5] },
+          chatList: options.settingsOnly ? null : { key: res[5] },
           focusComposer: options.focusComposer !== false,
           preferComposer: !!options.preferComposer,
           openMemoryOnSettings: !!needsAlign,

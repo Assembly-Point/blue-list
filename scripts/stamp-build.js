@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { commitToken } = require('./version-assets');
+const { buildRoadmap } = require('./roadmap-build');
 
 const root = path.join(__dirname, '..');
 const target = path.join(root, 'build-info.json');
@@ -64,6 +65,8 @@ function stamp() {
   const text = fs.existsSync(changelog) ? fs.readFileSync(changelog, 'utf8') : '';
   info.releases = parseChangelog(text);
   fs.writeFileSync(target, JSON.stringify(info, null, 2) + '\n');
+  const projects = buildRoadmap(path.join(root, 'handoffs'));
+  fs.writeFileSync(path.join(root, 'roadmap.json'), JSON.stringify({ builtAt, projects }, null, 2) + '\n');
   console.log('Stamped build-info.json:', builtAt, '· releases:', info.releases.length);
 }
 

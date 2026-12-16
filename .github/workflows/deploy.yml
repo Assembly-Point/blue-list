@@ -56,6 +56,10 @@ jobs:
         shell: bash
         run: node scripts/version-assets.js "$GITHUB_SHA"
 
+      - name: Install build tools (esbuild)
+        shell: bash
+        run: npm ci
+
       - name: Build site
         shell: bash
         run: node scripts/build-site.js

@@ -172,7 +172,11 @@
 }
 
 /* ── Mindmap and Parcours (node graph) ─────────────────────────────── */
-.sk-graph { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sk-graph { position: absolute; inset: 0; overflow: visible; }
+.sk-view .sk-graph { overflow: visible; }
+.sk-view, .sk-chart, .sk-card { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.sk-panning, .sk-panning * { cursor: grabbing !important; }
+.is-picked { box-shadow: inset 0 0 0 2px var(--tp-border-strong) !important; background-color: var(--tp-surface-active) !important; }
 .sk-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sk-edges path {
   fill: none;

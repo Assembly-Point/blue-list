@@ -281,6 +281,7 @@
     { id: 'month', label: 'Mois' },
     { id: 'year', label: 'Ann\u00e9e' },
     { id: 'years', label: 'Ann\u00e9es' },
+    { id: 'decade', label: 'D\u00e9cennie' },
     { id: 'vague', label: 'Vague' },
   ];
 
@@ -377,6 +378,18 @@
           date: y === 0 ? from : (y0 + y) + '-01-01',
           end: (y0 + y + 1) + '-01-01',
           workdays: 240,
+        });
+      }
+      return out;
+    }
+    if (scale === 'decade') {
+      var d0 = Math.floor(parseIso(from).getFullYear() / 10) * 10;
+      for (var k = 0; k < 8; k++) {
+        out.push({
+          key: String(d0 + k * 10),
+          date: k === 0 ? from : (d0 + k * 10) + '-01-01',
+          end: (d0 + k * 10 + 10) + '-01-01',
+          workdays: 2400,
         });
       }
       return out;
@@ -787,12 +800,17 @@
     if (scale === 'week') return 7;
     if (scale === 'month') return 30.4375;
     if (scale === 'year' || scale === 'years') return 365.25;
+    if (scale === 'decade') return 3652.5;
     return 0;
   }
 
+  // Finest to coarsest. Inside one scale a column grows at most ZOOM_GROW times before the next finer scale takes over.
+  var ZOOM_LADDER = ['minute', 'hour', 'day', 'week', 'month', 'year', 'decade'];
+  var ZOOM_GROW = 3;
+
   function zoomBounds() {
     return {
-      min: (ZOOM_VAGUE_COL / 365.25) * 0.45,
+      min: (ZOOM_VAGUE_COL / 3652.5) * 0.45,
       max: 360 / (15 / 1440),
     };
   }
@@ -808,20 +826,36 @@
     if (!isFinite(p) || p <= 0) p = 180;
     if (p < bounds.min) p = bounds.min;
     if (p > bounds.max) p = bounds.max;
-    if (p * zoomSpanDays('year') < ZOOM_VAGUE_COL) {
+    var top = ZOOM_LADDER[ZOOM_LADDER.length - 1];
+    if (p * zoomSpanDays(top) < ZOOM_VAGUE_COL) {
       return { scale: 'vague', colPx: 168, pxPerDay: p };
     }
-    var order = ['minute', 'hour', 'day', 'week', 'month', 'year'];
-    var scale = 'years';
-    for (var i = 0; i < order.length; i++) {
-      if (p * zoomSpanDays(order[i]) >= ZOOM_MIN_COL) {
-        scale = order[i];
-        break;
+    for (var i = 0; i < ZOOM_LADDER.length; i++) {
+      var span = zoomSpanDays(ZOOM_LADDER[i]);
+      if (p * span < ZOOM_MIN_COL) continue;
+      var col = p * span;
+      if (i > 0) {
+        // Position inside this scale (0 = just took over, 1 = the finer scale takes over): the column widens
+        // smoothly from the minimum, up to ZOOM_GROW times, instead of jumping to the full ratio between scales.
+        var ratio = span / zoomSpanDays(ZOOM_LADDER[i - 1]);
+        var u = Math.log(col / ZOOM_MIN_COL) / Math.log(ratio);
+        col = ZOOM_MIN_COL * Math.pow(Math.min(ratio, ZOOM_GROW), u);
       }
+      return { scale: ZOOM_LADDER[i], colPx: Math.max(1, Math.round(col)), pxPerDay: p };
     }
-    var colPx = Math.round(p * zoomSpanDays(scale));
-    if (colPx < 1) colPx = 1;
-    return { scale: scale, colPx: colPx, pxPerDay: p };
+    return { scale: top, colPx: Math.max(1, Math.round(p * zoomSpanDays(top))), pxPerDay: p };
+  }
+
+  /** Pixels per day that give a column of `scale` the width `col` (inverse of zoomLayout inside a scale). */
+  function zoomPxFor(scale, col) {
+    var i = ZOOM_LADDER.indexOf(scale);
+    if (i < 0) return 180;
+    var span = zoomSpanDays(scale);
+    if (i === 0) return col / span;
+    var ratio = span / zoomSpanDays(ZOOM_LADDER[i - 1]);
+    var u = Math.log(Math.max(col, ZOOM_MIN_COL) / ZOOM_MIN_COL) / Math.log(Math.min(ratio, ZOOM_GROW));
+    u = Math.max(0, Math.min(0.98, u));
+    return (ZOOM_MIN_COL / span) * Math.pow(ratio, u);
   }
 
   function zoomSlider(pxPerDay) {
@@ -842,19 +876,14 @@
   /** Pixels per day so `count` columns of `scale` fill `avail`, without leaving that scale. */
   function zoomFit(scale, avail, count) {
     if (scale === 'vague') return zoomBounds().min;
-    var days = zoomSpanDays(scale);
-    if (!days) return 180;
+    if (scale === 'years') scale = 'year';
+    if (!zoomSpanDays(scale)) return 180;
     var gaps = Math.max(0, (count || 1) - 1) * 4;
-    var col = (Math.max(0, avail) - gaps) / Math.max(1, count || 1);
-    if (scale !== 'years') {
-      col = Math.max(ZOOM_MIN_COL, col);
-      // Sitting on the minimum jumps to the next scale on the first zoom-out.
-      // Rest a bit above it so the columns can shrink before the scale changes.
-      if (col < ZOOM_MIN_COL * 1.2) col = ZOOM_MIN_COL * 1.45;
-    }
-    var layout = zoomLayout(col / days);
-    if (layout.scale !== scale && scale !== 'years') layout = zoomLayout(ZOOM_MIN_COL / days);
-    return layout.pxPerDay;
+    var col = Math.max(ZOOM_MIN_COL, (Math.max(0, avail) - gaps) / Math.max(1, count || 1));
+    // Sitting on the minimum jumps to the next scale on the first zoom-out.
+    // Rest a bit above it so the columns can shrink before the scale changes.
+    if (col < ZOOM_MIN_COL * 1.2) col = ZOOM_MIN_COL * 1.45;
+    return zoomPxFor(scale, col);
   }
 
   global.DashboardModel = {

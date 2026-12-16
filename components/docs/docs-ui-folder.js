@@ -146,6 +146,7 @@
         M.state.filter = M.els.search.value;
         M.paintList();
       });
+      if (window.SearchScope) window.SearchScope.bind(M.els.search, function (q) { M.state.filter = q; M.paintList(); });
       M.els.side.appendChild(S.SP().search(M.els.search));
       M.els.side.appendChild(M.els.sideList);
       // empty area of the list: drop = move to the root, right-click = create / sort menu
@@ -287,7 +288,51 @@
           ]),
           more,
         ]));
+        // Sub-documents live under their task, indented like nested notes.
+        M.state.docs.filter(function (k) { return M.taskParentOf(k.id) === d.id; }).forEach(function (k) {
+          var kOn = M.state.current && M.state.current.id === k.id;
+          var kMore = S.h('button', {
+            class: 'dc-item-more',
+            title: 'Actions',
+            'aria-label': 'Actions du document',
+            onclick: function (e) {
+              e.stopPropagation();
+              M.openDocMenu(kMore, k.id);
+            },
+          }, [S.icon('dots')]);
+          var kRow = S.h('div', {
+            class: 'sp-row dc-item' + (kOn ? ' is-on' : ''),
+            style: 'padding-left:24px',
+            role: 'option',
+            'aria-selected': kOn ? 'true' : 'false',
+            tabindex: '0',
+            'data-id': k.id,
+            onclick: function () { M.openDoc(k.id); },
+            onkeydown: function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                M.openDoc(k.id);
+              }
+            },
+            oncontextmenu: function (e) {
+              e.preventDefault();
+              M.openDocMenu(kMore, k.id);
+            },
+          }, [
+            M.itemIcon(k, M.subjectGlyph(k.subject)),
+            S.h('span', { class: 'dc-item-main' }, [
+              S.h('span', { class: 'dc-item-title', text: k.title }),
+              S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(k.updatedAt) }),
+            ]),
+            kMore,
+          ]);
+          list.appendChild(kRow);
+        });
       });
+    };
+    M.taskParentOf = function taskParentOf(docId) {
+      var p = M.state.idx && M.state.idx.parents && M.state.idx.parents[docId];
+      return p && (M.state.tasks || []).some(function (t) { return t.id === p; }) ? p : '';
     };
     M.taskById = function taskById(id) {
       return (M.state.tasks || []).filter(function (x) { return x.id === id; })[0]
@@ -303,7 +348,7 @@
         list.innerHTML = global.Skeleton.html('docs.list');
         return;
       }
-      var rows = S.DM().folderRows(M.state.docs, M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
+      var rows = S.DM().folderRows(M.state.docs.filter(function (d) { return !M.taskParentOf(d.id); }), M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
       global.Skeleton.remember('docs', { items: rows.length + (M.state.tasks ? M.state.tasks.length : 0) });
       var pend = M.state.pendingFolder;
       if (pend && pend.parent && !rows.some(function (r) { return r.type === 'folder' && r.folder.id === pend.parent; })) pend = M.state.pendingFolder = null;
@@ -794,6 +839,7 @@
     M.newFolder = function newFolder(parentId) {
       M.state.filter = '';
       M.els.search.value = '';
+      if (window.SearchScope) window.SearchScope.set('', M.els.search);
       if (parentId) M.setFolderOpen(parentId, true);
       M.state.pendingFolder = { parent: parentId || '', value: '' };
       M.paintList();
@@ -1184,7 +1230,7 @@
       openFolders: S.loadOpenFolders(),
       sort: S.loadSort(),
       docsLoaded: false,
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       current: null, // {id,title,body,rev,updatedAt} as last loaded / saved
       authOk: true,
       sources: null,
@@ -1244,13 +1290,14 @@
       links: S.h('div', { class: 'dc-backlinks', hidden: true }),
       empty: S.h('div', { class: 'dc-empty', hidden: true }),
       outline: S.h('aside', { class: 'dc-outline', 'aria-label': 'Plan du document' }),
+      task: S.h('aside', { class: 'dc-taskpanel', 'aria-label': 'Tâche', hidden: true }),
       suggest: S.h('div', { class: 'dc-suggest', hidden: true, role: 'listbox' }),
       toast: S.h('div', { class: 'dc-toast', hidden: true, role: 'status', 'aria-live': 'polite' }),
       status: S.h('span', { class: 'dc-status' }),
     };
     M.shell = S.h('div', { class: 'dc-root is-booting', tabindex: '-1' }, [
       M.els.banner,
-      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline]),
+      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline, M.els.task]),
       M.els.suggest,
       M.els.toast,
     ]);

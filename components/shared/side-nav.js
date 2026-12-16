@@ -15,6 +15,7 @@
   var DEFAULT = 240;
   var WIDTH_KEY = 'tp-nav-width';
   var CLOSED_KEY = 'tp-nav-collapsed';
+  var KEYS_KEY = 'tp-show-shortcuts';
 
   function clampWidth(w) {
     var n = parseFloat(w);
@@ -48,6 +49,16 @@
     var html = global.document.documentElement;
     html.style.setProperty('--sn-open-w', clampWidth(read(WIDTH_KEY)) + 'px');
     html.classList.toggle('sn-closed', read(CLOSED_KEY) === '1');
+    html.classList.toggle('tp-hide-keys', read(KEYS_KEY) === '0');
+  }
+
+  /** Settings toggle: show the keyboard shortcut hints (on by default). */
+  function setShowShortcuts(on) {
+    save(KEYS_KEY, on ? '1' : '0');
+    apply();
+  }
+  function showShortcuts() {
+    return read(KEYS_KEY) !== '0';
   }
 
   function el(tag, cls) {
@@ -57,12 +68,6 @@
   }
   function icon(name) {
     return el('i', 'ti ti-' + name);
-  }
-
-  function search() {
-    var QF = global.QuickFind;
-    if (QF && typeof QF.request === 'function') return QF.request();
-    if (global.CommandPalette) global.CommandPalette.open();
   }
 
   function topBar() {
@@ -88,14 +93,21 @@
 
     // Assistant and Réglages have nothing to search.
     if (global.QuickFind || global.CommandPalette) {
-      var find = el('button', 'sn-search');
-      find.type = 'button';
+      var find = el('label', 'sn-search');
       find.appendChild(icon('search'));
-      find.appendChild(global.document.createTextNode('Chercher'));
+      var field = el('input', 'sn-search-input');
+      field.type = 'search';
+      field.placeholder = 'Chercher';
+      field.autocomplete = 'off';
+      field.spellcheck = false;
+      field.setAttribute('aria-label', 'Chercher');
+      find.appendChild(field);
       var key = el('kbd', 'sn-key');
       key.textContent = 'Ctrl K';
       find.appendChild(key);
-      find.addEventListener('click', search);
+      // One search text for the app: it narrows this page, follows you to the next, and the list under the box adds more.
+      if (global.SearchScope) global.SearchScope.bind(field);
+      if (global.QuickFind && global.QuickFind.attachField) global.QuickFind.attachField(field, find);
       bar.appendChild(find);
     }
     return bar;
@@ -151,16 +163,30 @@
     place();
   }
 
+  /** Right, bottom and top panels get the same resize and fold handles (panel-resize.js, loaded once). */
+  function loadPanelResize(doc) {
+    if (global.PanelResize || doc.getElementById('pr-script')) return;
+    var css = doc.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = './components/shared/panel-resize.css';
+    doc.head.appendChild(css);
+    var js = doc.createElement('script');
+    js.id = 'pr-script';
+    js.src = './components/shared/panel-resize.js';
+    doc.body.appendChild(js);
+  }
+
   function decorate(container) {
     var doc = global.document;
     if (!container || !doc.body || doc.querySelector('.sn-top')) return;
     apply();
+    loadPanelResize(doc);
     doc.body.classList.add('has-side-nav');
     doc.body.appendChild(topBar());
     container.appendChild(grip());
     placeAccount(container);
     global.addEventListener('storage', function (e) {
-      if (e.key === WIDTH_KEY || e.key === CLOSED_KEY) apply();
+      if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
   }
 
@@ -174,5 +200,5 @@
     };
   }
 
-  return { clampWidth: clampWidth, dragTo: dragTo, stepTo: stepTo, decorate: decorate };
+  return { clampWidth: clampWidth, dragTo: dragTo, stepTo: stepTo, decorate: decorate, setShowShortcuts: setShowShortcuts, showShortcuts: showShortcuts };
 });

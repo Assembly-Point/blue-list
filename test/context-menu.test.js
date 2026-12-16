@@ -533,6 +533,15 @@ describe('ContextMenu', () => {
     assert.equal(ContextMenu.iconFor(archived[2]), 'archive-off');
   });
 
+  it('buildAgentChatItems adds pin, rename, read, fork and copy id when their handlers are given', () => {
+    const noop = () => {};
+    const ids = (o) => ContextMenu.buildAgentChatItems(o).filter((i) => !i.sep).map((i) => i.id);
+    const all = { onPin: noop, onRename: noop, onToggleUnread: noop, onFork: noop, onCopyId: noop };
+    assert.deepEqual(ids(all), ['open-chat', 'pin-chat', 'rename-chat', 'unread-chat', 'fork-chat', 'copy-chat-id', 'archive-chat']);
+    assert.deepEqual(ids(Object.assign({ pinned: true, unread: true }, all)).slice(1, 4), ['unpin-chat', 'rename-chat', 'read-chat']);
+    assert.deepEqual(ids(Object.assign({ archived: true }, all)), ['open-chat', 'rename-chat', 'unread-chat', 'fork-chat', 'copy-chat-id', 'restore-chat']);
+  });
+
   it('buildOverviewTaskItems and history entry items', () => {
     let jumped = false;
     const tasks = ContextMenu.buildOverviewTaskItems({
@@ -649,6 +658,22 @@ describe('ContextMenu', () => {
     assert.equal(top('recentre'), 'Recentrer la vue');
     assert.equal(ContextMenu.rank('zzzzzz', list, (x) => x).length, 0);
     assert.equal(ContextMenu.levenshtein('kitten', 'sitting'), 3);
+  });
+
+  it('developer mode adds "Copier l’ID" for the card under the cursor', () => {
+    const flag = { v: '1' };
+    global.localStorage = { getItem: () => flag.v };
+    const target = { closest: () => ({ getAttribute: (n) => (n === 'data-card-id' ? 'card42' : null) }) };
+    const labels = (m) => Array.from(m.querySelectorAll('.tp-context-menu-item')).map((b) => b.dataset.contextAction);
+    try {
+      const on = ContextMenu.show({ clientX: 1, clientY: 1, target }, [{ id: 'go', label: 'Go', action() {} }]);
+      assert.ok(labels(on).includes('copy-dev-id'));
+      flag.v = '0';
+      const off = ContextMenu.show({ clientX: 1, clientY: 1, target }, [{ id: 'go', label: 'Go', action() {} }]);
+      assert.ok(!labels(off).includes('copy-dev-id'));
+    } finally {
+      delete global.localStorage;
+    }
   });
 
   it('search box filters and ranks the items', () => {

@@ -85,6 +85,7 @@
         clearTimeout(filter._t);
         filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
       });
+      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
       var tasks = M.state.graph.nodes.filter(function (n) { return n.kind === 'task'; }).length;
       var kids = [
         S.h('span', { class: 'mm-search tp-search' }, [S.icon('search'), filter]),
@@ -329,7 +330,9 @@
     M.facing = function facing(a, b) {
       var dx = b.x - a.x;
       var dy = b.y - a.y;
-      var horizontal = Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2);
+      // side by side (clear gap between the boxes): always leave by the facing sides, so a link never loops out of the bottom and back
+      var apart = Math.abs(dx) - (a.w + b.w) / 2 > 12;
+      var horizontal = apart || Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2);
       if (horizontal) return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
       return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
     };
@@ -1085,7 +1088,7 @@
     M.HD = global.HideDone;
     M.state = {
       records: [],
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: M.HD.get(),
       show: { depends: true, by: true, at: true, goals: true },
       goals: { nodes: [], links: [] },

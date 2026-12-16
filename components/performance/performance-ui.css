@@ -1,0 +1,5 @@
+/* Performance page: reuses the Statistics layout (.st-*); only the file list is its own. */
+.pf-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 72px; gap: 12px; padding: 7px 0; border-top: 1px solid var(--tp-border); font-size: 13px; }
+.pf-row:first-child { border-top: 0; }
+.pf-name { overflow-wrap: anywhere; }
+.pf-size, .pf-ms { text-align: right; color: var(--tp-text-muted); font-variant-numeric: tabular-nums; }

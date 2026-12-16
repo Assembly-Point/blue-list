@@ -37,9 +37,39 @@
    * @param {{ clientX: number, clientY: number }|Event} point
    * @param {Array} items
    */
+  var ID_SELECTOR = '[data-card-id],[data-iso-card],[data-card],[data-task-id],[data-chat-id]';
+
+  /** Developer mode (mirrored to localStorage by Settings): add "Copier l'ID" for the item under the cursor. */
+  function withCopyId(point, items) {
+    var el = point && point.target;
+    var id = '';
+    try {
+      if (global.localStorage.getItem('trello-priority-powerup/dev-mode') !== '1') return items;
+      var host = el && typeof el.closest === 'function' ? el.closest(ID_SELECTOR) : null;
+      id = host
+        ? host.getAttribute('data-card-id') || host.getAttribute('data-iso-card') || host.getAttribute('data-card') ||
+          host.getAttribute('data-task-id') || host.getAttribute('data-chat-id') || ''
+        : '';
+    } catch (err) {
+      return items;
+    }
+    if (!id || !Array.isArray(items)) return items;
+    return items.concat([
+      { sep: true },
+      {
+        id: 'copy-dev-id',
+        label: 'Copier l’ID',
+        icon: 'copy',
+        action: function () {
+          if (global.navigator && global.navigator.clipboard) global.navigator.clipboard.writeText(id);
+        },
+      },
+    ]);
+  }
+
   function show(point, items) {
     hide();
-    var normalized = normalizeItems(items);
+    var normalized = normalizeItems(withCopyId(point, items));
     if (!normalized.length) return null;
     var taken = shortcutLetters(normalized);
 

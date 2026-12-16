@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Notes</title>
+  <script src="https://p.trellocdn.com/power-up.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+  <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
+  <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/shared/themes.css" />
+  <link rel="stylesheet" href="./components/shared/view-tabs.css" />
+  <link rel="stylesheet" href="./components/shared/side-nav.css" />
+ <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
+  <link rel="stylesheet" href="./components/shared/view-shell.css?v=phone-3" />
+  <link rel="stylesheet" href="./components/shared/skeleton.css" />
+  <link rel="stylesheet" href="./components/docs/docs-ui.css" />
+  <link rel="stylesheet" href="./components/docs/docs-rich.css" />
+  <link rel="stylesheet" href="./components/docs/docs-table.css?v=tbl-1" />
+  <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
+  <link rel="stylesheet" href="./components/shared/progress-ring.css" />
+  <link rel="stylesheet" href="./components/keep/keep-ui.css" />
+  <script src="./components/shared/brand.js"></script>
+  <script src="./components/shared/connection.js"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
+  <script src="./components/shared/context-menu-core-menu.js"></script>
+  <script src="./components/shared/context-menu-core-agent.js"></script>
+  <script src="./components/shared/context-menu-builders.js"></script>
+  <script src="./components/shared/rest-config.js"></script>
+  <script src="./components/shared/debug-log.js"></script>
+  <script src="./components/shared/desc-meta.js"></script>
+  <script src="./components/priority/priority-matrix.js"></script>
+  <script src="./components/priority/priority-ui-catalogs-member.js"></script>
+  <script src="./components/priority/priority-ui-catalogs-place.js"></script>
+  <script src="./components/priority/priority-ui-markdown-icons-link.js"></script>
+  <script src="./components/priority/priority-ui-markdown-icons-markdown.js"></script>
+  <script src="./components/priority/priority-ui-color-schemes-due-blocked.js"></script>
+  <script src="./components/priority/priority-ui-color-schemes-due-due.js"></script>
+  <script src="./components/priority/priority-ui-scoring-due.js"></script>
+  <script src="./components/priority/priority-ui-scoring-urgency.js"></script>
+  <script src="./components/priority/priority-ui-score-help.js"></script>
+  <script src="./components/priority/priority-ui-statut-field.js"></script>
+  <script src="./components/priority/priority-ui-overview-field.js"></script>
+  <script src="./components/priority/priority-ui-info-field-desc.js"></script>
+  <script src="./components/priority/priority-ui-info-field-task.js"></script>
+  <script src="./components/priority/priority-ui-info-field-place.js"></script>
+  <script src="./components/priority/priority-ui-info-field-picker.js"></script>
+  <script src="./components/priority/priority-ui-info-field-person.js"></script>
+  <script src="./components/priority/priority-ui-info-field-label.js"></script>
+  <script src="./components/priority/priority-ui-info-field-task-2.js"></script>
+  <script src="./components/priority/priority-ui-info-field-desc-2.js"></script>
+  <script src="./components/priority/priority-ui-info-field.js"></script>
+  <script src="./components/priority/priority-ui-en-attente-field.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field-time.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field-refresh.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field.js"></script>
+  <script src="./components/priority/priority-ui-variant-mount.js"></script>
+  <script src="./components/priority/priority-ui-mini-editors-api-mount.js"></script>
+  <script src="./components/priority/priority-ui-mini-editors-api-mini-editors-gantt-popovers.js"></script>
+  <script src="./components/priority/priority-trello-board-card-board.js"></script>
+  <script src="./components/priority/priority-trello-board-card-badge.js"></script>
+  <script src="./components/priority/priority-trello-badges-due-due.js"></script>
+  <script src="./components/priority/priority-trello-badges-due-start.js"></script>
+  <script src="./components/priority/priority-trello-sort-actions.js"></script>
+  <script src="./components/sheets/sheets-trello.js"></script>
+  <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/side-nav.js"></script>
+ <script src="./components/shared/mobile-nav.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
+  <script src="./components/shared/view-shell.js?v=narrow-2"></script>
+  <script src="./components/shared/skeleton.js"></script>
+  <script src="./components/docs/docs-model-core-constants-naming-packing.js"></script>
+  <script src="./components/docs/docs-model-core-html.js"></script>
+  <script src="./components/docs/docs-model-html-folders.js"></script>
+  <script src="./components/docs/docs-trello.js?v=daily-1"></script>
+  <script src="./components/keep/keep-model.js"></script>
+  <script src="./components/keep/keep-store.js"></script>
+  <script src="./components/keep/keep-sync.js"></script>
+  <script src="./components/docs/docs-table-model.js?v=tbl-1"></script>
+  <script src="./components/docs/docs-table-actions.js?v=tbl-1"></script>
+  <script src="./components/docs/docs-table-sheet.js?v=tbl-1"></script>
+  <script src="./components/docs/docs-table-ui.js?v=tbl-1"></script>
+  <script src="./components/docs/docs-rich.js?v=quote-3"></script>
+  <script src="./components/shared/progress-ring.js"></script>
+  <script src="./components/shared/vvd-link.js"></script>
+  <script src="./components/agent/agent-base.js"></script>
+  <script src="./components/agent/agent-provider-provider-settings-http.js"></script>
+  <script src="./components/agent/agent-provider-highlight.js"></script>
+  <script src="./components/agent/agent-context-buildcontext-card-board-snapshot.js"></script>
+  <script src="./components/agent/agent-context-name.js"></script>
+  <script src="./components/agent/agent-context-system.js"></script>
+  <script src="./components/agent/agent-suggest-suggest-split-estimate-helpers.js"></script>
+  <script src="./components/agent/agent-suggest-suggest.js"></script>
+  <script src="./components/agent/agent-suggest-suggest-2.js"></script>
+  <script src="./components/agent/agent-chat-store.js"></script>
+  <script src="./components/agent/agent-parse-action-suggestion-normalizers-post.js"></script>
+  <script src="./components/agent/agent-parse-suggestion.js"></script>
+  <script src="./components/agent/agent-chat-turn-rewrite.js"></script>
+  <script src="./components/agent/agent-chat-turn-chatturn-primary-conversational-entry.js"></script>
+  <script src="./components/agent/agent-chat-turn-status.js"></script>
+  <script src="./components/agent/agent-chat-turn-progress.js"></script>
+  <script src="./components/agent/agent-dream-card-dream-background-consolidate.js"></script>
+  <script src="./components/agent/agent-dream-subtask.js"></script>
+  <script src="./components/agent/agent-dream-action.js"></script>
+  <script src="./components/agent/agent-actions-card.js"></script>
+  <script src="./components/agent/agent-actions-subtasks.js"></script>
+  <script src="./components/agent/agent-actions-assistant.js"></script>
+  <script src="./components/agent/agent-actions-board.js"></script>
+  <script src="./components/agent/agent-actions.js"></script>
+  <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/keep/keep-ai.js"></script>
+  <script src="./components/keep/keep-rich.js"></script>
+  <script src="./components/keep/keep-ui.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+</head>
+<body class="tp-page tp-page--keep">
+  <div id="viewTabs"></div>
+  <div id="app">
+    <script>document.currentScript.parentNode.innerHTML = Skeleton.html('notes');</script>
+  </div>
+  <script>
+    ViewTabs.mount(document.getElementById('viewTabs'), { active: 'notes' });
+    PriorityTrello.initIframePage(function (t) {
+      var store = KeepStore.create();
+      var sync = KeepSync.create({ store: store, api: KeepSync.trelloApi(t) });
+      KeepUI.mount(document.getElementById('app'), { sync: sync, store: store, t: t });
+    });
+  </script>
+  <script src="./components/shared/assistant-dock-boot.js"></script>
+</body>
+</html>

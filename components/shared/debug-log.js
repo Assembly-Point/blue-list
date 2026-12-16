@@ -161,7 +161,75 @@
     }
   }
 
+  // ---- Console capture: every page keeps what it prints, shared by the Console page (Avancé). ----
+  var STORE_KEY = 'bluelist:console';
+  var MAX_LINES = 400;
+  var pending = [];
+  var flushTimer = null;
+
+  function lineText(args) {
+    return Array.prototype.map.call(args, function (a) {
+      if (a instanceof Error) return a.stack || a.name + ': ' + a.message;
+      if (typeof a === 'string') return a;
+      try { return JSON.stringify(a); } catch (e) { return String(a); }
+    }).join(' ').slice(0, 2000);
+  }
+
+  function readStore() {
+    try { var v = JSON.parse(global.localStorage.getItem(STORE_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+
+  function flush() {
+    flushTimer = null;
+    if (!pending.length) return;
+    var batch = pending;
+    pending = [];
+    try {
+      global.localStorage.setItem(STORE_KEY, JSON.stringify(readStore().concat(batch).slice(-MAX_LINES)));
+    } catch (e) { /* storage full or blocked: the live console still works */ }
+  }
+
+  function capture(level, args) {
+    var page = (global.location && global.location.pathname || '').split('/').pop().replace(/\.html$/, '') || 'app';
+    pending.push({ t: nowMs(), l: level, p: page, m: lineText(args) });
+    if (!flushTimer) flushTimer = setTimeout(flush, 300);
+  }
+
+  function installCapture() {
+    if (global.__tpConsoleCaptured || typeof console === 'undefined') return;
+    global.__tpConsoleCaptured = true;
+    ['log', 'info', 'debug', 'warn', 'error'].forEach(function (level) {
+      var orig = console[level];
+      if (typeof orig !== 'function') return;
+      console[level] = function () {
+        try { capture(level, arguments); } catch (e) { /* never break the caller */ }
+        return orig.apply(console, arguments);
+      };
+    });
+    global.addEventListener('error', function (e) { capture('error', [e.message + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '')]); });
+    global.addEventListener('unhandledrejection', function (e) { capture('error', ['Promesse rejetée : ', e.reason]); });
+    global.addEventListener('pagehide', flush);
+  }
+
+  function consoleLines() { flush(); return readStore(); }
+  function clearConsole() { pending = []; try { global.localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ } }
+
+  if (typeof global.addEventListener === 'function') installCapture();
+
+  // Load the shared error panel next to this file so every page that has the logger gets it.
+  try {
+    var self = global.document && global.document.currentScript;
+    if (self && self.src && !global.TpErrors) {
+      var panel = global.document.createElement('script');
+      panel.src = self.src.replace(/debug-log\.js(\?.*)?$/, 'error-panel.js$1');
+      global.document.head.appendChild(panel);
+    }
+  } catch (e) { /* optional */ }
+
   global.TpDebug = {
+    consoleLines: consoleLines,
+    clearConsole: clearConsole,
+    CONSOLE_KEY: STORE_KEY,
     PREFIX: PREFIX,
     configure: configure,
     isEnabled: isEnabled,

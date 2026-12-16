@@ -1126,3 +1126,10 @@ body { overscroll-behavior: none; }
     min-width: 28px;
   }
 }
+
+/* Keyboard shortcut cheat sheet (LinearKeys, "?") */
+.lk-help { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.4); }
+.lk-help-box { min-width: 280px; max-width: 90vw; padding: 16px 18px; border-radius: 12px; background: var(--tp-surface, #1d2125); color: var(--tp-text, #dee4ea); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+.lk-help-title { font-weight: 600; margin-bottom: 8px; }
+.lk-help-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 6px 0; }
+.lk-help-row kbd { min-width: 22px; padding: 2px 7px; text-align: center; border-radius: 5px; font: inherit; font-size: 12px; background: var(--tp-surface-hover, rgba(255, 255, 255, 0.08)); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); }

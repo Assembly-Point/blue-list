@@ -5,7 +5,7 @@
 
 @media (min-width: 761px) {
   html { --sn-open-w: 240px; --sn-w: var(--sn-open-w); --sn-h: 52px; }
-  html.sn-closed { --sn-w: 56px; }
+  html.sn-closed { --sn-w: 68px; }
 
   html body.has-side-nav {
     box-sizing: border-box !important;
@@ -34,8 +34,17 @@
     padding: 0 10px 0 14px; border: 1px solid var(--tp-border); border-radius: 8px; background: var(--tp-surface-hover);
     color: var(--tp-text-muted); font: inherit; font-size: 14px; text-align: left; cursor: text;
   }
-  .sn-search:hover { color: var(--tp-text); border-color: var(--tp-text-muted); }
+  .sn-search:hover,
+  .sn-search:focus-within { color: var(--tp-text); border-color: var(--tp-text-muted); }
+  .sn-search-input {
+    flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent;
+    color: var(--tp-text); font: inherit; -webkit-appearance: none; appearance: none;
+  }
+  .sn-search-input::placeholder { color: var(--tp-text-muted); opacity: 1; }
+  .sn-search-input::-webkit-search-cancel-button { display: none; }
+  .sn-search:focus-within .sn-key { display: none; }
   .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }
+
 
   html body.has-side-nav .vt-bar {
     position: fixed; top: var(--sn-h); left: 0; bottom: 0; right: auto; width: var(--sn-w); height: auto; z-index: 55;
@@ -58,7 +67,7 @@
   /* Notes under Documents, and its own children one step further in. */
   .has-side-nav .vt-tab.vt-child { padding-left: 37px; }
   .has-side-nav .vt-sub--deep { padding-left: 64px; }
-  html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 17px; }
+  html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 0; }
   .has-side-nav .vt-sub .ti { font-size: 16px; flex: none; opacity: 0.75; }
   .has-side-nav .vt-sub:hover { background: var(--tp-surface-hover); }
   .has-side-nav .vt-sub.is-on { background: color-mix(in srgb, var(--tp-primary) 12%, transparent); }
@@ -96,7 +105,9 @@
   .has-side-nav .vt-hist { flex-wrap: wrap; margin: 0; }
   .has-side-nav .vt-hist-btn span { display: none; }
 
-  html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; }
+  /* Rail: bigger icons, centred in a taller hit area. */
+  html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; height: 44px; padding: 0; justify-content: center; }
+  html.sn-closed .has-side-nav .vt-tab .ti { font-size: 24px; }
   html.sn-closed .has-side-nav .vt-utils { padding-left: 8px; }
   html.sn-closed .has-side-nav .vt-iso-label,
   html.sn-closed .has-side-nav .vt-iso-x { display: none; }
@@ -115,3 +126,17 @@
 html.is-embed .sn-top { display: none !important; }
 html.is-embed body.has-side-nav { padding: 0 !important; }
 
+/* Folding groups in the side panel (view-tabs.js collapsible) */
+.vt-collapsed { display: none !important; }
+.has-side-nav .vt-chev { margin-left: auto; display: inline-flex; align-items: center; padding: 2px 4px; border-radius: 6px; opacity: 0.55; cursor: pointer; }
+.has-side-nav .vt-chev:hover { opacity: 1; background: var(--tp-surface-hover); }
+.has-side-nav .vt-chev .ti { font-size: 14px; opacity: 1; }
+html.sn-closed .has-side-nav .vt-chev { display: none; }
+
+/* Settings > Apparence > "Afficher les raccourcis" off: no keyboard hints anywhere. */
+html.tp-hide-keys .sn-key,
+html.tp-hide-keys .tp-tab-hint,
+html.tp-hide-keys .tp-context-menu-key,
+html.tp-hide-keys .lp-key,
+html.tp-hide-keys .db-btn kbd,
+html.tp-hide-keys .mm-menu-item kbd { display: none; }

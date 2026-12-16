@@ -70,10 +70,15 @@
       prev.addEventListener('click', function () {
         M.nudgePeriod(-1);
       });
-      var today = S.el('button', 'gantt-btn', { type: 'button', text: "Aujourd'hui" });
+      var today = S.el('button', 'gantt-btn', { type: 'button', title: "Revenir à aujourd'hui" });
       var todayIcon = S.el('i', 'ti ti-circle-dot');
       todayIcon.setAttribute('aria-hidden', 'true');
-      today.insertBefore(todayIcon, today.firstChild);
+      today.appendChild(todayIcon);
+      today.appendChild(
+        S.el('span', 'gantt-period-label', {
+          text: M.model.periodLabel(M.state.viewMode, M.model.parseIsoDate(M.state.anchor)),
+        })
+      );
       today.addEventListener('click', function () {
         M.state.anchor = M.model.toIsoDate(new Date());
         M.state.spanBefore = 0;

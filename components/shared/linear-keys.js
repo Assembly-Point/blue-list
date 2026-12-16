@@ -29,9 +29,46 @@
   /** Which action a key triggers (pure; null when the key is not a shortcut or a modifier is held). */
   function actionFor(e) {
     if (!e || e.ctrlKey || e.metaKey || e.altKey) return null;
-    // Maj+P opens the full priority editor (P alone is the quick urgency picker).
+    // "?" (Maj+/) lists the shortcuts. Maj+P opens the full priority editor (P alone is the quick urgency picker).
+    if (e.key === '?') return 'help';
     if (e.shiftKey) return String(e.key || '').toLowerCase() === 'p' ? 'priority' : null;
     return { s: 'status', p: 'urgency', d: 'due', c: 'new' }[String(e.key || '').toLowerCase()] || null;
+  }
+
+  /** Shortcut cheat sheet ("?"): one small dialog, closed by Escape, "?" or a click outside. */
+  var HELP_ROWS = [['C', 'Nouvelle carte'], ['S', 'Changer le statut'], ['P', 'Changer l’urgence'], ['D', 'Définir l’échéance'], ['Maj + P', 'Modifier la priorité'], ['?', 'Afficher cette aide']];
+  function toggleHelp() {
+    var doc = global.document;
+    var old = doc.getElementById('lkHelp');
+    if (old) { old.remove(); return; }
+    var back = doc.createElement('div');
+    back.id = 'lkHelp';
+    back.className = 'lk-help';
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-label', 'Raccourcis clavier');
+    var box = doc.createElement('div');
+    box.className = 'lk-help-box';
+    var title = doc.createElement('div');
+    title.className = 'lk-help-title';
+    title.textContent = 'Raccourcis clavier';
+    box.appendChild(title);
+    HELP_ROWS.forEach(function (r) {
+      var row = doc.createElement('div');
+      row.className = 'lk-help-row';
+      var k = doc.createElement('kbd');
+      k.textContent = r[0];
+      var t = doc.createElement('span');
+      t.textContent = r[1];
+      row.appendChild(t);
+      row.appendChild(k);
+      box.appendChild(row);
+    });
+    back.appendChild(box);
+    function close() { back.remove(); doc.removeEventListener('keydown', onEsc, true); }
+    function onEsc(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    doc.addEventListener('keydown', onEsc, true);
+    doc.body.appendChild(back);
   }
 
   function typing() {
@@ -65,6 +102,7 @@
     function onKey(e) {
       var action = actionFor(e);
       if (!action || e.defaultPrevented || typing()) return;
+      if (action === 'help') { e.preventDefault(); return toggleHelp(); }
       if (blocked()) return;
       if (action === 'new') {
         if (typeof o.newCard !== 'function') return;

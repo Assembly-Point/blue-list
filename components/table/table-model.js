@@ -674,7 +674,19 @@
     return out;
   }
 
+  /** A raw failure ("Cannot read properties of undefined...") turned into a sentence a non-developer can act on. */
+  function friendlyError(raw) {
+    var r = String(raw == null ? '' : raw).trim();
+    if (!r) return 'Une erreur est survenue. Réessayez.';
+    if (/not-connected|not-authorized|no-token|auth-failed|401|403/i.test(r)) return 'La connexion a expiré. Reconnectez-vous puis réessayez.';
+    if (/network|failed to fetch|timeout|timed out|offline|ECONN|50\d/i.test(r)) return 'Le service ne répond pas. Réessayez dans un instant.';
+    if (/rate|429/i.test(r)) return 'Trop de demandes à la fois. Patientez quelques secondes.';
+    if (/cannot read|undefined|is not a function|unexpected token|null/i.test(r)) return 'Une erreur est survenue. Réessayez.';
+    return r;
+  }
+
   global.TableModel = {
+    friendlyError: friendlyError,
     subtaskRows: subtaskRows,
     withHierarchy: withHierarchy,
     groupByProject: groupByProject,

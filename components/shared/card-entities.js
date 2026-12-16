@@ -18,7 +18,7 @@
   'use strict';
 
   var current = null;
-  var SLOTS = [['at', 'Où'], ['from', 'De'], ['to', 'Vers']];
+  var SLOTS = [['at', 'Où', 'map-pin'], ['from', 'De', 'circle-dot'], ['to', 'Vers', 'flag']];
 
   function PT() { return global.PriorityTrello; }
   function PU() { return global.PriorityUI; }
@@ -83,7 +83,7 @@
     rec = rec || {};
     return {
       people: (rec.assignees || []).map(function (a) {
-        return { text: a.name, title: a.custom ? a.name + ' (hors Trello)' : a.name };
+        return { text: a.name, title: a.custom ? a.name + ' (hors Trello)' : a.name, person: a };
       }),
       places: placeChips(rec.inputs && rec.inputs.places).map(function (p) {
         return { text: (p.slot === 'at' ? '' : p.label + ' ') + p.name, title: p.label + ' · ' + p.name };
@@ -153,6 +153,53 @@
    * onPick(item) -> Promise, create?(name) -> Promise, newLabel?, newPlaceholder? }.
    * The list repaints after every pick, so several can be toggled without closing.
    */
+  function avatarSrc(m) {
+    if (!m) return '';
+    if (typeof m.avatar === 'string' && /^https:\/\//.test(m.avatar)) return m.avatar;
+    if (typeof m.avatarUrl === 'string' && /^https:\/\//.test(m.avatarUrl)) {
+      var base = m.avatarUrl.replace(/\/$/, '');
+      return /\.png($|\?)/i.test(base) ? base : base + '/50.png';
+    }
+    if (m.id && typeof m.avatarHash === 'string' && m.avatarHash) {
+      return 'https://trello-members.s3.amazonaws.com/' + encodeURIComponent(String(m.id)) + '/' + encodeURIComponent(m.avatarHash) + '/50.png';
+    }
+    return '';
+  }
+
+  function initialsOf(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return ((parts[0] || '').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase() || '?';
+  }
+
+  /** Round photo when Trello has one, otherwise initials. */
+  function personIcon(m, name) {
+    var pid = m.trelloId || m.trelloMemberId || (m.custom ? '' : m.id) || '';
+    var span = el('span', 'ce-avatar', { 'aria-hidden': 'true', text: m.initials || initialsOf(name), 'data-pid': pid ? String(pid) : null });
+    paintAvatar(span, avatarSrc(m) || avatarCache[String(pid)] || '');
+    return span;
+  }
+
+  function paintAvatar(span, src) {
+    if (!src || span.querySelector('img')) return;
+    var img = el('img', null, { src: src, alt: '', loading: 'lazy' });
+    img.addEventListener('load', function () { span.textContent = ''; span.appendChild(img); });
+  }
+
+  var avatarCache = {};
+  var avatarLoad = null;
+
+  /** Fetches the board members' photos once, then fills every initials badge already on screen. */
+  function loadAvatars(t) {
+    var pt = PT();
+    if (avatarLoad || !t || !pt || !pt.getBoardMembers) return;
+    avatarLoad = Promise.resolve(pt.getBoardMembers(t)).then(function (list) {
+      (list || []).forEach(function (m) { avatarCache[String(m.id)] = avatarSrc(m); });
+      Array.prototype.forEach.call(document.querySelectorAll('.ce-avatar[data-pid]'), function (n) {
+        paintAvatar(n, avatarCache[n.getAttribute('data-pid')]);
+      });
+    }, function () { avatarLoad = null; });
+  }
+
   function pickerPopover(opts, cfg) {
     close();
     var pop = el('div', 'ce-pop', { role: 'dialog', 'aria-label': cfg.title });
@@ -185,6 +232,7 @@
       var b = el('button', 'ce-row' + (it.checked ? ' is-on' : ''), { type: 'button', role: 'option', 'aria-selected': it.checked ? 'true' : 'false', title: it.name }, [
         el('span', 'ce-check', null, [el('i', 'ti ti-check', { 'aria-hidden': 'true' })]),
         it.color ? el('span', 'ce-dot', { style: 'background:' + it.color }) : null,
+        it.person ? personIcon(it.person, it.name) : null,
         el('span', 'ce-name', { text: it.name || '·' }),
         it.sub ? el('span', 'ce-sub', { text: it.sub }) : null,
       ]);
@@ -197,9 +245,9 @@
         tabsEl.textContent = '';
         cfg.tabs.forEach(function (d) {
           tabsEl.appendChild(el('button', 'ce-tab' + (tab === d[0] ? ' is-active' : ''), {
-            type: 'button', role: 'tab', 'aria-selected': tab === d[0] ? 'true' : 'false', text: d[1],
+            type: 'button', role: 'tab', 'aria-selected': tab === d[0] ? 'true' : 'false',
             onclick: function () { tab = d[0]; cfg.onTab(tab); paint(); input.focus(); },
-          }));
+          }, [d[2] ? el('i', 'ti ti-' + d[2], { 'aria-hidden': 'true' }) : null, d[1]]));
         });
       }
       var q = input.value.trim();
@@ -278,6 +326,7 @@
     var customs = ((rec.inputs && rec.inputs.customAssignees) || []).map(function (x) { return Object.assign({}, x); });
     var members = [];
     var catalog = [];
+    loadAvatars(t);
 
     function isOn(it) { return people.some(function (p) { return samePerson(p, it) || samePerson(it, p); }); }
     function memberIds() { return people.filter(function (p) { return !p.custom; }).map(function (p) { return p.id; }); }
@@ -285,11 +334,11 @@
     function items() {
       var out = members.map(function (m) {
         var name = m.fullName || m.username || m.id;
-        return { kind: 'member', id: String(m.id), name: name, sub: m.username && m.username !== name ? '@' + m.username : '', checked: isOn({ id: String(m.id) }) };
+        return { kind: 'member', id: String(m.id), name: name, sub: m.username && m.username !== name ? '@' + m.username : '', person: m, checked: isOn({ id: String(m.id) }) };
       });
       catalog.forEach(function (c) {
         if (c.trelloMemberId && members.some(function (m) { return String(m.id) === String(c.trelloMemberId); })) return;
-        out.push({ kind: 'custom', id: String(c.id), name: c.name, sub: 'Hors Trello', entry: c, checked: isOn({ id: String(c.id) }) });
+        out.push({ kind: 'custom', id: String(c.id), name: c.name, sub: 'Hors Trello', person: c, entry: c, checked: isOn({ id: String(c.id) }) });
       });
       return out;
     }
@@ -459,6 +508,8 @@
     nextPlaces: nextPlaces,
     placeChips: placeChips,
     describe: describe,
+    personIcon: personIcon,
+    loadAvatars: loadAvatars,
     samePerson: samePerson,
   };
 })(typeof window !== 'undefined' ? window : this);

@@ -1,0 +1,72 @@
+/* Phone navigation (mobile-nav.js): bottom bar + "Plus" sheet. Hidden from 761px up, where the side panel takes over. */
+.mn-bar, .mn-sheet, .mn-title { display: none; }
+
+@media (max-width: 760px) {
+  html { --mn-h: calc(56px + env(safe-area-inset-bottom, 0px)); }
+
+  /* The bottom bar replaces the tab strip; the top bar keeps the title, search and account. */
+  body.has-mobile-nav .vt-tabs { display: none; }
+  body.has-mobile-nav .vt-bar { align-items: center; min-height: 48px; padding-bottom: 0; gap: 8px; }
+  body.has-mobile-nav .vt-utils { margin-left: auto; }
+  .mn-title {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0;
+    font-size: 17px; font-weight: 600; color: var(--tp-text);
+  }
+  .mn-title .ti { font-size: 20px; color: var(--tp-text-muted); flex: none; }
+  .mn-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  body.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
+  /* The new-card button floats above the bar. */
+  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + 12px); }
+
+  .mn-bar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    height: var(--mn-h); box-sizing: border-box; padding: 0 4px env(safe-area-inset-bottom, 0px);
+    background: var(--tp-surface); border-top: 1px solid var(--tp-border);
+  }
+  .mn-item {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 0; border: 0; background: transparent; color: var(--tp-text-muted); font: inherit; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .mn-item .ti { font-size: 22px; padding: 2px 16px; border-radius: 14px; }
+  .mn-label { font-size: 11px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-item.is-on { color: var(--tp-primary); font-weight: 600; }
+  .mn-item.is-on .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  .mn-item:active .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  .mn-item:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: -2px; }
+
+  .mn-sheet { display: block; position: fixed; inset: 0; z-index: 46; }
+  .mn-sheet[hidden] { display: none; }
+  .mn-back { position: absolute; inset: 0; background: rgba(9, 30, 66, 0.45); }
+  .mn-card {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 75dvh; overflow-y: auto; overscroll-behavior: contain;
+    box-sizing: border-box; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--tp-surface); color: var(--tp-text); border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 32px rgba(9, 30, 66, 0.3);
+    animation: mn-up 0.18s ease-out;
+  }
+  .mn-grab { width: 36px; height: 4px; margin: 2px auto 8px; border-radius: 2px; background: var(--tp-border); }
+  .mn-row {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 14px;
+    border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+  }
+  .mn-row .ti { font-size: 22px; color: var(--tp-text-muted); }
+  .mn-row.is-on { color: var(--tp-primary); font-weight: 600; }
+  .mn-row.is-on .ti { color: inherit; }
+  .mn-row:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  @keyframes mn-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Kanban: one column per swipe, the next one peeking in (Trello mobile). */
+  .kb-board { scroll-snap-type: x mandatory; scroll-padding: 0 12px; }
+  .kb-col { scroll-snap-align: start; flex-basis: calc(100vw - 56px); width: calc(100vw - 56px); }
+
+  /* The keyboard is up, or a full-height panel is open: the bar steps aside. */
+  html:has(input:focus, textarea:focus, [contenteditable='true']:focus) .mn-bar { display: none; }
+  html:has(input:focus, textarea:focus, [contenteditable='true']:focus) body.has-mobile-nav { padding-bottom: 0; }
+  html:has(.tf-panel) .mn-bar,
+  html:has(.kb-detail:not([hidden])) .mn-bar,
+  html:has(.gantt-card-overlay) .mn-bar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .mn-card { animation: none; } }

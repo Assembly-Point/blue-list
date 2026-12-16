@@ -34,6 +34,7 @@
   var STEP_X = 248;
   var PAD = 28;
   var BABY_INDENT = 32;
+  var NEST_STEP = 20; // each level of subtask sits this much further in
   var PROGRESS_H = 14; // the progress row every task box carries under its name and details
   var BABY_CHARS = 20; // characters per line in a subtask box (its pause button takes the right-hand side)
   var ADD_SIZE = 24; // the "+" under a task's subtasks
@@ -191,11 +192,14 @@
 
     cards.forEach(function (rec) {
       var checks = [];
-      (Array.isArray(rec.items) ? rec.items : []).forEach(function (item) {
+      // A subtask can hold subtasks (one level, as the card stores them): they follow it in the list, one step deeper.
+      function pushCheck(item, depth, parentItemId) {
         if (!item || typeof item.text !== 'string' || !item.text.trim()) return;
         var done = !!(item.done || (typeof item.progress === 'number' && item.progress >= 100));
         checks.push({
           itemId: item.id != null ? String(item.id) : '',
+          depth: depth,
+          parentItemId: parentItemId || '',
           text: item.text.replace(/\s+/g, ' ').trim().slice(0, 160),
           done: done,
           blocked: !!item.blocked && !done,
@@ -204,7 +208,11 @@
           minutes: typeof item.estimatedMinutes === 'number' && item.estimatedMinutes > 0 ? item.estimatedMinutes : 0,
           linkedId: item.linkedCardId ? String(item.linkedCardId) : '',
         });
-      });
+        if (depth === 0 && Array.isArray(item.items) && !item.linkedCardId) {
+          item.items.forEach(function (sub) { pushCheck(sub, 1, item.id != null ? String(item.id) : ''); });
+        }
+      }
+      (Array.isArray(rec.items) ? rec.items : []).forEach(function (item) { pushCheck(item, 0, ''); });
       addNode({
         id: String(rec.id),
         kind: 'task',
@@ -855,11 +863,12 @@
         if (n.kind !== 'task') return;
         // The card's own checklist items hang under it as small nodes (items linked to a card are wired to that card instead).
         var below = n.y + n.h;
-        (n.checks || []).forEach(function (c, i) {
-          if (c.linkedId || (hideDone && c.done)) return;
+        var shown = Object.create(null); // top-level item id -> its box id, so nested ones hang under it
+        function putCheck(c, i, depth) {
           var key = c.itemId || String(i);
           var meta = subMeta(c, now);
-          var cl = Math.max(1, Math.ceil(String(c.text).length / BABY_CHARS));
+          var cl = Math.max(1, Math.ceil(String(c.text).length / (BABY_CHARS - depth * 4)));
+          var indent = BABY_INDENT + depth * NEST_STEP;
           var b = {
             id: 'chk:' + n.id + ':' + key,
             kind: 'check',
@@ -872,24 +881,66 @@
             here: false,
             parent: n.id,
             itemId: c.itemId,
+            depth: depth,
+            parentItemId: c.parentItemId || '',
             progress: c.progress,
             dueDate: c.dueDate,
             minutes: c.minutes,
             meta: meta.text,
             overdue: meta.overdue,
             col: n.col,
-            w: NODE_W - BABY_INDENT,
+            w: NODE_W - indent,
             h: 14 + cl * 16 + (meta.text ? 16 : 0),
-            offX: BABY_INDENT,
+            offX: indent,
             offY: below + 8 - n.y,
           };
           b.x = n.x + b.offX;
           b.y = n.y + b.offY;
           below = b.y + b.h;
           babies.push(b);
-          babyEdges.push({ id: 'check:' + n.id + ':' + key, kind: 'check', dep: null, from: n.id, to: b.id, cross: false });
+          var from = depth && shown[c.parentItemId] ? shown[c.parentItemId] : n.id;
+          babyEdges.push({ id: 'check:' + n.id + ':' + key, kind: 'check', dep: null, from: from, to: b.id, cross: false });
           width = Math.max(width, b.x + b.w + PAD);
           height = Math.max(height, below + PAD);
+          return b;
+        }
+        (n.checks || []).forEach(function (c, i) {
+          if (c.depth || c.linkedId || (hideDone && c.done)) return;
+          var top = putCheck(c, i, 0);
+          if (c.itemId) shown[c.itemId] = top.id;
+          (n.checks || []).forEach(function (k, j) {
+            if (k.depth && c.itemId && k.parentItemId === c.itemId && !(hideDone && k.done)) putCheck(k, j, 1);
+          });
+          // the field that adds a subtask under this one (opened from its menu)
+          if (c.itemId && opts.adding != null && String(opts.adding) === 'sub:' + n.id + ':' + c.itemId && !c.done) {
+            var nestIndent = BABY_INDENT + NEST_STEP;
+            var nest = {
+              id: 'add:' + n.id + ':' + c.itemId,
+              kind: 'add',
+              level: 'check',
+              name: '',
+              rec: null,
+              checks: [],
+              state: 'ready',
+              counts: null,
+              here: false,
+              parent: n.id,
+              under: c.itemId,
+              draft: true,
+              col: n.col,
+              w: NODE_W - nestIndent,
+              h: 30,
+              offX: nestIndent,
+              offY: below + 8 - n.y,
+            };
+            nest.x = n.x + nest.offX;
+            nest.y = n.y + nest.offY;
+            below = nest.y + nest.h;
+            babies.push(nest);
+            babyEdges.push({ id: 'check:' + n.id + ':add:' + c.itemId, kind: 'check', dep: null, from: top.id, to: nest.id, cross: false });
+            width = Math.max(width, nest.x + nest.w + PAD);
+            height = Math.max(height, below + PAD);
+          }
         });
         if (n.state !== 'done') {
           // the "+" that adds a subtask: a small button under the last one, an input once it is clicked

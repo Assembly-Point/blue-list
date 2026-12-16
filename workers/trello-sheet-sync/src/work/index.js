@@ -54,9 +54,9 @@ export function signInPage(reason, app = WORK_APP) {
   const icon = `<svg class="logo" aria-hidden="true" focusable="false" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="32" fill="#161B22"/><path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/><path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/><g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M67 58H55c-5 0-9-4-9-9"/><path d="M67 84H52c-5 0-8-3-8-8"/><path d="M77 58h12c5 0 9-4 9-9"/><path d="M77 84h15c5 0 8-3 8-8"/></g></svg>`;
   const note = reason && messages[reason] ? `<p class="n" role="alert">${escapeHtml(messages[reason])}</p>` : '';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title>${FAVICON.replace('/work/', `${app.prefix}/`)}
-<style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap"><style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{display:grid;place-items:center;padding:24px;color:#dee4ea;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+body{display:grid;place-items:center;padding:24px;color:#dee4ea;font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
 background:radial-gradient(900px 520px at 50% -10%,rgba(77,163,255,.16),transparent 65%),radial-gradient(700px 420px at 50% 115%,rgba(224,138,79,.10),transparent 60%),#16191d}
 main{width:100%;max-width:360px;padding:40px 32px 32px;text-align:center;border-radius:20px;background:rgba(34,39,44,.82);border:1px solid rgba(255,255,255,.07);
 box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -12px rgba(0,0,0,.55);backdrop-filter:blur(8px);animation:in .35s ease-out both}
@@ -168,7 +168,7 @@ function assetsOrigin(env) {
 
 /** The page with the Trello SDK script replaced by the stand-in, and the signed-in identity injected before it. */
 export function rewriteHtml(html, config, app = WORK_APP) {
-  const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script><script src="${app.prefix}/sdk.js"></script>`;
+  const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>${app.open ? `<script src="${app.prefix}/saves.js"></script>` : ''}<script src="${app.prefix}/sdk.js"></script>`;
   const body = html.includes(TRELLO_SDK) ? html.split(`<script src="${TRELLO_SDK}"></script>`).join(inject) : html;
   return body.replace('</head>', `${FAVICON.replace('/work/', `${app.prefix}/`)}</head>`);
 }
@@ -208,6 +208,10 @@ async function handlePage(request, env, url, app) {
   if (path.endsWith('.html')) return redirect(`${app.prefix}/${path.slice(0, -'.html'.length)}${url.search}`, 301);
 
   if (path === 'sdk.js') path = 'components/work/work-sdk.js';
+  if (path === 'saves.js') path = 'components/work/work-saves.js';
+  // The service worker that lets the open app start offline; it may control the whole /app/ scope.
+  const isWorker = path === 'sw.js' && app.open;
+  if (isWorker) path = 'components/work/work-sw.js';
   // A page is one plain word (/work/docs); the file is its .html (no dot, so assets and scripts stay as they are)
   if (/^[a-z][a-z0-9-]*$/.test(path)) path += '.html';
   const isHtml = path.endsWith('.html');
@@ -221,7 +225,7 @@ async function handlePage(request, env, url, app) {
   }
   const res = await fetchAsset(env, path, request);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
-  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', 'cache-control': path.endsWith('work-sdk.js') ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
+  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
   return new Response(rewriteHtml(await res.text(), config, app), { status: 200, headers: htmlHeaders });
 }
 

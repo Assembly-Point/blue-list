@@ -30,15 +30,51 @@
     [/^(générer|suggérer|proposer|analyser|évaluer|generate|suggest)\b/, 'sparkles'],
   ];
 
-  function iconFor(label) {
+  // Noun labels only get an icon inside a toggle group or dropdown, where every option is a choice.
+  const CHOICES = [
+    [/^(carte|card|map)s?$/, 'map-2'],
+    [/^(projet|project)s?$/, 'stack-2'],
+    [/^(tâche|task)s?$/, 'checkbox'],
+    [/^(liste|list)$/, 'list'],
+    [/^(tableau|table)$/, 'table'],
+    [/^(kanban|colonnes|board)$/, 'layout-kanban'],
+    [/^(gantt|chronologie|timeline)$/, 'chart-gantt'],
+    [/^(mindmap|carte mentale)$/, 'binary-tree-2'],
+    [/^(document|doc)s?$/, 'file-text'],
+    [/^(entité|entity|entités|entities)$/, 'tag'],
+    [/^(personne|person|people|personnes)$/, 'user'],
+    [/^(lieu|place|lieux|places)$/, 'map-pin'],
+    [/^(jour|day|aujourd.hui|today)$/, 'calendar-event'],
+    [/^(semaine|week)$/, 'calendar-week'],
+    [/^(mois|month)$/, 'calendar-month'],
+    [/^(année|year|trimestre|quarter)$/, 'calendar-stats'],
+    [/^(tout|toutes?|all)$/, 'list-details'],
+    [/^(clair|light)$/, 'sun'],
+    [/^(sombre|dark)$/, 'moon'],
+    [/^(auto|système|system)$/, 'device-desktop'],
+    [/^(information|info|détails|details)$/, 'info-circle'],
+    [/^(propriétés|properties|options|paramètres|settings)$/, 'adjustments'],
+    [/^(texte|text)$/, 'text-size'],
+    [/^(aperçu|preview)$/, 'eye'],
+    [/^(priorité|priority)$/, 'flag'],
+    [/^(date|échéance|due)$/, 'calendar'],
+    [/^(statut|status)$/, 'progress'],
+    [/^(historique|history)$/, 'history'],
+    [/^(oui|non|yes|no)$/, ''],
+  ];
+  const GROUP = '[role=radiogroup],[role=group],[role=tablist],[role=menu],[role=listbox],[class*="seg"],[class*="zoom"],[class*="range"],[class*="toggle"],[class*="switch"],[class*="tabs"],[class*="dropdown"],[class*="menu"]';
+
+  function iconFor(label, inGroup) {
     const text = String(label || '').trim().toLowerCase();
     const rule = text && RULES.find(([pattern]) => pattern.test(text));
-    return rule ? rule[1] : '';
+    if (rule || !inGroup) return rule ? rule[1] : '';
+    const choice = CHOICES.find(([pattern]) => pattern.test(text));
+    return choice ? choice[1] : '';
   }
 
   function decorate(button) {
     if (button.children.length || button.hasAttribute('data-no-icon')) return;
-    const name = iconFor(button.textContent);
+    const name = iconFor(button.textContent, !!button.closest(GROUP));
     if (!name) return;
     const icon = button.ownerDocument.createElement('i');
     icon.className = `ti ti-${name} bl-bi`;
@@ -46,11 +82,13 @@
     button.prepend(icon);
   }
 
+  const PICK = 'button,[role=menuitem],[role=option],[role=tab]';
+
   function scan(node) {
     if (!node || node.nodeType !== 1) return;
-    const own = node.closest('button');
+    const own = node.closest(PICK);
     if (own) decorate(own);
-    else node.querySelectorAll('button').forEach(decorate);
+    else node.querySelectorAll(PICK).forEach(decorate);
   }
 
   global.ButtonIcons = { iconFor, scan };

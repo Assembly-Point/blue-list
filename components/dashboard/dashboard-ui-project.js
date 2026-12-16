@@ -133,7 +133,6 @@
         title: 'Dashboard',
         actions: [{ icon: 'plus', title: 'Nouvelle carte', accent: true, onclick: function () { M.createCard(); } }],
       }));
-      M.els.side.appendChild(global.SidePanel.search(M.els.filter));
       M.els.side.appendChild(M.els.nav);
       global.SidePanel.resizable(M.els.side, 'dashboard');
     };
@@ -515,6 +514,34 @@
           return CT.saveCardCompletionById(M.t, row.id, CT.applyItemProgress(data || { items: [] }, itemId, done ? 100 : 0));
         });
       }, { ok: 'Enregistré' });
+    };
+    // Duration of one subtask; the card total follows the sum of its subtasks.
+    M.setSubEstimate = function setSubEstimate(row, itemId, minutes) {
+      var CT = global.CompletionTrello;
+      if (!CT || !CT.applyItemEstimate) return M.setStatus('Éditeur d’estimation indisponible', 'error');
+      var local = CT.applyItemEstimate({ items: row.items || [] }, itemId, minutes || null, { lock: true });
+      row.items = local.items;
+      if (CT.computeEstimatedTotal) row.estimate = CT.computeEstimatedTotal(local) || 0;
+      M.refreshRow(row);
+      M.save(row, function () {
+        return CT.getCardCompletionById(M.t, row.id).then(function (data) {
+          return CT.saveCardCompletionById(M.t, row.id, CT.applyItemEstimate(data || { items: [] }, itemId, minutes || null, { lock: true }));
+        });
+      }, { ok: 'Enregistré' });
+    };
+    M.subEstimateMenu = function subEstimateMenu(row, item, anchor, onDone) {
+      var CM = global.ContextMenu;
+      if (!CM || typeof CM.show !== 'function' || !anchor) return;
+      var r = anchor.getBoundingClientRect();
+      CM.show({ clientX: r.left, clientY: r.bottom + 4 }, S.QUICK_ESTIMATES.map(function (m) {
+        return {
+          id: 'est:' + m,
+          label: m ? S.DM().formatMinutes(m) : 'Non estimée',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
+          checked: (item.estimatedMinutes || 0) === m,
+          action: function () { M.setSubEstimate(row, item.id, m); if (onDone) onDone(); },
+        };
+      }));
     };
     M.exitBlocked = function exitBlocked(row) {
       var on = !row.blocked;
@@ -1187,7 +1214,7 @@
       me: null, // the viewer as a person (PeopleBoardModel.meOf): my row of the Orchestrateur
       teamRaw: null, // { members, catalog }: who can be handed a card (see teamList)
       teamAt: 0,
-      filter: '', // side-panel search: narrows every section
+      filter: global.SearchScope ? global.SearchScope.get() : '', // the shared search text (top bar): narrows every section
       docOpen: false, // the Document pane (paste text and images, get tasks) replaces the card pane of the Triage
       triageTree: !global.TriageTree || global.TriageTree.prefs.treeOn(), // projects > tasks > subtasks, or the flat list
       triageFold: global.TriageTree ? global.TriageTree.prefs.collapsed() : {}, // folded lines of the tree (keys of TriageTree)
@@ -1205,22 +1232,19 @@
     M.els = {
       side: S.h('nav', { class: 'sp db-side', 'aria-label': 'Dashboard' }),
       nav: S.h('div', { class: 'db-nav-list' }),
-      filter: S.h('input', { type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher les cartes', autocomplete: 'off' }),
       main: S.h('main', { class: 'db-main' }),
       status: S.h('div', { class: 'db-status' }),
     };
     M.shell = S.h('div', { class: 'db-root', tabindex: '-1' }, [M.els.side, S.h('div', { class: 'db-col' }, [M.els.main, M.els.status])]);
-    M.filterTimer = null;
-    M.els.filter.addEventListener('input', function () {
-      clearTimeout(M.filterTimer);
-      M.filterTimer = setTimeout(function () {
-        M.state.filter = M.els.filter.value;
-        M.render();
-      }, 120);
-    });
     M.root.appendChild(M.shell);
     M.queues = {};
     M.buildSide();
+    if (global.SearchScope) {
+      global.SearchScope.subscribe(function (q) {
+        M.state.filter = q;
+        M.render();
+      });
+    }
     M.people = [];
     M.projectDocs = Object.create(null);
     M.projectDocMiss = Object.create(null);
