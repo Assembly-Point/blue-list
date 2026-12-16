@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- La connexion à Google Drive fonctionne : elle ne mène plus à une page d’erreur 400 de Google.
 - Triage : glissez sur la barre Impact pour choisir de 0 à 10 (demi-points permis), elle se remplit jusqu’à la valeur. Les niveaux d’urgence ont leur couleur et les jours prévus leur cercle.
 - Plus de panneau « erreur grave » quand un bloqueur de publicité bloque la mesure d’audience.
 - Personnes : la photo (ou les initiales) s'affiche aussi dans le champ de la carte. Lieux : les onglets Où, De et Vers ont chacun une icône.
