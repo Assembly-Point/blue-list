@@ -1,4 +1,9 @@
 {
+  "brand-telegram": "send",
+  "brand-slack": "hash",
+  "brand-discord": "message-circle",
+  "brand-whatsapp": "phone",
+  "webhook": "link",
   "terminal-2": "terminal",
   "123": "hash",
   "settings": "settings",

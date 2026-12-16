@@ -194,7 +194,7 @@
 
   // A view opened directly on bluelist.io has no Trello around it, so the handshake can never finish.
   // The same view without Trello lives under /app/. Returns '' when the page must stay where it is.
-  var APP_VIEWS = /^\/(dashboard|gantt|table|kanban|mindmap|journey|docs|entities|notes|assistant|statistics|settings)(\.html)?$/;
+  var APP_VIEWS = /^\/(dashboard|gantt|table|kanban|mindmap|journey|docs|entities|notes|assistant|statistics|automations|settings)(\.html)?$/;
   function standaloneAppUrl(win) {
     var loc = win && win.location;
     if (!loc || loc.hostname !== 'bluelist.io' || win.parent !== win) return '';

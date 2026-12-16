@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Nouvelle page Automatisations (Avancé) : préparez des règles pour Telegram, Slack, courriel et d’autres, et essayez-les avec un message. C’est un concept : rien ne s’exécute encore.
 - Plusieurs comptes Google dans Blue List : ajoutez un compte et passez de l’un à l’autre depuis le rond en haut à droite.
 - L’application sollicite beaucoup moins le serveur : les vues se chargent quand vous les ouvrez, et ses fichiers sont servis directement.
 - Accueil : le pied de page reste au bas de la fenêtre.

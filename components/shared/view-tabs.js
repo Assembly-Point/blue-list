@@ -34,6 +34,7 @@
     { key: 'history', label: 'Historique', icon: 'history', page: './history.html', parent: 'advanced' },
     { key: 'onboarding', label: 'Onboarding', icon: 'sparkles', page: './onboarding.html', parent: 'advanced' },
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
+    { key: 'automations', label: 'Automatisations', icon: 'bolt', page: './automations.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
   ];
 
