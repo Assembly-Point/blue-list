@@ -65,6 +65,12 @@
   .mn-row .ti { font-size: 22px; color: var(--tp-text-muted); }
   .mn-row.is-on { color: var(--tp-primary); font-weight: 600; }
   .mn-row.is-on .ti { color: inherit; }
+  .mn-depth-1 { padding-left: 38px; }
+  .mn-depth-2 { padding-left: 62px; font-size: 15px; }
+  .mn-depth-2 .ti { font-size: 18px; }
+  /* A folding heading (Avancé): a label, not a button. */
+  .mn-group { min-height: 36px; margin-top: 4px; color: var(--tp-text-muted); font-size: 13px; font-weight: 600; cursor: default; }
+  .mn-group .ti { font-size: 18px; }
   .mn-row:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
   @keyframes mn-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 

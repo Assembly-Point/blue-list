@@ -13,21 +13,28 @@
 
   /** The views kept one tap away; everything else goes under "Plus". */
   var PRIMARY = ['notes', 'dashboard', 'table', 'kanban', 'assistant'];
-  /** Rows that are only folding headers or children of one (they have no page of their own). */
-  var SKIP = ['advanced'];
+  /** Folding headers with no page of their own: shown as a heading above their children in the sheet. */
+  var GROUPS = ['advanced'];
 
   /**
    * Splits the tabs into the bar and the sheet (pure).
-   * `tabs` is [{ key, label, icon, href }] in strip order; `active` is the open view's key.
+   * `tabs` is [{ key, label, icon, depth?, group?, sub?, parent? }] in strip order, children and sections right after
+   * their parent (the side panel's tree); `active` is the open view's key.
    */
   function split(tabs, active) {
     var bar = PRIMARY.map(function (k) {
-      return tabs.filter(function (t) { return t.key === k; })[0];
+      return tabs.filter(function (t) { return t.key === k && !t.sub; })[0];
     }).filter(Boolean);
     var more = tabs.filter(function (t) {
-      return PRIMARY.indexOf(t.key) < 0 && SKIP.indexOf(t.key) < 0;
+      // A section row follows its page: it is listed only when that page is itself in the sheet.
+      if (t.sub) return PRIMARY.indexOf(t.parent) < 0;
+      return PRIMARY.indexOf(t.key) < 0;
     });
-    var inMore = more.some(function (t) { return t.key === active; });
+    // A heading without children would be an empty title.
+    more = more.filter(function (t, i) {
+      return !t.group || (more[i + 1] && more[i + 1].depth > 0);
+    });
+    var inMore = more.some(function (t) { return t.key === active && !t.sub && !t.group; });
     return { bar: bar, more: more, moreActive: inMore };
   }
 
@@ -41,19 +48,41 @@
     return el('i', 'ti ti-' + name);
   }
 
-  /** Reads the strip's tabs from the page. */
+  /** Reads the strip's tabs, children and sections in the side panel's order, with their depth. */
   function readTabs(container) {
-    return Array.prototype.map.call(container.querySelectorAll('.vt-tabs > .vt-tab[data-view]'), function (a) {
+    var out = [];
+    var top = '';
+    var mid = '';
+    var nav = container.querySelector('.vt-tabs');
+    Array.prototype.forEach.call(nav ? nav.children : [], function (a) {
       var i = a.querySelector('i.ti');
-      var cls = i ? (i.className.match(/ti-([\w-]+)/) || [])[1] : '';
-      return {
-        key: a.getAttribute('data-view'),
+      var ic = i ? (i.className.match(/ti-([\w-]+)/) || [])[1] : '';
+      var sec = a.getAttribute('data-section');
+      var key = a.getAttribute('data-view');
+      if (sec) {
+        var deep = a.classList.contains('vt-sub--deep');
+        var lab = a.querySelector('.vt-sub-label');
+        out.push({ key: sec, sub: true, parent: deep ? mid : top, depth: deep ? 2 : (mid && mid !== top ? 2 : 1),
+          label: (lab || a).textContent || a.getAttribute('aria-label') || '', icon: ic || 'circle', node: a,
+          on: a.classList.contains('is-on') });
+        return;
+      }
+      if (!key) return;
+      var child = a.classList.contains('vt-child');
+      var group = GROUPS.indexOf(key) >= 0;
+      if (!child) { top = key; mid = key; } else mid = key;
+      out.push({
+        key: key,
         label: a.getAttribute('aria-label') || a.title || '',
-        icon: cls || 'circle',
+        icon: ic || 'circle',
         node: a,
         on: a.classList.contains('is-on'),
-      };
+        group: group,
+        depth: child ? 1 : 0,
+        parent: child ? top : '',
+      });
     });
+    return out;
   }
 
   /** Search sits in the middle of the bar: the page's own box (notes), else the global search. */
@@ -82,7 +111,7 @@
 
     function open(t) {
       closeSheet();
-      if (t.on) return;
+      if (t.on || t.group) return; // a section's own click handler switches in place
       t.node.click(); // the strip's own handler: color mode, leaving state, card context
     }
 
@@ -119,11 +148,14 @@
       card.setAttribute('aria-label', 'Plus');
       card.appendChild(el('div', 'mn-grab'));
       parts.more.forEach(function (t) {
-        var row = el('button', 'mn-row' + (t.on ? ' is-on' : ''));
-        row.type = 'button';
+        var row = el(t.group ? 'div' : 'button', 'mn-row' + (t.on ? ' is-on' : '') + (t.group ? ' mn-group' : ''));
+        if (t.depth) row.classList.add('mn-depth-' + t.depth);
         row.appendChild(icon(t.icon));
         row.appendChild(el('span', 'mn-row-label', t.label));
-        row.addEventListener('click', function () { open(t); });
+        if (!t.group) {
+          row.type = 'button';
+          row.addEventListener('click', function () { open(t); });
+        }
         card.appendChild(row);
       });
       sheet.appendChild(back);
