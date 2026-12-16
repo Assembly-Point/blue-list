@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Panneau latéral : les sous-éléments (Épinglées, Archive, etc.) ont la même taille de texte et d’icône que les autres onglets.
 - Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
 - Parcours : les liens contournent les cartes au lieu de passer à travers.
