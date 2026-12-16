@@ -1,3 +1,5 @@
+@import url('./themes-skins.css');
+
 /*
  * Role: the visual styles (see theme.js). Each style redefines the --tp-* tokens for light and dark, plus the
  * radii. The font (--tp-font, trello-theme.css) is the same in every style. "Classique" is the default look in trello-theme.css and has no block here.
@@ -43,10 +45,10 @@
   --tp-text-muted: #86868b;
   --tp-border: rgba(60, 60, 67, 0.16);
   --tp-border-strong: rgba(60, 60, 67, 0.34);
-  --tp-primary: #007aff;
-  --tp-primary-hover: #0062cc;
+  --tp-primary: #0066d6;
+  --tp-primary-hover: #0055b3;
   --tp-primary-text: #ffffff;
-  --tp-link: #007aff;
+  --tp-link: #0066d6;
   --tp-success: #1f8a3b;
   --tp-success-bg: #e3f7e8;
   --tp-danger-text: #d70015;
@@ -71,7 +73,7 @@
   --tp-border-strong: rgba(120, 120, 128, 0.7);
   --tp-primary: #0a84ff;
   --tp-primary-hover: #409cff;
-  --tp-primary-text: #ffffff;
+  --tp-primary-text: #00101f;
   --tp-link: #409cff;
   --tp-success: #30d158;
   --tp-success-bg: #12301b;

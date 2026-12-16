@@ -343,7 +343,7 @@ test('app: a visitor sees the Google sign-in, with no allowlist message', async 
   assert.equal(page.status, 401);
   const html = await page.text();
   assert.match(html, /href="\/app\/api\/auth\/google"/);
-  assert.match(html, /<title>Blue List<\/title>/);
+  assert.match(html, /<title>Blue List · Connexion<\/title>/);
   assert.equal((await handleWork(new Request('https://bluelist.io/app/api/rpc', { method: 'POST', body: '{}' }), env, {}, null)).status, 401);
   const start = await handleWork(new Request('https://bluelist.io/app/api/auth/google'), env, {}, null);
   assert.equal(start.status, 302);

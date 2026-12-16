@@ -1,0 +1,349 @@
+/*
+ * The skins shared with the Folding project (names describe the look, not a trademarked system). Same tokens as
+ * themes.css; the font stays the app font. Pairs are checked for contrast by test/theme-contrast.test.js.
+ */
+
+/* Biseau rétro */
+:root[data-theme='retro'][data-color-mode] {
+  --tp-r-ctl: 0px;
+  --tp-r-panel: 0px;
+}
+:root[data-theme='retro'][data-color-mode='light'] {
+  --tp-bg: #c0c0c0;
+  --tp-surface: #c0c0c0;
+  --tp-surface-subtle: #d4d0c8;
+  --tp-surface-hover: color-mix(in srgb, #000000 5%, transparent);
+  --tp-surface-active: color-mix(in srgb, #000000 11%, transparent);
+  --tp-text: #000000;
+  --tp-text-subtle: #202020;
+  --tp-text-muted: #404040;
+  --tp-border: #a0a0a0;
+  --tp-border-strong: #808080;
+  --tp-primary: #000080;
+  --tp-primary-hover: color-mix(in srgb, #000080 85%, #000000);
+  --tp-primary-text: #ffffff;
+  --tp-link: #000080;
+  --tp-success: #005200;
+  --tp-success-bg: color-mix(in srgb, #005200 16%, #c0c0c0);
+  --tp-danger-text: #900000;
+  --tp-input-bg: #ffffff;
+  --tp-shadow: none;
+}
+:root[data-theme='retro'][data-color-mode='dark'] {
+  --tp-elev-0: #1f1f1f;
+  --tp-elev-1: #454545;
+  --tp-elev-2: #383838;
+  --tp-elev-3: color-mix(in srgb, #383838 92%, #f0f0f0);
+  --tp-elev-4: color-mix(in srgb, #383838 84%, #f0f0f0);
+  --tp-bg: var(--tp-elev-0);
+  --tp-surface-subtle: var(--tp-elev-1);
+  --tp-surface: var(--tp-elev-2);
+  --tp-surface-hover: color-mix(in srgb, #f0f0f0 8%, transparent);
+  --tp-surface-active: color-mix(in srgb, #f0f0f0 14%, transparent);
+  --tp-text: #f0f0f0;
+  --tp-text-subtle: #d4d4d4;
+  --tp-text-muted: #b0b0b0;
+  --tp-border: #6e6e6e;
+  --tp-border-strong: #8a8a8a;
+  --tp-primary: #8ab4ff;
+  --tp-primary-hover: color-mix(in srgb, #8ab4ff 85%, #f0f0f0);
+  --tp-primary-text: #0b0b0b;
+  --tp-link: #8ab4ff;
+  --tp-success: #5fd070;
+  --tp-success-bg: color-mix(in srgb, #5fd070 16%, #383838);
+  --tp-danger-text: #ff9d96;
+  --tp-input-bg: #181818;
+  --tp-shadow: none;
+}
+
+/* Vitre bleutée */
+:root[data-theme='vitre'][data-color-mode] {
+  --tp-r-ctl: 4px;
+  --tp-r-panel: 8px;
+}
+:root[data-theme='vitre'][data-color-mode='light'] {
+  --tp-bg: #cdd9e8;
+  --tp-surface: #dfe8f3;
+  --tp-surface-subtle: #c3d3e8;
+  --tp-surface-hover: color-mix(in srgb, #0a0f18 5%, transparent);
+  --tp-surface-active: color-mix(in srgb, #0a0f18 11%, transparent);
+  --tp-text: #0a0f18;
+  --tp-text-subtle: #34445a;
+  --tp-text-muted: #4a5a70;
+  --tp-border: #b4c5db;
+  --tp-border-strong: #6d86a6;
+  --tp-primary: #1f55a8;
+  --tp-primary-hover: color-mix(in srgb, #1f55a8 85%, #0a0f18);
+  --tp-primary-text: #ffffff;
+  --tp-link: #1f55a8;
+  --tp-success: #14652b;
+  --tp-success-bg: color-mix(in srgb, #14652b 16%, #dfe8f3);
+  --tp-danger-text: #a01f18;
+  --tp-input-bg: #ffffff;
+  --tp-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme='vitre'][data-color-mode='dark'] {
+  --tp-elev-0: #111a27;
+  --tp-elev-1: #1b2737;
+  --tp-elev-2: #213044;
+  --tp-elev-3: color-mix(in srgb, #213044 92%, #eef4fc);
+  --tp-elev-4: color-mix(in srgb, #213044 84%, #eef4fc);
+  --tp-bg: var(--tp-elev-0);
+  --tp-surface-subtle: var(--tp-elev-1);
+  --tp-surface: var(--tp-elev-2);
+  --tp-surface-hover: color-mix(in srgb, #eef4fc 8%, transparent);
+  --tp-surface-active: color-mix(in srgb, #eef4fc 14%, transparent);
+  --tp-text: #eef4fc;
+  --tp-text-subtle: #b8c8de;
+  --tp-text-muted: #93a6c0;
+  --tp-border: #2f425c;
+  --tp-border-strong: #536b8c;
+  --tp-primary: #6db0ff;
+  --tp-primary-hover: color-mix(in srgb, #6db0ff 85%, #eef4fc);
+  --tp-primary-text: #06101d;
+  --tp-link: #6db0ff;
+  --tp-success: #5fd070;
+  --tp-success-bg: color-mix(in srgb, #5fd070 16%, #213044);
+  --tp-danger-text: #ff9d96;
+  --tp-input-bg: #1b2737;
+  --tp-shadow: none;
+}
+
+/* Vitre ciel */
+:root[data-theme='ciel'][data-color-mode] {
+  --tp-r-ctl: 3px;
+  --tp-r-panel: 7px;
+}
+:root[data-theme='ciel'][data-color-mode='light'] {
+  --tp-bg: #d9e4f1;
+  --tp-surface: #f4f7fb;
+  --tp-surface-subtle: #dde7f3;
+  --tp-surface-hover: color-mix(in srgb, #101820 5%, transparent);
+  --tp-surface-active: color-mix(in srgb, #101820 11%, transparent);
+  --tp-text: #101820;
+  --tp-text-subtle: #3c4a5c;
+  --tp-text-muted: #4f5c70;
+  --tp-border: #cfdaea;
+  --tp-border-strong: #8fa5c0;
+  --tp-primary: #1466bd;
+  --tp-primary-hover: color-mix(in srgb, #1466bd 85%, #101820);
+  --tp-primary-text: #ffffff;
+  --tp-link: #1466bd;
+  --tp-success: #14652b;
+  --tp-success-bg: color-mix(in srgb, #14652b 16%, #f4f7fb);
+  --tp-danger-text: #a82316;
+  --tp-input-bg: #ffffff;
+  --tp-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme='ciel'][data-color-mode='dark'] {
+  --tp-elev-0: #14191f;
+  --tp-elev-1: #1e252e;
+  --tp-elev-2: #252e39;
+  --tp-elev-3: color-mix(in srgb, #252e39 92%, #eef2f7);
+  --tp-elev-4: color-mix(in srgb, #252e39 84%, #eef2f7);
+  --tp-bg: var(--tp-elev-0);
+  --tp-surface-subtle: var(--tp-elev-1);
+  --tp-surface: var(--tp-elev-2);
+  --tp-surface-hover: color-mix(in srgb, #eef2f7 8%, transparent);
+  --tp-surface-active: color-mix(in srgb, #eef2f7 14%, transparent);
+  --tp-text: #eef2f7;
+  --tp-text-subtle: #bcc7d5;
+  --tp-text-muted: #98a5b5;
+  --tp-border: #34404f;
+  --tp-border-strong: #56697f;
+  --tp-primary: #5cadff;
+  --tp-primary-hover: color-mix(in srgb, #5cadff 85%, #eef2f7);
+  --tp-primary-text: #06101d;
+  --tp-link: #5cadff;
+  --tp-success: #5fd070;
+  --tp-success-bg: color-mix(in srgb, #5fd070 16%, #252e39);
+  --tp-danger-text: #ff9d96;
+  --tp-input-bg: #1e252e;
+  --tp-shadow: none;
+}
+
+/* Rayures fines */
+:root[data-theme='rayures'][data-color-mode] {
+  --tp-r-ctl: 5px;
+  --tp-r-panel: 3px;
+}
+:root[data-theme='rayures'][data-color-mode='light'] {
+  --tp-bg: #c8c8c8;
+  --tp-surface: #eeeeee;
+  --tp-surface-subtle: #dddddd;
+  --tp-surface-hover: color-mix(in srgb, #000000 5%, transparent);
+  --tp-surface-active: color-mix(in srgb, #000000 11%, transparent);
+  --tp-text: #000000;
+  --tp-text-subtle: #222222;
+  --tp-text-muted: #444444;
+  --tp-border: #aaaaaa;
+  --tp-border-strong: #555555;
+  --tp-primary: #333399;
+  --tp-primary-hover: color-mix(in srgb, #333399 85%, #000000);
+  --tp-primary-text: #ffffff;
+  --tp-link: #333399;
+  --tp-success: #005200;
+  --tp-success-bg: color-mix(in srgb, #005200 16%, #eeeeee);
+  --tp-danger-text: #900000;
+  --tp-input-bg: #ffffff;
+  --tp-shadow: none;
+}
+:root[data-theme='rayures'][data-color-mode='dark'] {
+  --tp-elev-0: #242424;
+  --tp-elev-1: #333333;
+  --tp-elev-2: #3b3b3b;
+  --tp-elev-3: color-mix(in srgb, #3b3b3b 92%, #f2f2f2);
+  --tp-elev-4: color-mix(in srgb, #3b3b3b 84%, #f2f2f2);
+  --tp-bg: var(--tp-elev-0);
+  --tp-surface-subtle: var(--tp-elev-1);
+  --tp-surface: var(--tp-elev-2);
+  --tp-surface-hover: color-mix(in srgb, #f2f2f2 8%, transparent);
+  --tp-surface-active: color-mix(in srgb, #f2f2f2 14%, transparent);
+  --tp-text: #f2f2f2;
+  --tp-text-subtle: #d2d2d2;
+  --tp-text-muted: #ababab;
+  --tp-border: #555555;
+  --tp-border-strong: #8a8a8a;
+  --tp-primary: #a9a9f5;
+  --tp-primary-hover: color-mix(in srgb, #a9a9f5 85%, #f2f2f2);
+  --tp-primary-text: #101030;
+  --tp-link: #a9a9f5;
+  --tp-success: #5fd070;
+  --tp-success-bg: color-mix(in srgb, #5fd070 16%, #3b3b3b);
+  --tp-danger-text: #ff9d96;
+  --tp-input-bg: #1b1b1b;
+  --tp-shadow: none;
+}
+
+/* Studio doux */
+:root[data-theme='studio'][data-color-mode] {
+  --tp-r-ctl: 8px;
+  --tp-r-panel: 14px;
+}
+:root[data-theme='studio'][data-color-mode='light'] {
+  --tp-bg: #e9e9ee;
+  --tp-surface: #ffffff;
+  --tp-surface-subtle: #f5f5f7;
+  --tp-surface-hover: color-mix(in srgb, #1d1d1f 5%, transparent);
+  --tp-surface-active: color-mix(in srgb, #1d1d1f 11%, transparent);
+  --tp-text: #1d1d1f;
+  --tp-text-subtle: #5c5c62;
+  --tp-text-muted: #66666b;
+  --tp-border: #e5e5ea;
+  --tp-border-strong: #d1d1d6;
+  --tp-primary: #0a64d8;
+  --tp-primary-hover: color-mix(in srgb, #0a64d8 85%, #1d1d1f);
+  --tp-primary-text: #ffffff;
+  --tp-link: #0a64d8;
+  --tp-success: #1a6e30;
+  --tp-success-bg: color-mix(in srgb, #1a6e30 16%, #ffffff);
+  --tp-danger-text: #b3261e;
+  --tp-input-bg: #ffffff;
+  --tp-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme='studio'][data-color-mode='dark'] {
+  --tp-elev-0: #1e1e22;
+  --tp-elev-1: #2a2a2e;
+  --tp-elev-2: #323236;
+  --tp-elev-3: color-mix(in srgb, #323236 92%, #f5f5f7);
+  --tp-elev-4: color-mix(in srgb, #323236 84%, #f5f5f7);
+  --tp-bg: var(--tp-elev-0);
+  --tp-surface-subtle: var(--tp-elev-1);
+  --tp-surface: var(--tp-elev-2);
+  --tp-surface-hover: color-mix(in srgb, #f5f5f7 8%, transparent);
+  --tp-surface-active: color-mix(in srgb, #f5f5f7 14%, transparent);
+  --tp-text: #f5f5f7;
+  --tp-text-subtle: #b0b0b8;
+  --tp-text-muted: #9d9da6;
+  --tp-border: #3a3a3f;
+  --tp-border-strong: #48484d;
+  --tp-primary: #4da3ff;
+  --tp-primary-hover: color-mix(in srgb, #4da3ff 85%, #f5f5f7);
+  --tp-primary-text: #05101f;
+  --tp-link: #4da3ff;
+  --tp-success: #30d158;
+  --tp-success-bg: color-mix(in srgb, #30d158 16%, #323236);
+  --tp-danger-text: #ff8a80;
+  --tp-input-bg: #2a2a2e;
+  --tp-shadow: none;
+}
+
+/* Pop bonbon */
+:root[data-theme='pop'][data-color-mode] {
+  --tp-r-ctl: 12px;
+  --tp-r-panel: 22px;
+}
+:root[data-theme='pop'][data-color-mode='light'] {
+  --tp-bg: #f2f2f7;
+  --tp-surface: #ffffff;
+  --tp-surface-subtle: #eeeef3;
+  --tp-surface-hover: color-mix(in srgb, #000000 5%, transparent);
+  --tp-surface-active: color-mix(in srgb, #000000 11%, transparent);
+  --tp-text: #000000;
+  --tp-text-subtle: #55555c;
+  --tp-text-muted: #65656b;
+  --tp-border: #ececf0;
+  --tp-border-strong: #d8d8de;
+  --tp-primary: #0062cc;
+  --tp-primary-hover: color-mix(in srgb, #0062cc 85%, #000000);
+  --tp-primary-text: #ffffff;
+  --tp-link: #0062cc;
+  --tp-success: #1a6e30;
+  --tp-success-bg: color-mix(in srgb, #1a6e30 16%, #ffffff);
+  --tp-danger-text: #b3261e;
+  --tp-input-bg: #ffffff;
+  --tp-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme='pop'][data-color-mode='dark'] {
+  --tp-elev-0: #000000;
+  --tp-elev-1: #1c1c1e;
+  --tp-elev-2: #232326;
+  --tp-elev-3: color-mix(in srgb, #232326 92%, #ffffff);
+  --tp-elev-4: color-mix(in srgb, #232326 84%, #ffffff);
+  --tp-bg: var(--tp-elev-0);
+  --tp-surface-subtle: var(--tp-elev-1);
+  --tp-surface: var(--tp-elev-2);
+  --tp-surface-hover: color-mix(in srgb, #ffffff 8%, transparent);
+  --tp-surface-active: color-mix(in srgb, #ffffff 14%, transparent);
+  --tp-text: #ffffff;
+  --tp-text-subtle: #b4b4bb;
+  --tp-text-muted: #8e8e93;
+  --tp-border: #2c2c2e;
+  --tp-border-strong: #38383a;
+  --tp-primary: #409cff;
+  --tp-primary-hover: color-mix(in srgb, #409cff 85%, #ffffff);
+  --tp-primary-text: #00101f;
+  --tp-link: #409cff;
+  --tp-success: #30d158;
+  --tp-success-bg: color-mix(in srgb, #30d158 16%, #232326);
+  --tp-danger-text: #ff8a80;
+  --tp-input-bg: #1c1c1e;
+  --tp-shadow: none;
+}
+
+/* The signature of each look: raised bevels, glossy faces, pinstripes, pill buttons. Hover only changes colour. */
+:root[data-theme='retro'] .tp-btn--secondary,
+:root[data-theme='retro'] .tp-select,
+:root[data-theme='retro'] .tp-context-menu {
+  box-shadow: inset -1px -1px color-mix(in srgb, var(--tp-surface) 45%, #000), inset 1px 1px color-mix(in srgb, var(--tp-surface) 55%, #fff), inset -2px -2px var(--tp-border), inset 2px 2px var(--tp-surface-subtle);
+}
+:root[data-theme='retro'] .tp-context-menu { border-radius: 0; }
+:root[data-theme='vitre'] .tp-btn--secondary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.16) 48%, transparent 52%, rgba(255, 255, 255, 0.12) 100%);
+}
+:root[data-theme='vitre'][data-color-mode='dark'] .tp-btn--secondary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 48%, transparent 52%);
+}
+:root[data-theme='ciel'] .tp-btn--secondary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.16) 48%, transparent 52%, rgba(255, 255, 255, 0.12) 100%);
+}
+:root[data-theme='ciel'][data-color-mode='dark'] .tp-btn--secondary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 48%, transparent 52%);
+}
+:root[data-theme='rayures'] .vt-bar {
+  background-image: repeating-linear-gradient(180deg, transparent 0 2px, color-mix(in srgb, var(--tp-text) 9%, transparent) 2px 3px);
+}
+:root[data-theme='rayures'] .tp-btn--secondary {
+  background-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--tp-text) 12%, transparent));
+}
+:root[data-theme='pop'] .tp-btn { border-radius: 999px; }

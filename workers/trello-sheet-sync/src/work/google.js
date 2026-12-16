@@ -260,7 +260,7 @@ export async function runSaves(env, connection, { state, buckets }, fetchImpl = 
     result.drive = drive;
     if (driveOn) {
       const doc = backupDocument({ state, buckets, savedAt: now.toISOString() });
-      const file = await saveFile(token, { fileId: drive.fileId, name: BACKUP_NAME, contentType: 'application/json', content: JSON.stringify(doc), parent: drive.folderId }, fetchImpl);
+      const file = await saveFile(token, { fileId: drive.fileId, name: BACKUP_NAME, contentType: 'application/json', content: JSON.stringify(doc, null, 2), parent: drive.folderId }, fetchImpl);
       Object.assign(drive, { fileId: file.id, savedAt: now.toISOString() });
     }
     if (sheet.on) {

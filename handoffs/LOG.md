@@ -36,3 +36,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
 - 2026-12-16 claude: dated Triage cards show in Orchestrateur (dashboard-model.js, test/orch-triage-dated.test.js, CHANGELOG.md)
 2026-12-16 claude: icons on every dropdown/menu option (assistant dock, mindmap lens menu, kanban sort). Files: assistant-dock-settings.js/.css, mindmap-model-level.js, mindmap-ui-group.js, kanban-ui*.js, select-icons.js
+- 2026-12-16 claude: saved Sauge theme reset to blue once (components/shared/theme.js)
+- 2026-12-16 claude: indent Blue List.json in Drive (workers/trello-sheet-sync/src/work/google.js)
