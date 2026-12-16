@@ -1104,6 +1104,18 @@
         },
         lists: function () { return M.state.boardLists || []; },
         isBusy: function () { return !!M.state.miniPopover || !!document.querySelector('.gantt-card-overlay'); },
+        setBlocked: function (row, on) {
+          M.setStatus('Enregistrement…');
+          return global.GanttTrello.setCardBlocked(M.t, row.id, on).then(function (res) {
+            if (res && res.ok === false) throw new Error('Blocage impossible');
+            M.record({ type: 'edit', key: 'blocked', label: 'Blocage', targetId: row.id, title: row.name, before: on ? 'Non' : 'Bloqué', after: on ? 'Bloqué' : 'Non', beforeVal: !on, afterVal: on });
+            row.blocked = on;
+            M.setStatus(on ? 'Carte bloquée' : 'Carte débloquée');
+            M.refreshBoardQuiet();
+          }).catch(function (err) {
+            M.setStatus('Erreur : ' + (err && err.message ? err.message : err), true);
+          });
+        },
         setStatus: function (row, list) {
           M.setStatus('Enregistrement…');
           var before = { listId: row.listId, blocked: !!row.blocked };

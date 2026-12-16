@@ -918,7 +918,8 @@
         lists: function () { return M.state.lists; },
         isBusy: function () { return !!M.state.editing; },
         anchorFor: function (id) { return M.els.wrap.querySelector('tr[data-id="' + id + '"] .tb-pill') || M.els.wrap.querySelector('td[data-row="' + id + '"]'); },
-        setStatus: function (row, list) { M.commitEdit(row, 'statut', list.id); },
+        setStatus: function (row, list) { M.commitEdit(M.findRow(row.id) || row, 'statut', list.id); },
+        setBlocked: function (row, on) { return M.setRowBlocked(row, on); },
         setUrgency: function (row, urgencyId) {
           M.setStatus('Enregistrement…', 'busy');
           global.LinearKeys.saveUrgency(M.t, row.id, urgencyId).then(function () {

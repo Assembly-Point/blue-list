@@ -788,20 +788,22 @@
     M.pickStatut = function pickStatut(row, anchor, e) {
       if (!global.LinearPick || M.state.editing) return;
       if (e) e.stopPropagation();
-      global.LinearPick.open({
-        anchor: anchor,
-        placeholder: 'Changer le statut…',
-        current: row.listId,
-        items: M.state.lists.map(function (l) { return { id: l.id, label: l.name, icon: S.TM().statutIcon(l.category || '_none'), color: l.color }; }),
-        onPick: function (it) { M.commitEdit(row, 'statut', it.id); },
-      });
+      global.LinearKeys.openStatus(M.statusHooks(row, { anchor: anchor }));
+    };
+    M.statusHooks = function statusHooks(row, extra) {
+      return Object.assign({
+        row: row,
+        lists: M.state.lists,
+        setStatus: function (r, list) { M.commitEdit(M.findRow(r.id) || r, 'statut', list.id); },
+        setBlocked: function (r, on) { return M.setRowBlocked(r, on); },
+      }, extra);
     };
     M.statutPill = function statutPill(row) {
       var list = M.listById(row.listId);
-      var color = row.statutColor || (list && list.color) || '#626f86';
+      var color = row.blocked ? '#e34935' : row.statutColor || (list && list.color) || '#626f86';
       var pill = S.h('span', { class: 'tb-pill', style: '--pill:' + color, title: 'Changer le statut (S)', onclick: function (e) { M.pickStatut(row, e.currentTarget, e); } }, [
-        S.icon(S.TM().statutIcon(row.statutKey || (list && list.category) || '_none')),
-        S.h('span', { text: row.statut || '—' }),
+        S.icon(row.blocked ? 'player-pause' : S.TM().statutIcon(row.statutKey || (list && list.category) || '_none')),
+        S.h('span', { text: row.blocked ? 'Bloqué' : row.statut || '—' }),
       ]);
       return pill;
     };
@@ -1203,13 +1205,14 @@
       return td;
     };
     M.statutItems = function statutItems(row) {
-      return M.state.lists.map(function (l) {
+      var current = global.LinearKeys.currentStatus(row, M.state.lists);
+      return global.LinearKeys.statusChoices(M.state.lists, true).map(function (c) {
         return {
-          icon: l.icon,
-          color: l.color,
-          label: l.name,
-          checked: l.id === row.listId,
-          action: function () { M.commitEdit(row, 'statut', l.id); },
+          icon: c.icon,
+          color: c.color,
+          label: c.label,
+          checked: c.id === current,
+          action: function () { global.LinearKeys.chooseStatus(M.statusHooks(row), c.id); },
         };
       });
     };

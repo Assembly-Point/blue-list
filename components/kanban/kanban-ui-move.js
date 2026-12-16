@@ -429,6 +429,7 @@
           return M.els.board.querySelector('.kb-card[data-id="' + id + '"]') || M.els.detailBody;
         },
         setStatus: function (row, list) { M.dropCard(row.id, list.id, null); },
+        setBlocked: function (row, on) { return M.setRowBlocked(row, on); },
         setUrgency: function (row, urgencyId) {
           M.setStatus('Enregistrement…', 'busy');
           global.LinearKeys.saveUrgency(M.t, row.id, urgencyId).then(function () {

@@ -1065,8 +1065,11 @@
         hoverSelector: '.mm-node--task[data-id]',
         idOf: function (el) { return String(el.getAttribute('data-id') || '').replace(/^t:/, ''); },
         selectedId: function () { var s = String(M.state.selected || ''); return s.indexOf('t:') === 0 ? s.slice(2) : ''; },
-        row: function (id) { var r = M.taskRec(id); return r ? { id: id, listId: r.listId, name: r.name } : null; },
+        row: function (id) { var r = M.taskRec(id); return r ? { id: id, listId: r.listId, name: r.name, blocked: !!r.blocked } : null; },
         lists: function () { return M.state.lists || []; },
+        setBlocked: function (row, on) {
+          return M.runEdit(function () { return global.GanttTrello.setCardBlocked(M.t, row.id, on); });
+        },
         setStatus: function (row, list) {
           var rec = M.taskRec(row.id);
           if (!rec) return;

@@ -598,6 +598,15 @@
         anchorFor: function (id) { return M.els.main.querySelector('.tri[data-card="' + id + '"] .tri-top'); },
         row: function (id) { return M.state.rows.filter(function (r) { return r.id === id; })[0] || null; },
         lists: function () { return M.state.lists; },
+        setBlocked: function (row, on) {
+          M.setStatus('Enregistrement…', 'busy');
+          return global.GanttTrello.setCardBlocked(M.t, row.id, on).then(function (res) {
+            if (res && res.ok === false) return M.fail(res);
+            row.blocked = on;
+            M.setStatus(on ? 'Carte bloquée' : 'Carte débloquée', 'ok');
+            return M.reload({ quiet: true });
+          }, M.fail);
+        },
         setStatus: function (row, list) {
           M.setStatus('Enregistrement…', 'busy');
           global.TableTrello.moveCard(M.t, row.id, list.id, 'bottom').then(function () {
