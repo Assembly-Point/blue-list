@@ -162,7 +162,7 @@ html[data-color-mode] .tp-page--mindmap {
 /* ── Canvas ──────────────────────────────────────────────────────── */
 .mm-canvas {
   position: relative;
-  background-color: color-mix(in srgb, var(--tp-surface) 90%, #000);
+  background-color: var(--tp-bg);
   background-image: radial-gradient(color-mix(in srgb, var(--tp-text) 11%, transparent) 1px, transparent 1.2px);
   background-size: 18px 18px;
   flex: 1 1 auto;
