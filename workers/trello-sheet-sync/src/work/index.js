@@ -73,7 +73,7 @@ a.btn:focus-visible{outline:none;box-shadow:0 0 0 3px #16191d,0 0 0 5px #e08a4f}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){main{animation:none}a.btn{transition:none}}
 @media (max-width:420px){main{padding:32px 22px 24px;border-radius:16px}}
-</style></head><body><main>${icon}<h1>${title}</h1>${note}<a class="btn" href="${app.prefix}/api/auth/google">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
+</style></head><body><main>${icon}<h1>${title}</h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
 }
 
 function redirect(location, status = 302) {

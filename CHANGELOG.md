@@ -5,6 +5,11 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.
+- L’erreur grave s’affiche en icône; une erreur fermée ne revient plus.
+- Historique : tableau avec colonnes Action, Élément, Changement, Vue et Quand, chacune avec son icône ; cliquer un titre de colonne pour trier.
+- Précédent, Suivant, Annuler, Rétablir et Historique sont maintenant en haut à droite, à côté du profil.
+- La connexion à Google Drive fonctionne : elle ne mène plus à une page d’erreur 400 de Google.
+- L’icône en haut à gauche mène au Dashboard (le menu se replie en glissant son bord).
 - Triage : glissez sur la barre Impact pour choisir de 0 à 10 (demi-points permis), elle se remplit jusqu’à la valeur. Les niveaux d’urgence ont leur couleur et les jours prévus leur cercle.
 - Plus de panneau « erreur grave » quand un bloqueur de publicité bloque la mesure d’audience.
 - Personnes : la photo (ou les initiales) s'affiche aussi dans le champ de la carte. Lieux : les onglets Où, De et Vers ont chacun une icône.
