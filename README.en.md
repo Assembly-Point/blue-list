@@ -1,8 +1,20 @@
-[🇫🇷 Français](README.md) · 🇬🇧 English
+<div align="center">
+
+<img src="assets/icon.svg" width="112" height="112" alt="" />
 
 # Blue List
 
+**Your tasks, finally under a clear sky.**
+
 A Trello Power-Up to decide what to do first: urgency / impact / ease priority, subtasks, Gantt, Kanban, Documents and an AI assistant, right inside your boards.
+
+[![Website](https://img.shields.io/badge/Website-bluelist.io-4DA3FF?labelColor=161B22)](https://bluelist.io)
+[![License](https://img.shields.io/badge/License-MIT-4DA3FF?labelColor=161B22)](LICENSE)
+[![Deploy](https://github.com/Assembly-Point/trello-priority-powerup/actions/workflows/deploy.yml/badge.svg)](https://github.com/Assembly-Point/trello-priority-powerup/actions/workflows/deploy.yml)
+
+<a href="README.md">Français</a> · <strong>English</strong>
+
+</div>
 
 > Tu as toujours plein de grandes choses à faire, mais si peu de temps? Avec un système qui fonctionne, tu passes moins de temps à faire des listes et plus de temps à profiter de la vie.
 >
@@ -29,7 +41,7 @@ A Trello Power-Up to decide what to do first: urgency / impact / ease priority, 
 The Power-Up is a static site (HTML/JS/CSS, no framework) hosted on Cloudflare (bluelist.io). Deployment stamps the build and copies the site into `dist/`.
 
 1. **Fork** this repository, then run `setup-bluelist.bat` (Windows) to add the Cloudflare secrets. Every push to `main` deploys the site (`.github/workflows/deploy.yml`).
-2. At [trello.com/power-ups/admin](https://trello.com/power-ups/admin), create a Power-Up with the connector URL `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/connector.html`.
+2. At [trello.com/power-ups/admin](https://trello.com/power-ups/admin), create a Power-Up with the connector URL `https://YOUR-DOMAIN/connector.html`.
 3. Enable the capabilities `card-badges`, `card-detail-badges`, `card-back-section`, `board-buttons`, `list-sorters` and `on-enable`.
 4. Add the Power-Up to a board.
 
@@ -42,9 +54,9 @@ Prerequisites: Node.js 18 or later.
 ```bash
 launch.bat            # Windows: double-click, local server at https://localhost:8443
 npm run dev           # local server
-npm run test:unit     # tests unitaires
-npm test              # tests unitaires + vérifications sandbox
-npm run test:coverage # avec couverture
+npm run test:unit     # unit tests
+npm test              # unit tests + sandbox checks
+npm run test:coverage # with coverage
 ```
 
 The `npm test` and `npm run verify` suites include `verify:presets`, which requires Windows (`cscript`).
@@ -66,11 +78,7 @@ The `npm test` and `npm run verify` suites include `verify:presets`, which requi
 | `test/` | Unit tests |
 
 ## Contributing
-
-1. Open an issue to discuss the change.
-2. Get `npm test` passing (or at least `npm run test:unit`) and add a test for any logic you change.
-3. Add a line in French to [CHANGELOG.md](CHANGELOG.md) for any user-visible change.
-4. Open a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md) (in French and English).
 
 The interface is in French (Québec).
 

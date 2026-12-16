@@ -216,14 +216,16 @@
   };
 
   /** Opt-in beta features (default off). */
-  var EXPERIMENTAL_KEYS = ['objectif'];
+  var EXPERIMENTAL_KEYS = ['objectif', 'landing'];
 
   var EXPERIMENTAL_LABELS = {
-    objectif: 'Objectifs (objectifs et projets)'
+    objectif: 'Objectifs (objectifs et projets)',
+    landing: 'Page d’accueil détaillée'
   };
 
   var EXPERIMENTAL_HINTS = {
-    objectif: 'Section Objectif sur les cartes, badges et paramètres Objectifs → Projets'
+    objectif: 'Section Objectif sur les cartes, badges et paramètres Objectifs → Projets',
+    landing: 'Affiche l’aperçu des vues et les fonctionnalités sous le haut de la page d’accueil'
   };
 
   var TONE_KEYS = ['concise', 'detailed', 'friendly'];
@@ -1167,6 +1169,14 @@
     return loadCache.inflight;
   }
 
+  /** The public landing page reads this flag from localStorage (same origin), since visitors have no profile. */
+  function mirrorLanding(profile) {
+    try {
+      if (profile.experimental && profile.experimental.landing === true) localStorage.setItem('bluelist.landingDetails', '1');
+      else localStorage.removeItem('bluelist.landingDetails');
+    } catch (e) { /* storage unavailable */ }
+  }
+
   async function save(t, profile) {
     if (!t || typeof t.set !== 'function') {
       dbgLog('userProfile', 'save', { ok: false, reason: 'no-client' });
@@ -1176,6 +1186,7 @@
     next.updatedAt = new Date().toISOString();
     await t.set('member', 'private', STORAGE_KEY, next);
     rememberProfile(next);
+    mirrorLanding(next);
     dbgLog('userProfile', 'save', { ok: true });
     return next;
   }

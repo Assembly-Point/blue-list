@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Page introuvable · Blue List</title>
+<link rel="icon" href="/favicon.ico">
+<!-- Served for any missing address, at any depth: asset paths are absolute. Naming components/shared/version.js
+     here keeps scripts/version-assets.js from injecting it with a relative path. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&amp;display=swap">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--line:#091e4224;--fg:#172b4d;--muted:#626f86;--primary:#0c66e4;--hover:#0055cc;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1d2125;--card:#22272b;--line:#ffffff1f;--fg:#f1f4f7;--muted:#8c9bab;--primary:#579dff;--hover:#85b8ff;--on:#1d2125}}
+*{box-sizing:border-box}
+body{display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;background:var(--bg);color:var(--fg);font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.checking main{visibility:hidden}
+main{width:100%;max-width:380px;padding:36px 24px 24px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px}
+h1{margin:0 0 6px;font-size:24px;font-weight:600}
+p{margin:0 0 24px;color:var(--muted);overflow-wrap:anywhere}
+a{display:block;padding:12px;border-radius:12px;font-weight:600;text-decoration:none}
+a.btn{background:var(--primary);color:var(--on)}
+a.btn:hover{background:var(--hover)}
+a.home{margin-top:8px;color:var(--muted)}
+a.home:hover{color:var(--fg)}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Page introuvable</h1>
+  <p role="alert">Cette adresse n’existe pas. Connectez-vous pour ouvrir Blue List.</p>
+  <a class="btn" href="/app/">Se connecter</a>
+  <a class="home" href="/">Accueil</a>
+</main>
+<script>
+// Signed in: the app takes over. The session cookie is scoped to /app, so only the server can tell.
+(function () {
+  document.body.className = 'checking';
+  var show = function () { document.body.className = ''; };
+  setTimeout(show, 4000);
+  fetch('/app/api/me', { credentials: 'same-origin', cache: 'no-store' })
+    .then(function (res) { if (res.ok) location.replace('/app/'); else show(); })
+    .catch(show);
+})();
+</script>
+</body>
+</html>

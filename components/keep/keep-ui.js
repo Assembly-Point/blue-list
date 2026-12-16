@@ -403,6 +403,7 @@
     function composingBox(d) {
       var box = el('div', 'k-composer is-open', { 'data-color': d.ed.getNote().color || '' });
       d.box = box;
+      box.appendChild(btn('arrow-left', 'Retour', function () { closeComposer(true); }, 'k-phone k-back'));
       box.appendChild(d.ed.el);
       var bar = el('div', 'k-bar');
       var host = el('span', 'k-palette-host');
@@ -518,10 +519,13 @@
       var w = gridArea.clientWidth || global.innerWidth || 360;
       return w <= 520 ? 2 : Math.max(1, Math.floor((w + 12) / 252));
     }
-    global.addEventListener('resize', function () {
+    function recount() {
       var n = columnCount();
       if (n !== lastCols && lastCols) { lastCols = n; drawGrid(); }
-    });
+    }
+    global.addEventListener('resize', recount);
+    // The side panel opening, closing or being dragged changes the width without a window resize.
+    if (global.ResizeObserver) new global.ResizeObserver(recount).observe(gridArea);
 
     function card(n, canDrag) {
       var done = KM().isDone(n);
@@ -543,6 +547,8 @@
         saveNote(Object.assign({}, n, { body: KM().isFlatList(next) ? KM().sinkDone(next) : next }));
       });
       c.appendChild(body);
+      var stamp = KM().dateStamp(n, ui.sort);
+      if (stamp) c.appendChild(el('div', 'k-card-date', { text: stamp }));
       c.appendChild(cardFoot(n));
       c.appendChild(ring(n));
       c.addEventListener('click', function () { openDialog(n); });
@@ -795,6 +801,8 @@
       var shade = el('div', 'k-shade');
       var box = el('div', 'k-dialog', { role: 'dialog', 'aria-modal': 'true', 'data-color': n.color || '' });
 
+      // Fullscreen on a phone: a way back at the top left (hidden on wide screens, where the note floats over the list).
+      box.appendChild(btn('arrow-left', 'Retour', function () { closeDialog(true); }, 'k-phone k-back'));
       var top = el('div', 'k-top');
       var pinBtn = btn(n.pin ? 'pin-filled' : 'pin', n.pin ? 'Désépingler' : 'Épingler', function () {
         var pinned = !ed.getNote().pin;

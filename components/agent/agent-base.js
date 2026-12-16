@@ -153,6 +153,36 @@ function dbg() {
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
       model: 'gemini-flash-latest'
     },
+    mistral: {
+      id: 'mistral',
+      label: 'Mistral',
+      baseUrl: 'https://api.mistral.ai/v1',
+      model: 'mistral-small-latest'
+    },
+    groq: {
+      id: 'groq',
+      label: 'Groq',
+      baseUrl: 'https://api.groq.com/openai/v1',
+      model: 'llama-3.3-70b-versatile'
+    },
+    deepseek: {
+      id: 'deepseek',
+      label: 'DeepSeek',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat'
+    },
+    xai: {
+      id: 'xai',
+      label: 'xAI',
+      baseUrl: 'https://api.x.ai/v1',
+      model: 'grok-3-mini'
+    },
+    together: {
+      id: 'together',
+      label: 'Together',
+      baseUrl: 'https://api.together.xyz/v1',
+      model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo'
+    },
     custom: {
       id: 'custom',
       label: 'Personnalis\u00e9',

@@ -1069,7 +1069,7 @@
     }
     for (i = 0; i < done.length; i++) await setTaskDone(t, done[i], true);
     if (wanted.create.length) data = await table.load(t);
-    var next = DD.markdown(DD.build(data.rows, today), DD.notesOf(doc.body));
+    var next = DD.markdown(DD.build(data.rows, today), DD.notesOf(doc.body), { warning: DD.keepsWarning(doc.body) });
     var changed = next !== String(doc.body || '').replace(/\s+$/, '');
     if (changed) {
       doc.body = next;

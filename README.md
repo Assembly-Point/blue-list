@@ -1,8 +1,20 @@
-🇫🇷 Français · [🇬🇧 English](README.en.md)
+<div align="center">
+
+<img src="assets/icon.svg" width="112" height="112" alt="" />
 
 # Blue List
 
+**Vos tâches, enfin sous un ciel dégagé.**
+
 Un Power-Up Trello pour décider quoi faire en premier : priorité urgence / impact / facilité, sous-tâches, Gantt, Kanban, Documents et un assistant IA, directement dans vos tableaux.
+
+[![Site](https://img.shields.io/badge/Site-bluelist.io-4DA3FF?labelColor=161B22)](https://bluelist.io)
+[![Licence](https://img.shields.io/badge/Licence-MIT-4DA3FF?labelColor=161B22)](LICENSE)
+[![Déploiement](https://github.com/Assembly-Point/trello-priority-powerup/actions/workflows/deploy.yml/badge.svg)](https://github.com/Assembly-Point/trello-priority-powerup/actions/workflows/deploy.yml)
+
+<strong>Français</strong> · <a href="README.en.md">English</a>
+
+</div>
 
 > Tu as toujours plein de grandes choses à faire, mais si peu de temps? Avec un système qui fonctionne, tu passes moins de temps à faire des listes et plus de temps à profiter de la vie.
 >
@@ -29,7 +41,7 @@ Un Power-Up Trello pour décider quoi faire en premier : priorité urgence / imp
 Le Power-Up est un site statique (HTML/JS/CSS, sans framework) hébergé sur Cloudflare (bluelist.io). Le déploiement horodate le build puis copie le site dans `dist/`.
 
 1. **Forker** ce dépôt, puis lancer `setup-bluelist.bat` (Windows) pour ajouter les secrets Cloudflare. Chaque push sur `main` déploie le site (`.github/workflows/deploy.yml`).
-2. Sur [trello.com/power-ups/admin](https://trello.com/power-ups/admin), créer un Power-Up avec l'URL de connecteur `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/connector.html`.
+2. Sur [trello.com/power-ups/admin](https://trello.com/power-ups/admin), créer un Power-Up avec l'URL de connecteur `https://VOTRE-DOMAINE/connector.html`.
 3. Activer les capacités `card-badges`, `card-detail-badges`, `card-back-section`, `board-buttons`, `list-sorters` et `on-enable`.
 4. Ajouter le Power-Up à un tableau.
 
@@ -66,11 +78,7 @@ La suite `npm test` et `npm run verify` incluent `verify:presets`, qui nécessit
 | `test/` | Tests unitaires |
 
 ## Contribuer
-
-1. Ouvrir une issue pour discuter du changement.
-2. Faire passer `npm test` (ou au moins `npm run test:unit`) et ajouter un test pour toute logique modifiée.
-3. Ajouter une ligne en français dans [CHANGELOG.md](CHANGELOG.md) pour tout changement visible.
-4. Ouvrir une pull request.
+Voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 L'interface est en français (Québec).
 

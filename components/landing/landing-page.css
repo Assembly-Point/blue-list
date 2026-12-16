@@ -147,6 +147,7 @@ h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; text-align: center; ma
 footer { border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 28px; }
 footer a { text-decoration: none; margin-left: 18px; }
+footer .wrap > :last-child { margin-left: auto; }
 footer a:hover { color: var(--accent); }
 
 @media (max-width: 860px) {
