@@ -8,7 +8,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const map = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'icons.map.json'), 'utf8'));
+const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'scripts', name), 'utf8'));
+const map = { ...json('icons.map.json'), ...json('icons.custom.json') };
 const src = fs.readFileSync(path.join(root, 'components', 'shared', 'vvd-icons.generated.js'), 'utf8');
 
 function load() {

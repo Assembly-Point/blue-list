@@ -91,6 +91,8 @@
   "world": "globe",
   "leaf": "leaf",
   "bolt": "bolt",
+  "rabbit": "rabbit",
+  "hourglass": "hourglass",
   "key": "key",
   "lock": "lock",
   "mail": "mail",
@@ -266,7 +268,6 @@
   "help": "circle-help",
   "hierarchy-2": "org-chart",
   "hierarchy-3": "org-chart",
-  "hourglass": "hourglass",
   "hourglass-high": "hourglass",
   "inbox": "inbox",
   "info-circle": "info",
@@ -424,5 +425,6 @@
   "dot-filled": {
     "icon": "dot",
     "variant": "filled"
-  }
+  },
+  "badge-cc": "captions"
 }

@@ -11,7 +11,12 @@
   'use strict';
 
   var VIEWS = [
-    { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', page: './dashboard.html' },
+    // `sections` show as children of the tab in the wide side panel (?section=), and as the Dashboard's own list on phones.
+    { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', page: './dashboard.html', sections: [
+      { key: 'triage', label: 'Triage', icon: 'circle-arrow-down', hint: '1' },
+      { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '2' },
+      { key: 'today', label: 'Aujourd’hui', icon: 'sun', hint: '3' },
+    ] },
     { key: 'gantt', label: 'Gantt', icon: 'timeline', page: './gantt.html' },
     { key: 'table', label: 'Tableau', icon: 'table', page: './table.html' },
     { key: 'kanban', label: 'Kanban', icon: 'layout-kanban', page: './kanban.html' },
@@ -39,6 +44,9 @@
   }
 
   function rememberView(t, view) {
+    // A view prefetched in the background is not the last one looked at (view-stack.js).
+    var VS = global.ViewStack;
+    if (VS && !VS.isShown(global)) return global.addEventListener('viewstack:shown', function () { rememberView(t, view); }, { once: true });
     t.board('id').then(function (board) {
       if (board && board.id) global.localStorage.setItem(LAST_VIEW_KEY + board.id, view);
     }).catch(function () { /* board or storage unavailable */ });
@@ -47,9 +55,53 @@
   /** URL of a sibling page carrying over the current search + hash (pure; used by tests). */
   function hrefFor(page, loc) {
     var u = new URL(page, loc.href);
-    u.search = loc.search || '';
+    // ?section= is the Dashboard's own: another view has no use for it.
+    u.search = (loc.search || '').replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
     u.hash = loc.hash || '';
     return u.href;
+  }
+
+  var sectionHandler = null;
+
+  /** The Dashboard page takes over its child links: switches in place instead of loading. */
+  function onSection(fn) { sectionHandler = fn; }
+
+  /** Marks the open section and writes the counts on the child links. */
+  function showSection(key, counts) {
+    var links = global.document ? global.document.querySelectorAll('.vt-sub') : [];
+    Array.prototype.forEach.call(links, function (a) {
+      var k = a.getAttribute('data-section');
+      a.classList.toggle('is-on', k === key);
+      var n = a.querySelector('.vt-count');
+      if (n) n.textContent = counts && counts[k] ? String(counts[k]) : '';
+    });
+  }
+
+  function sectionLink(view, s) {
+    var a = document.createElement('a');
+    a.className = 'vt-sub';
+    a.setAttribute('data-section', s.key);
+    a.title = s.label + ' (' + s.hint + ')';
+    a.setAttribute('aria-label', s.label);
+    var u = new URL(hrefFor(view.page, global.location));
+    u.searchParams.set('section', s.key);
+    a.href = u.href;
+    var i = document.createElement('i');
+    i.className = 'ti ti-' + s.icon;
+    a.appendChild(i);
+    var label = document.createElement('span');
+    label.className = 'vt-sub-label';
+    label.textContent = s.label;
+    a.appendChild(label);
+    var n = document.createElement('span');
+    n.className = 'vt-count';
+    a.appendChild(n);
+    a.addEventListener('click', function (e) {
+      if (!sectionHandler || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      sectionHandler(s.key);
+    });
+    return a;
   }
 
   /** The search icon of the tab strip. QuickFind (projects, tasks, documents, entities, "ask the assistant") when loaded, else the palette. */
@@ -151,6 +203,7 @@
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
       nav.appendChild(link(v, 'vt-tab', true));
+      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s)); });
       // The Assistant is a labelled tab right after the Dashboard (it is not a view of the cards).
       if (v.key === 'dashboard') nav.appendChild(link(UTILS[0], 'vt-tab', true));
     });
@@ -165,6 +218,9 @@
     if (global.Isolation && typeof global.Isolation.observe === 'function' && global.document && global.document.body) {
       global.Isolation.observe(global.document.body);
     }
+    if (global.NavTools) global.NavTools.mount(utils);
+    // Open app only: the account chip closes the strip, top right.
+    if (global.WorkAccount) global.WorkAccount.mount(utils);
     container.appendChild(nav);
     container.appendChild(utils);
     var on = container.querySelector('.is-on');
@@ -334,6 +390,8 @@
     lastView: lastView,
     rememberView: rememberView,
     mount: mount,
+    onSection: onSection,
+    showSection: showSection,
     go: go,
     hrefFor: hrefFor,
     hrefForCard: hrefForCard,

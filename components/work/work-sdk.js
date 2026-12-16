@@ -59,15 +59,49 @@
         var method = (init && init.method) || (input && input.method) || 'GET';
         if (isWrite(method)) STATE.reads = {}; // what was read may have changed
         var target = rewrite(url);
-        var p = typeof input === 'string' ? nativeFetch(target, init) : nativeFetch(new Request(target, input), init);
+        var send = function () { return typeof input === 'string' ? nativeFetch(target, init) : nativeFetch(new Request(target, input), init); };
+        var p = window.__workOnChange && typeof input === 'string' && isWrite(method) ? recorded(target, method, send) : send();
         return p.then(function (res) {
           if (res.status === 401 && target.indexOf(API) === 0) signedOut();
+          if (res.ok && isWrite(method)) wrote();
           return res;
         });
       }
       return nativeFetch(input, init);
     };
   }
+  function cardUrl(id) {
+    return API + 'trello/1/cards/' + encodeURIComponent(id);
+  }
+  function readCard(id) {
+    return nativeFetch(cardUrl(id), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+  }
+  /** A card write, reported to auto-history.js with what the card held before. Other writes are only sent. */
+  function recorded(target, method, send) {
+    var path = target.split('?')[0].slice((API + 'trello/1/').length).split('/');
+    var verb = String(method).toUpperCase();
+    var report = function (change) { if (window.__workOnChange) window.__workOnChange(change); };
+    if (path[0] !== 'cards' || (verb === 'POST' && path.length > 1) || (verb === 'PUT' && path.length !== 2) || (verb !== 'PUT' && verb !== 'POST')) return send();
+    var before = verb === 'PUT' ? readCard(path[1]) : Promise.resolve(null);
+    return before.then(function (old) {
+      return send().then(function (res) {
+        if (!res.ok) return res;
+        // Reported before the caller resumes, so entries keep the order of the writes.
+        return res.clone().json().then(function (card) {
+          if (verb === 'POST') return report({ type: 'created', id: card.id, name: card.name, before: {}, after: {} });
+          if (!old) return;
+          var change = { type: 'card', id: card.id, name: card.name, before: {}, after: {} };
+          ['name', 'desc', 'idList', 'pos', 'closed', 'due', 'dueComplete', 'idMembers', 'idLabels'].forEach(function (k) {
+            if (JSON.stringify(old[k]) === JSON.stringify(card[k])) return;
+            change.before[k] = old[k] === undefined ? null : old[k];
+            change.after[k] = card[k] === undefined ? null : card[k];
+          });
+          if (Object.keys(change.after).length) report(change);
+        }).then(function () { return res; }, function () { return res; });
+      });
+    });
+  }
+
   var xhrOpen = window.XMLHttpRequest && XMLHttpRequest.prototype.open;
   if (xhrOpen) {
     XMLHttpRequest.prototype.open = function (method, url) {
@@ -76,6 +110,11 @@
       if (isWrite(method)) STATE.reads = {};
       return xhrOpen.apply(this, args);
     };
+  }
+
+  /** Tells the view stack which page changed the board, so the other open views reload. */
+  function wrote() {
+    if (typeof TOP.__workOnWrite === 'function') TOP.__workOnWrite(window);
   }
 
   function signedOut() {
@@ -157,10 +196,35 @@
     var run = function () { return post('rpc', { method: method, args: args, ctx: ctx }); };
     STATE.writes = STATE.writes.then(run, run);
     return STATE.writes.then(function (r) {
+      wrote();
       if (r && r.error) throw Object.assign(new Error(r.error.message), { name: r.error.name || 'Error' });
       return null;
     });
   }
+
+  /** Undoes (back) or redoes one change reported to auto-history.js. */
+  window.__workReplay = function (change, back) {
+    var values = back ? change.before : change.after;
+    if (change.type === 'data') {
+      return loadData().then(function () {
+        var bk = bucketKey(change.scope, change.visibility, change.ctx);
+        var b = STATE.data[bk] = STATE.data[bk] || {};
+        Object.keys(values).forEach(function (k) {
+          if (values[k] === null) delete b[k];
+          else b[k] = clone(values[k]);
+        });
+        return queueWrite('set', [change.scope, change.visibility, values], change.ctx);
+      });
+    }
+    var body = {};
+    if (change.type === 'created') body.closed = back;
+    else Object.keys(values).forEach(function (k) { body[k] = Array.isArray(values[k]) ? values[k].join(',') : values[k]; });
+    return nativeFetch(cardUrl(change.id), { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+      if (!res.ok) throw new Error('http-' + res.status);
+      STATE.reads = {};
+      wrote();
+    });
+  };
 
   /* ── Host: modals, popups, alerts (drawn by the top window) ───────────── */
   var HOST_CSS =
@@ -323,36 +387,51 @@
   }
 
   /* ── account chip (open app only) ────────────────────────────────────── */
-  // Who is signed in, where the Google saves are, and how to sign out. Drawn once, by the top page only (the
-  // modals are iframes of the same site and must not each get one).
-  var ACCOUNT_TEXT = { backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
+  // Who is signed in, their profile, the Google saves and sign out. Sits at the right end of the tab strip
+  // (view-tabs.js calls WorkAccount.mount); a page without one gets it pinned top right.
+  var ACCOUNT_TEXT = { profile: 'Mon profil', backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
   var ACCOUNT_CSS =
-    '.wk-acct{position:fixed;left:12px;bottom:12px;z-index:2147482000;font:14px system-ui,sans-serif}' +
-    '.wk-acct-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '.wk-acct{position:relative;margin-left:4px;font:14px system-ui,sans-serif}' +
+    '.wk-acct.is-floating{position:fixed;right:12px;top:11px;z-index:2147482000}' +
+    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
     '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
-    '.wk-acct-menu{position:absolute;left:0;bottom:44px;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-menu{position:fixed;font:14px system-ui,sans-serif;z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-menu[hidden]{display:none}' +
     '.wk-acct-who{padding:10px 12px;border-bottom:1px solid #dfe1e6;overflow-wrap:anywhere}' +
-    '.wk-acct-menu a,.wk-acct-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
+    '.wk-acct-menu a,.wk-acct-menu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +
+    '.wk-acct-menu i{font-size:16px}' +
     '.wk-acct-menu a:hover,.wk-acct-menu button:hover{background:#f1f2f4}' +
     'html[data-color-mode="dark"] .wk-acct-menu{background:#22272b;color:#dfe6ee}' +
     'html[data-color-mode="dark"] .wk-acct-who{border-bottom-color:#38414a}' +
     'html[data-color-mode="dark"] .wk-acct-menu a:hover,html[data-color-mode="dark"] .wk-acct-menu button:hover{background:#2c333a}';
 
-  function mountAccountChip() {
-    if (!IS_OPEN_APP || TOP !== window || !CFG.user || DOC.getElementById('wk-acct')) return;
-    var style = DOC.createElement('style');
+  function menuItem(doc, tag, icon, label) {
+    var el = doc.createElement(tag);
+    var i = doc.createElement('i');
+    i.className = 'ti ti-' + icon;
+    i.setAttribute('aria-hidden', 'true');
+    el.appendChild(i);
+    el.appendChild(doc.createTextNode(label));
+    if (tag === 'a') el.target = '_top';
+    return el;
+  }
+
+  function mountAccountChip(parent) {
+    var doc = parent ? parent.ownerDocument : DOC;
+    if (!IS_OPEN_APP || !CFG.user || doc.getElementById('wk-acct')) return;
+    var style = doc.createElement('style');
     style.textContent = ACCOUNT_CSS;
-    DOC.head.appendChild(style);
-    var box = DOC.createElement('div');
-    box.className = 'wk-acct';
+    doc.head.appendChild(style);
+    var box = doc.createElement('div');
+    box.className = parent ? 'wk-acct' : 'wk-acct is-floating';
     box.id = 'wk-acct';
-    var button = DOC.createElement('button');
+    var button = doc.createElement('button');
     button.type = 'button';
     button.className = 'wk-acct-btn';
     button.setAttribute('aria-label', ACCOUNT_TEXT.account);
     button.setAttribute('aria-expanded', 'false');
     if (CFG.user.picture) {
-      var photo = DOC.createElement('img');
+      var photo = doc.createElement('img');
       photo.src = CFG.user.picture;
       photo.alt = '';
       photo.referrerPolicy = 'no-referrer';
@@ -360,38 +439,46 @@
     } else {
       button.textContent = String(CFG.user.name || CFG.user.email || '?').charAt(0).toUpperCase();
     }
-    var menu = DOC.createElement('div');
+    var menu = doc.createElement('div');
     menu.className = 'wk-acct-menu';
     menu.hidden = true;
-    var who = DOC.createElement('div');
+    var who = doc.createElement('div');
     who.className = 'wk-acct-who';
     who.textContent = CFG.user.email || '';
-    var backup = DOC.createElement('a');
+    var profile = menuItem(doc, 'a', 'user', ACCOUNT_TEXT.profile);
+    profile.href = BASE + 'settings#profileSettingsSection';
+    var backup = menuItem(doc, 'a', 'brand-google-drive', ACCOUNT_TEXT.backup);
     backup.href = BASE + 'backup';
-    backup.textContent = ACCOUNT_TEXT.backup;
-    var out = DOC.createElement('button');
+    var out = menuItem(doc, 'button', 'logout', ACCOUNT_TEXT.signOut);
     out.type = 'button';
-    out.textContent = ACCOUNT_TEXT.signOut;
     out.addEventListener('click', function () {
       nativeFetch(API + 'auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { TOP.location.assign(BASE); }, function () { TOP.location.assign(BASE); });
     });
     menu.appendChild(who);
+    menu.appendChild(profile);
     menu.appendChild(backup);
     menu.appendChild(out);
     function setOpen(open) {
       menu.hidden = !open;
+      // Fixed on the body: the tab strip and table headers would cover it otherwise.
+      if (open) {
+        var rect = button.getBoundingClientRect();
+        menu.style.top = rect.bottom + 6 + 'px';
+        menu.style.right = Math.max(8, doc.documentElement.clientWidth - rect.right) + 'px';
+      }
       button.setAttribute('aria-expanded', String(open));
     }
     button.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
-    DOC.addEventListener('click', function () { setOpen(false); });
-    DOC.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    doc.addEventListener('click', function () { setOpen(false); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
     box.appendChild(button);
-    box.appendChild(menu);
-    DOC.body.appendChild(box);
+    doc.body.appendChild(menu);
+    (parent || doc.body).appendChild(box);
   }
   if (IS_OPEN_APP) {
-    if (DOC.body) mountAccountChip();
-    else DOC.addEventListener('DOMContentLoaded', mountAccountChip);
+    window.WorkAccount = { mount: mountAccountChip };
+    // After the page scripts: a page with no tab strip still needs its way to the account.
+    if (TOP === window) window.addEventListener('load', function () { mountAccountChip(); });
   }
 
   /* ── client (what TrelloPowerUp.iframe() returns) ────────────────────── */
@@ -455,10 +542,23 @@
         return clone(v === undefined ? (def === undefined ? null : def) : v);
       }));
     };
+    /** Tells auto-history.js what a plugin data write replaces. */
+    function report(scope, visibility, values) {
+      if (!window.__workOnChange) return;
+      var held = STATE.data[bucketKey(scope, visibility, ctx)] || {};
+      var before = {};
+      var after = {};
+      Object.keys(values).forEach(function (k) {
+        before[k] = held[k] === undefined ? null : clone(held[k]);
+        after[k] = values[k] === undefined || values[k] === null ? null : clone(values[k]);
+      });
+      window.__workOnChange({ type: 'data', scope: scope, visibility: visibility, ctx: clone(ctx), before: before, after: after });
+    }
     t.set = function (scope, visibility, key, value) {
       var values = key && typeof key === 'object' ? key : (function () { var o = {}; o[key] = value; return o; })();
       return chain(loadData().then(function () {
         var bk = bucketKey(scope, visibility, ctx);
+        report(scope, visibility, values);
         var b = STATE.data[bk] = STATE.data[bk] || {};
         Object.keys(values).forEach(function (k) {
           if (values[k] === undefined || values[k] === null) delete b[k];
@@ -471,6 +571,9 @@
       return chain(loadData().then(function () {
         var bk = bucketKey(scope, visibility, ctx);
         var b = STATE.data[bk];
+        var gone = {};
+        [].concat(keys).forEach(function (k) { gone[k] = null; });
+        report(scope, visibility, gone);
         [].concat(keys).forEach(function (k) { if (b) delete b[k]; });
         return queueWrite('remove', [scope, visibility, keys], ctx);
       }));

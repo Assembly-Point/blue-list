@@ -470,6 +470,7 @@
       return S.h('section', { class: 'db-sugg' }, kids);
     };
     M.render = function render() {
+      if (M.state.landed) M.urlSection();
       if (global.Isolation) global.Isolation.adopt(M.t, M.state.rows, M.state.goals);
       M.today = S.todayIso();
       if (M.state.section === 'review') M.state.section = 'today';
@@ -551,7 +552,9 @@
         // Opening the Dashboard with work due answers "what now?" straight away; otherwise stay on Triage.
         if (!M.state.landed) {
           M.state.landed = true;
-          if (S.DM().todayList(M.state.rows, M.today).length) M.state.section = 'today';
+          var asked = new URLSearchParams(global.location.search).get('section');
+          if (S.SECTIONS.some(function (s) { return s.key === asked; })) M.state.section = asked;
+          else if (S.DM().todayList(M.state.rows, M.today).length) M.state.section = 'today';
         }
         global.Skeleton.remember('dashboard', { rows: S.DM().todayList(M.state.rows, M.today).length });
         M.render();

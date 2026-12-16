@@ -85,6 +85,8 @@
   "world": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>",
   "leaf": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/>",
   "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>",
+  "rabbit": "<ellipse cx=\"9\" cy=\"5.5\" rx=\"1.8\" ry=\"4\"/><ellipse cx=\"15\" cy=\"5.5\" rx=\"1.8\" ry=\"4\"/><circle cx=\"12\" cy=\"14\" r=\"6\"/><path d=\"M10 13h.01M14 13h.01M11 16.5q1 .8 2 0\"/>",
+  "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>",
   "key": "<circle cx=\"7.5\" cy=\"16.5\" r=\"4.5\"/><path d=\"m10.8 13.2 9.7-9.7M15.5 8.5l3 3 2.5-2.5-3-3\"/>",
   "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/><path d=\"M12 15v2.5\"/>",
   "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3.5 7 8.5 6 8.5-6\"/>",
@@ -242,7 +244,6 @@
   "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>",
   "hierarchy-2": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M12 8v4M6 16v-4h12v4\"/>",
   "hierarchy-3": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M12 8v4M6 16v-4h12v4\"/>",
-  "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>",
   "hourglass-high": "<path d=\"M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>",
   "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>",
   "info-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/>",
@@ -391,7 +392,9 @@
   "group": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2\"/><rect x=\"7\" y=\"7\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"12\" width=\"7\" height=\"5\" rx=\"1\"/>",
   "github": "<path d=\"M15 21v-4c0-1-.3-2-1-2.5 3-.3 6-1.5 6-6.5a5 5 0 0 0-1.3-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12 12 0 0 0-6 0C6.500.700 5.400 1 5.400 1a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 4 8c0 5 3 6.200 6 6.5-.700.500-1 1.500-1 2.500v4M9 18c-4 1.500-4-2-6-2.500\"/>",
   "player-play-filled": "<defs><mask id=\"m-play\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"24\" height=\"24\"><rect width=\"24\" height=\"24\" fill=\"#fff\" stroke=\"none\"/></mask></defs><g mask=\"url(#m-play)\" fill=\"currentColor\"><path d=\"M7 4.5v15l12-7.5z\"/></g>",
-  "dot-filled": "<defs><mask id=\"m-dot\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"24\" height=\"24\"><rect width=\"24\" height=\"24\" fill=\"#fff\" stroke=\"none\"/></mask></defs><g mask=\"url(#m-dot)\" fill=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"2\"/></g>"
+  "dot-filled": "<defs><mask id=\"m-dot\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"24\" height=\"24\"><rect width=\"24\" height=\"24\" fill=\"#fff\" stroke=\"none\"/></mask></defs><g mask=\"url(#m-dot)\" fill=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"2\"/></g>",
+  "badge-cc": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M10.5 10a2.500 2.500 0 1 0 0 4M17 10a2.500 2.500 0 1 0 0 4\"/>",
+  "biceps": "<path d=\"M8 3h4.5l1.5 3-2 2h-2c0 2 .3 3.700 1 5 1.200-1.300 2.800-2 4.500-2 3 0 5.500 2.500 5.500 5.500V19c-2 1.300-5 2-8.500 2S4.500 20.200 3 18.500C3 12.500 5 7 8 3z\"/><path d=\"M11 13c-.800.800-1.300 1.800-1.500 3\"/>"
 };
   var ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
   function has(name) {
