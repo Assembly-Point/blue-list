@@ -42,6 +42,8 @@
 }
 .lp-item.is-active { background: var(--tp-surface-hover, rgba(9, 30, 66, 0.08)); }
 .lp-icon { font-size: 16px; flex: none; }
+.lp-svg { display: inline-flex; width: 18px; height: 16px; flex: none; }
+.lp-svg svg { width: 100%; height: 100%; }
 .lp-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 3px; }
 .lp-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lp-check { color: var(--tp-text-subtle, #626f86); font-size: 15px; }
