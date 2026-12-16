@@ -59,3 +59,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: triage segmented choices collapse to icons when words overflow (triage-ui.js, triage-ui.css)
 2026-12-16 claude: Notes grid columns shrink and recount on panel resize (no sideways scroll); components/keep/keep-ui.css, keep-ui.js
 2026-12-16 claude: return arrow top left on fullscreen note (phone) and task page; components/shared/back-button.{js,css}, keep-ui.js, keep-phone.css, popup.html
+2026-12-16 claude: landing lite by default (Google sign-in only), details behind experimental 'landing' flag / ?details=1 (index.html, landing-page.css, user-profile.js)
+2026-12-16 claude: landing lite = hero only; signed-in visitors auto-redirect via /app/api/me (index.html, landing-page.css)
