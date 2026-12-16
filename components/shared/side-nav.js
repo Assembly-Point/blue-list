@@ -1,5 +1,5 @@
 /*
- * Role: on wide screens, turns the view tab strip into a resizable left panel under a top bar (menu button,
+ * Role: on wide screens, turns the view tab strip into a resizable left panel under a top bar (logo button,
  * brand, search). Wraps ViewTabs.mount, so it loads right after view-tabs.js. Styles: side-nav.css.
  * Phones keep the tab strip. Exposes window.SideNav.
  */
@@ -19,6 +19,21 @@
   function clampWidth(w) {
     var n = parseFloat(w);
     return isFinite(n) ? Math.round(Math.max(MIN, Math.min(MAX, n))) : DEFAULT;
+  }
+
+  // Dragging the edge closer to the window side than this folds the panel into the icon rail.
+  var SNAP = 130;
+
+  /** What a drag to `x` pixels means: folded (the stored width is kept) or open at that width. */
+  function dragTo(x) {
+    return x < SNAP ? { closed: true } : { closed: false, width: clampWidth(x) };
+  }
+
+  /** One arrow step from the current state; narrower than the minimum folds, wider unfolds. */
+  function stepTo(closed, width, step) {
+    if (closed) return step > 0 ? { closed: false, width: width } : { closed: true };
+    if (step < 0 && width <= MIN) return { closed: true };
+    return { closed: false, width: clampWidth(width + step) };
   }
 
   function read(key) {
@@ -57,7 +72,10 @@
     menu.type = 'button';
     menu.title = 'Réduire ou ouvrir le menu';
     menu.setAttribute('aria-label', menu.title);
-    menu.appendChild(icon('menu-2'));
+    var logo = el('img', 'sn-logo');
+    logo.src = (global.PriorityBrand && global.PriorityBrand.iconSvg) || './assets/icon.svg';
+    logo.alt = '';
+    menu.appendChild(logo);
     menu.addEventListener('click', function () {
       save(CLOSED_KEY, global.document.documentElement.classList.contains('sn-closed') ? '0' : '1');
       apply();
@@ -91,15 +109,16 @@
     g.setAttribute('role', 'separator');
     g.setAttribute('aria-orientation', 'vertical');
     g.setAttribute('aria-label', 'Largeur du menu');
-    function set(w) {
-      save(WIDTH_KEY, clampWidth(w));
+    function set(next) {
+      if (next.width) save(WIDTH_KEY, next.width);
+      save(CLOSED_KEY, next.closed ? '1' : '0');
       apply();
     }
     g.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       doc.documentElement.classList.add('sn-resizing');
       g.setPointerCapture(e.pointerId);
-      function move(ev) { set(ev.clientX); }
+      function move(ev) { set(dragTo(ev.clientX)); }
       function stop() {
         doc.documentElement.classList.remove('sn-resizing');
         g.removeEventListener('pointermove', move);
@@ -114,10 +133,22 @@
       var step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
       if (!step) return;
       e.preventDefault();
-      set(clampWidth(read(WIDTH_KEY)) + step);
+      set(stepTo(read(CLOSED_KEY) === '1', clampWidth(read(WIDTH_KEY)), step));
     });
-    g.addEventListener('dblclick', function () { set(DEFAULT); });
+    g.addEventListener('dblclick', function () { set({ closed: false, width: DEFAULT }); });
     return g;
+  }
+
+  /* The account circle (work-sdk) stays top right: in the top bar on wide screens, else in the tab strip. */
+  function placeAccount(container) {
+    var chip = global.document.getElementById('wk-acct');
+    var utils = container.querySelector('.vt-utils');
+    var bar = global.document.querySelector('.sn-top');
+    if (!chip || !utils || !bar || !global.matchMedia) return;
+    var wide = global.matchMedia('(min-width: 761px)');
+    var place = function () { (wide.matches ? bar : utils).appendChild(chip); };
+    wide.addEventListener('change', place);
+    place();
   }
 
   function decorate(container) {
@@ -127,6 +158,7 @@
     doc.body.classList.add('has-side-nav');
     doc.body.appendChild(topBar());
     container.appendChild(grip());
+    placeAccount(container);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY) apply();
     });
@@ -142,5 +174,5 @@
     };
   }
 
-  return { clampWidth: clampWidth, decorate: decorate };
+  return { clampWidth: clampWidth, dragTo: dragTo, stepTo: stepTo, decorate: decorate };
 });

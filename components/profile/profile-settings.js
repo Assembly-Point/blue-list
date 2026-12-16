@@ -224,13 +224,23 @@
         sheet.durable.length + sheet.state.length > 0;
     }
 
+    // The account menu links to #profileSettingsSection.
+    function reveal() {
+      if (location.hash !== '#profileSettingsSection') return;
+      var section = document.getElementById('profileSettingsSection');
+      section.open = true;
+      section.scrollIntoView({ block: 'start' });
+    }
+    global.addEventListener('hashchange', reveal);
+
     Profile.load(t)
       .then(writeForm)
       .catch(function (err) {
         console.error('UserProfile.load failed', err);
         writeForm(Profile.emptyProfile());
         setStatus('Chargement du profil impossible : valeurs par défaut.', true);
-      });
+      })
+      .then(reveal);
 
     Promise.resolve(global.AgentMemory && global.AgentMemory.load(t))
       .catch(function (err) {
