@@ -5,6 +5,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Chaque menu déroulant affiche une icône qui dit ce qu’il choisit (drapeau du Québec pour le français, du Royaume-Uni pour l’anglais, etc.), et la recherche des paramètres a sa loupe.
+
+- Assistant : envoyez pendant qu’il répond, flèche haut pour modifier un message, boutons Arrêter et Réessayer, erreurs expliquées et attente détaillée.
 - Google Drive : la sauvegarde est maintenant un dossier « Blue List » (copie complète, une fiche par carte, images, feuille au choix).
 - Les sauvegardes Google Drive sont dans Paramètres, avec le même style que le reste de l’application.
 - À la première visite, Blue List propose de connecter Google Drive et explique où vont les fichiers.

@@ -792,6 +792,13 @@
       var bubble = row.querySelector('.agent-msg-bubble');
       var text = bubble ? String(bubble.textContent || '') : '';
 
+      // A queued message was never sent: pull it back and leave the running turn alone.
+      if (row.classList.contains('is-queued')) {
+        M.dequeueRow(row);
+        M.insertComposerSuggestion(text);
+        return;
+      }
+
       // Invalidate any in-flight turn so its completion is ignored.
       M.chatTurnGen += 1;
       M.laneEpoch += 1;
@@ -809,25 +816,6 @@
         M.activeOffer = null;
         M.setListenBarState('idle');
         M.syncApplySummary();
-      }
-
-      if (row.classList.contains('is-queued')) {
-        var dropQueued = false;
-        var keptQueue = [];
-        for (var q = 0; q < M.messageQueue.length; q++) {
-          if (M.messageQueue[q] && M.messageQueue[q].row === row) dropQueued = true;
-          if (!dropQueued) keptQueue.push(M.messageQueue[q]);
-        }
-        M.messageQueue = keptQueue;
-        M.removeMessageRowsFrom(row);
-        M.pending = false;
-        M.updateComposerEnabled();
-        M.insertComposerSuggestion(text);
-        M.restoreSuggestionsFromHistoryEntry(M.assistantEntryBeforeIndex());
-        M.openAndFocusComposer();
-        if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
-        M.notifyLayout();
-        return;
       }
 
       var histIdx = M.historyIndexForUserRow(row);
