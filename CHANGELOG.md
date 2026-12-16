@@ -1,6 +1,7 @@
 # Journal des nouveautés
 
 Les plus récentes en premier. Une section par jour : `## 2026-12-16
+- Accueil : « tout doux » retiré du titre.
 - Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
 
 ## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
