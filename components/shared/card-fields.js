@@ -124,7 +124,8 @@
     var head = el('div', 'cf-pop-head');
     head.appendChild(el('div', 'cf-pop-title', { text: title }));
     if (opts.cardName) head.appendChild(el('div', 'cf-pop-card', { text: opts.cardName }));
-    var x = el('button', 'cf-pop-close', { type: 'button', title: 'Fermer', 'aria-label': 'Fermer', text: '×' });
+    var x = el('button', 'cf-pop-close', { type: 'button', title: 'Fermer', 'aria-label': 'Fermer' });
+    x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
     x.addEventListener('click', close);
     head.appendChild(x);
     var body = el('div', 'cf-pop-body');

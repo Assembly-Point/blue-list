@@ -562,7 +562,7 @@
       if (!AI || !TT) return addLog('error', 'Assistant indisponible sur cette page.');
       var sending = files.slice();
       busy = true;
-      addLog('me', (text || '') + (sending.length ? (text ? ' ' : '') + '📎 ' + sending.length : ''));
+      addLog('me', (text || '') + (sending.length ? (text ? ' ' : '') + '+ ' + sending.length + (sending.length > 1 ? ' fichiers' : ' fichier') : ''));
       input.value = '';
       grow();
       refreshSend();

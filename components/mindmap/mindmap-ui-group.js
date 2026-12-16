@@ -472,7 +472,7 @@
         var on = M.state.groupsOn && M.state.lens === l.id;
         var b = S.h('button', { class: 'mm-menu-item' + (on ? ' is-active' : ''), type: 'button' }, [
           S.h('span', { class: 'mm-menu-label', text: l.label }),
-          S.h('kbd', { text: on ? '✓' : '' }),
+          S.h('kbd', {}, on ? [S.h('i', { class: 'ti ti-check' })] : []),
         ]);
         b.addEventListener('click', function () {
           M.state.lens = l.id;
@@ -731,32 +731,32 @@
       if (n && (n.kind === 'task' || n.kind === 'goal') && !M.state.multi[n.id]) M.select(n.id);
       var count = M.pickedNodes().length;
       var ICONS = {
-        copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
-        cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
-        paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
-        open: '<path d="M7 17 17 7M8 7h9v9"/>',
-        progress: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/>',
-        flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-        due: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>',
-        desc: '<path d="M4 6h16M4 12h10M4 18h14"/>',
-        ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-        link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-        status: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="10" cy="18" r="1.5"/>',
-        archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
-        trash: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
-        alignH: '<path d="M3 12h18"/><rect x="5" y="6" width="4" height="12" rx="1"/><rect x="15" y="8" width="4" height="8" rx="1"/>',
-        alignV: '<path d="M12 3v18"/><rect x="6" y="5" width="12" height="4" rx="1"/><rect x="8" y="15" width="8" height="4" rx="1"/>',
-        distH: '<path d="M3 4v16M21 4v16"/><rect x="9" y="7" width="6" height="10" rx="1"/>',
-        distV: '<path d="M4 3h16M4 21h16"/><rect x="7" y="9" width="10" height="6" rx="1"/>',
-        selectAll: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
-        layout: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-        group: '<circle cx="8" cy="12" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="16" r="3"/>',
-        chevron: '<path d="m9 6 6 6-6 6"/>',
-        alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
+        copy: 'copy',
+        cut: 'cut',
+        paste: 'clipboard-paste',
+        open: 'arrow-up-right',
+        progress: 'pie-chart',
+        flag: 'flag',
+        due: 'calendar',
+        desc: 'align-left',
+        ban: 'ban',
+        link: 'link',
+        status: 'sliders-horizontal',
+        archive: 'archive',
+        trash: 'trash',
+        alignH: 'align-center-vertical',
+        alignV: 'align-center-horizontal',
+        distH: 'align-horizontal-distribute-center',
+        distV: 'align-vertical-distribute-center',
+        selectAll: 'select-all',
+        layout: 'layout-grid',
+        group: 'group',
+        chevron: 'chevron-right',
+        alarm: 'alarm'
       };
       function icon(name) {
         var s = S.h('span', { class: 'mm-menu-ico' });
-        s.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+        s.innerHTML = global.VvdIcons ? global.VvdIcons.svg(ICONS[name], '', 16) : '';
         return s;
       }
       var items = [];
@@ -859,7 +859,7 @@
         if (it.children) return renderSubmenu(it);
         var tuple = Array.isArray(it);
         var label = tuple ? it[0] : it.label;
-        var hint = tuple ? it[1] : (it.checked ? '✓' : (it.hint || ''));
+        var hint = tuple ? it[1] : (it.checked ? '' : (it.hint || ''));
         var action = tuple ? it[2] : it.action;
         var disabled = tuple ? !!it[3] : !!it.disabled;
         var iconName = tuple ? it[4] : it.icon;
@@ -867,6 +867,7 @@
         if (iconName) parts.push(icon(iconName));
         parts.push(S.h('span', { class: 'mm-menu-label', text: label }));
         if (hint) parts.push(S.h('kbd', { text: hint }));
+        else if (!tuple && it.checked) parts.push(S.h('kbd', {}, [S.h('i', { class: 'ti ti-check' })]));
         var b = S.h('button', {
           class: 'mm-menu-item',
           type: 'button',

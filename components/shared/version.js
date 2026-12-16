@@ -162,9 +162,6 @@
   const POLL_MS = 30000;
 
   // Inline SVG: some pages that show the notice do not load the icon font.
-  function svg(path) {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
-  }
 
   function watchBuild() {
     const doc = global.document;
@@ -207,7 +204,7 @@
           + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 8px 28px rgba(0,0,0,.18);'
           + 'font:13px/1.35 var(--tp-font,Lexend,system-ui,-apple-system,"Segoe UI",sans-serif);animation:cerveau-up .25s ease-out}'
           + '#cerveau-update .cu-row{display:flex;align-items:center;gap:10px}'
-          + '#cerveau-update svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+          + '#cerveau-update .ti{font-size:16px;flex:none}'
           + '#cerveau-update .cu-ic{display:flex;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
           + '#cerveau-update .cu-ver{display:block;margin-top:2px;color:var(--tp-text-muted,var(--cu-sub,#626f86));font:11px ui-monospace,Consolas,monospace}'
           + '#cerveau-update .cu-new{margin:0;padding:8px 0 0 16px;border-top:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));'
@@ -228,7 +225,7 @@
       box.setAttribute('aria-live', 'polite');
       const ic = doc.createElement('span');
       ic.className = 'cu-ic';
-      ic.innerHTML = svg('M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z');
+      ic.innerHTML = '<i class="ti ti-sparkles" aria-hidden="true"></i>';
       const tx = doc.createElement('span');
       tx.className = 'cu-tx';
       tx.textContent = 'Une nouvelle version est disponible, veuillez actualiser.';
@@ -239,13 +236,13 @@
       const go = doc.createElement('button');
       go.type = 'button';
       go.className = 'cu-go';
-      go.innerHTML = svg('M20 11a8 8 0 0 0-15-3M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4') + '<span>Actualiser</span>';
+      go.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i>' + '<span>Actualiser</span>';
       go.addEventListener('click', () => reloadTo(remote));
       const x = doc.createElement('button');
       x.type = 'button';
       x.className = 'cu-x';
       x.setAttribute('aria-label', 'Plus tard');
-      x.innerHTML = svg('M6 6l12 12M18 6L6 18');
+      x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
       x.addEventListener('click', () => box.remove());
       const row = doc.createElement('div');
       row.className = 'cu-row';
