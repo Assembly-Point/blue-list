@@ -405,7 +405,7 @@ function dbg() {
     set_description: 'Description mise \u00e0 jour.',
     add_subtask: 'Sous-t\u00e2che ajout\u00e9e.',
     rename_subtask: 'Sous-t\u00e2che renomm\u00e9e.',
-    remove_subtask: 'Sous-t\u00e2che supprim\u00e9e.',
+    remove_subtask: 'Sous-t\u00e2che archiv\u00e9e.',
     toggle_subtask: 'Sous-t\u00e2che mise \u00e0 jour.',
     set_subtask_blocked: 'Sous-t\u00e2che bloqu\u00e9e mise \u00e0 jour.',
     set_subtask_progress: 'Progr\u00e8s de sous-t\u00e2che mis \u00e0 jour.',
@@ -1004,7 +1004,7 @@ function dbg() {
     if (actions[0].tool === 'set_description') return 'Modifier la description';
     if (actions[0].tool === 'add_subtask') return 'Ajouter une sous-t\u00e2che';
     if (actions[0].tool === 'rename_subtask') return 'Renommer la sous-t\u00e2che';
-    if (actions[0].tool === 'remove_subtask') return 'Supprimer la sous-t\u00e2che';
+    if (actions[0].tool === 'remove_subtask') return 'Archiver la sous-t\u00e2che';
     if (actions[0].tool === 'complete_all_subtasks') {
       return 'Tout marquer termin\u00e9';
     }

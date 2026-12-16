@@ -374,7 +374,7 @@
           type: 'delete',
           targetId: row.itemId || row.cardId || '',
           title: row.name,
-          label: res.unlinked ? 'lien retir\u00e9' : 'sous-t\u00e2che supprim\u00e9e',
+          label: res.unlinked ? 'lien retir\u00e9' : 'sous-t\u00e2che archiv\u00e9e',
         });
       }
     };

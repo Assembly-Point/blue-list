@@ -168,3 +168,13 @@ describe('InsertGap.watch', function () {
     }
   });
 });
+
+describe('InsertGap.followX', function () {
+  it('follows the pointer and stays inside the row', function () {
+    const followX = global.InsertGap.followX;
+    assert.equal(followX(60, 0, 200), 60);
+    assert.equal(followX(-5, 0, 200), 11);
+    assert.equal(followX(500, 0, 200), 189);
+    assert.equal(followX(3, 0, 16), 8);
+  });
+});
