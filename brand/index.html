@@ -3,8 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marque · Blue List</title>
+  <title>Blue List · Marque</title>
   <meta name="description" content="Logo, couleurs et police de Blue List." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Blue List" />
+  <meta property="og:locale" content="fr_CA" />
+  <meta property="og:title" content="Marque · Blue List" />
+  <meta property="og:description" content="Logo, couleurs et police de Blue List." />
+  <meta property="og:url" content="https://bluelist.io/brand/" />
+  <meta property="og:image" content="https://bluelist.io/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Blue List, un bleuet : Vos tâches, enfin sous un ciel dégagé." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="../assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -192,7 +204,8 @@
       document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
         btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === next));
       });
-      document.title = (next === 'en' ? 'Brand · ' : 'Marque · ') + (brand ? brand.getAppName() : 'Blue List');
+      var pageName = next === 'en' ? 'Brand' : 'Marque';
+      document.title = brand ? brand.pageTitle(pageName) : 'Blue List · ' + pageName;
     }
     document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
       btn.addEventListener('click', function () {

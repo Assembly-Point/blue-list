@@ -605,6 +605,11 @@
               editable: M.canEditSubtask(row),
               done: !!row.done,
               deleteLabel: deleteLabel,
+              canAddSubtask: M.canAddSubtask(row),
+              onAddSubtask: function () {
+                // After the menu closes, so focus stays in the new field.
+                setTimeout(function () { M.startAddSubtask(row, labelCell); }, 0);
+              },
               onOpen: function () {
                 if (row.cardId) M.openCard(row.cardId, row.name);
               },

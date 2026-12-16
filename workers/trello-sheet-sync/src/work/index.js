@@ -44,16 +44,29 @@ const FAVICON = '<link rel="icon" type="image/svg+xml" href="/work/assets/icon.s
 
 const GOOGLE_G = '<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 
+// Link previews (Messenger, Slack...) of the open app: the same card as https://bluelist.io/.
+const PREVIEW_DESC = 'Vos tâches, enfin sous un ciel dégagé : Kanban, Gantt, calendrier et assistant IA. Vos données restent dans votre Google Drive. Code source ouvert.';
+const PREVIEW = [
+  ['og:type', 'website'], ['og:site_name', 'Blue List'], ['og:locale', 'fr_CA'],
+  ['og:title', 'Blue List · Vos tâches, enfin sous un ciel dégagé'], ['og:description', PREVIEW_DESC],
+  ['og:url', 'https://bluelist.io/'], ['og:image', 'https://bluelist.io/assets/og.png'],
+  ['og:image:width', '1200'], ['og:image:height', '630'],
+].map(([p, c]) => `<meta property="${p}" content="${c}">`).join('')
+  + `<meta name="description" content="${PREVIEW_DESC}"><meta name="twitter:card" content="summary_large_image">`;
+// Preview crawlers drop a page answered with 401; people still get the 401.
+const CRAWLER = /facebookexternalhit|facebot|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|skypeuripreview/i;
+const signInStatus = (request, app) => (app.open && CRAWLER.test(request.headers.get('user-agent') || '') ? 200 : 401);
+
 export function signInPage(reason, app = WORK_APP) {
   const messages = {
     not_allowed: 'Ce compte Google n’a pas accès.',
     failed: 'La connexion a échoué. Réessayez.',
     unconfigured: 'La connexion Google n’est pas configurée.',
   };
-  const title = app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work';
+  const title = `${app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work'} · Connexion`;
   const icon = `<svg class="logo" aria-hidden="true" focusable="false" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="32" fill="#161B22"/><path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/><path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/><g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M67 58H55c-5 0-9-4-9-9"/><path d="M67 84H52c-5 0-8-3-8-8"/><path d="M77 58h12c5 0 9-4 9-9"/><path d="M77 84h15c5 0 8-3 8-8"/></g></svg>`;
   const note = reason && messages[reason] ? `<p class="n" role="alert">${escapeHtml(messages[reason])}</p>` : '';
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title>${FAVICON.replace('/work/', `${app.prefix}/`)}
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title>${app.open ? PREVIEW : ''}${FAVICON.replace('/work/', `${app.prefix}/`)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap"><style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{display:grid;place-items:center;padding:24px;color:#dee4ea;font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
@@ -73,7 +86,7 @@ a.btn:focus-visible{outline:none;box-shadow:0 0 0 3px #16191d,0 0 0 5px #e08a4f}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){main{animation:none}a.btn{transition:none}}
 @media (max-width:420px){main{padding:32px 22px 24px;border-radius:16px}}
-</style></head><body><main>${icon}<h1>${title}</h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
+</style></head><body><main>${app.open ? `<img class="logo" src="${app.prefix}/assets/icon.svg" alt="" width="64" height="64">` : icon}<h1>${title}</h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
 }
 
 function redirect(location, status = 302) {
@@ -200,7 +213,7 @@ async function handlePage(request, env, url, app) {
   let path = url.pathname.slice(`${app.prefix}/`.length);
   if (!path) {
     const user = await readSession(request, env, app);
-    if (!user) return new Response(signInPage(url.searchParams.get('signin'), app), { status: 401, headers: htmlHeaders });
+    if (!user) return new Response(signInPage(url.searchParams.get('signin'), app), { status: signInStatus(request, app), headers: htmlHeaders });
     return redirect(`${app.prefix}/dashboard`);
   }
   if (path.includes('..')) return new Response('bad path', { status: 400 });
@@ -218,7 +231,7 @@ async function handlePage(request, env, url, app) {
   let config = null;
   if (isHtml) {
     const user = await readSession(request, env, app);
-    if (!user) return new Response(signInPage(undefined, app), { status: 401, headers: htmlHeaders });
+    if (!user) return new Response(signInPage(undefined, app), { status: signInStatus(request, app), headers: htmlHeaders });
     const info = await boot(app.open ? accountEnv(env, user) : env, user, publicOrigin(request, env));
     // The account id stays on the server: the page only needs who is signed in.
     config = { board: info.board, member: info.member, user: { email: user.email, name: user.name, picture: user.picture }, app: app.name };

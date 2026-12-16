@@ -314,7 +314,7 @@
               S.writeStored(S.SORT_KEY, M.state.sort);
               M.renderBoard();
             },
-          }, S.SORTS.map(function (o) { return S.h('option', { value: o[0], text: o[1], selected: M.state.sort === o[0] }); })),
+          }, S.SORTS.map(function (o) { return S.h('option', { value: o[0], text: o[1], 'data-icon': o[2], selected: M.state.sort === o[0] }); })),
         ]),
         M.btn('layout-rows', 'Par priorité', {
           cls: 'kb-btn--lanes',

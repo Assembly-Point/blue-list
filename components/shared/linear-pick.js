@@ -78,7 +78,9 @@
     var narrow = global.ViewShell && typeof global.ViewShell.isNarrow === 'function'
       ? global.ViewShell.isNarrow()
       : (window.innerWidth || 1024) <= 640;
-    if (narrow) {
+    // The bottom sheet is styled by view-shell.css: a select on a page without it (sign-in) keeps its list under the field.
+    var fieldOnly = !global.ViewShell && anchor && anchor.tagName === 'SELECT';
+    if (narrow && !fieldOnly) {
       root.classList.add('is-sheet');
       root.style.left = '8px';
       root.style.right = '8px';

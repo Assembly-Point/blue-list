@@ -1,24 +1,57 @@
-.ob-main { max-width: 560px; }
-.ob-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 20px; padding: 0; list-style: none; }
-.ob-steps li { flex: 1 1 0; border-bottom: 2px solid var(--tp-border); }
-.ob-steps li.is-active { border-bottom-color: var(--tp-primary); }
-.ob-step { width: 100%; border: 0; background: none; padding: 6px 4px; font: inherit; font-size: 13px; color: var(--tp-text-muted); cursor: pointer; }
-.ob-step:hover, .ob-steps li.is-active .ob-step { color: var(--tp-text); }
-.ob-body { display: flex; flex-direction: column; gap: 14px; min-height: 260px; }
-.ob-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-.ob-field .tp-input, .ob-field .tp-select { width: 100%; box-sizing: border-box; }
+.ob-main { max-width: 620px; margin-inline: auto; }
+.ob-steps { display: flex; margin: 0 0 20px; padding: 0; list-style: none; }
+.ob-steps li { position: relative; flex: 1 1 0; min-width: 0; }
+/* The line joining two dots, coloured once the step before it is passed. */
+.ob-steps li + li::before { content: ''; position: absolute; top: 19px; right: calc(50% + 26px); left: calc(-50% + 26px); height: 2px; border-radius: 2px; background: var(--tp-border); }
+.ob-steps li.is-done + li::before { background: var(--tp-primary); }
+.ob-step { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; border: 0; background: none; padding: 0 2px; font: inherit; font-size: 12px; text-align: center; color: var(--tp-text-muted); cursor: pointer; }
+.ob-dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tp-surface-subtle); box-shadow: inset 0 0 0 1px var(--tp-border); font-size: 18px; }
+.ob-step:hover { color: var(--tp-text); }
+.ob-step:hover .ob-dot { background: var(--tp-surface-hover); }
+.ob-steps li.is-active .ob-step { color: var(--tp-text); }
+.ob-steps li.is-active .ob-dot { background: var(--tp-primary); box-shadow: none; color: var(--tp-on-primary, #fff); }
+.ob-steps li.is-done .ob-dot { box-shadow: inset 0 0 0 2px var(--tp-primary); color: var(--tp-primary); }
+.ob-body { display: flex; flex-direction: column; gap: 16px; min-height: 340px; padding: 24px; border-radius: var(--tp-r-panel, 12px); box-shadow: 0 0 0 1px var(--tp-border); }
+.ob-head { display: flex; align-items: center; gap: 12px; }
+.ob-head h2 { margin: 0; font-size: 20px; }
+.ob-badge { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tp-surface-subtle); color: var(--tp-primary); font-size: 24px; }
+.ob-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.ob-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ob-label { display: flex; align-items: center; gap: 6px; }
+.ob-label i, .ob-check > i { color: var(--tp-text-muted); font-size: 16px; }
+.ob-field .tp-input, .ob-field .tp-select { width: 100%; min-height: 38px; box-sizing: border-box; }
 .ob-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.ob-check input { margin-left: auto; width: 18px; height: 18px; accent-color: var(--tp-primary); }
 .ob-views { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .ob-view { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 8px; border: 0; border-radius: var(--tp-r-panel, 12px); background: var(--tp-surface-subtle); box-shadow: 0 0 0 1px var(--tp-border); color: var(--tp-text); font: inherit; cursor: pointer; }
-.ob-view i { font-size: 24px; }
+.ob-view i { font-size: 28px; }
 .ob-view:hover { background: var(--tp-surface-hover); }
 .ob-view.is-active { box-shadow: 0 0 0 2px var(--tp-primary); }
+.ob-view.is-active i { color: var(--tp-primary); }
 .ob-status { min-height: 1em; margin: 8px 0; font-size: 13px; color: var(--tp-danger, #c9372c); }
-.ob-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ob-spacer { flex: 1; }
-.ob-btn:not(.ob-step) { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--tp-surface-subtle); color: var(--tp-text); font: inherit; cursor: pointer; }
-.ob-btn:not(.ob-step):hover { background: var(--tp-surface-hover); }
+.ob-count { font-size: 13px; color: var(--tp-text-muted); }
+.ob-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border: 0; border-radius: 8px; background: var(--tp-surface-subtle); color: var(--tp-text); font: inherit; cursor: pointer; }
+.ob-btn:hover { background: var(--tp-surface-hover); }
 .ob-btn.ob-skip { background: none; color: var(--tp-text-muted); }
+.ob-btn.ob-skip:hover { color: var(--tp-text); }
 .ob-btn.ob-primary { background: var(--tp-primary); color: var(--tp-on-primary, #fff); }
 .ob-btn.ob-primary:hover { background: var(--tp-primary); filter: brightness(1.08); }
-.ob-btn:focus-visible, .ob-view:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
+.ob-btn:focus-visible, .ob-step:focus-visible, .ob-view:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
+.ob-demo { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--tp-r-panel, 12px); background: var(--tp-surface-subtle); }
+.ob-demo-label { font-size: 13px; color: var(--tp-text-muted); }
+.ob-demo-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 84px; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--tp-r-ctl, 8px); background: var(--tp-surface); box-shadow: 0 0 0 1px var(--tp-border); font-size: 14px; }
+.ob-demo-pill { justify-self: stretch; padding: 2px 8px; border-radius: 99px; background: var(--tp-surface-subtle); font-size: 12px; text-align: center; }
+.ob-demo-row.is-done { color: var(--tp-text-muted); }
+.ob-demo-row.is-blocked { color: var(--tp-danger, #c9372c); }
+.ob-demo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Phones: the step buttons stay in reach above the bottom bar, however long the step is. */
+@media (max-width: 760px) {
+  .ob-foot { position: sticky; bottom: var(--mn-h, 0px); z-index: 5; margin-inline: -4px; padding: 10px 4px; background: var(--tp-bg); border-top: 1px solid var(--tp-border); }
+  .ob-status:empty { margin: 0; min-height: 8px; }
+}
+@media (max-width: 480px) {
+  .ob-body { padding: 16px; }
+  .ob-count { display: none; }
+}
