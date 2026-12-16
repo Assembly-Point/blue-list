@@ -33,3 +33,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 
 - 2026-12-16 claude: move the Dashboard triage host (dashboard-ui-project.js / dashboard-ui-zoom.js: setProgress, plan, subtasks, images, project) into shared code so components/shared/task-panel.js stops duplicating it; then use TaskPanel for the Gantt, Kanban and Tableau side views (they open the TaskFocus modal today).
 - 2026-12-16 claude: Drive folder saves not tried against real Google; connect Drive on bluelist.io and check Mon Drive > Blue List.
+2026-12-16 claude: the Parcours map lays a project with many tasks in one long column with a fan of wires (components/journey/journey-model.js layout): wrap it into a grid.

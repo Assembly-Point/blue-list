@@ -167,6 +167,7 @@
   <script src="./components/shared/isolation.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/settings-nav.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/view-stack.js"></script>
@@ -783,6 +784,7 @@
       var hasSelection = !!(initialSelection.objectifId || initialSelection.projectId);
       if (section && hasSelection) {
         section.open = true;
+        SettingsNav.show('tasks');
       }
       try {
         await GoalsUI.mountGoalsSettings(mount, {
@@ -2107,7 +2109,8 @@
           section.classList.remove('tp-settings-section--filtered-out');
           return;
         }
-        var match = !q || settingsSectionSearchText(section).indexOf(q) !== -1;
+        // Typing searches every group; otherwise only the group picked in the side panel shows.
+        var match = q ? settingsSectionSearchText(section).indexOf(q) !== -1 : !SettingsNav.hides(section.id);
         section.classList.toggle('tp-settings-section--filtered-out', !match);
         if (match) matchCount += 1;
       });
@@ -2165,6 +2168,7 @@
     }
 
     initSettingsSearch();
+    SettingsNav.init(applySettingsSearch);
     initDemoSettings();
 
     return Promise.allSettled([

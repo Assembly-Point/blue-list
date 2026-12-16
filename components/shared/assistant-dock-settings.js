@@ -1,11 +1,12 @@
 /*
- * Role: the settings popover of the assistant box (components/shared/assistant-dock.js): tools access,
- * power, context size and model. Choices are saved at once in AssistantDockPrefs (this browser).
+ * Role: the controls under the assistant box's text field (components/shared/assistant-dock.js): one chip
+ * each for tools access, power, context size and model, each opening a small menu. Choices are saved at once
+ * in AssistantDockPrefs (this browser).
  *
- *   AssistantDockSettings.attach({ button, host, t }) -> { prefs() }
- *     button  the gear button that opens the popover
- *     host    element the popover is added to (the dock's composer, which is position: relative)
- *     t       Trello client, to read the connected model provider
+ *   AssistantDockSettings.attach({ bar, host, t }) -> { prefs(), close() }
+ *     bar   toolbar the chips are added to
+ *     host  element the menu is added to (the dock's composer, which is position: relative)
+ *     t     Trello client, to read the connected model provider
  */
 (function (global) {
   'use strict';
@@ -32,12 +33,13 @@
     {
       key: 'context', icon: 'stack-2', label: 'Contexte',
       options: [
-        { id: 'none', label: 'Aucun', hint: 'Aucune tâche envoyée au modèle' },
-        { id: 'focus', label: '20', hint: 'Les 20 premières tâches' },
-        { id: 'standard', label: '60', hint: 'Les 60 premières tâches' },
-        { id: 'wide', label: '150', hint: 'Les 150 premières tâches, plus lent' }
+        { id: 'none', label: 'Sans contexte', hint: 'Aucune tâche envoyée au modèle' },
+        { id: 'focus', label: '20 tâches', hint: 'Les 20 premières tâches' },
+        { id: 'standard', label: '60 tâches', hint: 'Les 60 premières tâches' },
+        { id: 'wide', label: '150 tâches', hint: 'Les 150 premières tâches, plus lent' }
       ]
-    }
+    },
+    { key: 'model', icon: 'cpu', label: 'Modèle' }
   ];
 
   function el(tag, cls, text) {
@@ -54,38 +56,46 @@
   }
 
   function attach(opts) {
-    var button = opts.button;
     var host = opts.host;
     var t = opts.t;
     var prefs = P().load();
-    var pop = el('div', 'ad-cfg-pop');
-    pop.hidden = true;
-    pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', 'Réglages de l’assistant');
-    var segs = {};
-    var select = null;
+    var menu = el('div', 'ad-cfg-menu');
+    menu.hidden = true;
+    menu.setAttribute('role', 'menu');
+    var chips = {};
+    var openGroup = null;
+    var models = [{ id: 'auto', label: 'Auto', hint: 'Le modèle choisi dans l’assistant' }];
     var providerLoaded = false;
 
-    function summary() {
-      var tools = GROUPS[0].options.filter(function (o) { return o.id === prefs.tools; })[0];
-      var power = GROUPS[1].options.filter(function (o) { return o.id === prefs.power; })[0];
-      return 'Réglages : ' + tools.label.toLowerCase() + ', ' + power.label.toLowerCase() +
-        ', contexte ' + (prefs.context === 'none' ? 'aucun' : P().CONTEXT_CARDS[prefs.context] + ' tâches') +
-        ', modèle ' + (prefs.model === 'auto' ? 'auto' : prefs.model);
+    function options(g) {
+      return g.options || models;
+    }
+
+    function addModel(id, label) {
+      if (!models.some(function (m) { return m.id === id; })) models.push({ id: id, label: label });
+    }
+
+    function valueText(g) {
+      var hit = options(g).filter(function (o) { return o.id === prefs[g.key]; })[0];
+      return hit ? hit.label : prefs[g.key];
     }
 
     function paint() {
+      var defaults = P().defaults();
       GROUPS.forEach(function (g) {
-        Object.keys(segs[g.key]).forEach(function (id) {
-          var on = prefs[g.key] === id;
-          segs[g.key][id].classList.toggle('is-on', on);
-          segs[g.key][id].setAttribute('aria-checked', on ? 'true' : 'false');
-        });
+        var chip = chips[g.key];
+        var title = g.label + ' : ' + valueText(g);
+        chip.text.textContent = valueText(g);
+        chip.button.title = title;
+        chip.button.setAttribute('aria-label', title);
+        chip.button.classList.toggle('is-custom', prefs[g.key] !== defaults[g.key]);
       });
-      if (select) select.value = prefs.model;
-      button.title = summary();
-      button.setAttribute('aria-label', summary());
-      button.classList.toggle('is-custom', JSON.stringify(prefs) !== JSON.stringify(P().defaults()));
+    }
+
+    function close() {
+      if (openGroup) chips[openGroup.key].button.setAttribute('aria-expanded', 'false');
+      openGroup = null;
+      menu.hidden = true;
     }
 
     function set(key, value) {
@@ -94,84 +104,96 @@
       paint();
     }
 
-    GROUPS.forEach(function (g) {
-      var row = el('div', 'ad-cfg-row');
-      var label = el('span', 'ad-cfg-label');
-      label.appendChild(icon(g.icon));
-      label.appendChild(el('span', null, g.label));
-      var group = el('div', 'ad-cfg-seg');
-      group.setAttribute('role', 'radiogroup');
-      group.setAttribute('aria-label', g.label);
-      segs[g.key] = {};
-      g.options.forEach(function (o) {
-        var b = el('button', 'ad-cfg-opt', o.label);
+    function fill(g) {
+      menu.textContent = '';
+      menu.setAttribute('aria-label', g.label);
+      menu.appendChild(el('div', 'ad-cfg-title', g.label));
+      options(g).forEach(function (o) {
+        var on = prefs[g.key] === o.id;
+        var b = el('button', 'ad-cfg-opt' + (on ? ' is-on' : ''));
         b.type = 'button';
-        b.title = o.hint;
-        b.setAttribute('role', 'radio');
-        b.addEventListener('click', function () { set(g.key, o.id); });
-        segs[g.key][o.id] = b;
-        group.appendChild(b);
+        b.setAttribute('role', 'menuitemradio');
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+        var body = el('span', 'ad-cfg-body');
+        body.appendChild(el('span', null, o.label));
+        if (o.hint) body.appendChild(el('span', 'ad-cfg-hint', o.hint));
+        b.appendChild(body);
+        b.appendChild(icon('check'));
+        b.addEventListener('click', function () {
+          set(g.key, o.id);
+          close();
+          chips[g.key].button.focus();
+        });
+        menu.appendChild(b);
       });
-      row.appendChild(label);
-      row.appendChild(group);
-      pop.appendChild(row);
-    });
+    }
 
-    var modelRow = el('div', 'ad-cfg-row');
-    var modelLabel = el('span', 'ad-cfg-label');
-    modelLabel.appendChild(icon('cpu'));
-    modelLabel.appendChild(el('span', null, 'Modèle'));
-    select = el('select', 'ad-cfg-select');
-    select.setAttribute('aria-label', 'Modèle');
-    select.appendChild(new Option('Auto (réglage de l’assistant)', 'auto'));
-    select.addEventListener('change', function () { set('model', select.value); });
-    modelRow.appendChild(modelLabel);
-    modelRow.appendChild(select);
-    pop.appendChild(modelRow);
-    host.appendChild(pop);
+    /** Above the chip that opened it, pushed back inside the box near the right edge. */
+    function place(button) {
+      var left = button.getBoundingClientRect().left - host.getBoundingClientRect().left;
+      menu.style.left = Math.max(0, Math.min(left, host.clientWidth - menu.offsetWidth)) + 'px';
+    }
 
-    /** The model list depends on the connected provider; it is read once, the first time the popover opens. */
+    function show(g) {
+      close();
+      openGroup = g;
+      chips[g.key].button.setAttribute('aria-expanded', 'true');
+      fill(g);
+      menu.hidden = false;
+      place(chips[g.key].button);
+      if (g.key === 'model') loadModels();
+    }
+
+    /** The model list depends on the connected provider; it is read once, the first time the menu opens. */
     function loadModels() {
       if (providerLoaded) return;
       providerLoaded = true;
       var PA = global.PriorityAgent;
       if (!PA || typeof PA.getProvider !== 'function') return;
       PA.getProvider(t).then(function (provider) {
-        P().modelChoices(provider).forEach(function (m) { select.appendChild(new Option(m.label, m.id)); });
-        if (prefs.model !== 'auto' && !Array.prototype.some.call(select.options, function (o) { return o.value === prefs.model; })) {
-          select.appendChild(new Option(prefs.model, prefs.model));
-        }
+        P().modelChoices(provider).forEach(function (m) { addModel(m.id, m.label); });
         paint();
+        if (openGroup && openGroup.key === 'model') {
+          fill(openGroup);
+          place(chips.model.button);
+        }
       }, function () { providerLoaded = false; });
     }
 
-    function setOpen(on) {
-      pop.hidden = !on;
-      button.setAttribute('aria-expanded', on ? 'true' : 'false');
-      button.classList.toggle('is-open', on);
-      if (on) loadModels();
-    }
+    addModel(prefs.model, prefs.model);
 
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(pop.hidden);
-    });
-    document.addEventListener('pointerdown', function (e) {
-      if (pop.hidden || pop.contains(e.target) || button.contains(e.target)) return;
-      setOpen(false);
-    });
-    pop.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
+    GROUPS.forEach(function (g) {
+      var button = el('button', 'ad-dock-chip');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'menu');
+      button.setAttribute('aria-expanded', 'false');
+      var text = el('span', 'ad-dock-chip-text');
+      button.appendChild(icon(g.icon));
+      button.appendChild(text);
+      button.addEventListener('click', function (e) {
+        e.preventDefault();
         e.stopPropagation();
-        setOpen(false);
-        button.focus();
-      }
+        if (openGroup === g) close();
+        else show(g);
+      });
+      chips[g.key] = { button: button, text: text };
+      opts.bar.appendChild(button);
+    });
+    host.appendChild(menu);
+
+    document.addEventListener('pointerdown', function (e) {
+      if (!openGroup || menu.contains(e.target) || chips[openGroup.key].button.contains(e.target)) return;
+      close();
+    });
+    host.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !openGroup) return;
+      e.stopPropagation();
+      var button = chips[openGroup.key].button;
+      close();
+      button.focus();
     });
     paint();
-    return { prefs: function () { return prefs; }, close: function () { setOpen(false); } };
+    return { prefs: function () { return prefs; }, close: close };
   }
 
   global.AssistantDockSettings = { attach: attach };
