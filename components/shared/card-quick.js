@@ -674,7 +674,8 @@
     var firstHead = bareHead();
     if (firstHead) root.appendChild(firstHead);
     root.appendChild(el('div', 'cq-title', { text: opts.name || 'Carte' }));
-    root.appendChild(el('div', 'cq-note', { text: 'Chargement…' }));
+    var loader = global.Skeleton ? global.Skeleton.task({ noTitle: true, steps: [{ id: 'card', label: 'Lecture de la carte, de ses listes et de ses propriétés' }] }) : null;
+    root.appendChild(loader ? loader.el : el('div', 'cq-note', { text: 'Chargement…' }));
     if (!TT() || typeof TT().load !== 'function') {
       paintMessage('Aperçu indisponible.');
     } else {

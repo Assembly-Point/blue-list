@@ -338,15 +338,43 @@
     });
   }
 
+  /** Settings cards matching the words; picking one opens Paramètres on that card. */
+  function settingsFor(query) {
+    var SI = global.SettingsIndex;
+    var VT = global.ViewTabs;
+    if (!SI || !VT) return [];
+    return SI.search(query).map(function (s) {
+      return {
+        type: 'jump',
+        score: s.score,
+        jump: {
+          label: s.label,
+          icon: s.icon,
+          kind: 'Réglage',
+          run: function () {
+            var u = new URL(VT.hrefFor('./settings.html', global.location));
+            u.searchParams.set('section', s.section);
+            u.searchParams.set('open', s.id);
+            global.location.assign(u.href);
+          },
+        },
+      };
+    });
+  }
+
   /** The row list under the query: what is on screen first (a few), "Voir plus", then jumps to views, then "Demander à l'IA". */
   function rowsFor(index, query, expanded) {
     var all = search(index, query, FULL, recent());
     var jumps = jumpsFor(query);
     var q = String(query || '').trim();
-    var open = expanded || (!all.length && !!q);
+    var settings = settingsFor(q);
+    var open = expanded || (!all.length && !settings.length && !!q);
     var rows = [];
     all.slice(0, open ? FULL : PREVIEW).forEach(function (h) { rows.push({ type: 'hit', hit: h }); });
-    var more = Math.max(0, all.length - PREVIEW) + jumps.length;
+    // A setting named by the query comes first; a looser match comes after the items.
+    var shown = open ? settings : settings.slice(0, 3);
+    rows = shown.filter(function (s) { return s.score >= 4; }).concat(rows, shown.filter(function (s) { return s.score < 4; }));
+    var more = Math.max(0, all.length - PREVIEW) + settings.length - shown.length + jumps.length;
     if (!open && more) rows.push({ type: 'more', count: more });
     if (open) jumps.forEach(function (j) { rows.push({ type: 'jump', jump: j }); });
     if (q) rows.push({ type: 'ask', query: q });
@@ -420,13 +448,14 @@
         var label = '';
         var kind = '';
         var hint = '';
+        var kindIcon = '';
         if (row.type === 'hit') {
-          btn.appendChild(icon(KIND_ICON[row.hit.kind] || 'checkbox'));
+          kindIcon = KIND_ICON[row.hit.kind] || 'checkbox';
           label = row.hit.name;
           kind = KIND_LABEL[row.hit.kind] || '';
           hint = row.hit.hint || '';
         } else if (row.type === 'jump') {
-          btn.appendChild(icon(row.jump.icon || 'bolt'));
+          kindIcon = row.jump.icon || 'bolt';
           label = row.jump.label;
           kind = row.jump.kind;
         } else if (row.type === 'more') {
@@ -443,7 +472,8 @@
         btn.title = label;
         btn.appendChild(name);
         var k = el('span', 'qf-kind');
-        k.textContent = kind;
+        if (kindIcon) k.appendChild(icon(kindIcon));
+        k.appendChild(document.createTextNode(kind));
         btn.appendChild(k);
         var h = el('span', 'qf-hint');
         h.textContent = hint;

@@ -333,7 +333,10 @@
       if (onClose) head.appendChild(btn('chevron-down', null, { title: 'Fermer', onclick: onClose }));
       d.appendChild(head);
       var counts = countsByFilter();
-      d.appendChild(h('div', { class: 'hp-chips' }, FILTERS.map(function (f) {
+      // A kind with nothing in it is not offered; if it was selected (its last entry undone), back to all.
+      var shown = FILTERS.filter(function (f) { return f.id === 'all' || counts[f.id] > 0; });
+      if (!shown.some(function (f) { return f.id === state.filter; })) state.filter = 'all';
+      d.appendChild(h('div', { class: 'hp-chips' }, shown.map(function (f) {
         return h('button', {
           class: 'hp-chip' + (state.filter === f.id ? ' is-on' : ''),
           type: 'button',
