@@ -5,7 +5,7 @@
 //   GET  /app/api/auth/google/callback   ends a sign-in, or a Drive connect (told apart by the signed state)
 //   GET  /app/api/auth/google/connect    asks Google for permission to write files this app creates in Drive
 //   GET  /app/api/google                 what is connected and when each save last ran (never the token)
-//   POST /app/api/google/config          { drive?, sheet?, autosave? } switches saves on or off
+//   POST /app/api/google/config          { sheet } switches the Google Sheet copy on or off
 //   POST /app/api/google/save            saves now
 //   POST /app/api/google/restore         reads the Drive backup back into the board
 //   POST /app/api/google/disconnect      forgets the connection and revokes the token
@@ -86,7 +86,7 @@ export async function handleAppApi(request, env, url, user) {
   if (route === '/google/config' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
     try {
-      await store.configureGoogle({ drive: body.drive, sheet: body.sheet, autosave: body.autosave });
+      await store.configureGoogle({ sheet: body.sheet });
     } catch (err) {
       return jsonResponse({ error: String(err.message || err) }, 409);
     }
