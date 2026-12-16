@@ -397,7 +397,8 @@
   "dot-filled": "<defs><mask id=\"m-dot\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"24\" height=\"24\"><rect width=\"24\" height=\"24\" fill=\"#fff\" stroke=\"none\"/></mask></defs><g mask=\"url(#m-dot)\" fill=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"2\"/></g>",
   "badge-cc": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M10.5 10a2.500 2.500 0 1 0 0 4M17 10a2.500 2.500 0 1 0 0 4\"/>",
   "number-0": "<rect x=\"7\" y=\"4\" width=\"10\" height=\"16\" rx=\"5\"/>",
-  "biceps": "<path d=\"M8 3h4.5l1.5 3-2 2h-2c0 2 .3 3.700 1 5 1.200-1.300 2.800-2 4.500-2 3 0 5.500 2.500 5.500 5.500V19c-2 1.300-5 2-8.500 2S4.500 20.200 3 18.500C3 12.500 5 7 8 3z\"/><path d=\"M11 13c-.800.800-1.300 1.800-1.500 3\"/>"
+  "biceps": "<path d=\"M8 3h4.5l1.5 3-2 2h-2c0 2 .3 3.700 1 5 1.200-1.300 2.800-2 4.500-2 3 0 5.500 2.500 5.500 5.500V19c-2 1.300-5 2-8.500 2S4.500 20.200 3 18.500C3 12.500 5 7 8 3z\"/><path d=\"M11 13c-.800.800-1.300 1.800-1.500 3\"/>",
+  "logout": "<path d=\"M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2\"/><path d=\"M9 12h12l-3-3\"/><path d=\"M18 15l3-3\"/>"
 };
   var ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
   function has(name) {

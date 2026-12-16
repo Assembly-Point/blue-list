@@ -3,6 +3,9 @@
 //
 //   GET  /app/api/auth/google            sign in (any verified Google account)
 //   GET  /app/api/auth/google/callback   ends a sign-in, or a Drive connect (told apart by the signed state)
+//   GET  /app/api/auth/google/add        adds another account (accounts.js keeps them all signed in)
+//   GET  /app/api/auth/accounts          the accounts signed in on this browser
+//   POST /app/api/auth/switch            { email } makes another one current
 //   GET  /app/api/auth/google/connect    asks Google for permission to write files this app creates in Drive
 //   GET  /app/api/google                 what is connected and when each save last ran (never the token)
 //   POST /app/api/google/config          { sheet } switches the Google Sheet copy on or off
@@ -12,9 +15,10 @@
 //   *    /app/api/trello-link/*          the optional two-way sync with a Trello board (trello-routes.js)
 //   GET  /app/api/export                 the whole account as a JSON file (no Google needed)
 
+import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js';
 import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
-import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, sessionCookie, startGoogleSignIn } from './auth.js';
+import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
 import { storeOf, jsonResponse } from './api.js';
 import { accessToken, backupDocument, parseBackup, readFileText, revokeToken } from './google.js';
 
@@ -32,6 +36,14 @@ function redirect(location, headers = {}) {
 /** The sign-in and connect routes. `user` is the signed-in account or null. */
 export async function handleAppAuth(request, env, url, user, route) {
   const app = OPEN_APP;
+  if (route === '/accounts' && request.method === 'GET') return listAccounts(request, env, user);
+  // Switching and signing out are writes: only this very site may ask.
+  if (route === '/switch' && request.method === 'POST') return switchAccount(request, env);
+  if (route === '/logout' && request.method === 'POST') return signOut(request, env, user);
+  if (route === '/google/add') {
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/?signin=unconfigured`);
+    return redirect(await startGoogleSignIn(env, request.url, app));
+  }
   if (route === '/google') {
     // The landing page button comes straight here: someone already signed in goes to their board.
     if (user) return redirect(`${app.prefix}/${homeView(request)}`);
@@ -55,8 +67,9 @@ export async function handleAppAuth(request, env, url, user, route) {
     if (url.searchParams.get('error')) return redirect(`${app.prefix}/?signin=failed`);
     try {
       const token = await finishGoogleSignIn(env, request.url, app, state);
-      const cookie = { 'set-cookie': sessionCookie(token, request.url, undefined, app) };
-      return redirect(await afterSignIn(env, request, token), cookie);
+      const headers = await addAccount(request, env, token);
+      headers.set('location', await afterSignIn(env, request, token));
+      return new Response(null, { status: 302, headers });
     } catch (err) {
       console.error('app sign-in failed', err);
       return redirect(`${app.prefix}/?signin=failed`);
