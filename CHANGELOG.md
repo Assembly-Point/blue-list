@@ -6,8 +6,6 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 - Personnes : la photo (ou les initiales) s'affiche aussi dans le champ de la carte. Lieux : les onglets Où, De et Vers ont chacun une icône.
 - Panneaux : les panneaux de droite (Parcours, Kanban, Mindmap), celui du bas (Parcours) et les barres du haut se redimensionnent en glissant leur bord, se replient avec la petite flèche, et reviennent à la taille d’origine par un double-clic ; la taille est retenue.
-- Une erreur s'affiche maintenant à l'écran (bulle, ou grand panneau si grave) avec un bouton pour copier les détails à une IA.
-- Liste des personnes d'une carte : chaque personne a sa photo Trello (ou ses initiales).
 - Tableau : une erreur s'affiche en phrase claire (le détail technique reste dans l'infobulle), et Logs, Activités, Synchroniser et Exporter sont réunis dans un menu « … ».
 - Touche ? : liste des raccourcis clavier. Kanban : la barre à 0 % est atténuée jusqu'au survol.
 - Les écrans de chargement (squelettes) restent utilisables : glisser pour défiler ou déplacer, cliquer pour sélectionner une ligne ou une carte.

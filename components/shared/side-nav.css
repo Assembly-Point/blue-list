@@ -5,7 +5,7 @@
 
 @media (min-width: 761px) {
   html { --sn-open-w: 240px; --sn-w: var(--sn-open-w); --sn-h: 52px; }
-  html.sn-closed { --sn-w: 56px; }
+  html.sn-closed { --sn-w: 68px; }
 
   html body.has-side-nav {
     box-sizing: border-box !important;
@@ -67,7 +67,7 @@
   /* Notes under Documents, and its own children one step further in. */
   .has-side-nav .vt-tab.vt-child { padding-left: 37px; }
   .has-side-nav .vt-sub--deep { padding-left: 64px; }
-  html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 17px; }
+  html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 0; }
   .has-side-nav .vt-sub .ti { font-size: 16px; flex: none; opacity: 0.75; }
   .has-side-nav .vt-sub:hover { background: var(--tp-surface-hover); }
   .has-side-nav .vt-sub.is-on { background: color-mix(in srgb, var(--tp-primary) 12%, transparent); }
@@ -105,7 +105,9 @@
   .has-side-nav .vt-hist { flex-wrap: wrap; margin: 0; }
   .has-side-nav .vt-hist-btn span { display: none; }
 
-  html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; }
+  /* Rail: bigger icons, centred in a taller hit area. */
+  html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; height: 44px; padding: 0; justify-content: center; }
+  html.sn-closed .has-side-nav .vt-tab .ti { font-size: 24px; }
   html.sn-closed .has-side-nav .vt-utils { padding-left: 8px; }
   html.sn-closed .has-side-nav .vt-iso-label,
   html.sn-closed .has-side-nav .vt-iso-x { display: none; }

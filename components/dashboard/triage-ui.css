@@ -297,7 +297,24 @@
 .tri-scale .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
 .tri-scale.is-default .tri-opt.is-fill, .tri-scale.is-default .tri-opt[aria-checked="true"] { opacity: 0.55; }
 
-/* Priorité: the result of Impact and Urgence. */
+/* Impact, Urgence and Facilité: one width, every button the same share of it. */
+.tri-seg.tri-wide { display: flex; width: min(100%, 440px); box-sizing: border-box; }
+.tri-seg.tri-wide .tri-opt { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+
+/* Three-axis diagram in the Priorité panel. */
+.tri-axes-wrap { display: flex; justify-content: flex-start; padding-top: 4px; }
+.tri-axes { width: 290px; max-width: 100%; height: auto; overflow: visible; touch-action: none; user-select: none; }
+.tri-axes-grid { fill: none; stroke: var(--tp-border); stroke-width: 1; }
+.tri-axes-line { stroke: var(--tp-border); stroke-width: 1; }
+.tri-axes-hit { stroke: transparent; stroke-width: 26; stroke-linecap: round; cursor: pointer; }
+.tri-axes-shape { fill: color-mix(in srgb, var(--tp-primary) 22%, transparent); stroke: var(--tp-primary); stroke-width: 1.5; stroke-linejoin: round; }
+.tri-axes-dot { fill: var(--tp-primary); stroke: var(--tp-surface); stroke-width: 2; cursor: grab; outline: none; }
+.tri-axes-dot:hover, .tri-axes-dot:focus-visible { fill: color-mix(in srgb, var(--tp-primary) 70%, var(--tp-text)); }
+.tri-axes-dot:active { cursor: grabbing; }
+.tri-axes-t { fill: var(--tp-text-muted); font-size: 11px; }
+.tri-axes-v { fill: var(--tp-text); font-weight: 600; }
+
+/* Priorité: the result of Impact, Urgence and Facilité. */
 .tri-prio { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .tri-prio .db-prio { min-width: 30px; padding: 2px 6px; font-size: 12px; }
 .tri-tier { color: var(--tp-text-subtle); }

@@ -168,7 +168,7 @@ function assetsOrigin(env) {
 
 /** The page with the Trello SDK script replaced by the stand-in, and the signed-in identity injected before it. */
 export function rewriteHtml(html, config, app = WORK_APP) {
-  const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script><script src="${app.prefix}/sdk.js"></script>`;
+  const inject = `<script>window.__WORK__=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>${app.open ? `<script src="${app.prefix}/saves.js"></script>` : ''}<script src="${app.prefix}/sdk.js"></script>`;
   const body = html.includes(TRELLO_SDK) ? html.split(`<script src="${TRELLO_SDK}"></script>`).join(inject) : html;
   return body.replace('</head>', `${FAVICON.replace('/work/', `${app.prefix}/`)}</head>`);
 }
@@ -208,6 +208,10 @@ async function handlePage(request, env, url, app) {
   if (path.endsWith('.html')) return redirect(`${app.prefix}/${path.slice(0, -'.html'.length)}${url.search}`, 301);
 
   if (path === 'sdk.js') path = 'components/work/work-sdk.js';
+  if (path === 'saves.js') path = 'components/work/work-saves.js';
+  // The service worker that lets the open app start offline; it may control the whole /app/ scope.
+  const isWorker = path === 'sw.js' && app.open;
+  if (isWorker) path = 'components/work/work-sw.js';
   // A page is one plain word (/work/docs); the file is its .html (no dot, so assets and scripts stay as they are)
   if (/^[a-z][a-z0-9-]*$/.test(path)) path += '.html';
   const isHtml = path.endsWith('.html');
@@ -221,7 +225,7 @@ async function handlePage(request, env, url, app) {
   }
   const res = await fetchAsset(env, path, request);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
-  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', 'cache-control': path.endsWith('work-sdk.js') ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
+  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
   return new Response(rewriteHtml(await res.text(), config, app), { status: 200, headers: htmlHeaders });
 }
 

@@ -13,6 +13,7 @@
 //   POST /keep/sync              reconcile Documents ↔ Google Keep notes now (Workspace)
 //   GET  /unsplash?q=            Unsplash photos for document covers (secret UNSPLASH_ACCESS_KEY)
 //   POST /webhook/register       (re)register the Trello webhook
+//   /roadmap/api/*              public roadmap ideas and votes (src/roadmap.js, no secret)
 //   /work/*, /life/*, /app/*     the standalone apps (Google sign-in, see src/work/; /app is open to any Google account)
 // Everything except the webhook and /health needs the header x-sync-secret.
 
@@ -42,6 +43,7 @@ import { searchUnsplash } from './unsplash.js';
 import { keepEnabled, syncAllKeep, keepSyncStatus } from './keep.js';
 import { driveEnabled, syncDocumentCard, syncAllDocuments, docSyncStatus } from './drive.js';
 import { handleWork } from './work/index.js';
+import { handleRoadmap } from './roadmap.js';
 import { dropSnapshot } from './work/api.js';
 
 export { WorkStore } from './work/store.js';
@@ -107,6 +109,7 @@ const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (['/work', '/life', '/app'].some((p) => url.pathname === p || url.pathname.startsWith(p + '/'))) return handleWork(request, env, ctx, worker);
+    if (url.pathname === '/roadmap/api' || url.pathname.startsWith('/roadmap/api/')) return handleRoadmap(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
     if (url.pathname === '/health') return json(request, env, { ok: true });
