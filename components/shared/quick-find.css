@@ -20,7 +20,7 @@
   border-radius: 12px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  font: 13px/1.3 system-ui, sans-serif;
+  font: 13px/1.3 var(--tp-font, Lexend, system-ui, sans-serif);
 }
 .qf-input {
   box-sizing: border-box;

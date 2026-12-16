@@ -336,7 +336,7 @@ html[data-color-mode='light'] {
  */
 
 html[data-color-mode] {
-  --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--tp-font);
   --t-page: 20px;
   --t-metric: 24px;
   --t-section: 14px;
