@@ -41,6 +41,12 @@
             console.error('AgentUI load profile failed', profErr);
           }
         }
+        if (M.options.settingsOnly) {
+          M.setSettingsOpen(true);
+          M.providerDetails.open = true;
+          M.markSettleReady();
+          return;
+        }
         if (M.chats) await M.bootChats();
         if (M.Agent.isConfigured(M.provider)) {
           // The Assistant page opens on a new conversation; the old ones wait in the list.
@@ -73,6 +79,7 @@
         }
         var alignSettings = M.openMemoryOnSettings || (M.isProjectScope && M.needsMemoryAlign());
         if (M.preferComposer && M.Agent.isConfigured(M.provider)) alignSettings = false;
+        if (M.options.settingsHref) alignSettings = false;
         if (alignSettings) {
           M.setSettingsOpen(true);
           M.memoryDetails.open = true;
@@ -91,6 +98,40 @@
         S.dbgError('agentUi', 'bootstrap.provider.end', err, { ok: false });
         console.error('AgentUI load provider failed', err);
       }
+    };
+    M.connectProvider = async function connectProvider(presetId, apiKey) {
+      var preset = M.Agent.PRESETS[presetId];
+      await M.persistProvider({
+        preset: presetId,
+        apiKey: apiKey,
+        baseUrl: preset.baseUrl,
+        model: preset.model,
+        modelMode: M.modelModeSelect.value || M.provider.modelMode || 'auto'
+      });
+      await M.runTests({ fromSave: true });
+      M.updateComposerEnabled();
+      M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || M.Agent.isConfigured(M.provider));
+      if (M.Agent.isConfigured(M.provider) && !M.history.length && !M.interviewBootstrapped && !M.options.settingsOnly) {
+        await M.bootstrapCardInterview();
+      }
+    };
+    M.mountConnectCards = function mountConnectCards() {
+      function card() {
+        return global.AgentConnect.create({
+          onConnect: M.connectProvider,
+          onAdvanced: function () {
+            M.setSettingsOpen(true);
+            M.openProviderFold();
+            if (!M.settingsPanel.hidden) advanced.open = true;
+          }
+        });
+      }
+      var advanced = S.el('details', 'agent-provider-advanced');
+      advanced.appendChild(S.el('summary', null, { text: 'Réglages avancés' }));
+      while (M.providerBody.firstChild) advanced.appendChild(M.providerBody.firstChild);
+      M.providerBody.appendChild(card());
+      M.providerBody.appendChild(advanced);
+      M.emptyState.replaceChild(card(), M.emptyConfigBtn);
     };
     M.persistProvider = async function persistProvider(next) {
       M.provider = M.Agent.normalizeProvider(next);
@@ -739,6 +780,7 @@
       M.setSettingsOpen(true);
       M.openProviderFold();
     });
+    if (global.AgentConnect) M.mountConnectCards();
     M.saveBtn.addEventListener('click', function () {
       M.saveSettings();
     });
