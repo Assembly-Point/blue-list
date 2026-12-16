@@ -503,7 +503,7 @@
     };
     M.splitGrip = function splitGrip(page) {
       var KEY = 'tp-split-width:triage';
-      var MIN = 260;
+      var MIN = 380;
       function room() { var w = page.getBoundingClientRect().width; return w ? Math.max(MIN, w - 360) : 4000; }
       function apply(w) { page.style.setProperty('--db-split-w', Math.max(MIN, Math.min(room(), w)) + 'px'); }
       function save(w) { try { global.localStorage.setItem(KEY, String(w)); } catch (e) {} }

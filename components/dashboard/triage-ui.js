@@ -777,6 +777,7 @@
     var urgency = segmented({
       label: 'Urgence',
       key: 'urg',
+      drag: true,
       cls: 'tri-wide',
       options: D.URGENCIES.map(function (u) {
         return { id: u[0], label: u[1], icon: u[0] === 'aucun' ? 'flame-off' : 'flame', tone: TONE[u[0]] };
@@ -789,11 +790,15 @@
       label: 'Facilité',
       key: 'ease',
       fill: true,
+      drag: true,
       cls: 'tri-scale tri-ease tri-stack tri-wide',
       options: SCALE.map(function (n) { return { id: n, label: String(n), icon: global.PriorityUI.EASE_ICONS[n], title: n + ' sur 10' }; }),
       value: DEFAULT_IMPACT,
       onPick: function (o) { pickEase(o.id); },
     });
+    function paintUrgency(v) { urgency.set(D.URGENCIES[Math.round(v)][0]); }
+    dragScale(urgency.el, D.URGENCIES.length - 1, paintUrgency, function (v) { pickUrgency(D.URGENCIES[Math.round(v)]); }, function () { urgency.set(D.urgencyIdOf(row.urgency)); });
+    dragScale(ease.el, SCALE.length - 1, function (v) { paintEase(Math.round(v)); }, function (v) { pickEase(Math.round(v)); }, function () { paintEase(easeNow); });
     // Red at 0, blue at 10: the colour follows the chosen value.
     function paintEase(n) {
       ease.set(n);

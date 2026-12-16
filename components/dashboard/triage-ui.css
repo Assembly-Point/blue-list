@@ -320,6 +320,7 @@
 /* Choices take the whole value column; Impact, Urgence and Facilité give every button the same share. */
 .tri-v > .tri-seg { flex: 1 1 auto; box-sizing: border-box; }
 .tri-v > .tri-seg > .tri-opt { flex: 1 1 auto; }
+.tri-seg.tri-wide { touch-action: none; }
 .tri-v > .tri-seg.tri-wide > .tri-opt { flex: 1 1 0; min-width: 0; padding: 0 4px; }
 
 /* Three-axis diagram in the Priorité panel. */
