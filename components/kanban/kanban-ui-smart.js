@@ -1033,6 +1033,16 @@
       if (!folded) block.tasks.forEach(function (row) { shell.appendChild(M.tile(row, list)); });
       return shell;
     };
+    /** "N masquées" note in a column whose completed cards are hidden; a click shows completed tasks everywhere. */
+    M.unhideNote = function unhideNote(col) {
+      return S.h('button', {
+        type: 'button',
+        class: 'kb-empty is-link',
+        title: 'Afficher les tâches terminées',
+        text: col.total + ' masquée' + (col.total > 1 ? 's' : ''),
+        onclick: function () { M.HD.set(false); },
+      });
+    };
     M.column = function column(col) {
       var list = col.list;
       var body = S.h('div', { class: 'kb-cards' });
@@ -1046,7 +1056,7 @@
       var shown = M.state.projects && col.blocks ? col.blocks.length + col.guests.length + col.loose.length : col.cards.length;
       // An empty column shows no placeholder: the "+ Ajouter une carte" button below is also a drop target (the whole column accepts drops).
       if (!shown && (col.hidden || M.filtering())) {
-        body.appendChild(S.h('div', { class: 'kb-empty', text: col.hidden ? col.total + ' masquée' + (col.total > 1 ? 's' : '') : 'Aucune carte' }));
+        body.appendChild(col.hidden ? M.unhideNote(col) : S.h('div', { class: 'kb-empty', text: 'Aucune carte' }));
       }
       var colEl = S.h('section', {
         class: 'kb-col' + (S.KM().isClosedKey(list.category) ? ' is-closed' : ''),
@@ -1131,7 +1141,7 @@
       var inner = S.h('div', { class: 'kb-colhead-box' });
       inner.appendChild(M.colHead(col, box));
       if (col.hidden && !col.cards.length) {
-        inner.appendChild(S.h('div', { class: 'kb-empty', text: col.total + ' masquée' + (col.total > 1 ? 's' : '') }));
+        inner.appendChild(M.unhideNote(col));
       }
       if (M.state.composer === list.id) inner.appendChild(M.composer(list));
       box.appendChild(inner);

@@ -255,6 +255,8 @@ html[data-color-mode] .tp-page--kanban {
   border-radius: 6px;
   border: 1px dashed var(--tp-border-strong);
 }
+.kb-empty.is-link { display: block; width: 100%; font-family: inherit; background: transparent; cursor: pointer; }
+.kb-empty.is-link:hover { opacity: 1; color: var(--tp-primary); border-color: var(--tp-primary); }
 .is-dragging-board .kb-empty,
 .kb-board.is-dragging .kb-empty { border-color: var(--tp-primary); }
 
