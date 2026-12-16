@@ -7,4 +7,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: account menu moved top right with icons and « Mon profil » link (work-sdk.js, view-tabs.js, side-nav.js/css, profile-settings.js).
 2026-12-16 claude: settings footer pinned to the bottom (components/shared/trello-theme.css)
 2026-12-16 claude: Triage/Orchestrateur/Aujourd'hui nested under Dashboard in side panel (view-tabs.js, side-nav.css, dashboard-ui*.js)
-2026-12-16 claude: Notes page follows the app theme; keep.html renamed notes.html with a redirect. Not looked at in a browser before push. (keep.html, notes.html, keep-ui.css, shared view lists)
+2026-12-16 claude: keep.html renamed notes.html with a redirect. Not looked at in a browser before push. (keep.html, notes.html, shared view lists)
+2026-12-16 claude: completion circle icons on Avancement steps (triage-ui.js, triage-ui.css, CHANGELOG.md)

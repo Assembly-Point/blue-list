@@ -27,6 +27,9 @@
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
+  <script src="./components/shared/effects-sounds-sound.js"></script>
+  <script src="./components/shared/effects-sounds-play.js"></script>
+  <script src="./components/shared/effects-overlays.js"></script>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
   <script src="./components/priority/priority-matrix.js"></script>
   <script src="./components/priority/priority-ui-catalogs-member.js"></script>
@@ -111,6 +114,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/shared/markdown-dom.js?v=md-1"></script>
+  <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/agent/agent-memory.js"></script>
   <script src="./components/profile/user-profile.js"></script>
@@ -128,6 +133,22 @@
   <script src="./components/entities/entities-model-core-relation.js"></script>
   <script src="./components/entities/entities-model-schema-graph.js"></script>
   <script src="./components/entities/entities-trello.js"></script>
+  <script src="./components/agent/memory-ui.js"></script>
+  <script src="./components/agent/agent-stats.js?v=stats-1"></script>
+  <script src="./components/agent/agent-chats.js?v=chats-1"></script>
+  <script src="./components/agent/agent-chats-ui.js?v=chats-1"></script>
+  <script src="./components/agent/agent-guides.js?v=guide-4"></script>
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
+  <script src="./components/agent/agent-ui-btn.js"></script>
+  <script src="./components/agent/agent-ui-agent.js"></script>
+  <script src="./components/agent/agent-ui-play.js"></script>
+  <script src="./components/agent/agent-ui-face.js"></script>
+  <script src="./components/agent/agent-ui-listen.js"></script>
+  <script src="./components/agent/agent-ui-suggestion.js"></script>
+  <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-lane.js"></script>
+  <script src="./components/agent/agent-ui.js"></script>
+  <script src="./components/agent/assistant-mount.js"></script>
   <script src="./components/mindmap/mindmap-model-level.js"></script>
   <script src="./components/mindmap/mindmap-model-hull.js"></script>
   <script src="./components/mindmap/mindmap-goals-trello.js"></script>
@@ -149,6 +170,16 @@
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="stylesheet" href="./components/shared/effects.css" />
+  <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
+  <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
+  <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
+  <link rel="stylesheet" href="./components/agent/memory-ui.css" />
+  <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
 </head>
 <body class="tp-page tp-page--settings">
   <div id="viewTabs"></div>
@@ -469,39 +500,10 @@
     </summary>
     <div class="tp-settings-body">
       <label class="tp-profile-field">
-        <span class="tp-profile-field-label">Nom</span>
-        <input type="text" class="tp-input" id="profileAgentName" maxlength="40" placeholder="ex. Clementine" autocomplete="off" />
-      </label>
-      <div class="tp-profile-field">
-        <span class="tp-profile-field-label">Couleur</span>
-        <div id="profileAgentColor" class="tp-agent-color-picker" aria-label="Couleur de l’assistant"></div>
-      </div>
-      <div class="tp-profile-field">
-        <div class="tp-profile-field-label-row">
-          <span class="tp-profile-field-label">Personnalité</span>
-          <button
-            type="button"
-            class="tp-profile-field-dice"
-            id="profileAgentPersonalityReroll"
-            aria-label="Personnalité aléatoire"
-            title="Personnalité aléatoire"
-          >
-            <i class="ti ti-dice" aria-hidden="true"></i>
-          </button>
-        </div>
-        <textarea class="tp-input tp-textarea" id="profileAgentPersonality" maxlength="900" rows="4" placeholder="ex. Pote attentionné, peu fan de productivité, préfère parler du ressenti…"></textarea>
-      </div>
-      <div class="tp-profile-actions" style="margin: 0 0 12px; justify-content: flex-start;">
-        <button type="button" class="tp-button tp-button--secondary" id="profileAgentReroll">Nouveau nom aléatoire</button>
-      </div>
-      <label class="tp-profile-field">
         <span class="tp-profile-field-label">Ton</span>
         <select id="profileTone" class="tp-select" aria-label="Ton de l’assistant"></select>
       </label>
-      <label class="tp-profile-field">
-        <span class="tp-profile-field-label">Afficher le statut</span>
-        <select id="profileAgentStatus" class="tp-select" aria-label="Afficher le statut de l’assistant"></select>
-      </label>
+      <div id="assistantSettingsMount" class="tp-page--priority"></div>
     </div>
   </details>
 
@@ -1920,6 +1922,10 @@
     });
 
     ProfileSettings.mount(t, { resize: resizeSettingsPopup });
+    AssistantMount.mount(document.getElementById('assistantSettingsMount'), t, {
+      settingsOnly: true,
+      resizeBody: false,
+    });
 
     document.getElementById('showGuide').addEventListener('click', () => {
       var guideTitle =

@@ -4,9 +4,17 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
-- Notes : la page suit le thème clair ou sombre de l’application (et non celui de l’ordinateur), et son adresse se termine maintenant par « notes » au lieu de « keep ».
+- Notes : l’adresse de la page se termine maintenant par « notes » au lieu de « keep »; les anciens raccourcis continuent de fonctionner.
+- Les réglages de l’assistant sont maintenant dans Paramètres › Assistant ; la page Assistant ne contient que la conversation.
+- Connexion à l’IA en un clic avec OpenRouter, ou avec une clé OpenAI.
+- Avancement : chaque bouton (0 à 100 %) a maintenant un cercle rempli selon le pourcentage.
 - Paramètres : le pied de page reste au bas de la fenêtre, même quand la page est courte (recherche sans résultat, sections fermées).
 - Annuler, Rétablir et Historique fonctionnent aussi sur Dashboard, Parcours, Notes, Entités, Assistant et Réglages (application bluelist.io/app).
+- Mindmap : un clic sur le nom d’un groupe (« Sans projet » compris) le renomme, et le nom ne chevauche plus le contour.
+- Notes est maintenant sous Documents dans le menu de gauche, avec « Épinglées » et « Archive » en dessous.
+- La page Notes reprend le style de l’application, sans le logo ni les couleurs de Keep.
+- Gantt : lignes sur une seule rangée, heures hors travail plus discrètes, chevrons plus clairs, et le bouton « Aujourd’hui » indique la période affichée (« Semaine prochaine »…).
+- Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
 - Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
 - Sauvegarde Google : une fois Drive connecté, le tableau se sauvegarde tout seul après chaque changement, avec une page plus simple qui indique s’il est à jour.
 - Nouvelle page « Confidentialité » sur bluelist.io, et la connexion à Drive ne redemande plus d’anciennes permissions.

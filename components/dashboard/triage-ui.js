@@ -419,7 +419,7 @@
         tabindex: '-1',
         title: o.title || null,
         'data-fk': spec.key + ':' + o.id,
-      }, [o.icon ? icon(o.icon) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
+      }, [o.icon ? icon(o.icon) : null, o.pie != null ? h('span', { class: 'tri-pie', style: '--p:' + o.pie, 'aria-hidden': 'true' }) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
       // glyph: a shared-set icon (Tabler has no rabbit nor biceps).
       if (o.glyph && global.VvdIcons) b.insertAdjacentHTML('afterbegin', global.VvdIcons.svg(o.glyph, 'tri-glyph'));
       if (spec.fill === true) b.setAttribute('data-tier', String(impactTier(Number(o.id))));
@@ -683,7 +683,7 @@
       key: 'prog',
       fill: 'plain',
       cls: 'tri-scale tri-scale--plain',
-      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %' }; }),
+      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %', pie: n }; }),
       value: progValue(),
       onPick: function (o) {
         var cur = typeof row.progress === 'number' ? Math.round(row.progress) : 0;
@@ -1118,7 +1118,7 @@
       key: 'prog',
       fill: 'plain',
       cls: 'tri-scale tri-scale--plain',
-      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %' }; }),
+      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %', pie: n }; }),
       value: progValue(),
       onPick: function (o) {
         var cur = typeof item.progress === 'number' ? Math.round(item.progress) : 0;
