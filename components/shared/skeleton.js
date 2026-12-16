@@ -586,13 +586,14 @@
     'docs.main': docsMainInner,
     notes: keep,
     statistics: statistics,
+    performance: statistics,
     entities: entities,
     'entities.list': entitiesList,
     'entities.main': entitiesPage,
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'entities', 'statistics'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'statistics', 'entities'];
 
   function html(name) {
     var build = BUILDERS[name];

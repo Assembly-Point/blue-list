@@ -28,9 +28,14 @@
       { key: 'pinned', label: 'Épinglées', icon: 'pin' },
       { key: 'archive', label: 'Archive', icon: 'archive' },
     ] },
-    { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html' },
-    { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html' },
+    // Children of the "Avancé" group (ADVANCED) in the wide side panel.
+    { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
+    { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
+    { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
   ];
+
+  /** A folding header in the side panel with no page of its own: a click only folds or unfolds its children. */
+  var ADVANCED = { key: 'advanced', label: 'Avancé', icon: 'adjustments-horizontal' };
 
   /** Icon-only pages pinned to the right of the strip (not views): the full AI chat and the settings. */
   var UTILS = [
@@ -206,9 +211,28 @@
       return a;
     }
 
+    function groupLink(g) {
+      var a = document.createElement('a');
+      a.className = 'vt-tab';
+      a.setAttribute('role', 'tab');
+      a.setAttribute('aria-selected', 'false');
+      a.title = g.label;
+      a.setAttribute('data-view', g.key);
+      a.setAttribute('aria-label', g.label);
+      a.tabIndex = 0;
+      var i = document.createElement('i');
+      i.className = 'ti ti-' + g.icon;
+      a.appendChild(i);
+      a.appendChild(document.createTextNode(g.label));
+      a.addEventListener('click', function (e) { e.preventDefault(); if (collapse) collapse.toggle(g.key); });
+      a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (collapse) collapse.toggle(g.key); } });
+      return a;
+    }
+
     var collapse = null;
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
+      if (v.parent === ADVANCED.key && !nav.querySelector('[data-view="advanced"]')) nav.appendChild(groupLink(ADVANCED));
       nav.appendChild(link(v, v.parent ? 'vt-tab vt-child' : 'vt-tab', true));
       (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
       // The Assistant is a labelled tab right after the Dashboard (it is not a view of the cards).

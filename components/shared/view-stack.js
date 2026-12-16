@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
 
-  var PAGES = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'entities', 'statistics', 'assistant', 'settings'];
+  var PAGES = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'statistics', 'entities', 'assistant', 'settings'];
   var FRAME_NAME = 'work-view';
   var REBUILD_MS = 1500;
 
