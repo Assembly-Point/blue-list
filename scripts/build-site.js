@@ -64,6 +64,10 @@ const HEADERS = `/*.html
   Cache-Control: public, max-age=3600
 /app/assets/*
   Cache-Control: public, max-age=86400
+# Loaded without ?v= by the data Worker's pages: always revalidated, so a deploy shows at once.
+/app/components/work/*
+  ! Cache-Control
+  Cache-Control: no-cache
 `;
 
 fs.rmSync(out, { recursive: true, force: true });
