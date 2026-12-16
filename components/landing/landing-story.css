@@ -27,18 +27,19 @@ body {
   position: fixed; top: 0; right: 0; z-index: 6;
   display: flex; gap: 6px; padding: 12px;
 }
-.bl-chip-btn {
-  font: inherit; font-size: 12px; font-weight: 400; line-height: 1;
+.bl-lang {
+  font: inherit; font-size: 13px; line-height: 1;
   color: var(--white);
   background: rgba(10, 50, 130, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 999px;
-  min-width: 34px; height: 32px; padding: 0 10px;
+  height: 32px; padding: 0 10px;
   cursor: pointer;
 }
-.bl-chip-btn:hover { background: rgba(10, 50, 130, 0.6); }
-.bl-chip-btn[aria-pressed="true"] { background: var(--white); color: #0B4FB3; border-color: var(--white); }
-.bl-chip-btn:focus-visible, .bl-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+.bl-lang:hover { background: rgba(10, 50, 130, 0.6); }
+/* The list opens with the browser's own colours: keep its text readable on a white popup. */
+.bl-lang option { color: #172b4d; background: #fff; }
+.bl-lang:focus-visible, .bl-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
 
 main {
   position: fixed; inset: 0; z-index: 5;
@@ -118,31 +119,6 @@ main {
 .bl-btn--primary:hover {
   background: linear-gradient(180deg, #8ae95a 0%, #3cb92a 55%, #2ba21f 100%);
   border-color: rgba(255, 255, 255, 0.85);
-}
-
-.bl-proofs {
-  list-style: none;
-  margin: auto 0 0; padding: 0;
-  align-self: stretch;
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
-}
-.bl-proofs li {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: linear-gradient(180deg, rgba(70, 155, 255, 0.55), rgba(10, 60, 200, 0.45));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 30, 120, 0.2);
-  font-size: clamp(12.5px, 1.3vw, 14px);
-  line-height: 1.2;
-  text-shadow: 0 1px 2px rgba(0, 30, 120, 0.5);
-}
-.bl-proofs li::before {
-  content: '';
-  width: 6px; height: 6px; flex: none;
-  border-radius: 50%;
-  background: #9dff7a;
-  box-shadow: 0 0 8px #9dff7a;
 }
 
 /* Wide screens: the pylon owns the left, the title sits on the right. */

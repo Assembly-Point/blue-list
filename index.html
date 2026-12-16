@@ -30,8 +30,10 @@
   <canvas class="bl-layer" id="c-pulse" aria-hidden="true"></canvas>
 
   <div class="bl-top">
-    <button type="button" class="bl-chip-btn" data-set-lang="fr" aria-pressed="true">FR</button>
-    <button type="button" class="bl-chip-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    <select class="bl-lang" id="langSelect" aria-label="Langue / Language">
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+    </select>
   </div>
 
   <main>
@@ -52,13 +54,6 @@
       </div>
     </section>
 
-    <ul class="bl-proofs">
-      <li><span data-lang="fr">Vos données dans votre Google Drive</span><span data-lang="en" hidden>Your data in your Google Drive</span></li>
-      <li><span data-lang="fr">Code source ouvert</span><span data-lang="en" hidden>Fully open source</span></li>
-      <li><span data-lang="fr">Fonctionne avec vos outils</span><span data-lang="en" hidden>Works with your existing tools</span></li>
-      <li><span data-lang="fr">Sauvegardes et exports multiples</span><span data-lang="en" hidden>Always backed up, several exports</span></li>
-      <li><span data-lang="fr">Kanban, Gantt, calendrier, mindmap</span><span data-lang="en" hidden>Kanban, Gantt, calendar, mindmap</span></li>
-    </ul>
   </main>
 
   <script>
@@ -69,19 +64,16 @@
         document.querySelectorAll('[data-lang]').forEach(function (el) {
           el.hidden = el.getAttribute('data-lang') !== next;
         });
-        document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
-          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === next));
-        });
+        select.value = next;
       }
-      document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var next = btn.getAttribute('data-set-lang');
-          var url = new URL(window.location.href);
-          if (next === 'en') url.searchParams.set('lang', 'en');
-          else url.searchParams.delete('lang');
-          history.replaceState(null, '', url);
-          setLang(next);
-        });
+      // The language is in the address (?lang=en), so a link or a refresh keeps it.
+      var select = document.getElementById('langSelect');
+      select.addEventListener('change', function () {
+        var url = new URL(window.location.href);
+        if (select.value === 'en') url.searchParams.set('lang', 'en');
+        else url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+        setLang(select.value);
       });
       setLang(lang);
     })();
