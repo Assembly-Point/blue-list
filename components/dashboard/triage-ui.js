@@ -528,6 +528,28 @@
       (on || buttons[0]).tabIndex = 0;
     }
     set(spec.value);
+
+    /* Collapse to icons only when the words do not fit: measured with the words shown, so it
+       also reverts when the pane grows back. Options without an icon keep their words. */
+    var hasVisual = spec.options.some(function (o) { return o.icon || o.glyph || o.dot || o.pie != null; });
+    if (hasVisual) {
+      buttons.forEach(function (b, i) {
+        var o = spec.options[i];
+        if (!b.title) b.title = o.label;
+        b.setAttribute('aria-label', o.label);
+      });
+      var fitting = false;
+      var fit = function () {
+        if (fitting || !el.isConnected || !el.clientWidth) return;
+        fitting = true;
+        el.classList.remove('is-icons');
+        var over = el.scrollWidth > el.clientWidth + 1 || buttons.some(function (b) { return b.scrollWidth > b.clientWidth + 1; });
+        el.classList.toggle('is-icons', over);
+        fitting = false;
+      };
+      if (global.ResizeObserver) new global.ResizeObserver(fit).observe(el);
+      else global.addEventListener('resize', fit);
+    }
     return { el: el, buttons: buttons, set: set };
   }
 
