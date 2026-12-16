@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- L’accueil est plus agréable : étapes numérotées avec icônes, titres clairs, navigation avec flèches et une icône dans chaque menu déroulant.
 
 - Sur téléphone, la boîte de l’assistant ne cache plus la barre du bas dans Paramètres, Statistiques, Performance, Parcours et Notes.
 - L’application revient au thème bleu par défaut ; le thème vert « Sauge » reste offert dans Paramètres.

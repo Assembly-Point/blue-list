@@ -37,3 +37,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: dated Triage cards show in Orchestrateur (dashboard-model.js, test/orch-triage-dated.test.js, CHANGELOG.md)
 - 2026-12-16 claude: saved Sauge theme reset to blue once (components/shared/theme.js)
 - 2026-12-16 claude: indent Blue List.json in Drive (workers/trello-sheet-sync/src/work/google.js)
+- 2026-12-16 claude: onboarding redesign (step dots, icons, dropdown icons): components/onboarding/*, onboarding.html.
