@@ -319,8 +319,8 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -342,9 +342,9 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   color: var(--tp-primary-text, #fff);
 }
 .ad-dock-send:disabled {
-  background: var(--tp-surface-hover);
-  color: var(--tp-text-muted);
-  opacity: 0.7;
+  background: var(--tp-primary);
+  color: var(--tp-primary-text, #fff);
+  opacity: 0.55;
   cursor: default;
 }
 .ad-dock.is-busy .ad-dock-input {
