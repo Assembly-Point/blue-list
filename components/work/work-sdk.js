@@ -214,7 +214,7 @@
     x.className = 'wk-x';
     x.type = 'button';
     x.setAttribute('aria-label', 'Fermer');
-    x.textContent = '×';
+    x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
     x.addEventListener('click', function () { self.closeModal(false); });
     head.appendChild(title);
     head.appendChild(x);
@@ -252,7 +252,7 @@
     x.className = 'wk-x';
     x.type = 'button';
     x.setAttribute('aria-label', 'Fermer');
-    x.textContent = '×';
+    x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
     x.style.color = 'inherit';
     x.addEventListener('click', function () { self.closePopup(); });
     h.appendChild(x);

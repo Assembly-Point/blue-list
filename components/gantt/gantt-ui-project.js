@@ -747,10 +747,8 @@
       var at = M.sortKeyIndex(mode);
       if (at === -1) return null;
       var dir = M.state.sortKeys[at].dir;
-      var ind = S.el('span', 'gantt-sort-indicator', {
-        text: dir === 'asc' ? '▲' : '▼',
-        'aria-hidden': 'true',
-      });
+      var ind = S.el('span', 'gantt-sort-indicator', { 'aria-hidden': 'true' });
+      ind.appendChild(S.el('i', 'ti ti-chevron-' + (dir === 'asc' ? 'up' : 'down')));
       if (M.state.sortKeys.length > 1) {
         ind.appendChild(
           S.el('sup', 'gantt-sort-level', { text: String(at + 1) })

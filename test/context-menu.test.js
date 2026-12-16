@@ -685,7 +685,7 @@ describe('ContextMenu', () => {
         children: [{ id: 'add-person:1', label: 'Camille', action() { ran.push('camille'); } }],
       },
     ]);
-    assert.ok(menu.querySelector('.ti-user-plus'));
+    assert.ok(menu.querySelector('.vi-user-plus'));
     const input = menu.querySelector('.tp-context-menu-search-input');
     input.value = 'camile';
     input.dispatchEvent({ type: 'input' });

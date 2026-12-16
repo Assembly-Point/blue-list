@@ -216,7 +216,7 @@
       box.setAttribute('aria-live', 'polite');
       const ic = doc.createElement('span');
       ic.className = 'cu-ic';
-      ic.textContent = '✨';
+      ic.innerHTML = '<i class="ti ti-sparkles" aria-hidden="true"></i>';
       const tx = doc.createElement('span');
       tx.className = 'cu-tx';
       tx.textContent = 'Une nouvelle version est disponible, veuillez actualiser.';
@@ -233,7 +233,7 @@
       x.type = 'button';
       x.className = 'cu-x';
       x.setAttribute('aria-label', 'Plus tard');
-      x.textContent = '✕';
+      x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
       x.addEventListener('click', () => box.remove());
       const row = doc.createElement('div');
       row.className = 'cu-row';

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/theme.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css?v=polish-1" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
@@ -7425,14 +7425,14 @@
         var presets = document.createElement('div');
         presets.className = 'priority-presets';
         [
-          { label: '🔥 Fire drill', empressement: 4, impact: 4, ease: 1 },
-          { label: '⚡ Quick win', empressement: 1, impact: 4, ease: 5 },
-          { label: '📅 Scheduled', empressement: 2, impact: 3, ease: 3 },
-          { label: '💡 Idea', empressement: 0, impact: 2, ease: 4 }
+          { icon: 'flame', label: 'Fire drill', empressement: 4, impact: 4, ease: 1 },
+          { icon: 'bolt', label: 'Quick win', empressement: 1, impact: 4, ease: 5 },
+          { icon: 'calendar', label: 'Scheduled', empressement: 2, impact: 3, ease: 3 },
+          { icon: 'bulb', label: 'Idea', empressement: 0, impact: 2, ease: 4 }
         ].forEach(function (preset) {
           var button = document.createElement('button');
           button.type = 'button';
-          button.textContent = preset.label;
+          button.innerHTML = '<i class="ti ti-' + preset.icon + '" aria-hidden="true"></i> ' + preset.label;
           button.addEventListener('click', function () {
             variant.setState({
               empressement: preset.empressement,

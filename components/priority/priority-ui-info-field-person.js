@@ -440,7 +440,7 @@
         clearBtn.type = 'button';
         clearBtn.className = 'tg-node-clear';
         clearBtn.setAttribute('aria-label', 'Retirer : ' + name);
-        clearBtn.textContent = '×';
+        clearBtn.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
         clearBtn.disabled = M.membersBusy || M.memberRolesBusy;
         clearBtn.addEventListener('click', function (event) {
           event.preventDefault();
@@ -471,7 +471,7 @@
           x.type = 'button';
           x.className = 'tg-role-clear';
           x.setAttribute('aria-label', 'Retirer le rôle ' + label);
-          x.textContent = '×';
+          x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
           x.disabled = M.memberRolesBusy;
           x.addEventListener('click', function (event) {
             event.preventDefault();
