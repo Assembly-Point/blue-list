@@ -28,6 +28,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - L’Impact va maintenant de 0 à 5, avec des icônes : zéro, pouce, personne, équipe, organisation, monde.
 - La fenêtre « Échéance » est plus grande sur ordinateur : calendrier et horloge côte à côte, sans rien de coupé.
 - La couleur de la Facilité va maintenant du rouge (0) au bleu (10).
+- Dans le tri, les choix (Urgence, Impact, Facilité…) passent en icônes seulement quand il n'y a pas assez de place pour les mots, au lieu de se chevaucher.
+- Sur téléphone, les boutons de décision du tri (Accepter, Backlog, Annuler…) s'alignent proprement à gauche au lieu de laisser Annuler seul à droite.
 - La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
 - Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.
 - Nouvelle page d’accueil de bluelist.io : claire ou sombre, avec un aperçu interactif des cinq vues.
