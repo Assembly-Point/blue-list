@@ -1,0 +1,51 @@
+/* Phone layout of the notes page, like Google Keep (keep-phone.js). */
+.k-btn.k-phone { display: none; }
+
+@media (max-width: 760px) {
+  /* The search pill is the top bar: the tab strip gives up its row. */
+  body.tp-page--keep #viewTabs { display: none; }
+  /* The floating assistant box would sit over the "+" button; the Assistant stays one tap away in the bottom bar. */
+  body.tp-page--keep .ad-dock { display: none !important; }
+  body.tp-page--keep .k-btn.k-phone { display: inline-flex; flex: none; width: 40px; height: 40px; }
+
+  .k-header { height: 68px; padding: 8px 12px; }
+  .k-brand { display: none; }
+  .k-pill { gap: 2px; height: 52px; padding: 0 8px 0 6px; border-radius: 26px; }
+  .k-pill > .ti { display: none; }
+  .k-pill .k-menu-btn { width: 40px; height: 40px; }
+  .k-pill .k-search { padding-left: 6px; text-overflow: ellipsis; }
+  /* The sparkles only earn their place once there is a question (Enter asks as well). */
+  .k-pill .k-ask:not(.is-ready) { display: none; }
+  .k-pill .wk-acct { margin-left: 4px; }
+  .k-drawer { top: 68px; }
+
+  .k-main { padding: 4px 8px calc(96px + env(safe-area-inset-bottom)); }
+  .k-composer-slot { margin: 0; }
+  .k-composer:not(.is-open) { display: none; }
+  .k-toolbar { margin: 0; }
+  .k-toolbar .k-tool:not(.k-tool-eye) { display: none; }
+  .k-toolbar .k-tool-eye.is-empty { display: none; }
+
+  .k-grid { gap: 8px; }
+  .k-col { flex: 1 1 0; }
+  .k-col { flex: 1 1 0; }
+  .k-card { margin-bottom: 8px; padding: 12px 14px; border-radius: 14px; }
+  .k-card-title { margin-right: 0; font-size: 17px; }
+  .k-card:has(.k-pin.is-on) .k-card-title { margin-right: 24px; }
+  .k-card-body { max-height: 232px; overflow: hidden; font-size: 15px; }
+  /* Actions live in the opened note; only a set pin or progress stays on the card. */
+  .k-card-foot { display: none; }
+  .k-pin:not(.is-on) { display: none; }
+  .k-ring:not(.has-pct) { display: none; }
+
+  /* Writing takes the whole screen. */
+  .k-composer.is-open { position: fixed; inset: 0; z-index: 46; display: flex; flex-direction: column; align-items: stretch; overflow-y: auto; border: 0; border-radius: 0; box-shadow: none; }
+  .k-composer.is-open:not([data-color]), .k-composer.is-open[data-color=''] { background: var(--k-surface); }
+  .k-composer.is-open .k-editor { flex: 1; }
+  .k-shade { padding: 0; }
+  .k-dialog { max-width: none; min-height: 100%; border-radius: 0; }
+
+  .k-fab.k-btn.k-phone { position: fixed; right: 16px; bottom: calc(var(--mn-h, 56px) + 16px); z-index: 8; width: 60px; height: 60px; border-radius: 18px; background: var(--tp-primary); color: #fff; font-size: 30px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+  .k-fab.k-btn.k-phone:hover, .k-fab.k-btn.k-phone:focus-visible { background: var(--tp-primary); color: #fff; filter: brightness(1.1); }
+  .k-toast { bottom: calc(var(--mn-h, 56px) + 88px); }
+}

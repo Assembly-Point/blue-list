@@ -18,6 +18,13 @@ import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCa
 import { storeOf, jsonResponse } from './api.js';
 import { accessToken, backupDocument, parseBackup, readFileText, revokeToken } from './google.js';
 
+/** Where a signed-in visitor lands: phones get their notes (like Google Keep), larger screens the dashboard. */
+export function homeView(request) {
+  const hint = request.headers.get('sec-ch-ua-mobile');
+  const phone = hint ? hint === '?1' : /iPhone|iPod|Android.+Mobile|Windows Phone/.test(request.headers.get('user-agent') || '');
+  return phone ? 'notes' : 'dashboard';
+}
+
 function redirect(location, headers = {}) {
   return new Response(null, { status: 302, headers: { location, 'cache-control': 'no-store', ...headers } });
 }
@@ -27,7 +34,7 @@ export async function handleAppAuth(request, env, url, user, route) {
   const app = OPEN_APP;
   if (route === '/google') {
     // The landing page button comes straight here: someone already signed in goes to their board.
-    if (user) return redirect(`${app.prefix}/dashboard`);
+    if (user) return redirect(`${app.prefix}/${homeView(request)}`);
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/?signin=unconfigured`);
     return redirect(await startGoogleSignIn(env, request.url, app));
   }
