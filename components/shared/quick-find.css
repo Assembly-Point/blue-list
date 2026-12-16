@@ -37,7 +37,7 @@
 .qf-list { overflow-y: auto; padding: 4px; }
 .qf-hit {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) 76px minmax(0, 140px);
+  grid-template-columns: 18px minmax(0, 1fr) 88px minmax(0, 140px);
   gap: 8px;
   align-items: center;
   box-sizing: border-box;
@@ -55,6 +55,9 @@
 }
 .qf-hit.is-active { background: var(--tp-surface-hover, rgba(9, 30, 66, 0.08)); }
 .qf-hit .ti { font-size: 16px; color: var(--tp-text-subtle, #626f86); }
+/* A result has no leading icon (its type column has it): the name takes that room. */
+.qf-hit > .qf-name:first-child { grid-column: 1 / 3; }
+.qf-kind .ti { margin-right: 5px; vertical-align: -2px; font-size: 14px; }
 .qf-name,
 .qf-kind,
 .qf-hint {
@@ -68,7 +71,7 @@
 @media (max-width: 640px) {
   .qf-scrim { padding-top: 8px; }
   .qf-hint { display: none; }
-  .qf-hit { grid-template-columns: 18px minmax(0, 1fr) 76px; }
+  .qf-hit { grid-template-columns: 18px minmax(0, 1fr) 88px; }
 }
 /* The same list dropped under the top search box (the box itself stays the input). */
 .qf-pop {

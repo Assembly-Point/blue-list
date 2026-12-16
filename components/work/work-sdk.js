@@ -606,7 +606,7 @@
   var ACCOUNT_CSS =
     '.wk-acct{position:relative;display:flex;align-items:center;margin-left:4px;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}' +
     '.wk-acct.is-floating{position:fixed;right:12px;top:11px;z-index:2147482000}' +
-    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '.wk-acct-btn{width:var(--vt-btn,32px);height:var(--vt-btn,32px);flex:none;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
     '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
     '.wk-acct-menu{position:fixed;font:14px var(--tp-font,Lexend,system-ui,sans-serif);z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
     '.wk-acct-menu[hidden]{display:none}' +

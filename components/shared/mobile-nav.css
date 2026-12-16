@@ -8,6 +8,9 @@
   body.has-mobile-nav .vt-tabs { display: none; }
   body.has-mobile-nav .vt-bar { align-items: center; min-height: 48px; padding-bottom: 0; gap: 8px; }
   body.has-mobile-nav .vt-utils { margin-left: auto; }
+  /* No gap: an empty history box would otherwise push the search icon off the edge the other pages use. */
+  body.has-mobile-nav .vt-utils,
+  body.has-mobile-nav .vt-hist { gap: 0; }
   .mn-title {
     display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0;
     font-size: 17px; font-weight: 600; color: var(--tp-text);

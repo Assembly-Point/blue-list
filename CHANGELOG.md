@@ -4,6 +4,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+
+- Les boutons en haut à droite ont la même taille et le même alignement, surtout sur téléphone.
+- La recherche trouve les réglages (« thème », « langue »), même avec une faute de frappe, et montre une icône pour chaque type de résultat.
 - Sur téléphone, l’avis de nouvelle version tient toujours dans l’écran : la liste des nouveautés défile et les boutons restent visibles.
 - Sur téléphone, la liste Français / English de la page de connexion s’ouvre sous le bouton, en haut à droite.
 - Sur la page d’accueil, « Se connecter avec Google » mène directement à Google, sans écran intermédiaire.
