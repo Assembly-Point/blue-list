@@ -61,3 +61,7 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: return arrow top left on fullscreen note (phone) and task page; components/shared/back-button.{js,css}, keep-ui.js, keep-phone.css, popup.html
 2026-12-16 claude: landing lite by default (Google sign-in only), details behind experimental 'landing' flag / ?details=1 (index.html, landing-page.css, user-profile.js)
 2026-12-16 claude: landing lite = hero only; signed-in visitors auto-redirect via /app/api/me (index.html, landing-page.css)
+2026-12-16 claude: Notes cards show relative created/edited time when sorted by date (keep-model.js, keep-ui.js, keep-ui.css, test/keep-model.test.js)
+2026-12-16 claude: day page warning closable via x (docs-daily.js, docs-trello.js, docs-ui-paint.js, docs-rich.css)
+2026-12-16 claude: sync icon on day page warning (docs-rich.css)
+2026-12-16 claude: AgentConnect Autre fournisseur collapsible + 5 presets (agent-connect.js/.css, agent-base.js, agent-ui-btn.js)

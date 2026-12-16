@@ -547,6 +547,8 @@
         saveNote(Object.assign({}, n, { body: KM().isFlatList(next) ? KM().sinkDone(next) : next }));
       });
       c.appendChild(body);
+      var stamp = KM().dateStamp(n, ui.sort);
+      if (stamp) c.appendChild(el('div', 'k-card-date', { text: stamp }));
       c.appendChild(cardFoot(n));
       c.appendChild(ring(n));
       c.addEventListener('click', function () { openDialog(n); });

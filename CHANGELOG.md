@@ -34,6 +34,10 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Notes : la page ne dépasse plus de l’écran, plus besoin de défiler de côté (les colonnes suivent la largeur disponible).
 - La page d’accueil n’affiche que son haut par défaut (le titre et « Se connecter avec Google ») ; l’aperçu des vues et les fonctionnalités sont dans Paramètres, Expérimental.
 - Si vous êtes déjà connecté, bluelist.io vous ouvre directement dans l’application.
+- Assistant : « Autre fournisseur » devient une section repliable avec cinq fournisseurs de plus (Mistral, Groq, DeepSeek, xAI, Together) et un bouton vers les réglages.
+- Page du jour : l’encadré « Document généré automatiquement » affiche une icône de synchronisation.
+- Page du jour : on peut fermer l’encadré « Document généré automatiquement » avec la croix, et il ne revient pas.
+- Notes : quand on trie par date de création ou de modification, chaque carte indique depuis combien de temps (« Modifiée il y a 3 h », « Créée il y a 2 j »).
 - La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
 - Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.
 - Nouvelle page d’accueil de bluelist.io : claire ou sombre, avec un aperçu interactif des cinq vues.
