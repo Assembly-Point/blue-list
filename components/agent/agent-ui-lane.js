@@ -273,7 +273,11 @@
           await M.prepareTurnContext();
         } catch (prepErr) { /* keep cached context */ }
         M.markTurnPhase(row, 'send');
+        var chosen = M.dockComposer ? M.dockComposer.turnOptions() : {};
         var turn = await M.Agent.chatTurn(M.provider, snapshot, M.bridge, text, {
+          llm: chosen.llm,
+          access: chosen.access,
+          contextCards: chosen.contextCards,
           modelTier: tier || M.sessionModelTier,
           onDelta: function (visible) {
             M.markTurnPhase(row, 'read');
@@ -293,6 +297,7 @@
         });
         if (turn && turn.debug) M.pushDebugEntry(turn.debug);
         if (epoch !== M.laneEpoch) return;
+        if (M.dockComposer) turn.actions = M.dockComposer.allowedActions(chosen.access, turn.actions);
         if (!streamed) M.revealPendingBubble(bubble, turn.message, turn.blocks || []);
         else S.fillMessageContent(bubble, turn.message, turn.blocks || [], { streaming: false });
         M.endTurnStatus(row);
@@ -415,12 +420,13 @@
           apiMsg = M.buildCorrectionUserPayload(msg, feedbackContext.content);
         }
         var turn;
+        var boxOpts = M.dockComposer ? M.dockComposer.turnOptions() : {};
         if (
-          M.isProjectScope &&
+          M.isProjectScope && boxOpts.contextCards !== 0 &&
           typeof M.bridge.refreshBoardDigest === 'function'
         ) {
             try {
-              await M.bridge.refreshBoardDigest();
+              await M.bridge.refreshBoardDigest(boxOpts.contextCards);
             } catch (digestErr) {
               /* keep cached digest */
             }
@@ -438,6 +444,9 @@
             apiMsg,
             {
               modelTier: M.sessionModelTier,
+              llm: boxOpts.llm,
+              access: boxOpts.access,
+              contextCards: boxOpts.contextCards,
               onDelta: function (visible) {
                 M.markTurnPhase(thinking, 'read');
                 if (myGen !== M.chatTurnGen) return;
@@ -460,6 +469,7 @@
         // Capture exchange even if this turn is superseded (edit/resume).
         if (turn && turn.debug) M.pushDebugEntry(turn.debug);
         if (myGen !== M.chatTurnGen) return M.finishParkedTurn(myGen, turn, null);
+        if (M.dockComposer) turn.actions = M.dockComposer.allowedActions(boxOpts.access, turn.actions);
         if (bubble) {
           if (!streamed) {
             M.revealPendingBubble(bubble, turn.message, turn.blocks || []);
@@ -698,6 +708,7 @@
       M.sendUserMessage(fu.label);
     };
     M.onSend = function onSend() {
+      if (M.dockComposer && M.dockComposer.submitFiles()) return;
       var typed = (M.input.value || '').trim();
       var selected = M.getSelectedSuggestionTexts();
       var msg = selected.length

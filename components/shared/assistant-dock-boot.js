@@ -73,6 +73,13 @@
     return box;
   }
 
+  /** The scripts the box needs, without mounting it (the Assistant chat sends files through them). */
+  function load() {
+    return sourceFiles().then(function (files) {
+      return inject(files.js, 'js');
+    });
+  }
+
   function boot() {
     // Without the Trello SDK there is no board to talk about: leave the page as it is.
     if (!global.TrelloPowerUp) return Promise.resolve();
@@ -82,7 +89,9 @@
     }).then(mountBox);
   }
 
-  global.AssistantDockBoot = { run: boot };
+  global.AssistantDockBoot = { run: boot, load: load };
+  // data-manual: the page has its own box and only wants load().
+  if (doc.currentScript && doc.currentScript.hasAttribute('data-manual')) return;
 
   function start() {
     // Let the page paint first; the box is the least urgent thing on it.

@@ -36,9 +36,9 @@
       }
     }
 
-    function scanDigest() {
+    function scanDigest(maxCards) {
       if (!PT || typeof PT.scanBoardCards !== 'function') return Promise.resolve(cachedDigest || '');
-      return PT.scanBoardCards(t, { maxCards: 100, descMax: 40, includePriority: false, sortBy: 'activity' }).then(
+      return PT.scanBoardCards(t, { maxCards: maxCards || 100, descMax: 40, includePriority: false, sortBy: 'activity' }).then(
         function (scan) {
           cachedDigest = (scan && scan.digest) || '';
           log('digest.loaded', { hasDigest: !!cachedDigest, cardCount: (scan && scan.cards && scan.cards.length) || 0 });
@@ -127,6 +127,7 @@
           t: t,
           scope: 'project',
           standalone: true,
+          dockComposer: true,
           initiallyOpen: true,
           chatList: options.settingsOnly ? null : { key: res[5] },
           focusComposer: options.focusComposer !== false,
