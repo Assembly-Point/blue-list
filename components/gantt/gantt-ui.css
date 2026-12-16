@@ -1511,41 +1511,23 @@ html:has(body.tp-page--gantt) body {
 }
 
 .gantt-prog-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'name pct' 'range range';
+  display: flex;
   align-items: center;
-  gap: 2px 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--tp-border, #091e4224);
-}
-
-.gantt-prog-row:last-child {
-  border-bottom: 0;
-}
-
-.gantt-prog-row.is-focus .gantt-prog-name {
-  color: var(--tp-primary, #0c66e4);
-}
-
-.gantt-prog-name {
-  grid-area: name;
-  font-size: 13px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: 10px;
+  padding: 4px 0;
 }
 
 .gantt-prog-pct {
-  grid-area: pct;
+  order: 1;
+  min-width: 4ch;
+  text-align: right;
   font-size: 13px;
   font-weight: 700;
 }
 
 .gantt-prog-range {
-  grid-area: range;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   margin: 0;
   accent-color: var(--tp-primary, #0c66e4);
 }
