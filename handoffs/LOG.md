@@ -34,3 +34,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: Trello button icons generated from vvd-icons into assets/trello (connector.html, sync-icons.mjs)
 - 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
 - 2026-12-16 claude: dated Triage cards show in Orchestrateur (dashboard-model.js, test/orch-triage-dated.test.js, CHANGELOG.md)
+- 2026-12-16 claude: saved Sauge theme reset to blue once (components/shared/theme.js)
