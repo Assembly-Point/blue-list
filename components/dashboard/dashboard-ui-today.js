@@ -66,6 +66,32 @@
       range.addEventListener('input', function () {
         M.easeZoom(S.DM().zoomFromSlider(range.value), null);
       });
+      // Changing scale rebuilds the page, and a rebuilt slider drops a native drag. So the drag is followed on the
+      // document instead, and each rebuilt slider is only repainted to where the pointer is.
+      range.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      range.addEventListener('pointerdown', function (e) {
+        if (e.button) return;
+        e.preventDefault();
+        M.zoomDrag = true;
+        function live() { return M.els.main.querySelector('.db-zoom-range') || range; }
+        function follow(ev) {
+          var box = live().getBoundingClientRect();
+          var t = (ev.clientX - box.left - 8) / Math.max(1, box.width - 16);
+          var v = Math.round(Math.max(0, Math.min(1, t)) * 1000);
+          live().value = String(v);
+          M.easeZoom(S.DM().zoomFromSlider(v), null);
+        }
+        function stop() {
+          M.zoomDrag = false;
+          document.removeEventListener('pointermove', follow);
+          document.removeEventListener('pointerup', stop);
+          document.removeEventListener('pointercancel', stop);
+        }
+        document.addEventListener('pointermove', follow);
+        document.addEventListener('pointerup', stop);
+        document.addEventListener('pointercancel', stop);
+        follow(e);
+      });
       function nudge(dir) {
         var base = M.zoomAnim.raf ? M.zoomAnim.target : M.state.zoomP;
         M.easeZoom(base * (dir < 0 ? 1.5 : 1 / 1.5), null);
@@ -321,7 +347,7 @@
                 }
               }
               var range0 = page.querySelector('.db-zoom-range');
-              if (range0) range0.value = String(S.DM().zoomSlider(fitted.pxPerDay));
+              if (range0 && !M.zoomDrag) range0.value = String(S.DM().zoomSlider(fitted.pxPerDay));
             }
           }
         }

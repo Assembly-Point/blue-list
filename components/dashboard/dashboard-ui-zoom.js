@@ -939,7 +939,7 @@
       var root = M.els.main.querySelector('.db-zoom');
       if (!root || !layout) return;
       var range = root.querySelector('.db-zoom-range');
-      if (range && document.activeElement !== range) range.value = String(S.DM().zoomSlider(layout.pxPerDay));
+      if (range && !M.zoomDrag && document.activeElement !== range) range.value = String(S.DM().zoomSlider(layout.pxPerDay));
       var bounds = S.DM().zoomBounds();
       var btns = root.querySelectorAll('.db-zoom-btn');
       if (btns[0]) btns[0].disabled = layout.pxPerDay >= bounds.max * 0.985;

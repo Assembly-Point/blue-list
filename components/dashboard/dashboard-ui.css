@@ -227,6 +227,7 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
 }
 .db-zoom-range {
   width: 220px;
+  touch-action: none;
   margin: 0 2px;
   accent-color: var(--tp-primary);
   cursor: pointer;
