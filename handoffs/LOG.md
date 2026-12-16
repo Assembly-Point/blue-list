@@ -69,3 +69,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: Parcours, box height now counts wrapped name and details (journey-model.js, journey-ui-sub.js, journey.html, test); fixed a CHANGELOG line stamped into its own header.
 2026-12-16 | claude | retrait de « tout doux » sur l'accueil | index.html, CHANGELOG.md
 - 2026-12-16 claude: image de marque Blue List et préparation open source (README.md, README.en.md, CONTRIBUTING.md, package.json, --help retiré, description GitHub)
+2026-12-16 | claude | lueur du fond coupee en haut de l'accueil | components/landing/landing-page.css, CHANGELOG.md

@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Accueil : bouton de connexion au style Google, et « Installer dans Trello » retiré.
+- Accueil : la lueur du fond n’est plus coupée en haut de la page.
 - Les pages de confidentialité et de conditions d’utilisation (nouvelle) sont plus claires : sommaire, l’essentiel en un coup d’œil, choix FR ou EN.
 - Une adresse inexistante ouvre Blue List si vous êtes connecté, sinon une page « Page introuvable » propose la connexion.
 - Accueil : « tout doux » retiré du titre.
