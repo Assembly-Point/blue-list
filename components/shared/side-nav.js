@@ -73,18 +73,15 @@
   function topBar() {
     var bar = el('header', 'sn-top');
 
-    var menu = el('button', 'sn-menu');
-    menu.type = 'button';
-    menu.title = 'Réduire ou ouvrir le menu';
+    var menu = el('a', 'sn-menu');
+    var vt = global.ViewTabs;
+    menu.href = vt && vt.hrefFor ? vt.hrefFor('./dashboard.html', global.location) : './dashboard.html';
+    menu.title = 'Dashboard';
     menu.setAttribute('aria-label', menu.title);
     var logo = el('img', 'sn-logo');
     logo.src = (global.PriorityBrand && global.PriorityBrand.iconSvg) || './assets/icon.svg';
     logo.alt = '';
     menu.appendChild(logo);
-    menu.addEventListener('click', function () {
-      save(CLOSED_KEY, global.document.documentElement.classList.contains('sn-closed') ? '0' : '1');
-      apply();
-    });
     bar.appendChild(menu);
 
     var brand = el('span', 'sn-brand');
@@ -151,14 +148,23 @@
     return g;
   }
 
-  /* The account circle (work-sdk) stays top right: in the top bar on wide screens, else in the tab strip. */
-  function placeAccount(container) {
-    var chip = global.document.getElementById('wk-acct');
+  /*
+   * History buttons, isolation chip and the account circle (work-sdk) sit top right: in the top bar on wide
+   * screens, else in the tab strip.
+   */
+  function placeActions(container) {
+    var doc = global.document;
     var utils = container.querySelector('.vt-utils');
-    var bar = global.document.querySelector('.sn-top');
-    if (!chip || !utils || !bar || !global.matchMedia) return;
+    var bar = doc.querySelector('.sn-top');
+    if (!utils || !bar || !global.matchMedia) return;
+    var items = [utils.querySelector('.vt-hist'), utils.querySelector('.vt-iso'), doc.getElementById('wk-acct')].filter(Boolean);
+    var actions = el('div', 'sn-actions');
+    bar.appendChild(actions);
     var wide = global.matchMedia('(min-width: 761px)');
-    var place = function () { (wide.matches ? bar : utils).appendChild(chip); };
+    var place = function () {
+      var host = wide.matches ? actions : utils;
+      items.forEach(function (item) { host.appendChild(item); });
+    };
     wide.addEventListener('change', place);
     place();
   }
@@ -184,7 +190,7 @@
     doc.body.classList.add('has-side-nav');
     doc.body.appendChild(topBar());
     container.appendChild(grip());
-    placeAccount(container);
+    placeActions(container);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
