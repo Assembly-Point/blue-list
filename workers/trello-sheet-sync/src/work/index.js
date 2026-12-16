@@ -10,7 +10,7 @@
 
 import { NotAllowedError, OPEN_APP, WORK_APP, finishGoogleSignIn, isConfigured, publicOrigin, readSession, sessionCookie, startGoogleSignIn } from './auth.js';
 import { allData, boot, changes, jsonResponse, proxyTrello, rpc } from './api.js';
-import { handleAppApi, handleAppAuth } from './app.js';
+import { handleAppApi, handleAppAuth, homeView } from './app.js';
 import { identityOf } from './native.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
@@ -63,30 +63,35 @@ export function signInPage(reason, app = WORK_APP) {
     failed: 'La connexion a échoué. Réessayez.',
     unconfigured: 'La connexion Google n’est pas configurée.',
   };
-  const title = `${app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work'} · Connexion`;
+  const name = app.name === 'life' ? 'Life' : app.name === 'app' ? 'Blue List' : 'Work';
+  const title = `${name} · Connexion`;
   const icon = `<svg class="logo" aria-hidden="true" focusable="false" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="32" fill="#161B22"/><path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/><path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/><g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M67 58H55c-5 0-9-4-9-9"/><path d="M67 84H52c-5 0-8-3-8-8"/><path d="M77 58h12c5 0 9-4 9-9"/><path d="M77 84h15c5 0 8-3 8-8"/></g></svg>`;
   const note = reason && messages[reason] ? `<p class="n" role="alert">${escapeHtml(messages[reason])}</p>` : '';
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title>${app.open ? PREVIEW : ''}${FAVICON.replace('/work/', `${app.prefix}/`)}
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${title}</title>${app.open ? PREVIEW : ''}${FAVICON.replace('/work/', `${app.prefix}/`)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap"><style>
+:root{color-scheme:dark light;--bg:#14171b;--card:rgba(32,37,43,.78);--line:rgba(255,255,255,.08);--fg:#f1f4f7;--muted:#8b96a3;--glow:rgba(77,163,255,.22);--warm:rgba(224,138,79,.10);--shadow:rgba(0,0,0,.55);--ring:#14171b}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6fa;--card:rgba(255,255,255,.86);--line:rgba(20,30,45,.09);--fg:#141a22;--muted:#6b7683;--glow:rgba(77,163,255,.26);--warm:rgba(224,138,79,.10);--shadow:rgba(30,50,80,.22);--ring:#f3f6fa}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{display:grid;place-items:center;padding:24px;color:#dee4ea;font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
-background:radial-gradient(900px 520px at 50% -10%,rgba(77,163,255,.16),transparent 65%),radial-gradient(700px 420px at 50% 115%,rgba(224,138,79,.10),transparent 60%),#16191d}
-main{width:100%;max-width:360px;padding:40px 32px 32px;text-align:center;border-radius:20px;background:rgba(34,39,44,.82);border:1px solid rgba(255,255,255,.07);
-box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -12px rgba(0,0,0,.55);backdrop-filter:blur(8px);animation:in .35s ease-out both}
-.logo{display:block;width:64px;height:64px;margin:0 auto 20px;border-radius:16px;box-shadow:0 8px 24px -6px rgba(77,163,255,.35)}
-h1{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:0 0 28px;color:#f1f4f7}
-.n{display:flex;align-items:center;gap:8px;margin:-8px 0 20px;padding:10px 12px;border-radius:10px;background:rgba(248,113,104,.1);border:1px solid rgba(248,113,104,.28);color:#ffb4ad;font-size:14px;text-align:left}
-.n::before{content:"!";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f87168;color:#16191d;font-weight:700;font-size:12px}
-a.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:46px;padding:0 18px;border-radius:12px;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px;text-decoration:none;
-border:1px solid #fff;transition:background-color .15s,box-shadow .15s}
-a.btn:hover{background:#eef1f4;box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
+body{display:grid;place-items:center;padding:24px 20px 15vh;color:var(--fg);font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+background:radial-gradient(760px 480px at 50% 18%,var(--glow),transparent 68%),radial-gradient(700px 420px at 50% 115%,var(--warm),transparent 60%),var(--bg)}
+main{position:relative;width:100%;max-width:380px;padding:44px 28px 28px;text-align:center;border-radius:24px;background:var(--card);border:1px solid var(--line);
+box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 28px 70px -16px var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:in .4s ease-out both}
+.logo{display:block;width:76px;height:76px;margin:0 auto 22px;border-radius:20px;box-shadow:0 10px 34px -6px rgba(77,163,255,.5),0 0 0 1px var(--line)}
+h1{display:flex;flex-direction:column;gap:6px;margin:0 0 30px;font-size:30px;font-weight:650;letter-spacing:-.025em;line-height:1.1}
+h1 small{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.n{display:flex;align-items:center;gap:8px;margin:-10px 0 20px;padding:10px 12px;border-radius:10px;background:rgba(248,113,104,.1);border:1px solid rgba(248,113,104,.28);color:#e5584d;font-size:14px;text-align:left}
+@media (prefers-color-scheme:dark){.n{color:#ffb4ad}}
+.n::before{content:"!";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f87168;color:#fff;font-weight:700;font-size:12px}
+a.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:52px;padding:0 18px;border-radius:14px;background:#fff;color:#1f1f1f;font-weight:600;font-size:16px;text-decoration:none;
+border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:background-color .15s,box-shadow .15s}
+a.btn:hover{background:#eef1f4;box-shadow:0 8px 20px -8px var(--shadow)}
 a.btn:active{background:#e1e5ea}
-a.btn:focus-visible{outline:none;box-shadow:0 0 0 3px #16191d,0 0 0 5px #e08a4f}
+a.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring),0 0 0 5px #4da3ff}
 .g{width:20px;height:20px;flex:none}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){main{animation:none}a.btn{transition:none}}
-@media (max-width:420px){main{padding:32px 22px 24px;border-radius:16px}}
-</style></head><body><main>${app.open ? `<img class="logo" src="${app.prefix}/assets/icon.svg" alt="" width="64" height="64">` : icon}<h1>${title}</h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
+@media (max-width:420px){main{padding:36px 20px 20px;border-radius:20px}}
+</style></head><body><main>${app.open ? `<img class="logo" src="${app.prefix}/assets/icon.svg" alt="" width="76" height="76">` : icon}<h1>${name}<small>Connexion</small></h1>${note}<a class="btn" href="${app.prefix}/api/auth/google" target="_top">${GOOGLE_G}<span>Se connecter avec Google</span></a></main></body></html>`;
 }
 
 function redirect(location, status = 302) {
@@ -214,7 +219,7 @@ async function handlePage(request, env, url, app) {
   if (!path) {
     const user = await readSession(request, env, app);
     if (!user) return new Response(signInPage(url.searchParams.get('signin'), app), { status: signInStatus(request, app), headers: htmlHeaders });
-    return redirect(`${app.prefix}/dashboard`);
+    return redirect(`${app.prefix}/${homeView(request)}`);
   }
   if (path.includes('..')) return new Response('bad path', { status: 400 });
   // The address never shows .html: /work/docs.html moves to /work/docs (the query and hash are kept)

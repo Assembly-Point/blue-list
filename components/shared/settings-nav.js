@@ -74,6 +74,17 @@
     global.addEventListener('popstate', function () { show(keyFrom(global.location.search), false); });
     if (global.matchMedia) global.matchMedia('(min-width: 761px)').addEventListener('change', function () { changed(); });
     show(keyFrom(global.location.search), false);
+    reveal(new URLSearchParams(global.location.search).get('open'));
+  }
+
+  /** ?open=<card id> (global search): that card opened and on screen. */
+  function reveal(id) {
+    var card = id && groupOf(id) && global.document.getElementById(id);
+    if (!card) return;
+    card.hidden = false;
+    card.open = true;
+    // After the cards above it have filled in.
+    global.setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 300);
   }
 
   return { GROUPS: GROUPS, keyFrom: keyFrom, groupOf: groupOf, hides: hides, show: show, init: init };

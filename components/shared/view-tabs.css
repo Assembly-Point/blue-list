@@ -1,4 +1,7 @@
 /* Project view tabs (Gantt / Tableau / Kanban / Documents) — shared top strip. */
+/* One box for every top-bar icon button (search, history, settings). */
+:root { --vt-btn: 32px; }
+@media (max-width: 760px), (pointer: coarse) { :root { --vt-btn: 36px; } }
 .vt-bar {
   position: relative;
   z-index: 4;
@@ -116,7 +119,7 @@ html body.tp-page--has-tabs {
 .vt-utils {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   margin-left: auto;
   padding-left: 8px;
   flex: none;
@@ -126,8 +129,8 @@ html body.tp-page--has-tabs {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: var(--vt-btn);
+  height: var(--vt-btn);
   border-radius: 6px;
   color: var(--tp-text-muted);
   text-decoration: none;
@@ -190,15 +193,15 @@ html body.tp-page--has-tabs {
 html.is-embed #viewTabs, html.is-embed .vt-bar { display: none !important; } /* ?embed=1: the document alone */
 
 /* Back, forward, undo, redo, history (nav-tools.js). */
-.vt-hist { display: inline-flex; align-items: center; gap: 2px; margin: 0 8px 4px 0; }
+.vt-hist { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
 .vt-hist-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 28px;
-  min-width: 26px;
-  padding: 0 5px;
+  height: var(--vt-btn);
+  min-width: var(--vt-btn);
+  padding: 0 7px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -207,7 +210,7 @@ html.is-embed #viewTabs, html.is-embed .vt-bar { display: none !important; } /* 
   font-size: 12px;
   cursor: pointer;
 }
-.vt-hist-btn .ti { font-size: 16px; }
+.vt-hist-btn .ti { font-size: 18px; }
 .vt-hist-btn:hover:not(:disabled) { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.05)); }
 .vt-hist-btn:disabled { opacity: 0.38; cursor: default; }
 @media (max-width: 1500px) { .vt-hist-btn span { display: none; } }

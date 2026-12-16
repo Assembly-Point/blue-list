@@ -9,7 +9,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-09 claude: no launch.bat / setup.bat (item 12); dev server is `npm run dev` on port 8443 (PORT env). Add the .bat pair with a `pause` guard, ASCII only.
 2026-12-09 claude: browser console tagging, global error toast, crash report, health, backups (items 17 to 19, 2): audit says n/a or partial for a static Trello Power-Up; confirm with the owner before building them for the Worker (workers/trello-sheet-sync).
 - 2026-12-10 · claude: Deploy to bluelist.io fails at "Check the Cloudflare secrets exist" (run 48619909577): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are empty on Assembly-Point/trello-priority-powerup. Not a code bug; owner runs `.\setup-bluelist.bat` (signed in to gh as a repo admin), then re-runs the workflow.
-- 2026-12-10 · claude: the landing page (`index.html`) advertises a Calendar view that does not exist yet. Build it, or remove "calendrier" from the last `.bl-proofs` item.
 - 2026-12-10 · claude: optional, in the Trello Power-Up admin set the connector URL to `https://bluelist.io/connector.html` (saves the redirect from `/index.html`).
 2026-12-14 claude: item 10 health: `workers/trello-sheet-sync/src/index.js:112` returns only `{ ok: true }`; add version, builtAt and each dependency state, with a test in `test/`.
 2026-12-14 claude: items 17 and 18 logging: dev server logs to the console only (`scripts/dev-server.js`), and `components/shared/debug-log.js` is opt-in with no fetch/XHR wrap and no `window.onerror` capture. Follow ensure-high-quality items 17 and 18 (tagged `[app:net]` lines, error toast).
@@ -40,4 +39,5 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: on a 375x812 phone the Assistant composer sits partly under the bottom bar (assistant.html, mobile-nav.css).
 2026-12-16 claude: Documents, Notes, Entités, Dashboard and Statistiques still keep their own headers; move them onto components/shared/page-toolbar.js. e2e/specs/zz-scratch-*.spec.js are committed scratch specs (zz-scratch-fda fails on the dashboard): delete them.
 - 2026-12-16 claude: Trello sync of /app was tested only against a fake Trello. Owner: add https://bluelist.io to the Allowed origins of the Power-Up key at trello.com/power-ups/admin, then Réglages > Synchronisation Trello with a test board. Drive by default also needs the drive.file scope on the Google consent screen.
+2026-12-16 claude: landing page has no contact link or paid edition mention (mockup had "Blue Moon"): needs a real contact address from the owner.
 - 2026-12-16 claude: on a 375x812 phone the Assistant composer sits partly under the bottom bar (assistant.html, mobile-nav.css).

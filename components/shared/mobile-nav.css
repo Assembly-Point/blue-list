@@ -8,6 +8,10 @@
   body.has-mobile-nav .vt-tabs { display: none; }
   body.has-mobile-nav .vt-bar { align-items: center; min-height: 48px; padding-bottom: 0; gap: 8px; }
   body.has-mobile-nav .vt-utils { margin-left: auto; }
+  body.has-mobile-nav.mn-has-search .vt-utils .vt-search { display: none; }
+  /* No gap: an empty history box would otherwise push the search icon off the edge the other pages use. */
+  body.has-mobile-nav .vt-utils,
+  body.has-mobile-nav .vt-hist { gap: 0; }
   .mn-title {
     display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0;
     font-size: 17px; font-weight: 600; color: var(--tp-text);
@@ -34,7 +38,10 @@
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .mn-item .ti { font-size: 22px; padding: 2px 16px; border-radius: 14px; }
-  .mn-label { font-size: 11px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-label { font-size: 10px; letter-spacing: -0.1px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Icon only, narrower than its neighbours so their names keep their room. */
+  .mn-search { flex: 0 0 44px; }
+  .mn-search .ti { font-size: 24px; padding: 2px 8px; }
   .mn-item.is-on { color: var(--tp-primary); font-weight: 600; }
   .mn-item.is-on .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
   .mn-item:active .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }

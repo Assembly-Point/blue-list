@@ -1,6 +1,6 @@
 /*
  * Role: phone navigation. Under 761px the top tab strip gives way to a bottom bar (Dashboard, Tableau, Kanban,
- * Assistant, Plus) and a "Plus" sheet with every other view, like Linear or ClickUp. It reads the tabs ViewTabs
+ * Assistant, Plus, with search in the middle) and a "Plus" sheet with every other view, like Linear or ClickUp. It reads the tabs ViewTabs
  * already built (so a new view appears by itself) and clicks them, so navigation keeps its one code path.
  * Wraps ViewTabs.mount, so it loads after side-nav.js. Styles: mobile-nav.css. Exposes window.MobileNav.
  */
@@ -12,7 +12,7 @@
   'use strict';
 
   /** The views kept one tap away; everything else goes under "Plus". */
-  var PRIMARY = ['dashboard', 'table', 'kanban', 'assistant'];
+  var PRIMARY = ['notes', 'dashboard', 'table', 'kanban', 'assistant'];
   /** Rows that are only folding headers or children of one (they have no page of their own). */
   var SKIP = ['advanced'];
 
@@ -54,6 +54,22 @@
         on: a.classList.contains('is-on'),
       };
     });
+  }
+
+  /** Search sits in the middle of the bar: the page's own box (notes), else the global search. */
+  function addSearch(bar) {
+    if (!global.KeepPhone && !global.QuickFind && !global.CommandPalette) return;
+    var b = el('button', 'mn-item mn-search');
+    b.type = 'button';
+    b.appendChild(icon('search'));
+    b.setAttribute('aria-label', 'Chercher');
+    b.addEventListener('click', function () {
+      if (global.KeepPhone && global.KeepPhone.search) return global.KeepPhone.search();
+      if (global.QuickFind && global.QuickFind.request) return global.QuickFind.request();
+      if (global.CommandPalette) global.CommandPalette.open();
+    });
+    bar.insertBefore(b, bar.children[Math.ceil(bar.children.length / 2)] || null);
+    global.document.body.classList.add('mn-has-search');
   }
 
   function build(container) {
@@ -131,6 +147,7 @@
       doc.body.classList.add('has-mn-title');
     }
 
+    addSearch(bar);
     doc.body.appendChild(bar);
     doc.body.classList.add('has-mobile-nav');
   }

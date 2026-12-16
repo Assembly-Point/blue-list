@@ -208,7 +208,13 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   background: transparent;
   color: var(--tp-text);
   font: inherit;
-  line-height: 1.4;
+  line-height: 22px;
+}
+/* The placeholder stays on one line, so the box keeps the height of the buttons. */
+.ad-dock-input:placeholder-shown {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .ad-dock-input:focus { outline: none; }
 .ad-dock-input::placeholder { color: var(--tp-text-muted); opacity: 0.55; }
@@ -319,8 +325,8 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -333,7 +339,10 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   background: var(--tp-surface-hover);
   color: var(--tp-text);
 }
+/* As tall as the message box above it. */
 .ad-dock-send {
+  width: 40px;
+  height: 40px;
   background: var(--tp-primary);
   color: var(--tp-primary-text, #fff);
 }
