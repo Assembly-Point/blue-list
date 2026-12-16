@@ -83,6 +83,14 @@
   border-left-color: #e56910;
   background: color-mix(in srgb, #e56910 16%, transparent);
 }
+.dc-editor.dc-day blockquote.dc-callout[data-callout="warning"] { position: relative; padding-right: 36px; }
+.dc-editor.dc-day blockquote.dc-callout[data-callout="warning"]::after {
+  content: "\00d7";
+  position: absolute; top: 4px; right: 8px; width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; line-height: 1; border-radius: 6px; cursor: pointer; opacity: 0.55;
+}
+.dc-editor.dc-day blockquote.dc-callout[data-callout="warning"]:hover::after { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
 .dc-editor blockquote.dc-callout > :last-child { margin-bottom: 0; }
 
 html[data-color-mode="dark"] .dc-editor .dc-ink[data-c="gray"] { color: #9fadbc; }
