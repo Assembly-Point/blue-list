@@ -17,6 +17,7 @@
       'capacitySettingsSection', 'ganttSettingsSection', 'featuresSection'],
     people: ['profileSettingsSection', 'peopleSection', 'placesSection'],
     assistant: ['assistantPrefSection'],
+    saves: ['sauvegardes'],
     developer: ['debugSettingsSection', 'experimentalSettingsSection', 'devModeSection', 'demoSettingsSection'],
   };
   var DEFAULT = 'appearance';

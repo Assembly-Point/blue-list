@@ -663,7 +663,7 @@
     var profile = menuItem(doc, 'a', 'user', ACCOUNT_TEXT.profile);
     profile.href = BASE + 'settings#profileSettingsSection';
     var backup = menuItem(doc, 'a', 'brand-google-drive', ACCOUNT_TEXT.backup);
-    backup.href = BASE + 'settings#sauvegardes';
+    backup.href = BASE + 'settings?section=saves#sauvegardes';
     var out = menuItem(doc, 'button', 'logout', ACCOUNT_TEXT.signOut);
     out.type = 'button';
     out.addEventListener('click', function () {

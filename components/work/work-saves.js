@@ -299,7 +299,7 @@
     box.className = 'wk-saves';
     var local = item(doc, 'span');
     var cloud = item(doc, 'a');
-    cloud.href = BASE + 'settings#sauvegardes';
+    cloud.href = BASE + 'settings?section=saves#sauvegardes';
     cloud.target = '_top';
     box.appendChild(local);
     box.appendChild(cloud);
