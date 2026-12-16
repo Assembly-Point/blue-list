@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Paramètres : des sections dans le menu de gauche (Apparence, Langue, Tâches, Profil et annuaires, Assistant, Développeur) ; la recherche parcourt toujours tout.
 - Aujourd’hui : chaque section (En retard, À faire, Bilan de la semaine, etc.) a son icône.
 - Toutes les icônes de l’application viennent maintenant de vvd-icons : même style partout, affichées sans police externe.
 - Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.

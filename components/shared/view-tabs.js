@@ -43,7 +43,14 @@
   /** Icon-only pages pinned to the right of the strip (not views): the full AI chat and the settings. */
   var UTILS = [
     { key: 'assistant', label: 'Assistant', icon: 'message-chatbot', page: './assistant.html' },
-    { key: 'settings', label: 'Paramètres', icon: 'settings', page: './settings.html' },
+    { key: 'settings', label: 'Paramètres', icon: 'settings', page: './settings.html', sections: [
+      { key: 'appearance', label: 'Apparence', icon: 'brush' },
+      { key: 'language', label: 'Langue', icon: 'language' },
+      { key: 'tasks', label: 'Tâches', icon: 'checkbox' },
+      { key: 'people', label: 'Profil et annuaires', icon: 'user' },
+      { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
+      { key: 'developer', label: 'Développeur', icon: 'code' },
+    ] },
   ];
 
   /** The open task (card): the first tab on the task page only, not a view. */
@@ -247,6 +254,7 @@
     // Settings is a labelled tab after the views, like Kanban and Documents.
     UTILS.slice(1).forEach(function (v) {
       nav.appendChild(link(v, 'vt-tab', true));
+      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
     });
     if (global.Isolation && typeof global.Isolation.mountChip === 'function') global.Isolation.mountChip(utils);
     if (global.Isolation && typeof global.Isolation.observe === 'function' && global.document && global.document.body) {
