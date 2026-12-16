@@ -5,6 +5,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Paramètres : des sections dans le menu de gauche (Apparence, Langue, Tâches, Profil et annuaires, Assistant, Développeur) ; la recherche parcourt toujours tout.
+- L’avis de nouvelle version occupe maintenant une grande fenêtre au centre de l’écran, plus facile à lire.
+- Le nom « Blue List » en haut à gauche est cliquable, comme le bleuet.
 - Aujourd’hui : chaque section (En retard, À faire, Bilan de la semaine, etc.) a son icône.
 - Toutes les icônes de l’application viennent maintenant de vvd-icons : même style partout, affichées sans police externe.
 - Console plus moderne : lignes compactes qui se déplient au clic, répétitions regroupées, compteurs par niveau.

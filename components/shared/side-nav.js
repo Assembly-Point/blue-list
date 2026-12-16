@@ -84,7 +84,11 @@
     menu.appendChild(logo);
     bar.appendChild(menu);
 
-    var brand = el('span', 'sn-brand');
+    // The name goes where the blueberry goes; one tab stop for both.
+    var brand = el('a', 'sn-brand');
+    brand.href = menu.href;
+    brand.title = menu.title;
+    brand.tabIndex = -1;
     brand.textContent = 'Blue List';
     bar.appendChild(brand);
 
