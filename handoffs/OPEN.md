@@ -32,3 +32,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: background answer path (finishParkedTurn in agent-ui-chat.js) is untested end to end; send a message, switch conversation, wait, check badge and stored reply.
 
 - 2026-12-16 claude: move the Dashboard triage host (dashboard-ui-project.js / dashboard-ui-zoom.js: setProgress, plan, subtasks, images, project) into shared code so components/shared/task-panel.js stops duplicating it; then use TaskPanel for the Gantt, Kanban and Tableau side views (they open the TaskFocus modal today).
+- 2026-12-16 claude: try the assistant on bluelist.io with an empty-credit OpenRouter account and with a real Gemini key (only mocked).
