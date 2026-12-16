@@ -30,6 +30,7 @@
     ] },
     // Children of the "Avancé" group (ADVANCED) in the wide side panel.
     { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
+    { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'advanced' },
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
   ];
