@@ -660,6 +660,22 @@ describe('ContextMenu', () => {
     assert.equal(ContextMenu.levenshtein('kitten', 'sitting'), 3);
   });
 
+  it('developer mode adds "Copier l’ID" for the card under the cursor', () => {
+    const flag = { v: '1' };
+    global.localStorage = { getItem: () => flag.v };
+    const target = { closest: () => ({ getAttribute: (n) => (n === 'data-card-id' ? 'card42' : null) }) };
+    const labels = (m) => Array.from(m.querySelectorAll('.tp-context-menu-item')).map((b) => b.dataset.contextAction);
+    try {
+      const on = ContextMenu.show({ clientX: 1, clientY: 1, target }, [{ id: 'go', label: 'Go', action() {} }]);
+      assert.ok(labels(on).includes('copy-dev-id'));
+      flag.v = '0';
+      const off = ContextMenu.show({ clientX: 1, clientY: 1, target }, [{ id: 'go', label: 'Go', action() {} }]);
+      assert.ok(!labels(off).includes('copy-dev-id'));
+    } finally {
+      delete global.localStorage;
+    }
+  });
+
   it('search box filters and ranks the items', () => {
     const ran = [];
     const mk = (id, label) => ({ id, label, action() { ran.push(id); } });

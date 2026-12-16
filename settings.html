@@ -1340,6 +1340,7 @@
 
       function applyMode(on) {
         toggle.checked = on;
+        try { localStorage.setItem('trello-priority-powerup/dev-mode', on ? '1' : '0'); } catch (e) { /* private mode */ }
         panel.hidden = !on;
         if (!on) { resizeSettingsPopup(); return; }
         Dev.collect(t, profileState).then(function (r) {
