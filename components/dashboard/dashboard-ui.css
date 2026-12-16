@@ -260,12 +260,9 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
   grid-template-columns: repeat(7, minmax(168px, 1fr));
   grid-template-rows: minmax(0, 1fr);
   gap: 4px;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   padding: 0 2px 6px 8px;
 }
-.db-board-days.is-panning { cursor: grabbing; user-select: none; }
-.db-board-days.is-panning * { cursor: grabbing; pointer-events: none; }
 .db-col-card {
   min-width: 0;
   min-height: 0;
@@ -276,8 +273,8 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
   border-radius: 8px;
 }
 .db-col-card--pool {
-  flex: 0 0 260px;
-  width: 260px;
+  flex: 0 0 clamp(150px, 20vw, 260px);
+  width: clamp(150px, 20vw, 260px);
   margin-right: 4px;
   padding-right: 14px;
   border-right: 1px solid var(--tp-border);
@@ -468,13 +465,14 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
   }
   .db-board-days {
     display: flex;
+    flex-direction: column;
     height: auto;
-    min-height: 240px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: visible;
     padding-left: 0;
   }
-  .db-board-days .db-col-card { flex: 0 0 200px; height: auto; min-height: 240px; }
+  .db-board-days .db-col-card { flex: none; height: auto; }
+  .db-page--board .db-head, .db-head-tools, .db-zoom { flex-wrap: wrap; }
+  .db-zoom-range { width: 140px; }
   /* Sorting: the card comes first, the rest of the queue is under it, and the whole page scrolls. */
   .db-page--split { height: auto; }
   .db-split-l { flex: none; border-right: 0; border-top: 1px solid var(--tp-border); overflow: visible; }

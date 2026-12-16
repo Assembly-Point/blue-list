@@ -195,6 +195,15 @@ test('google: the Sheet is plain CSV, quoted, with no cell that a spreadsheet co
   assert.match(row, /^'=cmd\|calc,À faire,2026-12-31,,,,8,5,40,,/);
 });
 
+test('google: the Sheet uses Lexend, freezes the header and keeps only the used rows and columns', async () => {
+  const { sheetStyle, SHEET_HEADERS } = await load('google.js');
+  const requests = sheetStyle(7, 6);
+  const grid = requests[0].updateSheetProperties.properties.gridProperties;
+  assert.deepEqual(grid, { rowCount: 6, columnCount: SHEET_HEADERS.length, frozenRowCount: 1 });
+  assert.equal(requests[1].repeatCell.cell.userEnteredFormat.textFormat.fontFamily, 'Lexend');
+  assert.equal(sheetStyle(7, 1)[0].updateSheetProperties.properties.gridProperties.rowCount, 2);
+});
+
 test('google: a backup holds the board and the settings and reads back; anything else is refused', async () => {
   const { backupDocument, parseBackup } = await load('google.js');
   const board = await freshBoard();
@@ -215,6 +224,7 @@ function fakeGoogle({ existing = new Set(), refreshStatus = 200 } = {}) {
     const text = typeof init.body === 'string' ? init.body : init.body instanceof Blob ? await init.body.text() : init.body ? String(init.body) : '';
     calls.push({ url: String(url), method: init.method || 'GET', body: text, headers: init.headers || {} });
     if (String(url).includes('oauth2.googleapis.com/token')) return new Response(JSON.stringify({ access_token: 'at-1' }), { status: refreshStatus });
+    if (String(url).includes('sheets.googleapis.com')) return new Response(JSON.stringify({ sheets: [{ properties: { sheetId: 0 } }] }), { status: 200 });
     const method = init.method || 'GET';
     if (method === 'PATCH' || (method === 'GET' && String(url).includes('/drive/v3/files/'))) {
       const id = decodeURIComponent(String(url).split('/files/')[1].split('?')[0]);
@@ -250,7 +260,8 @@ test('google: a save fills a folder, later saves send only what changed, a delet
   assert.deepEqual(names.slice(0, 3), [BACKUP_NAME, SHEET_NAME, 'LISEZ-MOI.md']);
   assert.ok(names.some((n) => n.startsWith('Bienvenue dans Blue List (') && n.endsWith('.md')), 'one file per card');
   assert.ok(names.some((n) => n.endsWith('.png')), 'the pasted picture is a real file');
-  assert.ok(google.calls.every((c) => !c.url.includes('sheets.googleapis.com')), 'the sensitive Sheets API is never used');
+  const styled = google.calls.find((c) => c.url.includes('sheets.googleapis.com') && c.url.endsWith(':batchUpdate'));
+  assert.ok(styled, 'the saved Sheet is formatted');
   assert.equal(first.connection.sheet.savedAt, '2026-12-16T10:00:00.000Z');
 
   google.calls.length = 0;
