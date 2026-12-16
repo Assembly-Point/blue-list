@@ -398,6 +398,8 @@
       M.pending = true;
       M.updateComposerEnabled();
       var myGen = ++M.chatTurnGen;
+      M.apiTurnGen = myGen;
+      var priorHistory = M.history.slice(0, -1);
       var turnKind = 'chatTurn';
       S.dbgLog('agentUi', 'turn.start', { kind: turnKind });
       var thinking = M.appendPendingMessage();
@@ -408,7 +410,7 @@
         var apiMsg = msg;
         if (feedbackContext) {
           await M.persistUserCorrection(msg, feedbackContext.content);
-          if (myGen !== M.chatTurnGen) return;
+          if (M.turnStale(myGen)) return;
           apiMsg = M.buildCorrectionUserPayload(msg, feedbackContext.content);
         }
         var turn;
@@ -421,16 +423,16 @@
             } catch (digestErr) {
               /* keep cached digest */
             }
-            if (myGen !== M.chatTurnGen) return;
+            if (M.turnStale(myGen)) return;
           }
           try {
             await M.prepareTurnContext();
           } catch (prepErr) { /* keep cached context */ }
-          if (myGen !== M.chatTurnGen) return;
+          if (M.turnStale(myGen)) return;
           M.markTurnPhase(thinking, 'send');
           turn = await M.Agent.chatTurn(
             M.provider,
-            M.history.slice(0, -1),
+            priorHistory,
             M.bridge,
             apiMsg,
             {
@@ -456,7 +458,7 @@
           );
         // Capture exchange even if this turn is superseded (edit/resume).
         if (turn && turn.debug) M.pushDebugEntry(turn.debug);
-        if (myGen !== M.chatTurnGen) return;
+        if (myGen !== M.chatTurnGen) return M.finishParkedTurn(myGen, turn, null);
         if (bubble) {
           if (!streamed) {
             M.revealPendingBubble(bubble, turn.message, turn.blocks || []);
@@ -647,7 +649,7 @@
         });
       } catch (err) {
         if (err && err.debug) M.pushDebugEntry(err.debug);
-        if (myGen !== M.chatTurnGen) return;
+        if (myGen !== M.chatTurnGen) return M.finishParkedTurn(myGen, null, err);
         S.dbgError('agentUi', 'turn.end', err, { ok: false, kind: turnKind });
         M.stopThinkingMotions();
         thinking.classList.remove('is-pending', 'is-streaming');

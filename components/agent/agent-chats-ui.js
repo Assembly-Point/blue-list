@@ -71,6 +71,8 @@
     var foldChevron = icon('chevron-down');
     foldBtn.appendChild(foldChevron);
     foldBtn.appendChild(el('span', 'agent-chats-fold-label', 'Conversations'));
+    var foldCount = el('span', 'agent-chats-fold-count');
+    foldBtn.appendChild(foldCount);
     var listEl = el('div', 'agent-chats-list');
     listEl.setAttribute('role', 'list');
     var moreBtn = el('button', 'agent-chats-more', 'Afficher plus');
@@ -106,6 +108,15 @@
       var row = el('div', 'agent-chats-row' + (item.id === currentId ? ' is-current' : '') + (archived ? ' is-archived' : ''));
       row.setAttribute('role', 'listitem');
       row.setAttribute('data-chat-id', item.id);
+      // Left badge: its place is reserved on every row so titles stay aligned.
+      var badge = el('span', 'agent-chats-badge' + (item.status ? ' is-' + item.status : ''));
+      badge.setAttribute('aria-hidden', 'true');
+      if (item.status) {
+        var label = item.status === 'working' ? 'L’assistant répond…' : 'Nouvelle réponse';
+        badge.title = label;
+        row.setAttribute('data-status', item.status);
+      }
+      row.appendChild(badge);
       var main = el('button', 'agent-chats-item', item.title);
       main.type = 'button';
       if (item.id === currentId) main.setAttribute('aria-current', 'true');
@@ -125,6 +136,7 @@
       });
       row.appendChild(main);
       row.appendChild(act);
+      if (item.status) main.setAttribute('aria-description', item.status === 'working' ? 'L’assistant répond…' : 'Nouvelle réponse');
       var CM = global.ContextMenu;
       if (CM && typeof CM.bind === 'function' && typeof CM.buildAgentChatItems === 'function') {
         CM.bind(row, function () {
@@ -150,6 +162,9 @@
       var shown = docked ? limitGroups(view.groups, limit, view.currentId) : { groups: view.groups, hidden: 0 };
       var closed = docked && folded;
       foldBtn.hidden = !docked;
+      var waiting = 0;
+      view.groups.forEach(function (g) { g.chats.forEach(function (c) { if (c.status) waiting += 1; }); });
+      foldCount.textContent = waiting && folded ? String(waiting) : '';
       foldBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
       foldChevron.className = 'ti ti-chevron-' + (closed ? 'right' : 'down');
       listEl.hidden = closed;

@@ -91,6 +91,7 @@
       createdAt: num(raw.createdAt, updatedAt),
       updatedAt: updatedAt,
       archived: !!raw.archived,
+      unread: !!raw.unread,
       messages: messages,
     };
   }
@@ -185,6 +186,7 @@
     var key = opts.key || keyFor('board');
     var clock = typeof opts.now === 'function' ? opts.now : Date.now;
     var listeners = [];
+    var working = Object.create(null); // ids whose answer is still being written (not stored)
     var saved = !!(opts.storage || browser);
     var store = read();
     var draft = blank();
@@ -252,6 +254,8 @@
         chat.archived = false;
         write();
       }
+      chat.unread = false;
+      write();
       currentId = chat.id;
       emit();
       return chat;
@@ -286,6 +290,44 @@
       return chat;
     }
 
+    /** A conversation whose answer arrives later: shown as working until it is done. */
+    function setWorking(id, on) {
+      if (on) working[id] = true; else delete working[id];
+      emit();
+    }
+
+    /**
+     * Stores the finished answer of a conversation that is no longer on screen.
+     * It is marked unread (a badge in the list) until the user opens it.
+     */
+    function saveBackground(id, messages) {
+      var msgs = normalizeMessages(messages);
+      var existing = find(id);
+      delete working[id];
+      if (!msgs.length) { emit(); return null; }
+      var now = clock();
+      var chat = {
+        id: id,
+        title: titleFrom(msgs) || (existing && existing.title) || '',
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now,
+        archived: false,
+        unread: id !== currentId,
+        messages: msgs,
+      };
+      store.chats = prune(store.chats.filter(function (c) { return c.id !== id; }).concat([chat]));
+      write();
+      emit();
+      return chat;
+    }
+
+    function messagesOf(id) {
+      var c = find(id);
+      return c ? c.messages.slice() : [];
+    }
+
+    function isWorking(id) { return !!working[id]; }
+
     /** Archives a stored conversation. When it was the one on screen, a fresh one takes its place. */
     function archive(id) {
       var chat = find(id);
@@ -311,7 +353,13 @@
     }
 
     function summary(c) {
-      return { id: c.id, title: c.title || 'Nouvelle conversation', updatedAt: c.updatedAt, archived: c.archived };
+      return {
+        id: c.id,
+        title: c.title || 'Nouvelle conversation',
+        updatedAt: c.updatedAt,
+        archived: c.archived,
+        status: working[c.id] ? 'working' : (c.unread ? 'unread' : ''),
+      };
     }
 
     /** What the list shows: active conversations grouped by day, then the archived ones. */
@@ -359,6 +407,10 @@
       startNew: startNew,
       open: open,
       saveMessages: saveMessages,
+      setWorking: setWorking,
+      saveBackground: saveBackground,
+      messagesOf: messagesOf,
+      isWorking: isWorking,
       archive: archive,
       restore: restore,
       view: view,

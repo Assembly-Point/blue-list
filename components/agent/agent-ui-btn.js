@@ -311,6 +311,8 @@
     M.pending = false;
     M.turnEstimateMs = 8000;
     M.chatTurnGen = 0;
+    M.apiTurnGen = 0;
+    M.parked = {};
     M.messageQueue = [];
     M.settingsOpen = false;
     M.testing = false;
@@ -1085,7 +1087,7 @@
         getView: function () {
           return M.chats.view();
         },
-        isLocked: M.chatBusy,
+        isLocked: M.chatLocked,
         onNew: M.newConversation,
         onOpen: M.openConversation,
         onArchive: M.archiveConversation,

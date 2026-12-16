@@ -297,4 +297,17 @@ describe('AgentChats', () => {
       assert.equal(AgentChats.createController({ storage, key: 'k' }).legacyPending(), false);
     });
   });
+  it('keeps an answer that arrives in the background and flags it until opened', () => {
+    const { c } = make();
+    c.saveMessages([msg('user', 'bonjour')]);
+    const id = c.current().id;
+    c.setWorking(id, true);
+    c.startNew();
+    assert.equal(c.view().groups[0].chats[0].status, 'working');
+    c.saveBackground(id, c.messagesOf(id).concat(msg('assistant', 'salut')));
+    assert.equal(c.view().groups[0].chats[0].status, 'unread');
+    assert.equal(c.messagesOf(id).length, 2);
+    c.open(id);
+    assert.equal(c.view().groups[0].chats[0].status, '');
+  });
 });

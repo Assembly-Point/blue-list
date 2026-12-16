@@ -236,3 +236,15 @@
 /* Folded panel (icon rail): only "new conversation" stays. */
 html.sn-closed .agent-chats.is-docked .agent-chats-new { font-size: 0; gap: 0; padding-left: 24px; }
 html.sn-closed .agent-chats.is-docked > :not(.agent-chats-new) { display: none !important; }
+
+/* Left badges: working (spinner) and new answer (dot). The 14px slot exists on every row. */
+.agent-chats-row { position: relative; }
+.agent-chats-badge { flex: 0 0 14px; width: 14px; height: 14px; margin: 10px 0 0 6px; border-radius: 50%; box-sizing: border-box; }
+.agent-chats-badge.is-working { border: 2px solid color-mix(in srgb, var(--tp-primary) 30%, transparent); border-top-color: var(--tp-primary); animation: agent-chats-spin 0.9s linear infinite; }
+.agent-chats-badge.is-unread { width: 8px; height: 8px; margin: 13px 3px 0 9px; flex-basis: 8px; background: var(--tp-primary); }
+.agent-chats-row[data-status="unread"] .agent-chats-item { font-weight: 600; }
+.agent-chats-fold-count:not(:empty) { margin-left: auto; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--tp-primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.is-docked .agent-chats-row { padding-left: 56px; }
+.is-docked .agent-chats-item { padding-left: 6px; }
+@keyframes agent-chats-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .agent-chats-badge.is-working { animation: none; } }
