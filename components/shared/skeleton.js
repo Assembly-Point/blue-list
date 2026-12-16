@@ -588,13 +588,15 @@
     statistics: statistics,
     performance: statistics,
     console: statistics,
+    history: statistics,
+    saves: statistics,
     entities: entities,
     'entities.list': entitiesList,
     'entities.main': entitiesPage,
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'statistics', 'entities'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'saves', 'statistics', 'entities'];
 
   function html(name) {
     var build = BUILDERS[name];
@@ -605,6 +607,69 @@
     if (el) el.innerHTML = html(name);
     return el;
   }
+
+  /* ── Basic interaction: drag pans, click picks, so an impatient user is never stuck ── */
+
+  var PAN_ZONE = '.sk-view, .sk-chart, .sk-grid, .sk-graph, .sk-card';
+  var PICKABLE = '.sk-card, .sk-node, .sk-grid-row:not(.sk-grid-row--head), .sk-drow, .sk-jrow, .sk-list-row, .sk-erow, .sk-glabels-row, .sk-kcard, .sk-nav';
+
+  /** Nearest ancestor that can scroll along an axis (overflow hidden still scrolls from script). */
+  function scroller(el, axis) {
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      if (axis === 'x' ? el.scrollWidth > el.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1) return el;
+    }
+    return null;
+  }
+
+  function startPan(e) {
+    if (e.button || !e.target.closest) return;
+    var zone = e.target.closest(PAN_ZONE);
+    if (!zone) return;
+    var graph = e.target.closest('.sk-graph');
+    var sx = e.clientX;
+    var sy = e.clientY;
+    var ox = graph ? Number(graph.getAttribute('data-sk-x')) || 0 : 0;
+    var oy = graph ? Number(graph.getAttribute('data-sk-y')) || 0 : 0;
+    var sxEl = graph ? null : scroller(e.target, 'x');
+    var syEl = graph ? null : scroller(e.target, 'y');
+    var x0 = sxEl ? sxEl.scrollLeft : 0;
+    var y0 = syEl ? syEl.scrollTop : 0;
+    var moved = false;
+
+    function move(ev) {
+      var dx = ev.clientX - sx;
+      var dy = ev.clientY - sy;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      moved = true;
+      zone.classList.add('sk-panning');
+      if (graph) {
+        graph.setAttribute('data-sk-x', ox + dx);
+        graph.setAttribute('data-sk-y', oy + dy);
+        graph.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px)';
+      }
+      if (sxEl) sxEl.scrollLeft = x0 - dx;
+      if (syEl) syEl.scrollTop = y0 - dy;
+    }
+
+    function up(ev) {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      zone.classList.remove('sk-panning');
+      if (moved || ev.type === 'pointercancel') return;
+      var hit = ev.target.closest && ev.target.closest(PICKABLE);
+      var root = zone.closest('.sk-view') || zone;
+      var prev = root.querySelector('.is-picked');
+      if (prev) prev.classList.remove('is-picked');
+      if (hit && hit !== prev) hit.classList.add('is-picked');
+    }
+
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', startPan);
 
   global.Skeleton = { html: html, mount: mount, remember: remember, recall: recall, VIEWS: VIEWS, names: function () { return Object.keys(BUILDERS); } };
 })(typeof window !== 'undefined' ? window : this);
