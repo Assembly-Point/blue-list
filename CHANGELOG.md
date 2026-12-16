@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
 - Paramètres : des sections dans le menu de gauche (Apparence, Langue, Tâches, Profil et annuaires, Assistant, Développeur) ; la recherche parcourt toujours tout.
 - L’avis de nouvelle version occupe maintenant une grande fenêtre au centre de l’écran, plus facile à lire.
 - Le nom « Blue List » en haut à gauche est cliquable, comme le bleuet.
