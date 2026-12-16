@@ -580,14 +580,14 @@
     docs: docs,
     'docs.list': docsList,
     'docs.main': docsMainInner,
-    keep: keep,
+    notes: keep,
     entities: entities,
     'entities.list': entitiesList,
     'entities.main': entitiesPage,
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'keep', 'entities'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'entities'];
 
   function html(name) {
     var build = BUILDERS[name];

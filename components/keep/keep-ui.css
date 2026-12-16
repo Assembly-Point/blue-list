@@ -19,24 +19,37 @@
   --k-gray: #e9e6e1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --k-bg: #202124;
-    --k-surface: #202124;
-    --k-text: #e8eaed;
-    --k-muted: #9aa0a6;
-    --k-border: #5f6368;
-    --k-hover: rgba(232, 234, 237, 0.08);
-    --k-search: #525355;
-    --k-nav-on: #41331c;
-    --k-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-    --k-yellow: #7c4a03;
-    --k-green: #264d3b;
-    --k-blue: #256377;
-    --k-pink: #77172e;
-    --k-purple: #472e5b;
-    --k-gray: #4b443a;
-  }
+/* Follow the app's mode (theme.js), never the OS: a light app on a dark computer must stay light. */
+html[data-color-mode='light'] { color-scheme: light; }
+
+html[data-color-mode='dark'] {
+  color-scheme: dark;
+  --k-bg: #202124;
+  --k-surface: #202124;
+  --k-text: #e8eaed;
+  --k-muted: #9aa0a6;
+  --k-border: #5f6368;
+  --k-hover: rgba(232, 234, 237, 0.08);
+  --k-search: #525355;
+  --k-nav-on: #41331c;
+  --k-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --k-yellow: #7c4a03;
+  --k-green: #264d3b;
+  --k-blue: #256377;
+  --k-pink: #77172e;
+  --k-purple: #472e5b;
+  --k-gray: #4b443a;
+}
+
+/* The other app styles (themes.css) bring their own surfaces and text. */
+:root[data-theme][data-color-mode] {
+  --k-bg: var(--tp-bg);
+  --k-surface: var(--tp-surface);
+  --k-text: var(--tp-text);
+  --k-muted: var(--tp-text-muted);
+  --k-border: var(--tp-border);
+  --k-hover: var(--tp-surface-hover);
+  --k-search: var(--tp-surface-subtle);
 }
 
 * { box-sizing: border-box; }

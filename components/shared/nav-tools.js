@@ -15,7 +15,7 @@
   }
 
   /** Pages with no history of their own: load the shared recorder (auto-history.js). */
-  var AUTO = ['dashboard', 'journey', 'keep', 'entities', 'assistant', 'settings'];
+  var AUTO = ['dashboard', 'journey', 'notes', 'entities', 'assistant', 'settings'];
   function autoHistory() {
     var doc = global.document;
     var page = String((global.location && global.location.pathname) || '').split('/').pop().replace(/\.html$/, '');

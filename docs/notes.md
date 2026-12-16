@@ -1,10 +1,10 @@
 # Notes (clone de Google Keep)
 
-Page autonome `keep.html`, installable sur l'écran d'accueil du téléphone. Notes et listes à cocher, épingler, couleurs, archives, recherche. Elle marche hors ligne et se synchronise avec Trello environ toutes les 10 secondes, au retour au premier plan et dès que le réseau revient.
+Page autonome `notes.html`, installable sur l'écran d'accueil du téléphone. Notes et listes à cocher, épingler, couleurs, archives, recherche. Elle marche hors ligne et se synchronise avec Trello environ toutes les 10 secondes, au retour au premier plan et dès que le réseau revient.
 
 ## Installer
 
-1. Ouvrir `https://<compte>.github.io/<dépôt>/keep.html` dans Safari (iPhone) ou Chrome (Android).
+1. Ouvrir `https://<compte>.github.io/<dépôt>/notes.html` dans Safari (iPhone) ou Chrome (Android).
 2. Partager → **Sur l'écran d'accueil**.
 3. Au premier lancement : **Se connecter avec Trello**, puis choisir le tableau (celui des documents).
 
