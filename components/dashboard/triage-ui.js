@@ -27,7 +27,6 @@
  *     projectOf(row) -> { text, title } | null,
  *     dayLabel(iso), dayText(row), dayIcon(row),
  *     hintOf(exitId) -> tooltip, refreshRow(row),   // refreshRow redraws the row of the list on the left
- *     noDecide (optional): omit the decision bar; expand (optional) { on(), toggle() }: adds a widen/narrow button.
  *   }
  * Colors come from trello-theme.css (--tp-*). Icons: Tabler webfont.
  */
@@ -444,18 +443,6 @@
     return h('button', { class: 'tri-icon', type: 'button', title: title, 'aria-label': title, onclick: onclick }, [icon(name)]);
   }
 
-  /** Widen / narrow the pane it sits in: `expand` is { on() -> bool, toggle() } given by the page. */
-  function expandButton(expand) {
-    var b = iconButton(expand.on() ? 'arrows-minimize' : 'arrows-maximize', expand.on() ? 'Réduire le panneau' : 'Agrandir le panneau', function () {
-      expand.toggle();
-      var on = expand.on();
-      b.title = on ? 'Réduire le panneau' : 'Agrandir le panneau';
-      b.setAttribute('aria-label', b.title);
-      b.firstChild.className = 'ti ti-' + (on ? 'arrows-minimize' : 'arrows-maximize');
-    });
-    return b;
-  }
-
   /** Changes the words (and the icon) of one button of a segmented group. */
   function setOption(button, label, iconName) {
     var t = button.querySelector('.tri-opt-t');
@@ -544,7 +531,6 @@
     body.appendChild(h('div', { class: 'tri-top' }, [
       h('span', { class: 'tri-origin' }, [icon('inbox'), text((row.statut || 'Inbox') + (ago ? ' · ' + ago : ''))]),
       h('span', { class: 'tri-spacer' }),
-      host.expand ? expandButton(host.expand) : null,
       iconButton('external-link', 'Ouvrir la carte', function () { host.openCard(row); }),
       iconButton('dots', 'Plus d’actions', function (e) { host.cardMenu(row, e.currentTarget); }),
     ]));
@@ -937,7 +923,7 @@
       }, [icon(ex.icon), text(ex.label), h('kbd', { text: ex.key.toUpperCase() })]);
       (groups[ex.group] || decide).appendChild(b);
     });
-    if (!host.noDecide) root.appendChild(decide);
+    root.appendChild(decide);
     return root;
   }
 

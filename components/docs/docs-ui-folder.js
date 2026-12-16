@@ -1244,14 +1244,13 @@
       links: S.h('div', { class: 'dc-backlinks', hidden: true }),
       empty: S.h('div', { class: 'dc-empty', hidden: true }),
       outline: S.h('aside', { class: 'dc-outline', 'aria-label': 'Plan du document' }),
-      task: S.h('aside', { class: 'dc-taskpanel', 'aria-label': 'Tâche', hidden: true }),
       suggest: S.h('div', { class: 'dc-suggest', hidden: true, role: 'listbox' }),
       toast: S.h('div', { class: 'dc-toast', hidden: true, role: 'status', 'aria-live': 'polite' }),
       status: S.h('span', { class: 'dc-status' }),
     };
     M.shell = S.h('div', { class: 'dc-root is-booting', tabindex: '-1' }, [
       M.els.banner,
-      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline, M.els.task]),
+      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline]),
       M.els.suggest,
       M.els.toast,
     ]);

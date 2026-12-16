@@ -348,6 +348,17 @@
         return { data: n.parentItemId ? S.CT().applyChecklistItemText(data, n.parentItemId, n.itemId, text) : S.CT().applyItemText(data, n.itemId, text) };
       });
     };
+    /** Moves a first-level subtask under a sibling (one level of nesting, as the card stores it). */
+    M.nestSub = function nestSub(n, target) {
+      var gt = S.GT();
+      if (!n.itemId || n.parentItemId || !target.itemId || target.parentItemId || target.parent !== n.parent || !gt) return null;
+      return M.editItems(n.parent, 'Sous-tâche déplacée', function (data) {
+        var item = (data.items || []).filter(function (i) { return i && i.id === n.itemId; })[0];
+        if (!item || item.linkedCardId || (item.items && item.items.length)) { M.toast('Impossible : elle contient déjà des sous-tâches'); return null; }
+        var added = S.CT().addChecklistItem(data, target.itemId, item.text, { progress: item.progress, estimatedMinutes: item.estimatedMinutes });
+        return added.item ? { data: gt.removeTopLevelItem(added.data, n.itemId) } : null;
+      });
+    };
     M.deleteSub = function deleteSub(n) {
       var gt = S.GT();
       if (!n.itemId || !gt || typeof gt.removeTopLevelItem !== 'function') return null;
@@ -965,20 +976,36 @@
           // a subtask moves on its own (the card's drag takes it along); a click selects its card (a double-click renames it)
           gc.dragNode(node, {
             node: n,
-            onMove: function (x, y) {
+            onMove: function (x, y, ev) {
               node.style.left = x + 'px';
               node.style.top = y + 'px';
               redrawAround(n.id);
             },
-            onEnd: function (moved) {
+          // dropping a first-level subtask on a sibling nests it under that one (as dropping a card on a goal sets its parent)
+          var subTarget = function (ev) {
+            if (n.parentItemId || !ev || !global.document) return null;
+            var els = global.document.elementsFromPoint(ev.clientX, ev.clientY);
+            for (var i = 0; i < els.length; i++) {
+              var hit = els[i].closest && els[i].closest('.jy-node.is-check:not(.is-add)');
+              var tn = hit && byPos[hit.getAttribute('data-id')];
+              if (tn && tn.id !== n.id && tn.kind === 'check' && tn.parent === n.parent && tn.itemId && !tn.parentItemId) return tn;
+            }
+            return null;
+          };
+            onEnd: function (moved, ev) {
+              mark(null);
               if (!moved) return;
               var owner = byPos[n.parent];
               if (!owner) return;
               n.offX = n.x - owner.x;
+              var tn = subTarget(ev);
+              mark(tn ? tn.id : null);
               n.offY = n.y - owner.y;
               M.state.pos[n.id] = { dx: n.offX, dy: n.offY };
               M.savePos();
             },
+              var into = subTarget(ev);
+              if (into) { M.nestSub(n, into); return; }
             onClick: function () { M.pickNode(n, node); },
           });
           gc.world.appendChild(node);

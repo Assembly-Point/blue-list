@@ -1075,28 +1075,7 @@
       });
       return buckets.map(function (b) { return M.section(b.verb, b.rows); });
     };
-    // The card editor is the one every page shares (TaskPanel); the map refreshes once the user stops typing.
-    M.mountTaskPanel = function mountTaskPanel(rec) {
-      var host = S.h('div', { class: 'mm-taskpanel' });
-      M.els.panel.appendChild(host);
-      M.taskPanel = global.TaskPanel.fill(host, {
-        t: M.t,
-        cardId: rec.id,
-        container: M.els.panel,
-        key: 'mindmap',
-        onChange: function () {
-          clearTimeout(M.taskPanelTimer);
-          M.taskPanelTimer = setTimeout(function tick() {
-            var a = document.activeElement;
-            if (a && M.els.panel.contains(a) && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) { M.taskPanelTimer = setTimeout(tick, 1500); return; }
-            M.refreshAfterEdit();
-          }, 1500);
-        },
-      });
-    };
     M.renderPanel = function renderPanel() {
-      if (M.taskPanel) { M.taskPanel.destroy(); M.taskPanel = null; }
-      M.els.panel.classList.remove('tkp-wide');
       M.els.panel.textContent = '';
       var edge = M.state.selectedEdge && M.edgeById(M.state.selectedEdge);
       if (edge) return M.renderEdgePanel(edge);
@@ -1104,11 +1083,9 @@
       if (!n) { M.els.panel.hidden = true; return; }
       M.els.panel.hidden = false;
       var edges = M.state.graph.edges;
-      // the shared editor starts with the title itself
-      var sharedEditor = n.kind === 'task' && !!n.rec && M.state.panelTab !== 'props' && !!(global.TaskPanel && global.TriageUI && global.DashboardTrello);
       var head = S.h('div', { class: 'mm-panel-head' }, [
         S.h('div', { class: 'mm-panel-kind', text: M.kindLabel(n) }),
-        n.kind === 'goal' || sharedEditor ? null : S.h('h3', { text: n.label }),
+        n.kind === 'goal' ? null : S.h('h3', { text: n.label }),
         S.h('button', { class: 'mm-x mm-panel-close', 'aria-label': 'Fermer', onclick: function () { M.select(null); } }, [S.icon('x')]),
       ]);
       M.els.panel.appendChild(head);
@@ -1126,10 +1103,7 @@
             onclick: function () { M.state.panelTab = d[0]; M.renderPanel(); },
           });
         })));
-        if (tab === 'info') {
-          if (sharedEditor) return M.mountTaskPanel(rec);
-          return M.renderCardInfo(rec);
-        }
+        if (tab === 'info') return M.renderCardInfo(rec);
       }
       if (rec) {
         M.els.panel.appendChild(S.h('div', { class: 'mm-panel-meta' }, [

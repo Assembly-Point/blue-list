@@ -18,4 +18,3 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: app icon is now a blueberry (assets/icon.svg/png, favicon.ico, brand/index.html text) | assets/icon.svg, assets/icon.png, favicon.ico, brand/index.html, CHANGELOG.md
 2026-12-16 claude: Parcours drag a subtask onto a sibling to nest it | components/journey/journey-ui-sub.js, CHANGELOG.md
 2026-12-16 claude: right-click a task note offers Nouveau sous-document, children nest under the task | components/docs/docs-ui-folder.js, docs-ui-cover.js
-2026-12-16 claude: right-click a task note offers Nouveau sous-document, children nest under the task | components/docs/docs-ui-folder.js, docs-ui-cover.js

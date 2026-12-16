@@ -373,14 +373,6 @@
       return {
         t: M.t,
         today: M.today,
-        expand: {
-          on: function () { return !!M.state.paneWide; },
-          toggle: function () {
-            M.state.paneWide = !M.state.paneWide;
-            var page = M.els.main.querySelector('.db-page--split');
-            if (page) page.classList.toggle('is-wide', M.state.paneWide);
-          },
-        },
         save: M.save,
         perform: M.perform,
         openCard: M.openCard,
@@ -535,7 +527,7 @@
       return S.h('div', { class: 'db-split-gripbox' }, [grip]);
     };
     M.splitPage = function splitPage(l, r) {
-      var page = S.h('div', { class: 'db-page db-page--split' + (M.state.paneWide ? ' is-wide' : '') }, [l, r]);
+      var page = S.h('div', { class: 'db-page db-page--split' }, [l, r]);
       page.insertBefore(M.splitGrip(page), r);
       return page;
     };
