@@ -586,6 +586,7 @@
     'docs.main': docsMainInner,
     notes: keep,
     statistics: statistics,
+    automations: statistics,
     performance: statistics,
     console: statistics,
     history: statistics,
@@ -596,7 +597,7 @@
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'onboarding', 'statistics', 'entities'];
+  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'onboarding', 'statistics', 'automations', 'entities'];
 
   function html(name) {
     var build = BUILDERS[name];

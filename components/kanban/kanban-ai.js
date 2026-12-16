@@ -858,7 +858,11 @@
     }).then(function (reply) {
       tell('read');
       var obj = parseReply(reply && reply.content);
-      if (!obj) throw new Error('Réponse IA illisible, reformulez.');
+      if (!obj) {
+        var unreadable = new Error('Réponse IA illisible, reformulez.');
+        unreadable.reply = String((reply && reply.content) || '(vide)').slice(0, 4000); // kept for the copy button
+        throw unreadable;
+      }
       var actions = normalizeActions(obj.actions, { rows: o.rows, lists: o.lists, target: o.target });
       var blocked = [];
       if (Array.isArray(o.allow)) {

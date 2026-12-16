@@ -48,3 +48,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-16 claude: every /app static file runs the Worker (run_worker_first /app/*), most of the 77k daily requests are page loads; serve them as static assets or buy Workers Paid.
 - Old unmerged remote branches (autobots/2be6565f, claude/admiring-bell, loving-carson, project-thread, relaxed-cannon, upbeat-noether): most features already on main; upbeat-noether's Notes slash menu is not. Decide: port it or delete the branches.
 - 2026-12-16 claude: owner: Cloudflare dashboard > Billing > Spend Management: spending limit Workers 3, Durable Objects 2 (USD), so the bill stays at about 10 with the 5 plan. Then check Analytics the next day: requests should be far down.
+2026-12-16 claude: Automations is a concept (components/automations/): build the Worker side (webhooks, encrypted secrets, runner) using the provider and action registry.

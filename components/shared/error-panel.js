@@ -46,6 +46,7 @@
       'Browser: ' + (global.navigator ? global.navigator.userAgent : '')
     ];
     if (ctx.where) lines.push('Where: ' + ctx.where);
+    if (err && err.reply) lines.push('', 'AI reply:', String(err.reply));
     var stack = err && err.stack ? String(err.stack) : '';
     if (stack) lines.push('', 'Stack:', stack);
     try {
