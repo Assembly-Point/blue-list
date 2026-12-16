@@ -26,7 +26,8 @@
 
   .k-main { padding: 4px 8px calc(96px + env(safe-area-inset-bottom)); }
   .k-composer-slot { margin: 0; }
-  .k-composer:not(.is-open) { display: none; }
+  /* The "+" button creates on phones. */
+  .k-pill .k-new { display: none; }
   .k-toolbar { margin: 0; }
   .k-toolbar .k-tool:not(.k-tool-eye) { display: none; }
   .k-toolbar .k-tool-eye.is-empty { display: none; }
