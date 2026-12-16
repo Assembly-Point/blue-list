@@ -7,6 +7,17 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 - Les boutons en haut à droite ont la même taille et le même alignement, surtout sur téléphone.
 - La recherche trouve les réglages (« thème », « langue »), même avec une faute de frappe, et montre une icône pour chaque type de résultat.
+- Sur téléphone, une seule disquette en haut à droite montre l’enregistrement (crochet vert, croix rouge ou roue qui tourne) et ouvre le détail et l’historique.
+- Historique : les filtres sans aucune entrée ne sont plus affichés.
+- À l’ouverture d’une tâche, sa silhouette s’affiche avec le détail en direct de ce qui est lu, au lieu de « Chargement… ».
+- Sur téléphone, une carte ouverte laisse voir le fond grisé : touchez-le pour la fermer.
+- Gantt, Tableau, Kanban, Mindmap et Parcours ont la même barre d’outils : recherche et outils à gauche, filtres, actualisation, annulation et historique à droite.
+- Gantt : « Ajouter une sous-tâche » dans le menu du clic droit.
+- Sur téléphone, le titre d’une page n’est plus répété sous la barre du haut.
+- Sur téléphone, les boutons Précédent et Suivant de l’accueil restent au bas de l’écran.
+- L’accueil montre un aperçu des éléments sous le choix du style.
+- Blue List (/app) enregistre maintenant dans Google Drive par défaut : l’autorisation est demandée à la connexion.
+- Réglages, « Synchronisation Trello » (facultatif) : un tableau Trello et Blue List restent à jour dans les deux sens (titres, descriptions, dates, listes, étiquettes, terminé).
 - Sur téléphone, l’avis de nouvelle version tient toujours dans l’écran : la liste des nouveautés défile et les boutons restent visibles.
 - Sur téléphone, la liste Français / English de la page de connexion s’ouvre sous le bouton, en haut à droite.
 - Sur la page d’accueil, « Se connecter avec Google » mène directement à Google, sans écran intermédiaire.

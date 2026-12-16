@@ -118,6 +118,19 @@
     opts = opts || {};
     var selected = !!opts.selected;
     var items = [];
+    // Disabled (not hidden) on the deepest level, which cannot hold children.
+    if (typeof opts.onAddSubtask === 'function') {
+      items.push({
+        id: 'add-subtask',
+        label: 'Ajouter une sous-tâche',
+        icon: 'list-check',
+        group: 'Créer',
+        disabled: !opts.canAddSubtask,
+        action: function () {
+          opts.onAddSubtask();
+        },
+      });
+    }
     if (opts.kind === 'card' && opts.cardId) {
       items.push({
         id: 'open-card',

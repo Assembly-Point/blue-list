@@ -219,6 +219,17 @@
     </div>
   </details>
 
+  <details class="tp-settings-section" id="trello-sync" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brand-trello"></i></span>
+      <span class="tp-settings-summary-title">Synchronisation Trello</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="trelloNotice" class="bk-notice" role="status" hidden></p>
+      <div id="trelloPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
   <details class="tp-settings-section" id="sauvegardes" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brand-google-drive"></i></span>
@@ -2197,6 +2208,7 @@
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>
   <script src="./components/work/backup-ui.js"></script>
+  <script src="./components/work/trello-link-ui.js"></script>
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>

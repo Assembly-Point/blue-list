@@ -204,7 +204,6 @@
         });
     };
     M.renderBar = function renderBar() {
-      M.els.bar.innerHTML = '';
       var connected = S.SH().isConnected(M.state.sheet);
       var filter = S.h('input', {
         class: 'tb-filter tp-search-input',
@@ -218,9 +217,8 @@
         },
       });
       if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid(); });
-      var kids = [
+      var left = [
         S.h('label', { class: 'tb-search tp-search' }, [S.icon('search'), filter]),
-        S.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }),
         S.btn('columns-3', 'Colonnes', {
           onclick: function (e) {
             e.stopPropagation();
@@ -230,7 +228,8 @@
         }),
       ];
       var gm = M.groupMode();
-      kids.push(S.btn(M.groupSpec(gm).bar, M.groupSpec(gm).bar_label, {
+      left.push('|');
+      left.push(S.btn(M.groupSpec(gm).bar, M.groupSpec(gm).bar_label, {
         active: gm !== 'project',
         title: 'Grouper par…',
         onclick: function (e) {
@@ -240,27 +239,22 @@
         },
       }));
       if (M.state.sorts.length) {
-        kids.push(S.btn(M.state.sorts[0].dir === 'asc' ? 'sort-ascending' : 'sort-descending', 'Tri : ' + M.state.sorts.map(function (s) {
+        left.push(S.btn(M.state.sorts[0].dir === 'asc' ? 'sort-ascending' : 'sort-descending', 'Tri : ' + M.state.sorts.map(function (s) {
           return S.TM().COLUMNS[s.key].header + (s.dir === 'asc' ? ' ↑' : ' ↓');
         }).join(', '), {
           title: 'Trié ' + M.state.sorts.map(function (s) { return S.TM().COLUMNS[s.key].header + ' ' + S.TM().sortLabels(s.key)[s.dir]; }).join(', puis ') + ' · cliquer pour revenir à l’ordre du tableau',
           onclick: function () { M.setSort(null); },
         }));
       }
-      var bulk = M.bulkNode();
-      if (bulk) kids.push(bulk);
-      kids.push(S.h('span', { class: 'tb-status' }));
-      kids.push(S.h('span', { class: 'tb-spacer' }));
-      kids.push(S.h('span', { class: 'tb-count', 'aria-live': 'polite' }));
+      left.push(M.bulkNode());
+      var right = [S.h('span', { class: 'tb-status' }), S.h('span', { class: 'tb-count', 'aria-live': 'polite' })];
       var doneCount = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var hideBtn = S.btn(M.HD.icon(M.state.hideDone), null, {
         active: M.state.hideDone,
         onclick: function () { M.HD.set(!M.state.hideDone); },
       });
-      kids.push(M.HD.decorate ? M.HD.decorate(hideBtn, M.state.hideDone, doneCount) : hideBtn);
-      var histBtn = S.btn('history', 'Historique', { active: M.state.drawer === 'history', title: 'Tout ce qui a été modifié depuis ce tableau, avec annulation', onclick: function () { M.openDrawer('history'); } });
-      histBtn.appendChild(S.h('span', { class: 'tb-badge tb-badge--soft', hidden: !(M.HP && M.HP.count()), text: String(Math.min(M.HP ? M.HP.count() : 0, 99)) }));
-      kids.push(histBtn);
+      right.push(M.HD.decorate ? M.HD.decorate(hideBtn, M.state.hideDone, doneCount) : hideBtn);
+      right.push('|', S.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history');
       // Rare actions (sync, logs, activities, export) live in one "…" menu, like Linear's Display menu.
       var moreBtn = S.btn('dots', null, {
         title: 'Plus d’actions',
@@ -270,15 +264,15 @@
         },
       });
       moreBtn.appendChild(S.h('span', { class: 'tb-badge', hidden: !(connected && M.state.alerts.length), text: '!' }));
-      kids.push(moreBtn);
-      kids.push(
+      right.push(moreBtn);
+      right.push(
         S.btn(connected ? 'brand-google-drive' : 'plug-connected', null, {
           title: connected ? 'Afficher dans Google Sheet' : 'Connecter Google Sheets',
           primary: true,
           onclick: M.openSheet,
         })
       );
-      kids.forEach(function (c) { M.els.bar.appendChild(c); });
+      window.PageToolbar.arrange(M.els.bar, left, right);
       M.els.bar.appendChild(S.h('div', { class: 'tb-menu', hidden: !M.state.menuOpen, id: 'tbMenu' }));
       M.paintStatus();
       M.paintCount();

@@ -742,7 +742,6 @@
       var searchBox = S.el('label', 'tp-search');
       searchBox.appendChild(S.icon('search'));
       searchBox.appendChild(search);
-      row.appendChild(searchBox);
 
       var zoom = S.el('div', 'jy-zoom');
       zoom.setAttribute('role', 'group');
@@ -762,7 +761,6 @@
         });
         zoom.appendChild(b);
       });
-      row.appendChild(zoom);
 
       var eye = S.el('button', 'jy-iconbtn' + (M.state.hideDone ? '' : ' is-quiet'));
       eye.type = 'button';
@@ -772,7 +770,6 @@
         M.state.hideDone = global.HideDone ? global.HideDone.toggle() : !M.state.hideDone;
         M.paint();
       });
-      row.appendChild(eye);
 
       var tidy = S.el('button', 'jy-iconbtn' + (Object.keys(M.state.pos).length ? '' : ' is-quiet'));
       tidy.type = 'button';
@@ -780,15 +777,14 @@
       tidy.setAttribute('aria-label', 'Réorganiser');
       tidy.appendChild(S.icon('sitemap'));
       tidy.addEventListener('click', function () { M.resetPos(); });
-      row.appendChild(tidy);
 
+      var flag = null;
       if (M.state.authGoals === false) {
-        var flag = S.el('button', 'jy-iconbtn is-quiet');
+        flag = S.el('button', 'jy-iconbtn is-quiet');
         flag.type = 'button';
         flag.title = 'Objectifs';
         flag.appendChild(S.icon('flag-3'));
         flag.addEventListener('click', M.connectGoals);
-        row.appendChild(flag);
       }
 
       var crumb = S.el('div', 'jy-crumb');
@@ -812,14 +808,13 @@
           crumb.appendChild(b);
         });
       }
-      row.appendChild(crumb);
 
       var key = S.el('div', 'jy-key');
       key.appendChild(M.keyItem('', 'Contribue'));
       key.appendChild(M.keyItem('is-needs', 'Nécessite'));
       key.appendChild(M.keyItem('is-after', 'Ensuite'));
       key.appendChild(M.keyItem('is-cross', 'Aussi'));
-      row.appendChild(key);
+      window.PageToolbar.arrange(row, [searchBox, '|', zoom, tidy, flag, '|', crumb], [key, eye, 'history']);
       return row;
     };
     M.keyItem = function keyItem(cls, label) {

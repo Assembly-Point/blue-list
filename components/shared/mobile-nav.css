@@ -29,6 +29,8 @@
     height: var(--mn-h); box-sizing: border-box; padding: 0 4px env(safe-area-inset-bottom, 0px);
     background: var(--tp-surface); border-top: 1px solid var(--tp-border);
   }
+  /* The top bar already names the view: the page's own heading would repeat it. */
+  body.has-mn-title .st-head > h1 { display: none; }
   .mn-item {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     padding: 0; border: 0; background: transparent; color: var(--tp-text-muted); font: inherit; cursor: pointer;
