@@ -101,14 +101,20 @@
     };
     M.connectProvider = async function connectProvider(presetId, apiKey) {
       var preset = M.Agent.PRESETS[presetId];
-      await M.persistProvider({
+      var candidate = M.Agent.normalizeProvider({
         preset: presetId,
         apiKey: apiKey,
         baseUrl: preset.baseUrl,
         model: preset.model,
         modelMode: M.modelModeSelect.value || M.provider.modelMode || 'auto'
       });
-      await M.runTests({ fromSave: true });
+      // Tested before saving: a refused key never replaces the current one, and the card stays up with the reason.
+      var results = await M.Agent.runProviderTests(candidate);
+      var failed = results.filter(function (r) { return r.status === 'fail' && r.id !== 'json'; })[0];
+      if (failed) throw new Error(global.AgentConnect.explain(failed.detail, preset.label));
+      await M.persistProvider(M.Agent.markVerified(candidate));
+      M.setSettingsStatus('');
+      M.clearTestResults();
       M.updateComposerEnabled();
       M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || M.Agent.isConfigured(M.provider));
       if (M.Agent.isConfigured(M.provider) && !M.history.length && !M.interviewBootstrapped && !M.options.settingsOnly) {
