@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- L’application sollicite beaucoup moins le serveur : les vues se chargent quand vous les ouvrez, et ses fichiers sont servis directement.
 - Blue List interroge le serveur beaucoup moins souvent : moins de risques d’une panne « revenez plus tard ».
 - L’avis de nouvelle version affiche ses icônes sur toutes les pages, et « Plus tard » a la sienne.
 - Accueil : bouton de connexion au style Google, et « Installer dans Trello » retiré.

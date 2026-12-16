@@ -60,11 +60,19 @@ const HEADERS = `/*.html
   Cache-Control: public, max-age=86400
 /brand/*
   Cache-Control: public, max-age=86400
+/app/components/*
+  Cache-Control: public, max-age=3600
+/app/assets/*
+  Cache-Control: public, max-age=86400
 `;
 
 fs.rmSync(out, { recursive: true, force: true });
 copy(root, out);
 if (!process.env.NO_MINIFY) minify(out);
+// The open app asks for these under /app/: a second copy lets Cloudflare answer without running a Worker.
+for (const name of ['components', 'assets', 'build-info.json']) {
+  fs.cpSync(path.join(out, name), path.join(out, 'app', name), { recursive: true });
+}
 fs.writeFileSync(path.join(out, '_headers'), HEADERS);
 if (!fs.existsSync(path.join(out, 'index.html'))) throw new Error('dist/index.html is missing');
 console.log('Site copied to dist/');
