@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- La page Assistant a la même boîte de message que les autres pages : fichiers, images, accès aux outils, puissance, contexte et modèle.
 - Le mot « Blue » du logo, en haut à gauche, est maintenant bleu.
 - Barres d’outils : le bouton sélectionné reste lisible au survol, dans tous les thèmes.
 - Orchestrateur : les colonnes s'ajustent à la largeur et au zoom, sans défilement horizontal, et les heures affichent le jour (ex. demain).
