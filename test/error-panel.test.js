@@ -16,6 +16,17 @@ describe('TpErrors', () => {
     assert.match(text, /Stack:/);
   });
 
+  it('treats only own and Trello scripts as fatal', () => {
+    const g = loadComponent('shared/error-panel.js');
+    const before = global.location;
+    global.location = { href: 'https://bluelist.io/app/gantt' };
+    try {
+      assert.equal(g.TpErrors.isCriticalScript('https://static.cloudflareinsights.com/beacon.min.js/v1'), false);
+      assert.equal(g.TpErrors.isCriticalScript('https://bluelist.io/app/components/a.js'), true);
+      assert.equal(g.TpErrors.isCriticalScript('https://p.trellocdn.com/power-up.min.js'), true);
+    } finally { global.location = before; }
+  });
+
   it('logs to the console even without a page, and shows a repeat once', () => {
     const g = loadComponent('shared/error-panel.js');
     const orig = console.error; const calls = [];

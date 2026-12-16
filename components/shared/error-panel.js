@@ -37,10 +37,21 @@
       var recent = global.TpDebug && global.TpDebug.consoleLines ? global.TpDebug.consoleLines().slice(-15) : [];
       if (recent.length) {
         lines.push('', 'Recent console:');
-        recent.forEach(function (r) { lines.push('[' + r.l + '] ' + r.p + ': ' + r.m); });
+        recent.forEach(function (r) { lines.push('[' + r.l + '] ' + r.p + ': ' + String(r.m).split('\n')[0]); });
       }
     } catch (e) { /* diagnostics only */ }
     return lines.join('\n');
+  }
+
+  /** Only our own scripts and Trello's library break the page. Injected third-party ones
+   *  (Cloudflare analytics) are often blocked by ad blockers and must stay silent. */
+  function isCriticalScript(src) {
+    var base = global.location && global.location.href;
+    if (!base) return true;
+    try {
+      var url = new URL(src, base);
+      return url.origin === new URL(base).origin || url.hostname === 'p.trellocdn.com';
+    } catch (e) { return true; }
   }
 
   function copy(text, btn) {
@@ -158,7 +169,9 @@
     global.addEventListener('error', function (e) {
       var t = e.target;
       if (t && t !== global && t.tagName) { // a script or stylesheet failed to load
-        if (t.tagName === 'SCRIPT') fatal(new Error('Fichier introuvable : ' + (t.src || '')), { source: 'resource' });
+        if (t.tagName !== 'SCRIPT') return;
+        if (isCriticalScript(t.src || '')) fatal(new Error('Fichier introuvable : ' + (t.src || '')), { source: 'resource' });
+        else console.warn('[Blue List] script externe non chargé : ' + t.src);
         return;
       }
       var err = e.error || e.message;
@@ -178,5 +191,5 @@
     return b;
   }
 
-  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton };
+  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton, isCriticalScript: isCriticalScript };
 })(typeof window !== 'undefined' ? window : this);
