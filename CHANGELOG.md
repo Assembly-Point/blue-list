@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Panneaux : les panneaux de droite (Parcours, Kanban, Mindmap), celui du bas (Parcours) et les barres du haut se redimensionnent en glissant leur bord, se replient avec la petite flèche, et reviennent à la taille d’origine par un double-clic ; la taille est retenue.
 - Une erreur s'affiche maintenant à l'écran (bulle, ou grand panneau si grave) avec un bouton pour copier les détails à une IA.
 - Liste des personnes d'une carte : chaque personne a sa photo Trello (ou ses initiales).
 - Tableau : une erreur s'affiche en phrase claire (le détail technique reste dans l'infobulle), et Logs, Activités, Synchroniser et Exporter sont réunis dans un menu « … ».
