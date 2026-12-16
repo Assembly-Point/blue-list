@@ -298,6 +298,8 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-pin { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; opacity: 0; }
 .k-card:hover .k-pin, .k-card:focus-within .k-pin, .k-pin.is-on { opacity: 1; }
 
+.k-card-date { margin-top: 8px; font-size: 11px; opacity: 0.6; }
+
 .k-card-foot {
   display: flex;
   align-items: center;
