@@ -428,7 +428,7 @@
       case 'set_statut': return 'Je change le statut';
       case 'add_subtask': return 'J\'ajoute une sous-tâche';
       case 'rename_subtask': return 'Je renomme la sous-tâche';
-      case 'remove_subtask': return 'Je supprime la sous-tâche';
+      case 'remove_subtask': return 'J\'archive la sous-tâche';
       case 'complete_all_subtasks': return 'Je termine toutes les sous-tâches';
       case 'reset_progress': return 'Je réinitialise le progrès';
       case 'rename_card': return 'Je renomme la carte';

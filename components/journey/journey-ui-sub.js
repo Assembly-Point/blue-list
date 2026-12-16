@@ -362,7 +362,7 @@
     M.deleteSub = function deleteSub(n) {
       var gt = S.GT();
       if (!n.itemId || !gt || typeof gt.removeTopLevelItem !== 'function') return null;
-      return M.editItems(n.parent, 'Sous-tâche supprimée', function (data) {
+      return M.editItems(n.parent, 'Sous-tâche archivée', function (data) {
         return { data: n.parentItemId ? S.CT().removeChecklistItem(data, n.parentItemId, n.itemId) : gt.removeTopLevelItem(data, n.itemId) };
       });
     };
@@ -568,7 +568,7 @@
       items.push({ sep: true });
       items.push({ id: 'open', label: 'Ouvrir la carte', icon: 'external-link', action: function () { M.openCard(n.parent); } });
       items.push({ sep: true });
-      items.push({ id: 'delete', label: 'Supprimer', icon: 'trash', danger: true, action: function () { M.deleteSub(n); } });
+      items.push({ id: 'delete', label: 'Archiver la sous-tâche', icon: 'archive', danger: true, action: function () { M.deleteSub(n); } });
       if (global.Isolation && n.parent && n.itemId) {
         items = items.concat(global.Isolation.menuItems({
           cardId: n.parent,
