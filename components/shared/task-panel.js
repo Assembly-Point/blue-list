@@ -41,8 +41,9 @@
     var goals = global.MindmapGoalsTrello && typeof global.MindmapGoalsTrello.load === 'function'
       ? global.MindmapGoalsTrello.load(t).catch(function () { return { nodes: [], links: [] }; })
       : Promise.resolve({ nodes: [], links: [] });
-    var p = Promise.all([DT().load(t), goals]).then(function (r) { return { lists: r[0].lists, rows: r[0].rows, goals: r[1] || { nodes: [], links: [] } }; });
-    cache = { at: Date.now(), promise: p };
+    var board = DT().load(t);
+    var p = Promise.all([board, goals]).then(function (r) { return { lists: r[0].lists, rows: r[0].rows, goals: r[1] || { nodes: [], links: [] } }; });
+    cache = { at: Date.now(), promise: p, board: board, goals: goals };
     p.catch(function () { if (cache && cache.promise === p) cache = null; });
     return p;
   }
@@ -99,13 +100,29 @@
     }
     function row() { return data ? data.rows.filter(function (r) { return r.id === cardId; })[0] || null : null; }
     function projects() { return WO() && data ? WO().projectChain(data.goals, data.rows, [], []) : []; }
+    var loader = null;
+    function plural(n, word) { return n + ' ' + word + (n > 1 ? 's' : ''); }
+    function loading() {
+      if (!loader && global.Skeleton) {
+        loader = global.Skeleton.task({ steps: [
+          { id: 'board', label: 'Lecture des listes et des cartes du tableau' },
+          { id: 'goals', label: 'Lecture des objectifs et des projets' },
+        ] });
+      }
+      return loader ? loader.el : h('div', { class: 'tkp-empty', text: 'Chargement…' });
+    }
+    function watch(l) {
+      if (!l || !cache) return;
+      cache.board.then(function (b) { l.done('board', plural(b.lists.length, 'liste') + ', ' + plural(b.rows.length, 'carte')); }, function (err) { l.fail('board', reasonOf(err)); });
+      cache.goals.then(function (g) { l.done('goals', plural(((g && g.nodes) || []).length, 'élément')); });
+    }
     function paint() {
       if (dead) return;
       var r = row();
       var keep = target.scrollTop;
       target.textContent = '';
       target.appendChild(statusEl);
-      if (!data) target.appendChild(h('div', { class: 'tkp-empty', text: 'Chargement…' }));
+      if (!data) target.appendChild(loading());
       else if (!r) target.appendChild(h('div', { class: 'tkp-empty', text: 'Carte introuvable (archivée ou supprimée).' }));
       else target.appendChild(global.TriageUI.detail(r, host));
       target.scrollTop = keep;
@@ -333,7 +350,9 @@
     };
 
     paint();
-    loadAll(t, false).then(function (d) { data = d; paint(); }, function (err) { data = { rows: [], lists: [], goals: { nodes: [], links: [] } }; paint(); say(reasonOf(err), 'error'); });
+    var first = loadAll(t, false);
+    watch(loader);
+    first.then(function (d) { data = d; paint(); }, function (err) { data = { rows: [], lists: [], goals: { nodes: [], links: [] } }; paint(); say(reasonOf(err), 'error'); });
 
     return {
       update: function (id) { if (id === cardId) return; cardId = id; paint(); },

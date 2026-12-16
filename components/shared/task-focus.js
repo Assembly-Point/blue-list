@@ -16,6 +16,7 @@
   'use strict';
 
   var panel = null;
+  var back = null;
   var quick = null;
   var ownedId = '';
   var isolated = true;
@@ -73,6 +74,8 @@
     quick = null;
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     panel = null;
+    if (back && back.parentNode) back.parentNode.removeChild(back);
+    back = null;
     if (release) releaseIsolation();
     else ownedId = '';
   }
@@ -110,6 +113,10 @@
     body.className = 'tf-body';
     el.appendChild(x);
     el.appendChild(body);
+    back = doc.createElement('div');
+    back.className = 'card-back';
+    back.addEventListener('click', function () { close(true); });
+    doc.body.appendChild(back);
     doc.body.appendChild(el);
     panel = el;
     if (global.CardQuick && typeof global.CardQuick.mount === 'function') {

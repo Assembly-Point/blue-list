@@ -258,7 +258,6 @@
       }, [S.icon('sparkles'), S.h('span', { text: 'Filtres' })]);
     };
     M.renderBar = function renderBar() {
-      M.els.bar.textContent = '';
       var filter = S.h('input', {
         class: 'kb-filter tp-search-input',
         type: 'search',
@@ -291,8 +290,7 @@
           },
         }, [S.icon(iconName), S.h('span', { text: label }), S.h('span', { class: 'kb-facet-n', text: String(count) })]);
       }
-      [
-        S.h('label', { class: 'kb-search tp-search' }, [S.icon('search'), filter]),
+      var facets = [
         facetButton('overdue', 'calendar-exclamation', 'En retard', counts.overdue),
         facetButton('blocked', 'player-pause', 'Bloquées', counts.blocked),
         S.AI() ? M.smartButton() : null,
@@ -302,11 +300,11 @@
           title: 'Retirer le filtre',
           onclick: function () { M.state.smart = null; M.renderBar(); M.renderBoard(); },
         }, [S.icon('sparkles'), S.h('span', { text: M.state.smart.label }), S.h('span', { class: 'kb-facet-n', text: String(M.smartIds(M.state.smart).size) }), S.icon('x')]) : null,
-        M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }),
-        S.h('span', { class: 'kb-status' }),
+      ];
+      var left = [
+        S.h('label', { class: 'kb-search tp-search' }, [S.icon('search'), filter]),
         S.AI() ? M.boardAsk() : null,
-        S.h('span', { class: 'kb-spacer' }),
-        S.h('span', { class: 'kb-count', 'aria-live': 'polite' }),
+        '|',
         S.h('label', { class: 'kb-sort', title: 'Trier les cartes' }, [
           S.icon('arrows-sort'),
           S.h('select', {
@@ -344,16 +342,16 @@
             M.renderBoard();
           },
         }),
-        (function () {
-          var b = M.btn(M.HD.icon(M.state.hideDone), M.HD.decorate ? null : M.HD.label(M.state.hideDone, done), {
-            active: M.state.hideDone,
-            title: M.HD.title(M.state.hideDone),
-            onclick: function () { M.HD.set(!M.state.hideDone); },
-          });
-          return M.HD.decorate ? M.HD.decorate(b, M.state.hideDone, done) : b;
-        })(),
-        M.HP ? M.HP.button(document.body) : null,
-      ].forEach(function (c) { if (c) M.els.bar.appendChild(c); });
+      ];
+      var hide = M.btn(M.HD.icon(M.state.hideDone), M.HD.decorate ? null : M.HD.label(M.state.hideDone, done), {
+        active: M.state.hideDone,
+        title: M.HD.title(M.state.hideDone),
+        onclick: function () { M.HD.set(!M.state.hideDone); },
+      });
+      var right = [S.h('span', { class: 'kb-status' }), S.h('span', { class: 'kb-count', 'aria-live': 'polite' })]
+        .concat(facets, [M.HD.decorate ? M.HD.decorate(hide, M.state.hideDone, done) : hide, '|',
+          M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history']);
+      window.PageToolbar.arrange(M.els.bar, left, right);
       M.paintStatus();
       M.paintCount();
     };
@@ -1235,7 +1233,8 @@
     M.els.board.addEventListener('scroll', M.updateBoardFade, { passive: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(M.updateBoardFade).observe(M.els.board);
     else global.addEventListener('resize', M.updateBoardFade);
-    M.els.stage = S.h('div', { class: 'kb-stage' }, [M.els.board, M.els.detail]);
+    M.els.stage = S.h('div', { class: 'kb-stage' }, [M.els.board, M.els.detail,
+      S.h('div', { class: 'card-back', onclick: function () { M.closeDetail(); } })]);
     M.els.root = S.h('div', { class: 'kb-root', tabindex: '-1' }, [M.els.bar, M.els.banner, M.els.stage]);
     M.root.appendChild(M.els.root);
     M.boardId = '';
