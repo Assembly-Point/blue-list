@@ -1,0 +1,73 @@
+/*
+ * Role: back, forward, undo, redo and history buttons in the tab strip of every page. Undo, redo and history act on
+ * the page's HistoryPanel; a page that records no history shows them disabled. Exposes window.NavTools.
+ */
+(function (global) {
+  'use strict';
+
+  function topWindow() {
+    try {
+      void global.top.document;
+      return global.top;
+    } catch (e) {
+      return global;
+    }
+  }
+
+  function mount(parent) {
+    var doc = global.document;
+    var top = topWindow();
+    var box = doc.createElement('div');
+    box.className = 'vt-hist';
+
+    function button(name, icon, label, withText, run) {
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'vt-hist-btn';
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.setAttribute('data-nav', name);
+      var i = doc.createElement('i');
+      i.className = 'ti ti-' + icon;
+      b.appendChild(i);
+      if (withText) {
+        var text = doc.createElement('span');
+        text.textContent = label;
+        b.appendChild(text);
+      }
+      b.addEventListener('click', run);
+      box.appendChild(b);
+      return b;
+    }
+    function panel() {
+      return global.HistoryPanel && global.HistoryPanel.current;
+    }
+
+    var back = button('back', 'chevron-left', 'Précédent', false, function () { top.history.back(); });
+    var next = button('forward', 'chevron-right', 'Suivant', false, function () { top.history.forward(); });
+    var undo = button('undo', 'arrow-back-up', 'Annuler', true, function () { if (panel()) panel().undoLast(); });
+    var redo = button('redo', 'arrow-forward-up', 'Rétablir', true, function () { if (panel()) panel().redoLast(); });
+    var history = button('history', 'history', 'Historique', true, function () { if (panel()) panel().toggleDrawer(); });
+
+    function sync() {
+      var p = panel();
+      var nav = top.navigation;
+      back.disabled = nav ? !nav.canGoBack : false;
+      next.disabled = nav ? !nav.canGoForward : false;
+      undo.disabled = !p || !p.canUndo();
+      redo.disabled = !p || !p.canRedo();
+      history.disabled = !p;
+    }
+    doc.addEventListener('historypanel:change', sync);
+    global.addEventListener('viewstack:shown', sync);
+    global.addEventListener('popstate', sync);
+    // Another view moves the shared address history without telling this one.
+    setInterval(sync, 1000);
+    sync();
+
+    parent.insertBefore(box, parent.firstChild);
+    return box;
+  }
+
+  global.NavTools = { mount: mount };
+})(typeof window !== 'undefined' ? window : this);

@@ -884,6 +884,7 @@
         if (badge) { badge.hidden = !n; badge.textContent = String(Math.min(n, 99)); }
       },
       repaint: function () { if (M.state.drawer === 'history') M.renderDrawer(); },
+      openOwn: function () { M.openDrawer('history', null, true); },
     });
     document.addEventListener('click', function () {
       if (M.state.menuOpen) {

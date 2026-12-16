@@ -39,6 +39,9 @@
   }
 
   function rememberView(t, view) {
+    // A view prefetched in the background is not the last one looked at (view-stack.js).
+    var VS = global.ViewStack;
+    if (VS && !VS.isShown(global)) return global.addEventListener('viewstack:shown', function () { rememberView(t, view); }, { once: true });
     t.board('id').then(function (board) {
       if (board && board.id) global.localStorage.setItem(LAST_VIEW_KEY + board.id, view);
     }).catch(function () { /* board or storage unavailable */ });
@@ -165,6 +168,7 @@
     if (global.Isolation && typeof global.Isolation.observe === 'function' && global.document && global.document.body) {
       global.Isolation.observe(global.document.body);
     }
+    if (global.NavTools) global.NavTools.mount(utils);
     container.appendChild(nav);
     container.appendChild(utils);
     var on = container.querySelector('.is-on');

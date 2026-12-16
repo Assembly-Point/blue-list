@@ -204,7 +204,7 @@
         return {
           id: 'est:' + m,
           label: m && DM() ? DM().formatMinutes(m) : 'Non estimée',
-          icon: m ? 'clock' : 'clock-off',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
           checked: (row.estimate || 0) === m,
         };
       }),
