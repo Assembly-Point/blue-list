@@ -84,5 +84,14 @@
     }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
   }
 
-  return { ROWS: ROWS, search: search };
+  /** Settings page filter: the fuzzy index (title, keywords, typos) or every word inside the card's text. */
+  function matches(query, id, text) {
+    var q = words(query);
+    if (!q.length) return false;
+    var body = words(text).join(' ');
+    return q.every(function (w) { return body.indexOf(w) !== -1; }) ||
+      search(query).some(function (hit) { return hit.id === id; });
+  }
+
+  return { ROWS: ROWS, search: search, matches: matches };
 });

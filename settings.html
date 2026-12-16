@@ -157,6 +157,9 @@
   <script src="./components/shared/work-os.js"></script>
   <script src="./components/shared/demo-blueberry-data.js"></script>
   <script src="./components/shared/demo-blueberry.js"></script>
+  <script src="./components/shared/demo-panel.js"></script>
+  <link rel="stylesheet" href="./components/shared/demo-panel.css" />
+  <script src="./components/shared/settings-index.js"></script>
   <script src="./components/shared/theme.js"></script>
   <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
@@ -608,7 +611,7 @@
     </summary>
     <div class="tp-settings-body">
       <p class="tp-profile-field-label">Ferme de bleuets : cartes, entités, documents, objectifs, personnes et lieux, ajoutés à ce tableau.</p>
-      <p class="tp-profile-status" id="demoStatus" aria-live="polite"></p>
+      <div id="demoProgress" hidden></div>
       <div class="tp-profile-actions">
         <button type="button" class="tp-button tp-button--secondary" id="createDemo">Créer un environnement de démonstration</button>
       </div>
@@ -2108,16 +2111,14 @@
       if (title) parts.push(title.textContent || '');
       if (hint) parts.push(hint.textContent || '');
       if (body) parts.push(body.textContent || '');
-      return parts.join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
 
     function applySettingsSearch() {
       var input = document.getElementById('settingsSearch');
       var empty = document.getElementById('settingsSearchEmpty');
       if (!input) return;
-      var q = String(input.value || '')
-        .trim()
-        .toLowerCase();
+      var q = String(input.value || '').trim();
       var matchCount = 0;
       document.querySelectorAll('.tp-settings-section').forEach(function (section) {
         if (section.hasAttribute('hidden')) {
@@ -2125,7 +2126,7 @@
           return;
         }
         // Typing searches every group; otherwise only the group picked in the side panel shows.
-        var match = q ? settingsSectionSearchText(section).indexOf(q) !== -1 : !SettingsNav.hides(section.id);
+        var match = q ? SettingsIndex.matches(q, section.id, settingsSectionSearchText(section)) : !SettingsNav.hides(section.id);
         section.classList.toggle('tp-settings-section--filtered-out', !match);
         if (match) matchCount += 1;
       });
@@ -2134,46 +2135,17 @@
     }
 
     function initDemoSettings() {
-      var button = document.getElementById('createDemo');
-      var status = document.getElementById('demoStatus');
-      function say(text, isError) {
-        status.textContent = text;
-        status.classList.toggle('is-error', !!isError);
-        resizeSettingsPopup();
-      }
-      var armed = false;
-      button.addEventListener('click', function () {
-        if (!armed) {
-          armed = true;
-          button.textContent = 'Confirmer l’ajout à ce tableau';
-          return;
-        }
-        armed = false;
-        button.disabled = true;
-        button.textContent = 'Création…';
-        EntitiesTrello.isAuthorized(t)
-          .then(function (ok) { return ok || EntitiesTrello.authorize(t); })
-          .then(function () {
-            return DemoBlueberry.create(t, function (step, n, total) {
-              say(step + (total ? ' ' + n + '/' + total : '') + '…');
-            });
-          })
-          .then(function (made) {
-            say(made.cards + made.entities + made.docs
-              ? 'Ajouté : ' + made.cards + ' cartes, ' + made.entities + ' entités, ' + made.docs + ' documents.'
-              : 'La démonstration est déjà en place.');
-          })
-          .catch(function (err) {
-            console.error('Demo environment failed', err);
-            say('Création interrompue (' + ((err && (err.reason || err.message)) || 'erreur') + '). Cliquez de nouveau pour continuer.', true);
-          })
-          .then(function () {
-            button.disabled = false;
-            button.textContent = 'Créer un environnement de démonstration';
-          });
+      DemoPanel.init({
+        button: document.getElementById('createDemo'),
+        box: document.getElementById('demoProgress'),
+        onResize: resizeSettingsPopup,
+        run: function (onProgress) {
+          return EntitiesTrello.isAuthorized(t)
+            .then(function (ok) { return ok || EntitiesTrello.authorize(t); })
+            .then(function () { return DemoBlueberry.create(t, onProgress); });
+        },
       });
     }
-
 
     function initSettingsSearch() {
       var input = document.getElementById('settingsSearch');

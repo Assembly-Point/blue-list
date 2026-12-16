@@ -146,7 +146,7 @@
     return added;
   }
 
-  async function seedEntities(t, data) {
+  async function seedEntities(t, data, progress) {
     var ET = global.EntitiesTrello;
     var EM = global.EntitiesModel;
     var state = await ET.load(t, { force: true });
@@ -171,17 +171,19 @@
         if (target) f.entity.relations.push({ type: r[0], to: target.id });
       });
     });
+    if (fresh.length) progress('Entités', fresh.length, fresh.length);
     await ET.commit(t, state, schema, next);
     return fresh.length;
   }
 
-  async function seedDocs(t, data) {
+  async function seedDocs(t, data, progress) {
     var DT = global.DocsTrello;
     var docs = await DT.listDocs(t);
     var added = 0;
     for (var i = 0; i < data.DOCS.length; i++) {
       var doc = data.DOCS[i];
       if (byName(docs, doc.title)) continue;
+      progress('Documents', i + 1, data.DOCS.length);
       await DT.createDoc(t, doc.title, doc.body, { props: { tags: doc.tags } });
       added++;
     }
@@ -217,9 +219,9 @@
     var cards = await seedCards(t, data, ctx);
     await global.MindmapGoalsTrello.save(t, map.goals);
     progress('Entités');
-    var entities = await seedEntities(t, data);
+    var entities = await seedEntities(t, data, progress);
     progress('Documents');
-    var docs = await seedDocs(t, data);
+    var docs = await seedDocs(t, data, progress);
     return { cards: cards, entities: entities, docs: docs };
   }
 
