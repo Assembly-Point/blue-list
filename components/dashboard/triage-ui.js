@@ -66,7 +66,7 @@
 
   // Property label with its icon, shared by both detail layouts.
   var PROP_ICONS = {
-    Impact: 'target', Urgence: 'alarm', 'Priorité': 'flag', Estimation: 'stopwatch', 'Jour prévu': 'calendar-event',
+    Impact: 'target', Urgence: 'alarm', 'Facilité': 'bolt', 'Priorité': 'flag', Estimation: 'stopwatch', 'Jour prévu': 'calendar-event',
     Avancement: 'chart-donut', 'Sous-tâches': 'list-check', Personnes: 'user', Lieux: 'map-pin', 'Étiquettes': 'tag', Projet: 'stack-2',
   };
   function propKey(label) {
@@ -673,62 +673,88 @@
     var prioRow = null;
     paintPrio();
 
-    // Panel of Priorité: the third input (Facilité), then the result in full.
+    // Panel of Priorité (computed, never edited here): the result in full, and the three axes as a diagram
+    // whose corners change Impact, Urgence and Facilité.
+    var easeNow = DEFAULT_IMPACT;
+    var axesUi = null;
     function prioMore() {
       var box = h('div', { class: 'tri-more-in' });
-      var ease = segmented({
-        label: 'Facilité',
-        key: 'ease',
-        fill: true,
-        cls: 'tri-scale',
-        options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
-        value: '',
-        onPick: function (o) {
-          ease.set(o.id);
-          host.save(row, function () { return DT().savePriority(t, row.id, { ease: o.id }); }, { then: showDisplay });
-        },
-      });
-      if (DT().priorityInputs) {
-        DT().priorityInputs(t, row.id).then(function (inp) {
-          var v = inp && typeof inp.ease === 'number' ? inp.ease : DEFAULT_IMPACT;
-          ease.set(Math.round(v));
-        }, function () {});
-      }
       function line(k, v) { return h('div', { class: 'tri-line' }, [h('span', { class: 'tri-k', text: k }), h('div', { class: 'tri-v' }, [v])]); }
-      box.appendChild(line('Facilité', ease.el));
       box.appendChild(line('Palier', h('span', { text: row.tier || '—' })));
       box.appendChild(line('Score', h('span', { text: typeof row.priority === 'number' ? Number(row.priority).toFixed(2) : '—' })));
+      if (global.TriageAxes) {
+        var urgIds = D.URGENCIES.map(function (u) { return u[0]; });
+        axesUi = global.TriageAxes.create({
+          axes: [
+            { key: 'impact', label: 'Impact', steps: 10, value: row.impact == null ? DEFAULT_IMPACT : row.impact, text: String },
+            { key: 'urg', label: 'Urgence', steps: urgIds.length - 1, value: Math.max(0, urgIds.indexOf(D.urgencyIdOf(row.urgency))), text: function (v) { return D.URGENCIES[v][1]; } },
+            { key: 'ease', label: 'Facilité', steps: 10, value: easeNow, text: String },
+          ],
+          onCommit: function (i, v) {
+            if (i === 0) pickImpact(v);
+            else if (i === 1) pickUrgency(D.URGENCIES[v]);
+            else pickEase(v);
+          },
+        });
+        box.appendChild(h('div', { class: 'tri-axes-wrap' }, [axesUi.el]));
+      }
       return box;
     }
 
+    function pickImpact(n) {
+      row.impact = n;
+      impact.el.classList.remove('is-default');
+      impact.set(n);
+      host.save(row, function () { return DT().savePriority(t, row.id, { impact: n }); }, { then: showDisplay });
+    }
+    function pickUrgency(u) {
+      row.urgency = u[1];
+      urgency.set(u[0]);
+      host.save(row, function () { return DT().savePriority(t, row.id, { empressement: u[0] }); }, { then: showDisplay });
+    }
+    function pickEase(n) {
+      easeNow = n;
+      ease.set(n);
+      host.save(row, function () { return DT().savePriority(t, row.id, { ease: n }); }, { then: showDisplay });
+    }
+    // Wide scales: Impact, Urgence and Facilité share one width.
     var impact = segmented({
       label: 'Impact',
       key: 'impact',
       fill: true,
-      cls: 'tri-scale' + (row.impact == null ? ' is-default' : ''),
+      cls: 'tri-scale tri-wide' + (row.impact == null ? ' is-default' : ''),
       options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
       value: row.impact == null ? DEFAULT_IMPACT : row.impact,
-      onPick: function (o) {
-        row.impact = o.id;
-        impact.el.classList.remove('is-default');
-        impact.set(o.id);
-        host.save(row, function () { return DT().savePriority(t, row.id, { impact: o.id }); }, { then: showDisplay });
-      },
+      onPick: function (o) { pickImpact(o.id); },
     });
 
     var urgency = segmented({
       label: 'Urgence',
       key: 'urg',
+      cls: 'tri-wide',
       options: D.URGENCIES.map(function (u) {
         return { id: u[0], label: u[1], icon: u[0] === 'aucun' ? 'flame-off' : 'flame', tone: TONE[u[0]] };
       }),
       value: D.urgencyIdOf(row.urgency),
-      onPick: function (o) {
-        row.urgency = o.label;
-        urgency.set(o.id);
-        host.save(row, function () { return DT().savePriority(t, row.id, { empressement: o.id }); }, { then: showDisplay });
-      },
+      onPick: function (o) { pickUrgency([o.id, o.label]); },
     });
+
+    var ease = segmented({
+      label: 'Facilité',
+      key: 'ease',
+      fill: true,
+      cls: 'tri-scale tri-wide',
+      options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
+      value: DEFAULT_IMPACT,
+      onPick: function (o) { pickEase(o.id); },
+    });
+    if (DT().priorityInputs) {
+      DT().priorityInputs(t, row.id).then(function (inp) {
+        easeNow = Math.round(inp && typeof inp.ease === 'number' ? inp.ease : DEFAULT_IMPACT);
+        ease.set(easeNow);
+        if (axesUi) axesUi.set(2, easeNow);
+      }, function () {});
+    }
 
     // Estimation: the usual durations in one click, the whole menu behind the last button.
     function estValue() {
@@ -787,6 +813,7 @@
 
     props.appendChild(prop('Impact', [impact.el]));
     props.appendChild(prop('Urgence', [urgency.el]));
+    props.appendChild(prop('Facilité', [ease.el]));
     prioRow = prop('Priorité', [prio], 'tri-prop--result', prioMore);
     props.appendChild(prioRow);
     props.appendChild(prop('Estimation', [est.el]));
@@ -837,6 +864,7 @@
     // Personnes, Lieux, Étiquettes, Projet: properties like the others; the value opens the shared picker.
     var found = CE() ? CE().describe(row) : { people: [], places: [], labels: [] };
     function entity(kind, values, open, glyph) {
+      if (kind === 'people' && CE() && CE().loadAvatars) CE().loadAvatars(host.t);
       var b = h('button', {
         class: 'tri-ent' + (values.length ? '' : ' is-empty'),
         type: 'button',
@@ -847,6 +875,7 @@
       values.forEach(function (v) {
         b.appendChild(h('span', { class: 'tri-tag', title: v.title || null }, [
           glyph ? icon(glyph) : null,
+          v.person && CE() && CE().personIcon ? CE().personIcon(v.person, v.text) : null,
           v.dot ? h('i', { class: 'tri-dot', style: 'background:' + v.dot }) : null,
           text(v.text),
         ]));
