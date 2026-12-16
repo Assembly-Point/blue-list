@@ -72,3 +72,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: update notice icons (inline SVG for Actualiser, Plus tard, sparkle) - components/shared/version.js, CHANGELOG.md
 2026-12-16 | claude | lueur du fond coupee en haut de l'accueil | components/landing/landing-page.css, CHANGELOG.md
 - 2026-12-16 claude: merged the 5 pending claude/* branches (triage icons, fullscreen back arrow, landing redirect and setting, AI providers and note times, mobile Plus sheet), fixed the triage test failure | triage-ui.js, index.html, landing-page.js
+2026-12-16 claude: privacy link stays visible on the landing page (index.html, components/landing/landing-page.css)
