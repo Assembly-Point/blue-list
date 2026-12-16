@@ -23,9 +23,10 @@
   }
   .sn-menu {
     display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none;
-    border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 20px; cursor: pointer;
+    border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
   }
   .sn-menu:hover { background: var(--tp-surface-hover); }
+  .sn-logo { width: 26px; height: 26px; pointer-events: none; }
   .sn-brand { font-size: 17px; font-weight: 600; white-space: nowrap; margin-right: 24px; }
   .sn-search {
     display: flex; align-items: center; gap: 8px; flex: 1; max-width: 640px; height: 36px; margin: 0 auto;
@@ -78,7 +79,6 @@
   .has-side-nav .sn-grip:hover,
   .has-side-nav .sn-grip:focus-visible,
   html.sn-resizing .sn-grip { background: color-mix(in srgb, var(--tp-primary) 55%, transparent); outline: none; }
-  html.sn-closed .sn-grip { display: none; }
   html.sn-resizing * { cursor: col-resize !important; user-select: none !important; }
 }
 html.is-embed .sn-top { display: none !important; }
