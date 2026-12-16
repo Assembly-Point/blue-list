@@ -282,8 +282,10 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-cfg-opt:hover { background: var(--tp-surface-hover); }
 .ad-cfg-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .ad-cfg-hint { color: var(--tp-text-muted); font-size: 11px; }
-.ad-cfg-opt .ti { flex: none; visibility: hidden; color: var(--tp-primary); }
-.ad-cfg-opt.is-on .ti { visibility: visible; }
+.ad-cfg-opt .ti { flex: none; }
+.ad-cfg-lead { font-size: 16px; color: var(--tp-text-muted); }
+.ad-cfg-check { visibility: hidden; color: var(--tp-primary); }
+.ad-cfg-opt.is-on .ad-cfg-check { visibility: visible; }
 @media (max-width: 620px) {
   .ad-dock { padding-left: 10px; padding-right: 10px; }
   .ad-dock-grip { margin-left: -10px; margin-right: -10px; }
