@@ -63,6 +63,12 @@
     return h('i', { class: 'ti ti-' + name, 'aria-hidden': 'true' });
   }
 
+  // Property label with its icon, shared by both detail layouts.
+  var PROP_ICONS = { Impact: 'target', Urgence: 'alarm', 'Priorité': 'flag', Estimation: 'stopwatch', 'Jour prévu': 'calendar-event', Avancement: 'chart-donut', 'Sous-tâches': 'list-check' };
+  function propKey(label) {
+    return h('span', { class: 'tri-k' }, [PROP_ICONS[label] ? icon(PROP_ICONS[label]) : null, label]);
+  }
+
   function text(s) {
     return document.createTextNode(s);
   }
@@ -556,7 +562,7 @@
     var props = h('div', { class: 'tri-props' });
     function prop(label, parts, cls) {
       return h('div', { class: 'tri-prop' + (cls ? ' ' + cls : '') }, [
-        h('span', { class: 'tri-k', text: label }),
+        propKey(label),
         h('div', { class: 'tri-v' }, parts),
       ]);
     }
@@ -1038,7 +1044,7 @@
 
     function prop(label, parts) {
       return h('div', { class: 'tri-prop' }, [
-        h('span', { class: 'tri-k', text: label }),
+        propKey(label),
         h('div', { class: 'tri-v' }, parts),
       ]);
     }

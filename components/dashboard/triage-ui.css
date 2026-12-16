@@ -226,7 +226,8 @@
 /* ── Properties: a label column, then the choices ────────────────────── */
 .tri-props { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--tp-border); }
 .tri-prop { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; column-gap: 8px; min-height: 30px; }
-.tri-k { color: var(--tp-text-muted); font-size: 12px; }
+.tri-k { color: var(--tp-text-muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.tri-k .ti { font-size: 14px; flex: none; }
 .tri-v { min-width: 0; display: flex; align-items: center; gap: 8px; }
 
 /* Same look as the scale switcher of the Orchestrateur. */
