@@ -74,3 +74,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: Cloudflare 1027 (160k/100k requests): version check 30s -> 5 min, hidden tabs silent; Drive status 6s -> 60s. components/shared/version.js, components/work/work-saves.js
 - 2026-12-16 claude: merged the 5 pending claude/* branches (triage icons, fullscreen back arrow, landing redirect and setting, AI providers and note times, mobile Plus sheet), fixed the triage test failure | triage-ui.js, index.html, landing-page.js
 2026-12-16 claude: privacy link stays visible on the landing page (index.html, components/landing/landing-page.css)
+2026-12-16 claude: landing footer stays at the bottom of the window (components/landing/landing-page.css)
