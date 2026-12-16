@@ -26,6 +26,8 @@ function redirect(location, headers = {}) {
 export async function handleAppAuth(request, env, url, user, route) {
   const app = OPEN_APP;
   if (route === '/google') {
+    // The landing page button comes straight here: someone already signed in goes to their board.
+    if (user) return redirect(`${app.prefix}/dashboard`);
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/?signin=unconfigured`);
     return redirect(await startGoogleSignIn(env, request.url, app));
   }

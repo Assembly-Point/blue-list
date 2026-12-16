@@ -282,8 +282,10 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-cfg-opt:hover { background: var(--tp-surface-hover); }
 .ad-cfg-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .ad-cfg-hint { color: var(--tp-text-muted); font-size: 11px; }
-.ad-cfg-opt .ti { flex: none; visibility: hidden; color: var(--tp-primary); }
-.ad-cfg-opt.is-on .ti { visibility: visible; }
+.ad-cfg-opt .ti { flex: none; }
+.ad-cfg-lead { font-size: 16px; color: var(--tp-text-muted); }
+.ad-cfg-check { visibility: hidden; color: var(--tp-primary); }
+.ad-cfg-opt.is-on .ad-cfg-check { visibility: visible; }
 @media (max-width: 620px) {
   .ad-dock { padding-left: 10px; padding-right: 10px; }
   .ad-dock-grip { margin-left: -10px; margin-right: -10px; }
@@ -422,3 +424,9 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   z-index: 50;
 }
 body.ad-dock-page { padding-bottom: var(--ad-dock-h, 0px); }
+/* Phone: the fixed box sits on top of the bottom bar, not over it (mobile-nav.css). */
+@media (max-width: 760px) {
+  body.has-mobile-nav .ad-dock-fixed { bottom: var(--mn-h, 0px); }
+  html body.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-h, 0px) + var(--mn-h, 0px)); }
+  html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
+}

@@ -471,6 +471,7 @@
       S.MM().LENSES.forEach(function (l) {
         var on = M.state.groupsOn && M.state.lens === l.id;
         var b = S.h('button', { class: 'mm-menu-item' + (on ? ' is-active' : ''), type: 'button' }, [
+          S.icon(l.icon),
           S.h('span', { class: 'mm-menu-label', text: l.label }),
           S.h('kbd', {}, on ? [S.h('i', { class: 'ti ti-check' })] : []),
         ]);
@@ -486,7 +487,7 @@
         menu.appendChild(b);
       });
       menu.appendChild(S.h('div', { class: 'mm-menu-sep' }));
-      var off = S.h('button', { class: 'mm-menu-item', type: 'button' }, [S.h('span', { class: 'mm-menu-label', text: 'Aucun' })]);
+      var off = S.h('button', { class: 'mm-menu-item', type: 'button' }, [S.icon('ban'), S.h('span', { class: 'mm-menu-label', text: 'Aucun' })]);
       off.addEventListener('click', function () {
         M.state.groupsOn = false;
         M.saveLens();

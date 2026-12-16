@@ -6,6 +6,12 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 - Blue List (/app) enregistre maintenant dans Google Drive par défaut : l’autorisation est demandée à la connexion.
 - Réglages, « Synchronisation Trello » (facultatif) : un tableau Trello et Blue List restent à jour dans les deux sens (titres, descriptions, dates, listes, étiquettes, terminé).
+- Sur la page d’accueil, « Se connecter avec Google » mène directement à Google, sans écran intermédiaire.
+- L’accueil est plus agréable : étapes numérotées avec icônes, titres clairs, navigation avec flèches et une icône dans chaque menu déroulant.
+- Les menus Outils, Puissance, Contexte et Modèle de l’assistant, les regroupements de la Mindmap et le tri du Kanban ont une icône par choix.
+- Six nouveaux styles (Paramètres, Apparence), comme dans Folding : Biseau rétro, Vitre bleutée, Vitre ciel, Rayures fines, Studio doux et Pop bonbon.
+
+- Sur téléphone, la boîte de l’assistant ne cache plus la barre du bas dans Paramètres, Statistiques, Performance, Parcours et Notes.
 - L’application revient au thème bleu par défaut ; le thème vert « Sauge » reste offert dans Paramètres.
 - Le fichier « Blue List.json » de Google Drive est maintenant indenté et lisible.
 - Chaque menu déroulant affiche une icône qui dit ce qu’il choisit (drapeau du Québec pour le français, du Royaume-Uni pour l’anglais, etc.), et la recherche des paramètres a sa loupe.
@@ -120,6 +126,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Nouveau nom : l’application s’appelle maintenant Blue List.
 
 ## 2026-12-09
+- Titres des pages uniformisés : « Trello Cerveau · Page » (le nom de l’app d’abord), pour reconnaître chaque onglet dans le navigateur.
 - Nouvelle page /brand : logo sur fond nuit et sur blanc, téléchargements SVG et PNG, couleurs avec codes hex et rgb, police Lexend, en français ou en anglais.
 - Paramètres : la version (v1.0.N), le lien du commit et du déploiement s’affichent à côté de l’heure de mise à jour.
 

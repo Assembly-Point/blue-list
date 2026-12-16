@@ -336,6 +336,16 @@ async function signedInCookie() {
   return `app_session=${encodeURIComponent(token)}`;
 }
 
+test('app: the sign-in link goes to Google, or to the board when already signed in', async () => {
+  const { handleWork } = await load('index.js');
+  const { env } = await appEnv(await memoryStore());
+  const url = 'https://bluelist.io/app/api/auth/google';
+  const visitor = await handleWork(new Request(url), env, {}, null);
+  assert.equal(new URL(visitor.headers.get('location')).host, 'accounts.google.com');
+  const member = await handleWork(new Request(url, { headers: { cookie: await signedInCookie() } }), env, {}, null);
+  assert.equal(member.headers.get('location'), '/app/dashboard');
+});
+
 test('app: a visitor sees the Google sign-in, with no allowlist message', async () => {
   const { handleWork } = await load('index.js');
   const { env } = await appEnv(await memoryStore());
@@ -343,7 +353,7 @@ test('app: a visitor sees the Google sign-in, with no allowlist message', async 
   assert.equal(page.status, 401);
   const html = await page.text();
   assert.match(html, /href="\/app\/api\/auth\/google"/);
-  assert.match(html, /<title>Blue List<\/title>/);
+  assert.match(html, /<title>Blue List · Connexion<\/title>/);
   assert.equal((await handleWork(new Request('https://bluelist.io/app/api/rpc', { method: 'POST', body: '{}' }), env, {}, null)).status, 401);
   const start = await handleWork(new Request('https://bluelist.io/app/api/auth/google'), env, {}, null);
   assert.equal(start.status, 302);

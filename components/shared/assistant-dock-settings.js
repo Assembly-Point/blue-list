@@ -17,26 +17,26 @@
     {
       key: 'tools', icon: 'tools', label: 'Outils',
       options: [
-        { id: 'read', label: 'Lecture', hint: 'Répond seulement, ne modifie rien' },
-        { id: 'write', label: 'Écriture', hint: 'Peut créer et modifier des tâches' },
-        { id: 'all', label: 'Tout', hint: 'Peut aussi archiver des tâches' }
+        { id: 'read', icon: 'eye', label: 'Lecture', hint: 'Répond seulement, ne modifie rien' },
+        { id: 'write', icon: 'pencil', label: 'Écriture', hint: 'Peut créer et modifier des tâches' },
+        { id: 'all', icon: 'archive', label: 'Tout', hint: 'Peut aussi archiver des tâches' }
       ]
     },
     {
       key: 'power', icon: 'bolt', label: 'Puissance',
       options: [
-        { id: 'fast', label: 'Rapide', hint: 'Réflexion courte, réponse vite' },
-        { id: 'balanced', label: 'Normal', hint: 'Réglage habituel' },
-        { id: 'deep', label: 'Poussé', hint: 'Réfléchit plus longtemps, plus cher' }
+        { id: 'fast', icon: 'bolt', label: 'Rapide', hint: 'Réflexion courte, réponse vite' },
+        { id: 'balanced', icon: 'gauge', label: 'Normal', hint: 'Réglage habituel' },
+        { id: 'deep', icon: 'brain', label: 'Poussé', hint: 'Réfléchit plus longtemps, plus cher' }
       ]
     },
     {
       key: 'context', icon: 'stack-2', label: 'Contexte',
       options: [
-        { id: 'none', label: 'Sans contexte', hint: 'Aucune tâche envoyée au modèle' },
-        { id: 'focus', label: '20 tâches', hint: 'Les 20 premières tâches' },
-        { id: 'standard', label: '60 tâches', hint: 'Les 60 premières tâches' },
-        { id: 'wide', label: '150 tâches', hint: 'Les 150 premières tâches, plus lent' }
+        { id: 'none', icon: 'ban', label: 'Sans contexte', hint: 'Aucune tâche envoyée au modèle' },
+        { id: 'focus', icon: 'file', label: '20 tâches', hint: 'Les 20 premières tâches' },
+        { id: 'standard', icon: 'copy', label: '60 tâches', hint: 'Les 60 premières tâches' },
+        { id: 'wide', icon: 'stack-2', label: '150 tâches', hint: 'Les 150 premières tâches, plus lent' }
       ]
     },
     { key: 'model', icon: 'cpu', label: 'Modèle' }
@@ -64,7 +64,7 @@
     menu.setAttribute('role', 'menu');
     var chips = {};
     var openGroup = null;
-    var models = [{ id: 'auto', label: 'Auto', hint: 'Le modèle choisi dans l’assistant' }];
+    var models = [{ id: 'auto', icon: 'sparkles', label: 'Auto', hint: 'Le modèle choisi dans l’assistant' }];
     var providerLoaded = false;
 
     function options(g) {
@@ -114,11 +114,16 @@
         b.type = 'button';
         b.setAttribute('role', 'menuitemradio');
         b.setAttribute('aria-checked', on ? 'true' : 'false');
+        var lead = icon(o.icon || g.icon);
+        lead.classList.add('ad-cfg-lead');
+        b.appendChild(lead);
         var body = el('span', 'ad-cfg-body');
         body.appendChild(el('span', null, o.label));
         if (o.hint) body.appendChild(el('span', 'ad-cfg-hint', o.hint));
         b.appendChild(body);
-        b.appendChild(icon('check'));
+        var check = icon('check');
+        check.classList.add('ad-cfg-check');
+        b.appendChild(check);
         b.addEventListener('click', function () {
           set(g.key, o.id);
           close();

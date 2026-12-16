@@ -54,7 +54,7 @@
   var LANES_KEY = 'tp-kanban-lanes';
   var SMART_KEY = 'tp-kanban-smart';
   var SORT_KEY = 'tp-kanban-sort';
-  var SORTS = [['manual', 'Ordre manuel'], ['priority', 'Priorité'], ['progress', 'Avancement'], ['place', 'Lieu']];
+  var SORTS = [['manual', 'Ordre manuel', 'list'], ['priority', 'Priorité', 'gauge'], ['progress', 'Avancement', 'half'], ['place', 'Lieu', 'pin']];
   var LANES_FOLDED_KEY = 'tp-kanban-lanes-folded';
   var PROJECTS_KEY = 'tp-kanban-projects';
   var PROJ_FOLDED_KEY = 'tp-kanban-projects-folded';
