@@ -612,6 +612,12 @@
 
   var ESTIMATE_CHOICES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 0];
 
+  /** The icon of a duration, wherever it is offered: the usual presets have their own. */
+  var ESTIMATE_ICONS = { 5: 'bolt', 15: 'rabbit', 30: 'biceps', 60: 'clock', 120: 'hourglass' };
+  function estimateIcon(min) {
+    return ESTIMATE_ICONS[min] || 'clock';
+  }
+
   /** 90 → "1 h 30", 45 → "45 min", 120 → "2 h". */
   function formatMinutes(min) {
     min = Math.round(min || 0);
@@ -632,7 +638,7 @@
       return {
         id: 'est:' + m,
         label: m ? formatMinutes(m) : 'Non estimée',
-        icon: m ? 'clock' : 'clock-off',
+        icon: m ? estimateIcon(m) : 'clock-off',
         checked: Math.round(o.minutes || 0) === m,
         action: function () {
           Promise.resolve(CT.getCardCompletionById(o.t, o.cardId))
@@ -730,6 +736,7 @@
     isOpen: function () { return !!current; },
     KINDS: Object.keys(OPENERS),
     formatMinutes: formatMinutes,
+    estimateIcon: estimateIcon,
     wrapSelection: wrapSelection,
     formatLines: formatLines,
     insertLines: insertLines,

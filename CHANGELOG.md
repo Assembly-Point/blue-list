@@ -6,6 +6,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 - « Mon profil » fait maintenant partie des réglages (identité, assistant, personnes, lieux, fonctionnalités), avec enregistrement automatique.
 - Lieux et Personnes : le menu propose maintenant « Nouveau lieu » ou « Nouvelle personne » pour créer directement sur place.
+- Estimation : chaque durée courante a son icône (éclair, lapin, bras musclé, horloge, sablier).
 - Réglages, rôles des assignés : Sous-titres a maintenant son icône, les champs sont alignés et « Retirer » devient une corbeille.
 - Lieux et Personnes : le menu propose maintenant « Créer un nouveau lieu » ou « Créer une nouvelle personne » pour créer directement sur place.
 - Page d’accueil : les pastilles du bas sont retirées et le choix FR/EN est maintenant une liste déroulante en haut à droite.
