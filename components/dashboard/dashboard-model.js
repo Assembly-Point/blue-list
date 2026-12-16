@@ -314,11 +314,16 @@
     return parseClock(row.startTime || row.dueTime || '');
   }
 
+  /** A card still in Triage joins the Orchestrateur calendar once it has a date; undated it stays in Triage only. */
+  function onCalendar(r) {
+    return r.statutKey !== 'triage' || !!(r.dueVague || plannedDay(r));
+  }
+
   /** Open tasks planned on `from` with a day but no hour yet. */
   function untimed(rows, from) {
     return (rows || [])
       .filter(function (r) {
-        return isOpen(r) && r.statutKey !== 'triage' && !r.dueVague && plannedDay(r) === from && plannedMinutes(r) == null;
+        return isOpen(r) && onCalendar(r) && !r.dueVague && plannedDay(r) === from && plannedMinutes(r) == null;
       })
       .sort(byPriority);
   }
@@ -333,7 +338,7 @@
       b.capacity = b.slotMinutes > 0 ? b.slotMinutes : (b.workdays ? capacity * b.workdays : 0);
     });
     (rows || []).forEach(function (r) {
-      if (!isOpen(r) || r.statutKey === 'triage') return;
+      if (!isOpen(r) || !onCalendar(r)) return;
       var b = scale === 'vague'
         ? vagueBucketFor(r, buckets, from)
         : clock
@@ -520,7 +525,11 @@
    * Tasks that do not fit in the horizon are left out.
    */
   function autoPlan(rows, from, days, capacity) {
-    var plan = weekPlan(rows, from, days, capacity);
+    // Dated Triage cards are on the calendar, so they take room in their day.
+    var booked = (rows || []).map(function (r) {
+      return r.statutKey === 'triage' && plannedDay(r) ? Object.assign({}, r, { statutKey: '' }) : r;
+    });
+    var plan = weekPlan(booked, from, days, capacity);
     var cap = plan.length ? plan[0].capacity : DEFAULT_CAPACITY;
     var used = plan.map(function (d) {
       return d.used;
