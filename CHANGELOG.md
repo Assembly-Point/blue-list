@@ -1,12 +1,11 @@
 # Journal des nouveautés
 
-Les plus récentes en premier. Une section par jour : `## 2026-12-16
-- Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
-
-## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
+Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Parcours : les cartes grandissent avec leur texte, un long nom de personne ne chevauche plus la barre de progression.
+- Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
 - Page d’accueil : seuls le titre et les boutons restent ; la suite est expérimentale (`?experimental=1`).
 - La page Assistant a la même boîte de message que les autres pages : fichiers, images, accès aux outils, puissance, contexte et modèle.
 - Tableau et Kanban : une case à côté de chaque titre pour choisir des tâches, comme dans le Gantt.

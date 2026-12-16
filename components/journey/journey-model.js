@@ -35,6 +35,8 @@
   var PAD = 28;
   var BABY_INDENT = 32;
   var NEST_STEP = 20; // each level of subtask sits this much further in
+  var NAME_CHARS = 20; // characters per line in a box: the name,
+  var META_CHARS = 22; // and the smaller, indented details
   var PROGRESS_H = 14; // the progress row every task box carries under its name and details
   var BABY_CHARS = 20; // characters per line in a subtask box (its pause button takes the right-hand side)
   var WRAP_H = 640; // a column of tasks taller than this is folded into a grid
@@ -642,6 +644,20 @@
     });
   }
 
+  // Lines a text takes when wrapped between words at `per` characters (long words break anywhere).
+  function wrapLines(text, per) {
+    var lines = 1;
+    var used = 0;
+    String(text || '').split(/\s+/).forEach(function (word) {
+      var len = word.length;
+      if (used && used + 1 + len <= per) { used += 1 + len; return; }
+      if (used) lines += 1;
+      while (len > per) { len -= per; lines += 1; }
+      used = len;
+    });
+    return lines;
+  }
+
   function layout(graph, opts) {
     opts = opts || {};
     var empty = { zoom: opts.zoom || 'overview', focus: opts.focus || null, nodes: [], edges: [], width: 0, height: 0, truncated: 0 };
@@ -887,8 +903,10 @@
       });
       var y = PAD;
       list.forEach(function (n) {
-        var lines = Math.max(1, Math.ceil(String(n.name || '').length / 26));
-        n.h = 28 + lines * 16 + 18 + (n.kind === 'task' ? PROGRESS_H : 0);
+        // The box grows with what it shows: the name and the details under it both wrap.
+        var lines = wrapLines(n.name, NAME_CHARS);
+        var metaLines = opts.metaOf ? wrapLines(opts.metaOf(n), META_CHARS) : 1;
+        n.h = 29 + lines * 17 + metaLines * 16 + (n.kind === 'task' ? PROGRESS_H : 0);
         n.x = PAD + n.col * STEP_X;
         n.y = y;
         y += n.h + 16;
