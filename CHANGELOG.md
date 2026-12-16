@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Parcours : les liens contournent les cartes au lieu de passer à travers.
 - Barres d’outils : le bouton sélectionné reste lisible au survol, dans tous les thèmes.
 - Triage : l'urgence et la facilité se glissent comme l'impact.
 - Triage : « Agrandir le panneau » affiche la carte en pleine largeur au lieu d'écraser la liste.
