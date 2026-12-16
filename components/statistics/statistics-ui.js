@@ -41,14 +41,26 @@
       var st = global.StatutTrello && (await global.StatutTrello.readStatutSettings(t));
       lists = (st && st.listCategories) || {};
     } catch (e) { lists = {}; }
-    var cards = (await t.cards('id', 'idList', 'dueComplete', 'dateLastActivity')) || [];
-    return cards.map(function (c) {
+    var cards = (await t.cards('id', 'name', 'idList', 'due', 'dueComplete', 'dateLastActivity', 'labels', 'idMembers')) || [];
+    var listNames = {}, memberNames = {};
+    try { ((await t.lists('id', 'name')) || []).forEach(function (l) { listNames[l.id] = l.name; }); } catch (e) { /* names fall back to ids */ }
+    try { ((await t.board('members')).members || []).forEach(function (m) { memberNames[m.id] = m.fullName || m.username; }); } catch (e) { /* idem */ }
+    var mapped = cards.map(function (c) {
+      var last = c.dateLastActivity ? Date.parse(c.dateLastActivity) : 0;
       return {
         id: c.id,
+        name: c.name,
         done: !!c.dueComplete || lists[String(c.idList)] === 'completed',
-        doneAt: c.dateLastActivity ? Date.parse(c.dateLastActivity) : 0,
+        doneAt: last,
+        lastActivity: last,
+        due: c.due ? Date.parse(c.due) : 0,
+        listId: c.idList,
+        labels: (c.labels || []).map(function (l) { return l.name || l.color || ''; }).filter(Boolean),
+        members: c.idMembers || [],
       };
     });
+    mapped.ctx = { listNames: listNames, memberNames: memberNames };
+    return mapped;
   }
 
   function kpi(label, value, unit, title) {
@@ -164,6 +176,9 @@
     ]));
     root.appendChild(chartFrame('Créées et terminées par ' + per, legend([['created', 'Créées'], ['completed', 'Terminées']]), flowChart(stats)));
     root.appendChild(chartFrame('Cartes ouvertes', legend([['open', 'Ouvertes en fin de ' + per]]), openChart(stats)));
+    if (global.StatisticsInsights && global.StatisticsUIExtra) {
+      global.StatisticsUIExtra.render(root, global.StatisticsInsights.compute(cards, Date.now(), cards.ctx));
+    }
     root.appendChild(h('p', { class: 'st-source', text: 'Source : cartes actuelles du tableau Trello, chargées à ' + new Date(fetchedAt).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }) + '. Date de création exacte; date de fin = dernière activité de la carte (Trello ne garde pas la date de fin). Les cartes archivées ne sont pas comptées.' }));
   }
 
