@@ -428,3 +428,10 @@ describe('JourneyModel', () => {
     });
   });
 });
+
+it('a box grows when the details under its name wrap', () => {
+  const JourneyModel = global.JourneyModel;
+  const graph = JourneyModel.prepare([{ id: 'a', name: 'Test' }], []);
+  const height = (meta) => JourneyModel.layout(graph, { metaOf: () => meta }).nodes.find((n) => n.id === 'a').h;
+  assert.ok(height('23 déc. · Alexandre Demers-Roberge') > height('23 déc.'));
+});

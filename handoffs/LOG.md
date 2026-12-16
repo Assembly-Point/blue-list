@@ -66,3 +66,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: sync icon on day page warning (docs-rich.css)
 2026-12-16 claude: AgentConnect Autre fournisseur collapsible + 5 presets (agent-connect.js/.css, agent-base.js, agent-ui-btn.js)
 2026-12-16 claude: landing page hides everything under the hero unless ?experimental=1 (index.html, components/landing/landing-page.js)
+- 2026-12-16 claude: Parcours, box height now counts wrapped name and details (journey-model.js, journey-ui-sub.js, journey.html, test); fixed a CHANGELOG line stamped into its own header.
+2026-12-16 | claude | retrait de « tout doux » sur l'accueil | index.html, CHANGELOG.md
