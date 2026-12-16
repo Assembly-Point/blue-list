@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Avancement : chaque bouton (0 à 100 %) a maintenant un cercle rempli selon le pourcentage.
 - Paramètres : le pied de page reste au bas de la fenêtre, même quand la page est courte (recherche sans résultat, sections fermées).
 - Annuler, Rétablir et Historique fonctionnent aussi sur Dashboard, Parcours, Notes, Entités, Assistant et Réglages (application bluelist.io/app).
 - Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
