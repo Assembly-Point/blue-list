@@ -671,5 +671,72 @@
 
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', startPan);
 
-  global.Skeleton = { html: html, mount: mount, remember: remember, recall: recall, VIEWS: VIEWS, names: function () { return Object.keys(BUILDERS); } };
+  /** Placeholder of one task: title, note, property rows, subtasks. */
+  function taskBody(noTitle) {
+    var props = times(8, function (i) {
+      return div('sk-task-prop', dot(14) + sk(cyc([52, 60, 44, 72], i), 9) + pill(cyc([96, 72, 120, 84, 64], i), 18));
+    });
+    var subs = times(3, function (i) { return div('sk-task-sub', dot(14) + sk(cyc(WID, i * 3 + 1) + '%', 10)); });
+    return (noTitle ? '' : sk('72%', 20)) + div('sk-task-note', sk('94%', 9) + sk('61%', 9)) + div('sk-task-props', props) + div('sk-task-subs', sk(90, 10) + subs);
+  }
+
+  /**
+   * Skeleton of a task with the live list of what is being read on top of it.
+   * steps: [{ id, label }], all running at once. done(id, note) / fail(id, note) close one.
+   */
+  function task(opts) {
+    var el = document.createElement('div');
+    el.className = 'sk-task';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-busy', 'true');
+    el.innerHTML = div('sk-task-log', '') + div('sk-task-body', taskBody(opts.noTitle));
+    var log = el.firstChild;
+    el.lastChild.setAttribute('aria-hidden', 'true');
+    var start = Date.now();
+    var timer = null;
+    var seen = false;
+    var rows = {};
+    function secs() { return ((Date.now() - start) / 1000).toFixed(1).replace('.', ',') + ' s'; }
+    function span(cls, text) {
+      var n = document.createElement('span');
+      n.className = cls;
+      n.textContent = text;
+      return n;
+    }
+    opts.steps.forEach(function (s) {
+      var row = span('sk-task-step', '');
+      var icon = span('sk-task-step-icon', '');
+      var note = span('sk-task-step-note', '');
+      var time = span('sk-task-step-time', secs());
+      icon.setAttribute('aria-hidden', 'true');
+      [icon, span('sk-task-step-label', s.label), note, time].forEach(function (n) { row.appendChild(n); });
+      rows[s.id] = { row: row, note: note, time: time, open: true };
+      log.appendChild(row);
+    });
+    function open() { return Object.keys(rows).filter(function (k) { return rows[k].open; }); }
+    function stop() { clearInterval(timer); timer = null; }
+    function close(id, cls, text) {
+      var r = rows[id];
+      if (!r || !r.open) return;
+      r.open = false;
+      r.row.className = 'sk-task-step ' + cls;
+      r.note.textContent = text || '';
+      r.time.textContent = secs();
+      if (!open().length) stop();
+    }
+    timer = setInterval(function () {
+      // A page that dropped the skeleton (card changed, panel closed) stops the clock.
+      if (el.isConnected) seen = true;
+      else if (seen) return stop();
+      open().forEach(function (k) { rows[k].time.textContent = secs(); });
+    }, 100);
+    return {
+      el: el,
+      done: function (id, note) { close(id, 'is-done', note); },
+      fail: function (id, note) { close(id, 'is-failed', note); },
+      stop: stop,
+    };
+  }
+
+  global.Skeleton = { task: task, html: html, mount: mount, remember: remember, recall: recall, VIEWS: VIEWS, names: function () { return Object.keys(BUILDERS); } };
 })(typeof window !== 'undefined' ? window : this);
