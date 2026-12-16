@@ -12,7 +12,9 @@ describe('public site pages', () => {
   it('index, changelog and status carry OpenGraph tags', () => {
     for (const f of ['index.html', 'changelog.html', 'status.html']) {
       const html = read(f);
-      for (const tag of ['og:title', 'og:description', 'og:image', 'og:url']) assert.ok(html.includes(tag), f + ' lacks ' + tag);
+      for (const tag of ['og:title', 'og:description', 'og:url']) assert.ok(html.includes(tag), f + ' lacks ' + tag);
+      const image = html.match(/og:image" content="https:\/\/bluelist\.io\/([^"]+)"/);
+      assert.ok(image && fs.existsSync(path.join(root, image[1])), f + ' preview image is missing');
     }
   });
   it('openapi.json is valid and documents /health', () => {

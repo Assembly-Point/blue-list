@@ -7,15 +7,18 @@ import { DurableObject } from 'cloudflare:workers';
 import { LIMITS, NativeBoard, metaOf, normalizeState, starterState } from './native.js';
 import { GoogleAccessError, runSaves } from './google.js';
 import { applyRoadmap, emptyState } from '../roadmap.js';
+import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
-const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google'];
+const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello'];
 const GOOGLE_KEY = 'connection';
 /** A save waits this long after a change, so a burst of edits is one write to Drive. */
 const AUTOSAVE_DELAY_MS = 10 * 1000;
 /** After a failed save the next try waits this much longer each time, up to an hour; it never gives up. */
 const RETRY_STEP_MS = 60 * 1000;
 const RETRY_MAX_MS = 60 * 60 * 1000;
+/** A linked Trello board is read again this often, and a moment after a change made here. */
+const TRELLO_EVERY_MS = 5 * 60 * 1000;
 
 export class WorkStore extends DurableObject {
   constructor(ctx, env) {
@@ -184,8 +187,11 @@ export class WorkStore extends DurableObject {
     if (state.board.id !== current.board.id) throw new Error('backup_other_account');
     if (state.cards.length > LIMITS.cards || state.lists.length > LIMITS.lists) throw new Error('backup_too_large');
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google')");
+      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello')");
       this.writeBoard(state);
+      // A restored board is older than Trello: forget the links, so nothing gets archived there for being absent here.
+      const link = this.trelloLink();
+      if (link) this.saveTrelloLink({ ...link, lists: {}, labels: {}, cards: {} });
       for (const [bucket, values] of Object.entries(backup.buckets || {})) {
         if (HIDDEN_BUCKETS.includes(bucket) || !values || typeof values !== 'object') continue;
         this.put(bucket, values);
@@ -214,7 +220,7 @@ export class WorkStore extends DurableObject {
       email: c.email || '',
       error: c.error || '',
       // A change is waiting for its save.
-      pending: (await this.ctx.storage.getAlarm()) !== null,
+      pending: Boolean(this.getValue('google', 'dirty')),
       drive: { url: (c.drive && c.drive.url) || '', savedAt: (c.drive && c.drive.savedAt) || '' },
       sheet: { on: Boolean(c.sheet && c.sheet.on), url: (c.sheet && c.sheet.url) || '', savedAt: (c.sheet && c.sheet.savedAt) || '' },
     };
@@ -224,7 +230,20 @@ export class WorkStore extends DurableObject {
   async connectGoogle({ refreshToken, email }) {
     const before = this.connection() || {};
     this.saveConnection({ ...before, refreshToken, email, connectedAt: new Date().toISOString(), error: '', tries: 0, drive: { ...(before.drive || {}), on: true }, sheet: before.sheet || { on: false } });
+    this.put('google', { optOut: null, dirty: true });
     await this.ctx.storage.setAlarm(Date.now());
+  }
+
+  /** Whether sign-in should ask for Drive: not when already connected, nor after the person said no. */
+  wantsDrive() {
+    const c = this.connection();
+    if (c) return c.error === 'revoked';
+    return !this.getValue('google', 'optOut');
+  }
+
+  /** The person refused Drive or disconnected it: never ask again on their behalf. */
+  declineDrive() {
+    this.put('google', { optOut: true });
   }
 
   /** Switches the Google Sheet on or off. The Drive backup is always on while connected. */
@@ -235,6 +254,7 @@ export class WorkStore extends DurableObject {
     c.error = '';
     c.tries = 0;
     this.saveConnection(c);
+    this.put('google', { dirty: true });
     await this.ctx.storage.setAlarm(Date.now());
   }
 
@@ -242,41 +262,116 @@ export class WorkStore extends DurableObject {
   disconnectGoogle() {
     const c = this.connection();
     this.sql.exec("DELETE FROM kv WHERE bucket = 'google'");
+    this.declineDrive();
     return c ? c.refreshToken : null;
   }
 
-  /** Something changed: a save runs a moment later. Only a withdrawn access stops it. */
+  /** The alarm rings at the earliest time anyone asked for. */
+  async wake(ms) {
+    const at = Date.now() + ms;
+    const current = await this.ctx.storage.getAlarm();
+    if (current === null || current > at) await this.ctx.storage.setAlarm(at);
+  }
+
+  /** Something changed: a save and a Trello sync run a moment later. Only a withdrawn access stops them. */
   async markDirty() {
     const c = this.connection();
-    if (!c || c.error === 'revoked') return;
-    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + AUTOSAVE_DELAY_MS);
+    const link = this.trelloLink();
+    const drive = Boolean(c && c.error !== 'revoked');
+    if (drive) this.put('google', { dirty: true });
+    if (drive || (link && link.boardId && link.error !== 'revoked')) await this.wake(AUTOSAVE_DELAY_MS);
   }
 
   /** Saves now (the "Retry" button and the alarm). Returns the connection view; never throws for Google's sake. */
   async saveNow(user) {
     const c = this.connection();
     if (!c) throw new Error('not_connected');
+    this.put('google', { dirty: null });
     try {
       const saved = await runSaves(this.env, { ...c, drive: { ...(c.drive || {}), on: true } }, this.exportAccount(user));
       const { more, ...pieces } = saved;
       this.saveConnection({ ...c, ...pieces, error: '', tries: 0 });
       // Card files still waiting go in the next run.
-      if (more) await this.ctx.storage.setAlarm(Date.now() + 2000);
+      if (more) {
+        this.put('google', { dirty: true });
+        await this.wake(2000);
+      }
     } catch (err) {
       const revoked = err instanceof GoogleAccessError;
       this.saveConnection({ ...c, ...err.partial, error: revoked ? 'revoked' : 'failed', tries: (c.tries || 0) + 1 });
+      this.put('google', { dirty: true });
       if (!revoked) console.error('google save failed', err);
     }
     return this.connectionView();
   }
 
-  /** The Durable Object alarm: the delayed save, tried again later when Google or the network fails. */
+  /** The Durable Object alarm: the delayed Drive save and the Trello sync, tried again later when one fails. */
   async alarm() {
+    await this.syncTrello();
     const c = this.connection();
-    if (!c || c.error === 'revoked') return;
-    // The board already exists (it is what changed), so the account details are not needed to read it.
-    await this.saveNow({ email: c.email });
-    const after = this.connection();
-    if (after && after.error === 'failed') await this.ctx.storage.setAlarm(Date.now() + Math.min((after.tries || 1) * RETRY_STEP_MS, RETRY_MAX_MS));
+    if (c && c.error !== 'revoked' && (this.getValue('google', 'dirty') || c.error === 'failed')) {
+      // The board already exists (it is what changed), so the account details are not needed to read it.
+      await this.saveNow({ email: c.email });
+      const after = this.connection();
+      if (after && after.error === 'failed') await this.wake(Math.min((after.tries || 1) * RETRY_STEP_MS, RETRY_MAX_MS));
+    }
+  }
+
+  /* ── optional two-way sync with a Trello board ─────────────────────────── */
+
+  trelloLink() {
+    return this.getValue('trello', 'link');
+  }
+
+  saveTrelloLink(link) {
+    this.put('trello', { link });
+  }
+
+  /** What the browser may know about the link: never the token. */
+  trelloView() {
+    const l = this.trelloLink();
+    if (!l) return { linked: false };
+    return { linked: true, boardId: l.boardId, boardName: l.boardName, syncedAt: l.syncedAt, error: l.error };
+  }
+
+  /** Forgets the link; the caller revokes the token at Trello. Both boards keep their cards. */
+  unlinkTrello() {
+    const l = this.trelloLink();
+    this.sql.exec("DELETE FROM kv WHERE bucket = 'trello'");
+    return l ? l.token : null;
+  }
+
+  /** One run at a time; never throws for Trello's sake. */
+  syncTrello() {
+    if (!this.syncing) this.syncing = this.runTrello().finally(() => { this.syncing = null; });
+    return this.syncing;
+  }
+
+  async runTrello() {
+    const link = this.trelloLink();
+    if (!link || !link.boardId || link.error === 'revoked') return this.trelloView();
+    const board = this.board({});
+    let changed = false;
+    const flush = () => { changed = this.flushBoard(board) || changed; };
+    let more = false;
+    try {
+      const out = await runTrelloSync({ board, link, flush, client: trelloClient(link.token) });
+      more = out.more;
+      for (const [bucket, values] of Object.entries(out.buckets)) this.put(bucket, values);
+      link.error = '';
+    } catch (err) {
+      link.error = err instanceof TrelloAccessError ? 'revoked' : err.status === 404 ? 'board_missing' : 'failed';
+      if (link.error !== 'revoked') console.error('trello sync failed', err.message);
+    }
+    // Disconnected or pointed at another board while this ran: drop what it learned.
+    const current = this.trelloLink();
+    if (current && current.token === link.token && current.boardId === link.boardId) this.saveTrelloLink(link);
+    if (changed) {
+      const c = this.connection();
+      if (c && c.error !== 'revoked') this.put('google', { dirty: true });
+      await this.wake(AUTOSAVE_DELAY_MS);
+    }
+    if (link.error !== 'revoked') await this.wake(more ? 3000 : TRELLO_EVERY_MS);
+    return this.trelloView();
   }
 }

@@ -40,7 +40,7 @@ export async function startGoogleSignIn(env, requestUrl, app = WORK_APP, connect
   const { origin } = new URL(requestUrl);
   const verifier = randomToken();
   const nonce = randomToken();
-  const state = await signJwt({ verifier, nonce, purpose: connect ? 'connect' : 'signin', sub: connect ? connect.sub : undefined }, env.SESSION_SECRET, 600);
+  const state = await signJwt({ verifier, nonce, purpose: connect ? 'connect' : 'signin', sub: connect ? connect.sub : undefined, first: connect && connect.first ? true : undefined }, env.SESSION_SECRET, 600);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
