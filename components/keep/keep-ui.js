@@ -504,10 +504,13 @@
       var w = gridArea.clientWidth || global.innerWidth || 360;
       return w <= 520 ? 2 : Math.max(1, Math.floor((w + 12) / 252));
     }
-    global.addEventListener('resize', function () {
+    function recount() {
       var n = columnCount();
       if (n !== lastCols && lastCols) { lastCols = n; drawGrid(); }
-    });
+    }
+    global.addEventListener('resize', recount);
+    // The side panel opening, closing or being dragged changes the width without a window resize.
+    if (global.ResizeObserver) new global.ResizeObserver(recount).observe(gridArea);
 
     function card(n, canDrag) {
       var done = KM().isDone(n);
