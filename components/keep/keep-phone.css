@@ -17,6 +17,11 @@
   /* The sparkles only earn their place once there is a question (Enter asks as well). */
   .k-pill .k-ask:not(.is-ready) { display: none; }
   .k-pill .wk-acct { margin-left: 4px; }
+  /* Collapsed: the pill is a plain toolbar. Open: a centred search box and nothing else. */
+  :not(.is-searching) > .k-header .k-pill { background: transparent; justify-content: flex-end; }
+  :not(.is-searching) > .k-header .k-pill .k-menu-btn { margin-right: auto; }
+  :not(.is-searching) > .k-header .k-pill :is(.k-search, .k-ask, .k-clear, .k-search-close) { display: none !important; }
+  .is-searching > .k-header .k-pill :is(.k-menu-btn, .k-view, [aria-label='Trier'], .wk-acct) { display: none !important; }
   .k-drawer { top: 68px; }
 
   .k-main { padding: 4px 8px calc(96px + env(safe-area-inset-bottom)); }

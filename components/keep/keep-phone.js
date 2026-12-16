@@ -49,6 +49,24 @@
     }, 'k-phone k-fab');
     o.root.appendChild(fab);
 
+    /* Search is collapsed behind the bottom bar's icon; it takes the pill over while open. */
+    var input = o.pill.querySelector('.k-search');
+    var clearBtn = o.pill.querySelector('.k-clear');
+    function closeSearch() {
+      if (input.value) clearBtn.click();
+      input.blur();
+      o.root.classList.remove('is-searching');
+    }
+    o.pill.insertBefore(o.button('arrow-left', 'Fermer la recherche', closeSearch, 'k-phone k-search-close'), input);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !input.value) closeSearch(); });
+    input.addEventListener('blur', function (e) {
+      if (!input.value && !(e.relatedTarget && o.pill.contains(e.relatedTarget))) o.root.classList.remove('is-searching');
+    });
+    global.KeepPhone.search = function () {
+      o.root.classList.add('is-searching');
+      input.focus();
+    };
+
     /* The account button (standalone app) sits in the tab strip, which is hidden here: it moves into the pill. */
     var home = null;
     function placeAccount() {
