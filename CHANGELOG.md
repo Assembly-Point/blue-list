@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Orchestrateur : les tâches en Triage qui ont une date apparaissent maintenant au calendrier.
 - Les icônes des boutons Blue List dans Trello s’affichent plus vite : elles sont servies par l’application.
 - Mindmap et Parcours : même fond, mêmes commandes de zoom en bas à droite, pavé tactile mieux géré, Parcours lisible à l’ouverture.
 - Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
