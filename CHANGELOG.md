@@ -5,6 +5,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Menu de gauche : glisser son bord vers la gauche le replie en colonne d’icônes (vers la droite le rouvre), et le logo de l’application remplace l’icône de menu.
+- Les boutons avec du texte (Ajouter, Annuler, Actualiser…) ont maintenant une icône, et l’avis de nouvelle version suit le thème clair ou sombre de l’application.
+- Paramètres : « Créer un environnement de démonstration » remplit le tableau avec une ferme de bleuets (cartes, projets, entités, documents, personnes et lieux).
 - Sur grand écran, les vues sont maintenant dans un panneau à gauche, redimensionnable et repliable, avec la recherche en haut.
 - Application (bluelist.io/app) : passer d’un onglet à l’autre est maintenant instantané, et chaque vue reste où on l’a laissée.
 - En haut de chaque page : Précédent, Suivant, Annuler, Rétablir et Historique (les trois derniers sont grisés sur les pages sans historique).

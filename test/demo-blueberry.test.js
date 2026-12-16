@@ -1,0 +1,70 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { loadComponent } = require('./helpers/load');
+
+[
+  'priority/priority-matrix.js', 'priority/priority-ui.js', 'priority/priority-trello.js',
+  'completion/completion-trello.js', 'mindmap/mindmap-model.js', 'mindmap/mindmap-goals-trello.js', 'shared/work-os.js', 'gantt/gantt-model.js', 'gantt/gantt-trello.js',
+  'sheets/sheets-trello.js', 'people/people.js', 'places/places.js', 'docs/docs-model.js', 'docs/docs-trello.js',
+  'entities/entities-model.js', 'entities/entities-trello.js', 'shared/demo-blueberry-data.js', 'shared/demo-blueberry.js',
+].forEach(loadComponent);
+
+/** The open app's own board behind the same REST calls, plus the Power-Up storage in memory. */
+async function world() {
+  const native = await import(pathToFileURL(path.join(__dirname, '..', 'workers/trello-sheet-sync/src/work/native.js')).href);
+  const board = new native.NativeBoard(native.starterState({ sub: '1', email: 'a@b.c', name: 'Test' }));
+  global.SheetsTrello.trelloRest = async (t, url, method, body) => {
+    const [pathname, search] = url.split('?');
+    const res = board.rest(method || 'GET', pathname, Object.assign(Object.fromEntries(new URLSearchParams(search)), body));
+    return res.status < 300 ? { ok: true, data: res.body } : { ok: false, reason: 'http-' + res.status };
+  };
+  const store = new Map();
+  const at = (scope, vis, k) => [scope === 'card' ? 'card' : scope, vis, k].join('|');
+  const t = {
+    get: async (scope, vis, k, dflt) => (store.has(at(scope, vis, k)) ? JSON.parse(store.get(at(scope, vis, k))) : dflt),
+    set: async (scope, vis, k, v) => { store.set(at(scope, vis, k), JSON.stringify(v)); },
+    remove: async (scope, vis, k) => { store.delete(at(scope, vis, k)); },
+    board: async () => ({ id: board.state.board.id }),
+    lists: async () => board.state.lists,
+    cards: async () => board.state.cards.filter((c) => !c.closed),
+    card: async () => ({}),
+    getContext: () => ({ board: board.state.board.id }),
+    getRestApi: () => ({ isAuthorized: async () => true, getToken: async () => 'x' }),
+  };
+  return { board, t, store };
+}
+
+test('the demo farm fills the board, and a second run adds nothing', async () => {
+  const data = global.DemoBlueberryData;
+  const { board, t, store } = await world();
+
+  const made = await global.DemoBlueberry.create(t);
+  assert.deepEqual(made, { cards: data.CARDS.length, entities: data.ENTITIES.length, docs: data.DOCS.length });
+
+  const open = board.state.cards.filter((c) => !c.closed);
+  const irrigation = open.find((c) => c.name.startsWith('Installer'));
+  assert.equal(board.state.lists.find((l) => l.id === irrigation.idList).name, 'À faire');
+  const inputs = JSON.parse(store.get(irrigation.id + '|shared|cardPriority'));
+  assert.equal(inputs.impact, 9);
+  assert.equal(inputs.customAssignees[0].name, 'Félix Côté');
+  assert.equal(inputs.places.at.name, 'Champ Nord');
+  const goals = await global.MindmapGoalsTrello.load(t);
+  assert.equal(global.WorkOS.places(goals)[irrigation.id].project, data.PROJECTS.plantation);
+  assert.equal(global.WorkOS.places(goals)[irrigation.id].objective, data.OBJECTIVE);
+
+  const graph = global.MindmapModel.buildGraph([{ id: irrigation.id, name: irrigation.name }], { goals, show: {} });
+  assert.ok(graph.edges.some((e) => e.kind === 'serves' && e.from === 't:' + irrigation.id), 'Mindmap shows the task under its project');
+
+  const entities = await global.EntitiesTrello.load(t, { force: true });
+  const grocer = entities.entities.find((e) => e.name === 'Épicerie du village');
+  assert.equal(grocer.relations.length, 1);
+  assert.equal((await global.DocsTrello.listDocs(t)).length, data.DOCS.length);
+
+  const count = board.state.cards.length;
+  assert.deepEqual(await global.DemoBlueberry.create(t), { cards: 0, entities: 0, docs: 0 });
+  assert.equal(board.state.cards.length, count);
+});

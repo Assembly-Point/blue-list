@@ -374,9 +374,10 @@ var EDGE_LABELS = {
         if (g.icon) n.icon = g.icon;
       });
       goals.links.forEach(function (l) {
-        var a = nodeById[l.from];
+        // Tableau, Kanban and Gantt link a task by its card id; this graph calls it t:<id>.
+        var a = nodeById[l.from] || nodeById['t:' + l.from];
         var b = nodeById[l.to];
-        if (a && b && rankOf(a) > rankOf(b) && rankOf(b) >= 0) addEdge('serves', l.from, l.to);
+        if (a && b && rankOf(a) > rankOf(b) && rankOf(b) >= 0) addEdge('serves', a.id, l.to);
       });
     }
 
