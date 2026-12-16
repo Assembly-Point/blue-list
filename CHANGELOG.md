@@ -3,6 +3,7 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+- Mindmap : les liens entre cartes côte à côte sortent toujours par les côtés qui se font face, en courbes douces (plus de boucle par le bas).
 ## 2026-12-16
 - Assistant : on peut changer de conversation pendant qu’il répond; la réponse arrive en arrière-plan avec un badge à gauche (cercle qui tourne, puis point bleu pour « nouvelle réponse »).
 - Nouvelle page Statistiques (/app/statistics) : vélocité, cartes créées et terminées par jour ou par semaine, cartes ouvertes et délai médian.

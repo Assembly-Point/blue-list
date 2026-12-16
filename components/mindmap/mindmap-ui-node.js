@@ -329,7 +329,9 @@
     M.facing = function facing(a, b) {
       var dx = b.x - a.x;
       var dy = b.y - a.y;
-      var horizontal = Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2);
+      // side by side (clear gap between the boxes): always leave by the facing sides, so a link never loops out of the bottom and back
+      var apart = Math.abs(dx) - (a.w + b.w) / 2 > 12;
+      var horizontal = apart || Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2);
       if (horizontal) return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
       return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
     };

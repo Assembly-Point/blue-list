@@ -12,3 +12,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: keep.html renamed notes.html with a redirect. Not looked at in a browser before push. (keep.html, notes.html, shared view lists)
 2026-12-16 claude: completion circle icons on Avancement steps (triage-ui.js, triage-ui.css, CHANGELOG.md)
 2026-12-16 claude: conversations nested under Assistant in the side panel (Afficher plus, fold) | components/agent/agent-chats-ui.js, agent-chats.css, test/agent-chats-list.test.js
+- 2026-12-16 claude: mindmap links between side-by-side cards always leave by the facing sides (no looping curve); components/mindmap/mindmap-ui-node.js
