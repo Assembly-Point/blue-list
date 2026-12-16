@@ -42,7 +42,30 @@ describe('vvd-icons generated script', () => {
 
   it('svg() returns an empty string for a name the map does not have', () => {
     const vvd = load();
-    assert.equal(vvd.has('calendar-time'), false);
-    assert.equal(vvd.svg('calendar-time'), '');
+    assert.equal(vvd.has('no-such-icon'), false);
+    assert.equal(vvd.svg('no-such-icon'), '');
+  });
+});
+
+describe('vvd-icons stylesheet', () => {
+  const css = fs.readFileSync(path.join(root, 'components', 'shared', 'vvd-icons.generated.css'), 'utf8');
+  const files = fs.readdirSync(path.join(root, 'components'), { recursive: true })
+    .map((f) => path.join(root, 'components', f))
+    .concat(fs.readdirSync(root).filter((f) => f.endsWith('.html')).map((f) => path.join(root, f)))
+    .filter((f) => /\.(js|html)$/.test(f) && !/generated/.test(f));
+
+  it('has a rule for every literal ti-name in the views', () => {
+    const missing = new Set();
+    for (const f of files) {
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bti ti-([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9-])/g)) {
+        if (!css.includes(`.ti-${m[1]} {`)) missing.add(m[1]);
+      }
+    }
+    assert.deepEqual([...missing], []);
+  });
+
+  it('no page loads the Tabler webfont', () => {
+    const left = files.filter((f) => fs.readFileSync(f, 'utf8').includes('tabler/icons-webfont'));
+    assert.deepEqual(left, []);
   });
 });

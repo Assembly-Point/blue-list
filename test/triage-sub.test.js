@@ -17,6 +17,7 @@ function El(tag) {
   this.listeners = {};
   this.style = {};
   this.scrollHeight = 20;
+  this.insertAdjacentHTML = function () {};
   const self = this;
   this.classList = {
     toggle(name, on) {

@@ -640,7 +640,7 @@
       '<div class="help-modal-backdrop" data-close></div>' +
       '<div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">' +
         '<header class="help-modal-header">' +
-          '<button type="button" class="help-modal-close help-modal-close--top" aria-label="Fermer">&times;</button>' +
+          '<button type="button" class="help-modal-close help-modal-close--top" aria-label="Fermer"><i class="ti ti-x" aria-hidden="true"></i></button>' +
           '<h3 class="help-modal-title" id="help-modal-title"></h3>' +
           '<blockquote class="help-modal-quote" hidden></blockquote>' +
         '</header>' +

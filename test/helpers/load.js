@@ -91,6 +91,8 @@ function installBrowserShim() {
  */
 function loadComponent(relPath) {
   installBrowserShim();
+  // Every page loads the icon script before its components.
+  require(path.join(COMPONENTS, 'shared/vvd-icons.generated.js'));
   const abs = path.join(COMPONENTS, relPath);
   // A component split into parts ("agent/agent.js" -> agent.parts.json) loads every part in order.
   const manifest = abs.replace(/\.js$/, '.parts.json');

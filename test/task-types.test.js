@@ -33,7 +33,7 @@ describe('task types catalog', () => {
     for (const entry of PriorityUI.TASK_TYPES) {
       const svg = PriorityUI.taskTypeIconSvg(entry.id);
       assert.ok(svg.includes('<svg'), `missing svg for ${entry.id}`);
-      assert.ok(svg.includes('viewBox="0 0 16 16"'));
+      assert.ok(svg.includes('viewBox="0 0 24 24"'));
     }
   });
 

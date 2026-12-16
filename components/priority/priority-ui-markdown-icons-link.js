@@ -209,126 +209,61 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
 
   // ── 3. Icon registry (property level SVG) ─────────────────────────────
 
-  var ICON_S = 'stroke="currentColor" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"';
+  // ── 3. Icon registry: keys -> vvd-icons names (scripts/icons.map.json) ──
 
-  function batterySvg(fillPct, extra) {
-    var h = 10 * fillPct;
-    var y = 12 - h;
-    var fill = h > 0
-      ? '<rect x="6.5" y="' + y + '" width="3" height="' + h + '" rx="0.3" fill="currentColor" stroke="none"/>'
-      : '';
-    return '<rect x="5.5" y="3" width="5" height="10" rx="0.8" ' + ICON_S + '/>' +
-      '<rect x="7" y="1.5" width="2" height="1.5" rx="0.4" fill="currentColor" stroke="none"/>' +
-      fill + (extra || '');
+  /** vvd-icons <svg>, '' when the name is unknown or the script is not loaded. */
+  function vvdSvg(name, className, size) {
+    return name && global.VvdIcons ? global.VvdIcons.svg(name, className, size) : '';
   }
 
   var LEVEL_ICON_SVG = {
-  /* Time — calendar / deadline progression */
-    'time-0': '<rect x="3" y="4" width="10" height="9" rx="1" ' + ICON_S + '/>' +
-      '<path d="M3 7h10M6 2v2M10 2v2M8 9.5l-1.5 1.5M8 9.5l1.5 1.5" ' + ICON_S + '/>',
-    'time-1': '<rect x="3" y="4" width="10" height="9" rx="1" ' + ICON_S + '/>' +
-      '<path d="M3 7h10M6 2v2M10 2v2M5.5 10.5h5" ' + ICON_S + ' stroke-dasharray="1.5 1.5"/>',
-    'time-2': '<path d="M5 2.5v2.5l2.5 1.5v5.5M11 2.5v2.5l-2.5 1.5v5.5M5 5h6M6.5 11.5h3" ' + ICON_S + '/>',
-    'time-3': '<circle cx="8" cy="8.5" r="5" ' + ICON_S + '/>' +
-      '<path d="M8 8.5V5.5M8 8.5l2.5 1.5" ' + ICON_S + '/>' +
-      '<path d="M11.5 3.5l.8.8M13 8h1" ' + ICON_S + ' stroke-width="1"/>',
-    'time-4': '<path d="M8 13.5c2-2.5 3.5-4.5 3.5-6.5a3.5 3.5 0 1 0-7 0c0 2 1.5 4 3.5 6.5z" ' + ICON_S + '/>' +
-      '<path d="M8 10v-1.5M6.5 8.5h3" ' + ICON_S + ' stroke-width="1"/>',
-  /* Urgency — pressure / tempo escalation */
-    'urgency-0': '<path d="M4.5 10.5c.8-.8 1.2-1.5 1.2-2.2M7 8.5c.6-.5 1-1 1-1.5M9.5 7c.4-.3.7-.7.7-1" ' + ICON_S + '/>' +
-      '<circle cx="8" cy="11.5" r="2.5" ' + ICON_S + '/>',
-    'urgency-1': '<rect x="3" y="4" width="10" height="9" rx="1" ' + ICON_S + '/>' +
-      '<path d="M3 7h10M6 2v2M10 2v2" ' + ICON_S + '/>' +
-      '<path d="M5.5 10h5" ' + ICON_S + ' stroke-dasharray="2 1.5"/>',
-    'urgency-2': '<path d="M5.5 2.5v2.2l2.5 1.4v6.4M10.5 2.5v2.2l-2.5 1.4v6.4" ' + ICON_S + '/>' +
-      '<path d="M5.5 5h5" ' + ICON_S + '/>',
-    'urgency-3': '<path d="M8 2.5v1.5M8 12v1M4.2 4.2l1 1M11.8 4.2l-1 1M2.5 8h1.5M12 8h1.5" ' + ICON_S + ' stroke-width="1"/>' +
-      '<circle cx="8" cy="8.5" r="3.5" ' + ICON_S + '/>' +
-      '<path d="M8 6.5v2.5l1.8 1" ' + ICON_S + '/>',
-    'urgency-4': '<path d="M8 13.5c2-2.5 3.5-4.5 3.5-6.5a3.5 3.5 0 1 0-7 0c0 2 1.5 4 3.5 6.5z" ' + ICON_S + '/>' +
-      '<path d="M8 2v1M5 3.5l.7.7M11 3.5l-.7.7" ' + ICON_S + ' stroke-width="1"/>',
-  /* Blocking — dependency / obstruction */
-    'block-0': '<circle cx="8" cy="8" r="5.5" ' + ICON_S + '/>' +
-      '<path d="M5.5 8.2l1.8 1.8 3.5-3.8" ' + ICON_S + '/>',
-    'block-1': '<path d="M5.5 6.5a2 2 0 0 1 2.8-2.8l4.2 4.2a2 2 0 0 1-2.8 2.8zM10.5 9.5a2 2 0 0 1-2.8 2.8L3.5 8.1a2 2 0 0 1 2.8-2.8z" ' + ICON_S + '/>',
-    'block-2': '<path d="M4 12.5h8l-1-3H5l-1 3zM6 9.5V6.5h4v3" ' + ICON_S + '/>' +
-      '<path d="M8 3.5v1.5" ' + ICON_S + '/>',
-    'block-3': '<rect x="3" y="5" width="4" height="2.5" rx="0.3" ' + ICON_S + '/>' +
-      '<rect x="9" y="5" width="4" height="2.5" rx="0.3" ' + ICON_S + '/>' +
-      '<rect x="5.5" y="8.5" width="5" height="2.5" rx="0.3" ' + ICON_S + '/>' +
-      '<rect x="3" y="12" width="4" height="2.5" rx="0.3" ' + ICON_S + '/>' +
-      '<rect x="9" y="12" width="4" height="2.5" rx="0.3" ' + ICON_S + '/>',
-  /* Impact — value / reach */
-    'impact-0': '<circle cx="8" cy="8" r="5.5" ' + ICON_S + '/>' +
-      '<path d="M5 8h6" ' + ICON_S + '/>',
-    'impact-1': '<path d="M8 12V8M8 8L6 6M8 8l2-2" ' + ICON_S + '/>' +
-      '<circle cx="8" cy="13" r="0.8" fill="currentColor" stroke="none"/>',
-    'impact-2': '<path d="M3.5 11.5l3-3.5 2.5 2 3.5-4.5" ' + ICON_S + '/>' +
-      '<path d="M10 6h2.5v2.5" ' + ICON_S + '/>',
-    'impact-3': '<path d="M8 2.5l1.2 3.7h3.8l-3.1 2.2 1.2 3.7L8 9.9l-3.1 2.2 1.2-3.7-3.1-2.2h3.8z" ' + ICON_S + '/>',
-    'impact-4': '<circle cx="8" cy="8" r="5.5" ' + ICON_S + '/>' +
-      '<ellipse cx="8" cy="8" rx="2.5" ry="5.5" ' + ICON_S + '/>' +
-      '<path d="M2.5 8h11M3.8 5h8.4M3.8 11h8.4" ' + ICON_S + ' stroke-width="1"/>',
-  /* Ease — effort via battery charge (low = hard, full = easy) */
-    'ease-1': batterySvg(0, '<path d="M12.5 5.5v5M11 7h3M11 9h3" ' + ICON_S + ' stroke-width="1"/>'),
-    'ease-2': batterySvg(0.25),
-    'ease-3': batterySvg(0.5),
-    'ease-4': batterySvg(0.75),
-    'ease-5': batterySvg(1, '<path d="M10.5 6.5l-2 2.5h1.5l-1 2.5 2.5-3H11l1.5-2z" fill="currentColor" stroke="none"/>')
+    'time-0': 'calendar',
+    'time-1': 'calendar-minus',
+    'time-2': 'hourglass',
+    'time-3': 'timer',
+    'time-4': 'flame',
+    'urgency-0': 'sprout',
+    'urgency-1': 'calendar-minus',
+    'urgency-2': 'hourglass',
+    'urgency-3': 'timer',
+    'urgency-4': 'flame',
+    'block-0': 'circle-check',
+    'block-1': 'link',
+    'block-2': 'barrier-block',
+    'block-3': 'wall',
+    'impact-0': 'minus',
+    'impact-1': 'sprout',
+    'impact-2': 'trending-up',
+    'impact-3': 'star',
+    'impact-4': 'globe',
+    'ease-1': 'battery',
+    'ease-2': 'battery-low',
+    'ease-3': 'battery-half',
+    'ease-4': 'battery-full',
+    'ease-5': 'battery-charging'
   };
 
   function levelIconSvg(id) {
-    if (!id) return '';
-    var inner = LEVEL_ICON_SVG[id];
-    if (!inner) return '';
-    return '<svg class="level-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
-      inner + '</svg>';
+    return vvdSvg(LEVEL_ICON_SVG[id], 'level-icon', 14);
   }
 
-  /* Task-type icons (16×16 stroke paths; keys match TASK_TYPES.icon / custom picks). */
+  /* Task-type icons (keys match TASK_TYPES.icon / custom picks). */
   S.TASK_TYPE_ICON_SVG = {
-    action:
-      '<path d="M8.8 2.5L4.2 9h3.1L6.8 13.5 12 6.8H8.7L8.8 2.5z" ' + ICON_S + '/>',
-    project:
-      '<path d="M3 5.2h4.2l1.3 1.3H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.2a1 1 0 0 1 1-1z" ' + ICON_S + '/>',
-    recurring:
-      '<path d="M4.2 6.2A4.2 4.2 0 0 1 11.5 5M11.8 9.8A4.2 4.2 0 0 1 4.5 11" ' + ICON_S + '/>' +
-      '<path d="M11.5 2.8v2.4H9.1M4.5 13.2v-2.4h2.4" ' + ICON_S + '/>',
-    exploratory:
-      '<circle cx="7" cy="7" r="3.4" ' + ICON_S + '/>' +
-      '<path d="M9.5 9.5L13 13" ' + ICON_S + '/>',
-    emotional:
-      '<path d="M8 13.2S3.2 10 3.2 6.6A2.55 2.55 0 0 1 8 5.2a2.55 2.55 0 0 1 4.8 1.4C12.8 10 8 13.2 8 13.2z" ' + ICON_S + '/>',
-    communication:
-      '<path d="M3.2 4.2h9.6a1 1 0 0 1 1 1v5.2a1 1 0 0 1-1 1H7.2L4 13.2v-1.8H3.2a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1z" ' + ICON_S + '/>',
-    deliverable:
-      '<path d="M3.2 5.5L8 3.2l4.8 2.3v5.3L8 13.1l-4.8-2.3V5.5z" ' + ICON_S + '/>' +
-      '<path d="M3.2 5.5L8 7.8l4.8-2.3M8 7.8v5.3" ' + ICON_S + '/>',
-    process:
-      '<circle cx="8" cy="8" r="2.1" ' + ICON_S + '/>' +
-      '<path d="M8 2.8v1.4M8 11.8v1.4M2.8 8h1.4M11.8 8h1.4M4.1 4.1l1 1M10.9 10.9l1 1M4.1 11.9l1-1M10.9 5.1l1-1" ' + ICON_S + ' stroke-width="1"/>',
-    thinking:
-      '<path d="M6.2 11.5h3.6M6.8 13h2.4" ' + ICON_S + '/>' +
-      '<path d="M5.2 10.2a3.6 3.6 0 1 1 5.6 0c-.5.7-1.1 1.2-1.1 2H6.3c0-.8-.6-1.3-1.1-2z" ' + ICON_S + '/>',
-    material:
-      '<rect x="3" y="5.2" width="10" height="7.5" rx="1" ' + ICON_S + '/>' +
-      '<path d="M3 7.4h10M8 5.2V3.8M6.2 3.8h3.6" ' + ICON_S + '/>',
-    learning:
-      '<path d="M8 4.2L3.2 6.2v5.2L8 13.4l4.8-2V6.2L8 4.2z" ' + ICON_S + '/>' +
-      '<path d="M8 4.2v9.2M3.2 6.2L8 8.2l4.8-2" ' + ICON_S + '/>',
-    admin:
-      '<rect x="4" y="2.8" width="8" height="10.4" rx="1" ' + ICON_S + '/>' +
-      '<path d="M6 5.5h4M6 7.8h4M6 10.1h2.5" ' + ICON_S + '/>',
-    creative:
-      '<circle cx="8" cy="8" r="5.2" ' + ICON_S + '/>' +
-      '<circle cx="8" cy="8" r="1.5" ' + ICON_S + '/>' +
-      '<path d="M8 2.8v2.2M8 11v2.2M2.8 8h2.2M11 8h2.2" ' + ICON_S + ' stroke-width="1"/>',
-    finance:
-      '<circle cx="8" cy="8" r="5.2" ' + ICON_S + '/>' +
-      '<path d="M8 5v6M6.2 6.3c.5-.7 1.1-1 1.8-1s1.4.3 1.4 1.1c0 1.5-3.2 1-3.2 2.6 0 .8.7 1.2 1.8 1.2.7 0 1.3-.2 1.8-.7" ' + ICON_S + '/>',
-    custom:
-      '<path d="M3.5 7.2l3.7-3.7a1.2 1.2 0 0 1 1.7 0l3.3 3.3a1.2 1.2 0 0 1 0 1.7L8.5 12.2a1.2 1.2 0 0 1-1.7 0L3.5 8.9a1.2 1.2 0 0 1 0-1.7z" ' + ICON_S + '/>' +
-      '<circle cx="10.2" cy="5.8" r="0.9" ' + ICON_S + '/>'
+    action: 'bolt',
+    project: 'folder',
+    recurring: 'refresh',
+    exploratory: 'search',
+    emotional: 'heart',
+    communication: 'message-circle',
+    deliverable: 'cube',
+    process: 'settings',
+    thinking: 'bulb',
+    material: 'package',
+    learning: 'book',
+    admin: 'file-text',
+    creative: 'aperture',
+    finance: 'coin',
+    custom: 'tag'
   };
 
   function taskTypeIconSvg(idOrKey, className) {
@@ -338,80 +273,35 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
     }
     if (key.indexOf('ti-') === 0) key = key.slice(3);
     var cls = className || 'info-task-type-icon';
-    var inner = S.TASK_TYPE_ICON_SVG[key];
-    if (inner) {
-      return (
-        '<svg class="' +
-        cls +
-        '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
-        inner +
-        '</svg>'
-      );
-    }
+    var svg = vvdSvg(S.TASK_TYPE_ICON_SVG[key], cls, 14);
+    if (svg) return svg;
     var tabler = key && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key) ? key : 'tag';
-    return (
-      '<i class="ti ti-' +
-      tabler +
-      ' ' +
-      cls +
-      '" aria-hidden="true"></i>'
-    );
+    return '<i class="ti ti-' + tabler + ' ' + cls + '" aria-hidden="true"></i>';
   }
 
-  /* Due-time period suggestions — sun / peak / cloud-sun / moon */
+  /* Due-time period suggestions. */
   var DUE_TIME_PERIOD_ICON_SVG = {
-    matin:
-      '<circle cx="8" cy="8" r="2.6" ' + ICON_S + '/>' +
-      '<path d="M8 2.4v1.4M8 12.2v1.4M2.4 8h1.4M12.2 8h1.4M4 4l1 1M11 11l1 1M4 12l1-1M11 5l1-1" ' +
-        ICON_S + ' stroke-width="1"/>',
-    midi:
-      '<circle cx="8" cy="8" r="3.1" ' + ICON_S + '/>' +
-      '<path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1" ' +
-        ICON_S + ' stroke-width="1"/>',
-    'apres-midi':
-      '<circle cx="5.6" cy="5.6" r="2.2" ' + ICON_S + '/>' +
-      '<path d="M5.6 2.1v1M2.1 5.6h1M3.3 3.3l.7.7M7.9 3.3l-.7.7" ' + ICON_S + ' stroke-width="1"/>' +
-      '<path d="M4.8 12h6.2a2 2 0 0 0 .15-3.95 2.7 2.7 0 0 0-5.05-.95A2.15 2.15 0 0 0 4.8 12z" ' + ICON_S + '/>',
-    soir:
-      '<path d="M10.2 3A5.4 5.4 0 1 0 13 11.2 4.15 4.15 0 1 1 10.2 3z" ' + ICON_S + '/>'
+    matin: 'sunrise',
+    midi: 'sun',
+    'apres-midi': 'cloud-sun',
+    soir: 'moon'
   };
 
   function dueTimePeriodIconSvg(id) {
-    var inner = DUE_TIME_PERIOD_ICON_SVG[id];
-    if (!inner) return '';
-    return '<svg class="due-date-time-period-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">' +
-      inner + '</svg>';
+    return vvdSvg(DUE_TIME_PERIOD_ICON_SVG[id], 'due-date-time-period-icon', 15);
   }
 
-  /* Quick date suggestions — afternoon / morning / Monday / +1w / +2w */
+  /* Quick date suggestions. */
   var DUE_DATE_QUICK_ICON_SVG = {
-    'cet-apres-midi':
-      '<circle cx="5.6" cy="5.6" r="2.2" ' + ICON_S + '/>' +
-      '<path d="M5.6 2.1v1M2.1 5.6h1M3.3 3.3l.7.7M7.9 3.3l-.7.7" ' + ICON_S + ' stroke-width="1"/>' +
-      '<path d="M4.8 12h6.2a2 2 0 0 0 .15-3.95 2.7 2.7 0 0 0-5.05-.95A2.15 2.15 0 0 0 4.8 12z" ' + ICON_S + '/>',
-    'demain-matin':
-      '<circle cx="8" cy="8" r="2.6" ' + ICON_S + '/>' +
-      '<path d="M8 2.4v1.4M8 12.2v1.4M2.4 8h1.4M12.2 8h1.4M4 4l1 1M11 11l1 1M4 12l1-1M11 5l1-1" ' +
-        ICON_S + ' stroke-width="1"/>',
-    'lundi-prochain':
-      '<rect x="2.5" y="3.5" width="11" height="10" rx="1.2" ' + ICON_S + '/>' +
-      '<path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" ' + ICON_S + '/>' +
-      '<path d="M5.5 9.5h1.2M7.8 9.5h1.2M10.1 9.5h1.2" ' + ICON_S + ' stroke-width="1.35"/>',
-    'dans-une-semaine':
-      '<rect x="2.5" y="3.5" width="11" height="10" rx="1.2" ' + ICON_S + '/>' +
-      '<path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" ' + ICON_S + '/>' +
-      '<path d="M8 8.2v3.2M6.4 10.3l1.6 1.4 1.6-1.4" ' + ICON_S + '/>',
-    'dans-deux-semaines':
-      '<rect x="2.5" y="3.5" width="11" height="10" rx="1.2" ' + ICON_S + '/>' +
-      '<path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" ' + ICON_S + '/>' +
-      '<path d="M5.2 9.2h2.3M8.5 9.2h2.3M5.2 11.3h2.3M8.5 11.3h2.3" ' + ICON_S + ' stroke-width="1.35"/>'
+    'cet-apres-midi': 'cloud-sun',
+    'demain-matin': 'sunrise',
+    'lundi-prochain': 'calendar-days',
+    'dans-une-semaine': 'calendar-due',
+    'dans-deux-semaines': 'calendar-week'
   };
 
   function dueDateQuickIconSvg(id) {
-    var inner = DUE_DATE_QUICK_ICON_SVG[id];
-    if (!inner) return '';
-    return '<svg class="due-date-suggestion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">' +
-      inner + '</svg>';
+    return vvdSvg(DUE_DATE_QUICK_ICON_SVG[id], 'due-date-suggestion-icon', 16);
   }
 
   // ── 3b. Markdown / smart-card / link helpers ────────────────────────────
@@ -842,7 +732,6 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
   // exports
   S.DUE_DATE_QUICK_ICON_SVG = DUE_DATE_QUICK_ICON_SVG;
   S.DUE_TIME_PERIOD_ICON_SVG = DUE_TIME_PERIOD_ICON_SVG;
-  S.ICON_S = ICON_S;
   S.INFO_DESC_EMPTY_MIN_HEIGHT_PX = INFO_DESC_EMPTY_MIN_HEIGHT_PX;
   S.INFO_DESC_MAX_HEIGHT_PX = INFO_DESC_MAX_HEIGHT_PX;
   S.INFO_DESC_MIN_HEIGHT_PX = INFO_DESC_MIN_HEIGHT_PX;
@@ -858,7 +747,6 @@ var S = (global.PriorityUIParts = global.PriorityUIParts || {});
   S.TRELLO_BADGE_COLOR_MUTED = TRELLO_BADGE_COLOR_MUTED;
   S.absolutizeUrl = absolutizeUrl;
   S.applyLinkPreviewMetaToCard = applyLinkPreviewMetaToCard;
-  S.batterySvg = batterySvg;
   S.dueDateQuickIconSvg = dueDateQuickIconSvg;
   S.dueTimePeriodIconSvg = dueTimePeriodIconSvg;
   S.escapeHtml = escapeHtml;

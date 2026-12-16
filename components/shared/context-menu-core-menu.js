@@ -246,7 +246,9 @@ var MENU_CLASS = 'tp-context-menu';
     if (vvd && vvd.has(name)) {
       var box = doc().createElement('span');
       box.innerHTML = vvd.svg(name, className);
-      return box.firstChild;
+      var node = box.firstChild || box;
+      node.classList.add('vi-' + name);
+      return node;
     }
     var i = doc().createElement('i');
     i.className = 'ti ti-' + name + ' ' + className;

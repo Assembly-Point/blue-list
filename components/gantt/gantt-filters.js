@@ -457,9 +457,9 @@
       ui.button.textContent = '';
       ui.button.appendChild(icon('ti-arrows-sort'));
       ui.button.appendChild(document.createTextNode('Trier : ' + sortFieldLabel(keys[0].by)));
-      ui.button.appendChild(
-        el('span', 'gantt-sort-dir', { text: keys[0].dir === 'desc' ? '▼' : '▲' })
-      );
+      var sortDir = el('span', 'gantt-sort-dir');
+      sortDir.appendChild(icon(keys[0].dir === 'desc' ? 'ti-chevron-down' : 'ti-chevron-up'));
+      ui.button.appendChild(sortDir);
       btnBadge = badge(keys.length > 1 ? keys.length : 0);
       ui.button.appendChild(btnBadge);
       ui.button.classList.toggle('is-active', keys.length > 1);
@@ -1089,7 +1089,9 @@
         var lvl = el('span', 'gantt-summary-level');
         if (keys.length > 1) lvl.appendChild(el('span', 'gantt-summary-num', { text: String(i + 1) }));
         lvl.appendChild(document.createTextNode(sortFieldLabel(k.by)));
-        lvl.appendChild(el('span', 'gantt-summary-dir', { text: k.dir === 'desc' ? '▼' : '▲' }));
+        var lvlDir = el('span', 'gantt-summary-dir');
+        lvlDir.appendChild(icon(k.dir === 'desc' ? 'ti-chevron-down' : 'ti-chevron-up'));
+        lvl.appendChild(lvlDir);
         sortBtn.appendChild(lvl);
       });
       if (opts.getGroupProject && opts.getGroupProject()) {
