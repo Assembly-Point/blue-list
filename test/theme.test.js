@@ -65,6 +65,14 @@ test('setStyle applies at once; only classic dark keeps the inline page backgrou
   assert.ok(Theme.THEMES.length >= 4);
 });
 
+test('a saved green style goes back to blue once, and can be picked again', () => {
+  const first = load({ [STYLE]: 'sauge' });
+  assert.equal(first.Theme.style(), 'classique');
+  assert.equal(first.attrs['data-theme'], undefined);
+  first.Theme.setStyle('sauge');
+  assert.equal(load(first.store).Theme.style(), 'sauge');
+});
+
 test('a page Trello does not drive gets a colour mode, so the chosen style applies', () => {
   const { attrs } = load();
   assert.equal(attrs['data-color-mode'], 'light');

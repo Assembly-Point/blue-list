@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- L’application revient au thème bleu par défaut ; le thème vert « Sauge » reste offert dans Paramètres.
 - Le fichier « Blue List.json » de Google Drive est maintenant indenté et lisible.
 - Chaque menu déroulant affiche une icône qui dit ce qu’il choisit (drapeau du Québec pour le français, du Royaume-Uni pour l’anglais, etc.), et la recherche des paramètres a sa loupe.
 

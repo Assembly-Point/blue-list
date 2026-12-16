@@ -48,6 +48,13 @@
     return DEFAULT_STYLE;
   }
 
+  /** Back to blue, once: a saved Sauge (green) is dropped. Picking it again afterwards sticks. */
+  function resetGreenOnce() {
+    if (read('tp-theme-blue-reset')) return;
+    if (read(STYLE_KEY) === 'sauge') write(STYLE_KEY, DEFAULT_STYLE);
+    write('tp-theme-blue-reset', '1');
+  }
+
   function mode() {
     var m = read(MODE_KEY);
     return m === 'light' || m === 'dark' ? m : 'auto';
@@ -109,5 +116,6 @@
     apply: apply,
   };
 
+  resetGreenOnce();
   apply();
 })(typeof window !== 'undefined' ? window : this);
