@@ -219,6 +219,7 @@
         items.push({ icon: 'list-details', label: 'Voir les logs', action: function () { M.openDrawer('logs'); } });
         items.push({ icon: 'activity', label: 'Voir les activités', action: function () { M.openDrawer('activities'); } });
       }
+      items.push({ icon: 'file-export', label: 'Exporter en CSV', action: M.exportCsv });
       items.push({ icon: connected ? 'brand-google-drive' : 'plug-connected', label: connected ? 'Afficher dans Google Sheet' : 'Connecter Google Sheets', action: M.openSheet });
       return items;
     };

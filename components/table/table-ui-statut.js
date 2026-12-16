@@ -14,6 +14,9 @@
     M.record = function record(e) { return M.HP ? M.HP.record(e) : e; };
     M.toggleEntry = function toggleEntry(e) { if (M.HP) M.HP.toggle(e); };
     M.setStatus = function setStatus(msg, kind, keepMs, action) {
+      // An error shows a plain sentence; the raw text stays in the tooltip for whoever needs it.
+      M.state.statusRaw = kind === 'error' && msg ? String(msg) : '';
+      if (M.state.statusRaw) msg = S.TM().friendlyError(String(msg).replace(/^(Sheet|Échec)\s*:\s*/, ''));
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.state.statusAction = action || null;
@@ -31,6 +34,7 @@
       if (!s) return;
       s.className = 'tb-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '');
       s.innerHTML = '';
+      s.removeAttribute('title');
       if (M.state.statusKind === 'ok') s.appendChild(S.icon('check'));
       if (M.state.statusKind === 'busy') s.appendChild(S.icon(M.state.statusIcon || 'loader-2', 'tb-spin'));
       if (M.state.statusKind === 'error') s.appendChild(S.icon('alert-triangle'));
@@ -42,6 +46,7 @@
         }, [document.createTextNode(M.state.status)]));
       } else {
         s.appendChild(document.createTextNode(M.state.status));
+        if (M.state.statusRaw) s.title = M.state.statusRaw;
       }
       if (M.state.statusAction) {
         s.appendChild(
@@ -256,14 +261,16 @@
       var histBtn = S.btn('history', 'Historique', { active: M.state.drawer === 'history', title: 'Tout ce qui a été modifié depuis ce tableau, avec annulation', onclick: function () { M.openDrawer('history'); } });
       histBtn.appendChild(S.h('span', { class: 'tb-badge tb-badge--soft', hidden: !(M.HP && M.HP.count()), text: String(Math.min(M.HP ? M.HP.count() : 0, 99)) }));
       kids.push(histBtn);
-      if (connected) {
-        var logBtn = S.btn('list-details', 'Logs', { title: 'Journal de la synchronisation', onclick: function () { M.openDrawer('logs'); } });
-        logBtn.appendChild(S.h('span', { class: 'tb-badge', hidden: !M.state.alerts.length, text: '!' }));
-        kids.push(logBtn);
-        kids.push(S.btn('activity', 'Activités', { title: 'Qui a fait quoi, dans Trello et dans le Sheet', onclick: function () { M.openDrawer('activities'); } }));
-      }
-      if (connected) kids.push(S.btn('refresh-dot', 'Synchroniser', { title: 'Forcer une synchronisation Trello ⇄ Sheet', onclick: M.syncNow }));
-      kids.push(S.btn('file-export', 'Exporter en CSV', { onclick: M.exportCsv }));
+      // Rare actions (sync, logs, activities, export) live in one "…" menu, like Linear's Display menu.
+      var moreBtn = S.btn('dots', null, {
+        title: 'Plus d’actions',
+        onclick: function (e) {
+          var r = e.currentTarget.getBoundingClientRect();
+          S.MENU().show({ x: r.right - 230, y: r.bottom + 4 }, M.generalItems(), { minWidth: 230 });
+        },
+      });
+      moreBtn.appendChild(S.h('span', { class: 'tb-badge', hidden: !(connected && M.state.alerts.length), text: '!' }));
+      kids.push(moreBtn);
       kids.push(
         S.btn(connected ? 'brand-google-drive' : 'plug-connected', null, {
           title: connected ? 'Afficher dans Google Sheet' : 'Connecter Google Sheets',

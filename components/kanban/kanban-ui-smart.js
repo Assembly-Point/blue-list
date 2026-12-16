@@ -567,7 +567,7 @@
           },
         }, [ring]);
         prog = S.h('div', {
-          class: 'kb-prog' + (p >= 100 ? ' is-done' : ''),
+          class: 'kb-prog' + (p >= 100 ? ' is-done' : '') + (p === 0 ? ' is-zero' : ''),
           onclick: function (e) { e.stopPropagation(); },
         }, [
           ringBtn,

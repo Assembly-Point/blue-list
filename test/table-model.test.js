@@ -337,3 +337,15 @@ describe('TableModel.subtaskRows', () => {
     assert.deepEqual(TM.groupRows([r('a', 10)], 'progress').map((x) => x.name), ['En cours']);
   });
 });
+
+describe('TableModel.friendlyError', () => {
+  it('turns developer errors into a sentence and keeps real messages', () => {
+    loadComponent('table/table-model.js');
+    const f = global.TableModel.friendlyError;
+    assert.equal(f("Cannot read properties of undefined (reading 'replace')"), 'Une erreur est survenue. Réessayez.');
+    assert.match(f('Failed to fetch'), /ne répond pas/);
+    assert.match(f('not-authorized'), /Reconnectez-vous/);
+    assert.equal(f('Colonne introuvable'), 'Colonne introuvable');
+    assert.equal(f(''), 'Une erreur est survenue. Réessayez.');
+  });
+});
