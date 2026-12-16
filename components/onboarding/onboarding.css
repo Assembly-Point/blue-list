@@ -39,6 +39,13 @@
 .ob-btn.ob-primary { background: var(--tp-primary); color: var(--tp-on-primary, #fff); }
 .ob-btn.ob-primary:hover { background: var(--tp-primary); filter: brightness(1.08); }
 .ob-btn:focus-visible, .ob-step:focus-visible, .ob-view:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
+.ob-import { display: flex; flex-direction: column; gap: 12px; }
+.ob-sources, .ob-sheet { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-sheet[hidden] { display: none; }
+.ob-sheet .tp-input { flex: 1 1 200px; min-width: 0; }
+.ob-paste { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; tab-size: 4; }
+.ob-import .ob-status { margin: 0; }
+.ob-import .ob-status:empty { display: none; }
 .ob-demo { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--tp-r-panel, 12px); background: var(--tp-surface-subtle); }
 .ob-demo-label { font-size: 13px; color: var(--tp-text-muted); }
 .ob-demo-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 84px; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--tp-r-ctl, 8px); background: var(--tp-surface); box-shadow: 0 0 0 1px var(--tp-border); font-size: 14px; }

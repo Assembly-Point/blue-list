@@ -542,6 +542,14 @@
           M.state.landed = true;
           var asked = new URLSearchParams(global.location.search).get('section');
           if (S.SECTIONS.some(function (s) { return s.key === asked; })) M.state.section = asked;
+          // ?doc=1 (after an onboarding import) opens the Triage Document once.
+          var url = new URL(global.location.href);
+          if (url.searchParams.get('doc') === '1') {
+            M.state.section = 'triage';
+            M.state.docWanted = true;
+            url.searchParams.delete('doc');
+            global.history.replaceState(global.history.state, '', url.href);
+          }
         }
         global.Skeleton.remember('dashboard', { rows: S.DM().todayList(M.state.rows, M.today).length });
         M.render();
