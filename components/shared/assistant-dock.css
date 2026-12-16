@@ -177,6 +177,7 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 
 /* Message box: paperclip · text · send */
 .ad-dock-composer {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -209,6 +210,78 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-dock-input:hover::placeholder,
 .ad-dock-input:focus::placeholder {
   opacity: 0.8;
+}
+/* Settings popover (components/shared/assistant-dock-settings.js): opens upward from the gear. */
+.ad-dock-cfg[hidden] { display: none !important; }
+.ad-dock-cfg.is-custom { color: var(--tp-primary); }
+.ad-dock-cfg.is-open { background: var(--tp-surface-hover); color: var(--tp-text); }
+.ad-cfg-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--tp-border-strong, var(--tp-border));
+  border-radius: 10px;
+  background: var(--tp-surface);
+  box-shadow: 0 8px 24px rgba(9, 30, 66, 0.25);
+}
+.ad-cfg-pop[hidden] { display: none !important; }
+.ad-cfg-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.ad-cfg-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tp-text-subtle);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ad-cfg-label .ti { font-size: 16px; }
+.ad-cfg-seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--tp-surface-subtle);
+}
+.ad-cfg-opt {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text-subtle);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ad-cfg-opt:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+.ad-cfg-opt.is-on {
+  background: var(--tp-primary);
+  color: var(--tp-primary-text, #fff);
+}
+.ad-cfg-select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--tp-border-strong, var(--tp-border));
+  border-radius: 8px;
+  background: var(--tp-surface);
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 12px;
 }
 .ad-dock-guide[hidden] { display: none !important; }
 .ad-dock .ag-guide { margin: 0; }
@@ -330,3 +403,13 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 @media (prefers-reduced-motion: reduce) {
   .ad-dock-card { animation: none; }
 }
+
+/* Pages that are not board views (assistant-dock-boot.js): the box sits at the bottom of the window. */
+.ad-dock-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+}
+body.ad-dock-page { padding-bottom: var(--ad-dock-h, 0px); }
