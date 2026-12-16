@@ -1122,7 +1122,10 @@
           e.stopPropagation();
           M.beginRename(id);
         });
-        var kids = [title];
+        var cat = S.TM().layout.widgets().filter(function (w) { return w.id === id; })[0];
+        var glyph = S.icon(cat.icon, 'td-widget-icon');
+        glyph.setAttribute('aria-hidden', 'true');
+        var kids = [glyph, title];
         if (opts.count != null) kids.push(S.h('span', { class: 'td-count', text: String(opts.count) }));
         kids.push(S.h('span', { class: 'td-spacer' }));
         (opts.extra || []).forEach(function (n) { if (n) kids.push(n); });

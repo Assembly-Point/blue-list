@@ -124,7 +124,9 @@
   background: var(--tp-surface);
 }
 .td-day-min { margin-left: auto; }
-.td-widget--late .td-widget-title { color: var(--tp-danger-text); }
+.td-widget-icon { flex: none; font-size: 17px; color: var(--tp-text-muted); }
+.td-widget--late .td-widget-title,
+.td-widget--late .td-widget-icon { color: var(--tp-danger-text); }
 .td-widget--late .td-widget-body,
 .td-widget--sugg .td-widget-body { padding: 2px 8px 10px; }
 .td-widget-tools {

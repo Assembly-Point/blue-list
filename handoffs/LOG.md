@@ -26,3 +26,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: third-party script failures (Cloudflare beacon) no longer fatal; one line per console entry in error reports (components/shared/error-panel.js, test).
 - 2026-12-16 claude: history buttons and isolation chip moved to the top bar (side-nav.js, side-nav.css)
 - 2026-12-16 claude: top-left logo links to the Dashboard instead of folding the side panel (side-nav.js)
+2026-12-16 claude: icons on Aujourd'hui section headers (today-ui-start.js, today-ui.css, dashboard.html)
