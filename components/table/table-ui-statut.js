@@ -441,7 +441,13 @@
       var frac = Math.max(0, Math.min(1, v / spec.heat));
       // Blocked cards read red, like their pause icon and status pill; everything else is the green priority scale.
       var rgb = row.blocked || row.statutKey === 'blocked' ? '227,73,53' : '52,187,140';
+      // Progress is tinted like its own bar: blue while running, green when done, red when blocked.
+      if (key === 'progress') return 'background:' + M.progressTint(row, v);
       return 'background:rgba(' + rgb + ',' + (0.08 + frac * 0.5).toFixed(2) + ')';
+    };
+    M.progressTint = function progressTint(row, pct) {
+      var color = row.blocked || row.statutKey === 'blocked' ? '#e34935' : pct >= 100 ? 'var(--tp-success, #22a06b)' : 'var(--tp-primary)';
+      return 'color-mix(in srgb, ' + color + ' ' + Math.round(8 + Math.max(0, Math.min(100, pct)) * 0.3) + '%, transparent)';
     };
     M.colWidth = function colWidth(key) {
       var w = M.state.widths[key];
@@ -838,7 +844,7 @@
           ring.setAttribute('aria-label', 'Bloqué — cliquer pour débloquer');
           ring.appendChild(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'title'), { textContent: 'Bloqué — cliquer pour débloquer' }));
         }
-        return S.h('span', { class: 'tb-prog' + (p >= 100 ? ' is-done' : '') }, [
+        return S.h('span', { class: 'tb-prog' + (p >= 100 ? ' is-done' : '') + (row.blocked || row.statutKey === 'blocked' ? ' is-blocked' : '') }, [
           ring,
           S.h('span', { class: 'tb-prog-bar' }, [S.h('i', { style: 'width:' + p + '%' })]),
           S.h('span', { class: 'tb-prog-num', text: p + '%' }),
@@ -887,6 +893,7 @@
           var ring = rich.querySelector('.tb-prog-ring');
           if (ring) M.setRing(ring, pct);
           rich.classList.toggle('is-done', pct >= 100);
+          if (td.style.background) td.style.background = M.progressTint(row, pct);
         }
         function move(ev) {
           td.classList.add('is-dragging');
