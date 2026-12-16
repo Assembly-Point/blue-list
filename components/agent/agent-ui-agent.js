@@ -963,8 +963,8 @@
     M.fillSettingsForm = function fillSettingsForm() {
       M.apiKeyInput.value = M.provider.apiKey || '';
       M.baseUrlInput.value = M.provider.baseUrl || '';
-      // OpenAI / OpenRouter presets lock URL; custom unlocks.
-      if (M.provider.preset === 'openai' || M.provider.preset === 'openrouter') {
+      // Named presets lock the URL; custom unlocks.
+      if (M.provider.preset !== 'custom') {
         M.baseUrlInput.readOnly = true;
       } else {
         M.baseUrlInput.readOnly = false;

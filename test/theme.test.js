@@ -64,3 +64,8 @@ test('setStyle applies at once; only classic dark keeps the inline page backgrou
   assert.equal(root.style.backgroundColor, '');
   assert.ok(Theme.THEMES.length >= 4);
 });
+
+test('a page Trello does not drive gets a colour mode, so the chosen style applies', () => {
+  const { attrs } = load();
+  assert.equal(attrs['data-color-mode'], 'light');
+});
