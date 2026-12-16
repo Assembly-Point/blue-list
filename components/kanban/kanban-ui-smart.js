@@ -1235,7 +1235,8 @@
     M.els.board.addEventListener('scroll', M.updateBoardFade, { passive: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(M.updateBoardFade).observe(M.els.board);
     else global.addEventListener('resize', M.updateBoardFade);
-    M.els.stage = S.h('div', { class: 'kb-stage' }, [M.els.board, M.els.detail]);
+    M.els.stage = S.h('div', { class: 'kb-stage' }, [M.els.board, M.els.detail,
+      S.h('div', { class: 'card-back', onclick: function () { M.closeDetail(); } })]);
     M.els.root = S.h('div', { class: 'kb-root', tabindex: '-1' }, [M.els.bar, M.els.banner, M.els.stage]);
     M.root.appendChild(M.els.root);
     M.boardId = '';
