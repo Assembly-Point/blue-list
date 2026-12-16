@@ -194,12 +194,15 @@
     toolbar.appendChild(eyeBtn);
     sortBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      openSort(sortBtn);
+    });
+    function openSort(anchor) {
       if (!global.ContextMenu || typeof global.ContextMenu.show !== 'function') return;
-      var r = sortBtn.getBoundingClientRect();
+      var r = anchor.getBoundingClientRect();
       global.ContextMenu.show({ clientX: r.left, clientY: r.bottom + 4 }, KM().SORTS.map(function (s) {
         return { id: 'sort-' + s.id, label: s.label, icon: s.icon, checked: ui.sort === s.id, action: function () { setSort(s.id); } };
       }));
-    });
+    }
     eyeBtn.addEventListener('click', function () {
       ui.showHidden = !ui.showHidden;
       drawGrid();
@@ -220,6 +223,17 @@
       root.classList.toggle('k-drawer-open', open);
     }
     setDrawer(ui.drawer);
+
+    // Phones: the Keep layout, with the menu button inside the search pill.
+    var phone = global.KeepPhone ? global.KeepPhone.mount({
+      root: root, pill: pill, button: btn, openSort: openSort,
+      redraw: function () { drawGrid(); },
+      create: function (asList) { openComposer(asList); },
+    }) : null;
+    if (phone) {
+      var pillMenu = btn('menu-2', 'Menu principal', function () { setDrawer(!ui.drawer); }, 'k-phone k-menu-btn');
+      pill.insertBefore(pillMenu, pill.firstChild);
+    }
 
     search.addEventListener('input', function () {
       ui.query = search.value;
@@ -486,6 +500,7 @@
     }
 
     function columnCount() {
+      if (phone && phone.isList()) return 1;
       var w = gridArea.clientWidth || global.innerWidth || 360;
       return w <= 520 ? 2 : Math.max(1, Math.floor((w + 12) / 252));
     }

@@ -4,6 +4,10 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
+- Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.
+- Nouvelle page d’accueil de bluelist.io : claire ou sombre, avec un aperçu interactif des cinq vues.
+- Sur téléphone, Blue List s’ouvre sur les notes, présentées comme Google Keep : recherche en haut, grille ou liste, tri, bouton « + ».
 
 - Sur téléphone : l'échéance et les autres réglages d'une carte s'ouvrent en panneau au bas de l'écran, plus clair et facile à toucher.
 - Sur téléphone : les barres d'outils passent à la ligne au lieu de cacher des boutons, et l'assistant de la page d'une carte prend moins de place.
@@ -48,6 +52,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
 
 - Assistant : boîte plus aérée, avec les réglages visibles (outils, puissance, contexte, modèle) et un bouton pour ajouter une image.
+- La conversation de l’assistant ne s’agrandit plus au-delà de son contenu.
+- Le bouton d’envoi de l’assistant est aussi haut que la zone de message et garde la couleur de l’application.
+- Le bouton d’envoi de l’assistant garde la couleur de l’application, même quand il est inactif.
 - La recherche (Ctrl K) est de retour dans la vue Assistant.
 - Le Dashboard s’ouvre sur Aujourd’hui, placé en premier, avec seulement la liste « À faire » ; le reste s’ajoute avec « + ».
 - Aujourd’hui : « Vue mobile » montre la page à la taille d’un téléphone, redimensionnable ; la disposition mobile est gardée et reprise sur le téléphone.

@@ -237,8 +237,9 @@
       gripIcon.className = 'ti ti-chevron-' + (open ? 'down' : 'up');
       if (open) {
         logEl.hidden = false;
-        logEl.style.height = logH + 'px';
-        logEl.style.maxHeight = logH + 'px';
+        // A cap, not a height: a short conversation never leaves a tall empty box.
+        logEl.style.height = '';
+        logEl.style.maxHeight = Math.min(logH, logMax()) + 'px';
       } else {
         logEl.style.height = '';
         logEl.style.maxHeight = '';
@@ -472,7 +473,7 @@
 
     function grow() {
       input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+      input.style.height = Math.min(input.scrollHeight + input.offsetHeight - input.clientHeight, 140) + 'px';
     }
 
     function openDockGuide(spec) {
