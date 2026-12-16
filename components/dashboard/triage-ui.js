@@ -466,8 +466,8 @@
 
   /**
    * A row of one-choice buttons (a radio group; the arrows move between them, Enter or Space picks).
-   * spec: { label, key, options: [{ id, label, title?, icon?, tone? }], value, fill?, cls?, onPick(option) }
-   * -> { el, buttons, set(value) }. `fill` also tints every option up to the value (a scale).
+   * spec: { label, key, options: [{ id, label, title?, icon?, tone?, dot?, pie? }], value, drag?, cls?, onPick(option) }
+   * -> { el, buttons, set(value) }. `drag` leaves the pointer to dragScale().
    */
   /** Priority tier (same bands as the P badge: 8.6 / 7.2 / 5.8 / 4.3) an impact value falls in; 4 = below. */
   function impactTier(n) {
@@ -492,11 +492,11 @@
         tabindex: '-1',
         title: o.title || null,
         'data-fk': spec.key + ':' + o.id,
-      }, [o.icon ? icon(o.icon) : null, o.pie != null ? h('span', { class: 'tri-pie', style: '--p:' + o.pie, 'aria-hidden': 'true' }) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
+      }, [o.icon ? icon(o.icon) : null, o.dot ? h('span', { class: 'tri-day tri-day--' + o.dot, 'aria-hidden': 'true' }) : null, o.pie != null ? h('span', { class: 'tri-pie', style: '--p:' + o.pie, 'aria-hidden': 'true' }) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
       // glyph: a shared-set icon (Tabler has no rabbit nor biceps).
       if (o.glyph && global.VvdIcons) b.insertAdjacentHTML('afterbegin', global.VvdIcons.svg(o.glyph, 'tri-glyph'));
-      if (spec.fill === true) b.setAttribute('data-tier', String(impactTier(Number(o.id))));
-      b.addEventListener('click', function () { spec.onPick(o); });
+      // A dragged scale takes the pointer itself; the click then only serves the keyboard.
+      b.addEventListener('click', function (e) { if (!spec.drag || !e.detail) spec.onPick(o); });
       b.addEventListener('focus', function () {
         buttons.forEach(function (x) { x.tabIndex = x === b ? 0 : -1; });
       });
@@ -529,6 +529,36 @@
     }
     set(spec.value);
     return { el: el, buttons: buttons, set: set };
+  }
+
+  /** Value under a pointer on a 0 to max bar of max + 1 equal cells, in half points. */
+  function scaleValueAt(x, width, max) {
+    var v = Math.round((x / (width || 1) * (max + 1) - 0.5) * 2) / 2;
+    return Math.max(0, Math.min(max, v));
+  }
+
+  /** Press and drag along a scale: paints while moving, commits once on release. */
+  function dragScale(el, max, paint, commit, cancel) {
+    var value = null;
+    function move(e) {
+      var box = el.getBoundingClientRect();
+      value = scaleValueAt(e.clientX - box.left, box.width, max);
+      paint(value);
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      move(e);
+    });
+    el.addEventListener('pointermove', function (e) { if (value != null) move(e); });
+    el.addEventListener('pointerup', function () {
+      if (value == null) return;
+      var v = value;
+      value = null;
+      commit(v);
+    });
+    el.addEventListener('pointercancel', function () { value = null; cancel(); });
   }
 
   function detail(row, host) {
@@ -673,6 +703,25 @@
     var prioRow = null;
     paintPrio();
 
+    var impactNum = h('span', { class: 'tri-quiet' });
+    function paintImpact(v) {
+      impact.set(v);
+      impact.el.style.setProperty('--fill', (v + 1) / IMPACTS.length);
+      impact.el.setAttribute('data-tier', String(impactTier(v)));
+      impact.buttons[Math.round(v)].tabIndex = 0;
+      if (Math.round(v) !== 0) impact.buttons[0].tabIndex = -1;
+      impactNum.textContent = v % 1 ? String(v).replace('.', ',') : '';
+    }
+    function pickImpact(v) {
+      var same = row.impact === v;
+      row.impact = v;
+      impact.el.classList.remove('is-default');
+      paintImpact(v);
+      if (!same) host.save(row, function () { return DT().savePriority(t, row.id, { impact: v }); }, { then: showDisplay });
+    }
+    function shownImpact() {
+      return row.impact == null ? DEFAULT_IMPACT : row.impact;
+    }
     // Panel of Priorité (computed, never edited here): the result in full, and the three axes as a diagram
     // whose corners change Impact, Urgence and Facilité.
     var easeNow = DEFAULT_IMPACT;
@@ -701,12 +750,6 @@
       return box;
     }
 
-    function pickImpact(n) {
-      row.impact = n;
-      impact.el.classList.remove('is-default');
-      impact.set(n);
-      host.save(row, function () { return DT().savePriority(t, row.id, { impact: n }); }, { then: showDisplay });
-    }
     function pickUrgency(u) {
       row.urgency = u[1];
       urgency.set(u[0]);
@@ -721,12 +764,13 @@
     var impact = segmented({
       label: 'Impact',
       key: 'impact',
-      fill: true,
-      cls: 'tri-scale tri-wide' + (row.impact == null ? ' is-default' : ''),
+      drag: true,
+      cls: 'tri-scale tri-bar tri-wide' + (row.impact == null ? ' is-default' : ''),
       options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
-      value: row.impact == null ? DEFAULT_IMPACT : row.impact,
       onPick: function (o) { pickImpact(o.id); },
     });
+    dragScale(impact.el, IMPACTS.length - 1, paintImpact, pickImpact, function () { paintImpact(shownImpact()); });
+    paintImpact(shownImpact());
 
     var urgency = segmented({
       label: 'Urgence',
@@ -783,7 +827,7 @@
     // Jour prévu: today, tomorrow, Monday; any other day or a horizon through the shared date editor.
     var quick = D.quickDays(host.today);
     var dayOptions = quick.map(function (d) {
-      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso };
+      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso, dot: d.id };
     });
     dayOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
     var day = segmented({
@@ -811,7 +855,7 @@
     }
     paintDay();
 
-    props.appendChild(prop('Impact', [impact.el]));
+    props.appendChild(prop('Impact', [impact.el, impactNum]));
     props.appendChild(prop('Urgence', [urgency.el]));
     props.appendChild(prop('Facilité', [ease.el]));
     prioRow = prop('Priorité', [prio], 'tri-prop--result', prioMore);
@@ -828,7 +872,6 @@
     var prog = segmented({
       label: 'Avancement',
       key: 'prog',
-      fill: 'plain',
       cls: 'tri-scale tri-scale--plain',
       options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %', pie: n }; }),
       value: progValue(),
@@ -1247,7 +1290,7 @@
 
     var quick = D.quickDays(host.today);
     var dayOptions = quick.map(function (d) {
-      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso };
+      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso, dot: d.id };
     });
     dayOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
     var day = segmented({
@@ -1280,7 +1323,6 @@
     var prog = segmented({
       label: 'Avancement',
       key: 'prog',
-      fill: 'plain',
       cls: 'tri-scale tri-scale--plain',
       options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %', pie: n }; }),
       value: progValue(),
