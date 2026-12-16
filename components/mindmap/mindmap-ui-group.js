@@ -687,6 +687,7 @@
       apply();
       nodes.forEach(function (n) { M.positionNode(n); });
       M.state.graph.edges.forEach(M.positionEdge);
+      M.spreadWires();
     };
     M.alignNodes = function alignNodes(axis) {
       var nodes = M.pickedNodes();
