@@ -112,5 +112,10 @@
     remember();
   });
 
+  // Experimental, off by default: the view demo, the features, the closing call and the footer.
+  if (params.get('experimental') === '1') {
+    document.querySelectorAll('[data-experimental]').forEach(function (el) { el.hidden = false; });
+  }
+
   setLang(lang);
 })();

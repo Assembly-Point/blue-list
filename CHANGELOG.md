@@ -7,6 +7,7 @@ Les plus récentes en premier. Une section par jour : `## 2026-12-16
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Page d’accueil : seuls le titre et les boutons restent ; la suite est expérimentale (`?experimental=1`).
 - La page Assistant a la même boîte de message que les autres pages : fichiers, images, accès aux outils, puissance, contexte et modèle.
 - Tableau et Kanban : une case à côté de chaque titre pour choisir des tâches, comme dans le Gantt.
 - Tableau : la barre des actions sur la sélection (Fusionner, Terminer, Archiver) s’affiche de nouveau.

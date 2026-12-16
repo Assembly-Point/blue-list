@@ -54,3 +54,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: saved Google Sheet formatted via Sheets API (work/google.js, test/app-native.test.js, CHANGELOG.md); needs sheets.googleapis.com enabled on the OAuth client project.
 - 2026-12-16 claude: sidebar sub-items 14px/500, icon 18px (components/shared/side-nav.css, CHANGELOG.md)
 2026-12-16 claude: notes page, search and composer merged into one field (components/keep/keep-ui.js, keep-ui.css, keep-phone.css, CHANGELOG.md)
+2026-12-16 claude: landing page hides everything under the hero unless ?experimental=1 (index.html, components/landing/landing-page.js)
