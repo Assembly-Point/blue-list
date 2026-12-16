@@ -45,3 +45,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: assistant dock (log height cap, 40px buttons, primary send). Files: assistant-dock.js/.css
 - 2026-12-16 claude: Facilité scale colored red (0) to blue (10) (components/dashboard/triage-ui.js, .css)
 2026-12-16 claude: assistant reach words match the six Impact levels; digits + icons on Impact and Facilite pickers (agent-*, priority-ui*, triage-ui).
+2026-12-16 claude: flat style for the Echeance popover (components/shared/card-fields.css); checked desktop, phone, dark.

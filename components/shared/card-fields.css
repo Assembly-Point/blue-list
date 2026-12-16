@@ -339,3 +339,22 @@
   .cf-pop--due .field--due-date .due-limit-state-switch,
   .cf-pop--due .field--due-date .due-date-fixe-row { margin: 0; align-self: stretch; }
 }
+
+/* Due date popover: flat like the rest of the app. No urgency wash, no floating cards;
+   urgency colour stays on the countdown dot and text only. */
+.cf-pop .field.field--due-date.field--due-date { background: none; padding: 0; }
+.cf-pop .field--due-date .due-date-suggestion,
+.cf-pop .field--due-date .due-date-fixe-row,
+.cf-pop .field--due-date .due-date-countdown,
+.cf-pop .field--due-date .due-date-picker,
+.cf-pop .field--due-date .due-date-recurring {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.cf-pop .field--due-date .due-date-suggestion:hover { background: var(--tp-surface-subtle); }
+.cf-pop .field--due-date .due-limit-state-btn { border-radius: 8px; }
+/* "Clear everything" sits under the fields, not in an empty row above them. */
+.cf-pop .field.field--due-date.field--due-date { display: flex; flex-direction: column; }
+.cf-pop .field--due-date .section-toggle-head { order: 1; justify-content: flex-end; }

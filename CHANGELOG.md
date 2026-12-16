@@ -4,6 +4,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- La fenêtre Échéance a le même style sobre que le reste de l’application (sans halo coloré ni cartes flottantes).
 - Chaque sous-tâche a sa propre barre d’avancement (Triage et Tableau), et les colonnes du Triage ne sont plus grisées.
 - Les boutons d’Impact et de Facilité affichent le chiffre avec l’icône, et l’assistant parle des six niveaux d’Impact.
 - L’Impact va maintenant de 0 à 5, avec des icônes : zéro, pouce, personne, équipe, organisation, monde.
