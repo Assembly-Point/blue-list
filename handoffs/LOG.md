@@ -49,3 +49,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: drag on Urgence/Facilité (Triage card), expanded panel hides the list (triage-ui.js/css, dashboard-ui.css, dashboard-ui-zoom.js).
 - 2026-12-16 claude: active toolbar button stays readable on hover (components/shared/page-toolbar.css).
 - 2026-12-16 claude: "Blue" blue in side nav logotype (components/shared/side-nav.js, side-nav.css)
+- 2026-12-16 claude: saved Google Sheet formatted via Sheets API (work/google.js, test/app-native.test.js, CHANGELOG.md); needs sheets.googleapis.com enabled on the OAuth client project.
