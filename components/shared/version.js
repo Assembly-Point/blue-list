@@ -162,6 +162,12 @@
   const POLL_MS = 30000;
 
   // Inline SVG: some pages that show the notice do not load the icon font.
+  const ICONS = {
+    sparkles: 'M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6',
+    refresh: 'M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4',
+    clock: 'M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M12 7v5l3 3',
+  };
+  const icon = (name) => '<svg class="cu-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>';
 
   function watchBuild() {
     const doc = global.document;
@@ -207,7 +213,7 @@
           + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 24px 64px rgba(0,0,0,.3)}'
           + '#cerveau-update .cu-card>*{flex-shrink:0}'
           + '#cerveau-update .cu-ic{display:flex;justify-content:center;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
-          + '#cerveau-update .cu-ic .ti{font-size:56px}'
+          + '#cerveau-update .cu-ic .cu-svg{font-size:56px}'
           + '#cerveau-update .cu-tx{text-align:center;font-size:28px;font-weight:600;line-height:1.3}'
           + '#cerveau-update .cu-ver{display:block;margin-top:8px;color:var(--tp-text-muted,var(--cu-sub,#626f86));font:13px ui-monospace,Consolas,monospace}'
           + '#cerveau-update .cu-card>.cu-new{flex:1 1 auto;min-height:64px;overscroll-behavior:contain;margin:0;padding:20px 0 0 22px;overflow:auto;'
@@ -216,7 +222,7 @@
           + '#cerveau-update .cu-row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:auto}'
           + '#cerveau-update button{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;border:0;'
           + 'border-radius:var(--tp-r-ctl,8px);padding:14px 28px;cursor:pointer}'
-          + '#cerveau-update button .ti{font-size:20px}'
+          + '#cerveau-update button .cu-svg{font-size:20px;flex-shrink:0}'
           + '#cerveau-update .cu-go{min-width:240px;font-weight:600;background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
           + '#cerveau-update .cu-go:hover{filter:brightness(1.1)}'
           + '#cerveau-update .cu-x{background:transparent;color:var(--tp-text-muted,var(--cu-sub,#626f86))}'
@@ -237,7 +243,7 @@
       box.setAttribute('aria-label', 'Nouvelle version disponible');
       const ic = doc.createElement('span');
       ic.className = 'cu-ic';
-      ic.innerHTML = '<i class="ti ti-sparkles" aria-hidden="true"></i>';
+      ic.innerHTML = icon('sparkles');
       const tx = doc.createElement('span');
       tx.className = 'cu-tx';
       tx.textContent = 'Une nouvelle version est disponible, veuillez actualiser.';
@@ -248,12 +254,12 @@
       const go = doc.createElement('button');
       go.type = 'button';
       go.className = 'cu-go';
-      go.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i>' + '<span>Actualiser</span>';
+      go.innerHTML = icon('refresh') + '<span>Actualiser</span>';
       go.addEventListener('click', () => reloadTo(remote));
       const x = doc.createElement('button');
       x.type = 'button';
       x.className = 'cu-x';
-      x.textContent = 'Plus tard';
+      x.innerHTML = icon('clock') + '<span>Plus tard</span>';
       x.addEventListener('click', () => box.remove());
       const card = doc.createElement('div');
       card.className = 'cu-card';
