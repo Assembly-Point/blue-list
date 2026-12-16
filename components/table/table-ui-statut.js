@@ -580,7 +580,7 @@
               e.stopPropagation(); // the grid's own Enter handler is for the selected cell
               toggleSort(e);
             },
-          }, [S.icon(spec.icon, 'tb-th-icon'), S.h('span', { class: 'tb-th-text', text: spec.header }), S.icon(sortIcon, 'tb-sort'), M.state.sorts.length > 1 && active ? S.h('span', { class: 'tb-sort-n', text: String(M.state.sorts.indexOf(cur) + 1) }) : null, M.resizer(key)])
+          }, [key === 'name' ? global.TableMenu.selectBox(false, 'Tout sélectionner / désélectionner', function (e) { M.pickAll(e.target.checked); }) : null, S.icon(spec.icon, 'tb-th-icon'), S.h('span', { class: 'tb-th-text', text: spec.header }), S.icon(sortIcon, 'tb-sort'), M.state.sorts.length > 1 && active ? S.h('span', { class: 'tb-sort-n', text: String(M.state.sorts.indexOf(cur) + 1) }) : null, M.resizer(key)])
         );
       });
       table.style.width = tableWidth + 'px';
@@ -717,6 +717,7 @@
       table.appendChild(body);
       M.els.wrap.innerHTML = '';
       M.els.wrap.appendChild(table);
+      M.paintSelectAll();
       M.els.wrap.scrollTop = scrollTop;
       M.els.wrap.scrollLeft = scrollLeft;
       var ae = document.activeElement;
@@ -788,20 +789,22 @@
     M.pickStatut = function pickStatut(row, anchor, e) {
       if (!global.LinearPick || M.state.editing) return;
       if (e) e.stopPropagation();
-      global.LinearPick.open({
-        anchor: anchor,
-        placeholder: 'Changer le statut…',
-        current: row.listId,
-        items: M.state.lists.map(function (l) { return { id: l.id, label: l.name, icon: S.TM().statutIcon(l.category || '_none'), color: l.color }; }),
-        onPick: function (it) { M.commitEdit(row, 'statut', it.id); },
-      });
+      global.LinearKeys.openStatus(M.statusHooks(row, { anchor: anchor }));
+    };
+    M.statusHooks = function statusHooks(row, extra) {
+      return Object.assign({
+        row: row,
+        lists: M.state.lists,
+        setStatus: function (r, list) { M.commitEdit(M.findRow(r.id) || r, 'statut', list.id); },
+        setBlocked: function (r, on) { return M.setRowBlocked(r, on); },
+      }, extra);
     };
     M.statutPill = function statutPill(row) {
       var list = M.listById(row.listId);
-      var color = row.statutColor || (list && list.color) || '#626f86';
+      var color = row.blocked ? '#e34935' : row.statutColor || (list && list.color) || '#626f86';
       var pill = S.h('span', { class: 'tb-pill', style: '--pill:' + color, title: 'Changer le statut (S)', onclick: function (e) { M.pickStatut(row, e.currentTarget, e); } }, [
-        S.icon(S.TM().statutIcon(row.statutKey || (list && list.category) || '_none')),
-        S.h('span', { text: row.statut || '—' }),
+        S.icon(row.blocked ? 'player-pause' : S.TM().statutIcon(row.statutKey || (list && list.category) || '_none')),
+        S.h('span', { text: row.blocked ? 'Bloqué' : row.statut || '—' }),
       ]);
       return pill;
     };
@@ -1080,6 +1083,9 @@
       if (key === 'name') {
         td.classList.add('tb-cell--name'); // frozen next to the row gutter (see table-ui.css)
         td.title = row.name;
+        td.appendChild(global.TableMenu.selectBox(M.state.multi && M.state.multi[row.id], 'Sélectionner', function (e) {
+          M.pickClick(row, { shiftKey: e.shiftKey, ctrlKey: true });
+        }));
         td.appendChild(M.subToggle(row));
         td.appendChild(S.h('span', { class: 'tb-name', text: row.name }));
         var stepText = global.WorkOS && global.WorkOS.stepText(row);
@@ -1188,7 +1194,7 @@
         td.classList.add('tb-cell--name');
         td.title = sub.name;
         // 36px matches the card's fold slot, then one step per nesting level.
-        td.style.paddingLeft = (8 + 36 + 16 * sub.depth) + 'px';
+        td.style.paddingLeft = (8 + 58 + 16 * sub.depth) + 'px'; // selection box + fold slot
         td.appendChild(S.icon(sub.done ? 'circle-check' : 'circle', 'tb-sub-icon'));
         td.appendChild(S.h('span', { class: 'tb-name' + (sub.done ? ' is-done' : ''), text: sub.name }));
       } else if (key === 'progress') {
@@ -1203,13 +1209,14 @@
       return td;
     };
     M.statutItems = function statutItems(row) {
-      return M.state.lists.map(function (l) {
+      var current = global.LinearKeys.currentStatus(row, M.state.lists);
+      return global.LinearKeys.statusChoices(M.state.lists, true).map(function (c) {
         return {
-          icon: l.icon,
-          color: l.color,
-          label: l.name,
-          checked: l.id === row.listId,
-          action: function () { M.commitEdit(row, 'statut', l.id); },
+          icon: c.icon,
+          color: c.color,
+          label: c.label,
+          checked: c.id === current,
+          action: function () { global.LinearKeys.chooseStatus(M.statusHooks(row), c.id); },
         };
       });
     };

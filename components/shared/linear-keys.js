@@ -120,19 +120,7 @@
       }
       if (!global.LinearPick) return;
       if (action === 'status') {
-        var TM = global.TableModel;
-        global.LinearPick.open({
-          anchor: tg.anchor,
-          placeholder: 'Changer le statut…',
-          current: tg.row.listId,
-          items: o.lists().map(function (l) {
-            return { id: l.id, label: l.name, icon: TM && TM.statutIcon ? TM.statutIcon(l.category || '_none') : 'circle', color: l.color };
-          }),
-          onPick: function (it) {
-            var list = o.lists().filter(function (l) { return l.id === it.id; })[0];
-            if (list && list.id !== tg.row.listId) o.setStatus(tg.row, list);
-          },
-        });
+        openStatus({ anchor: tg.anchor, row: tg.row, lists: o.lists(), setStatus: o.setStatus, setBlocked: o.setBlocked });
       } else {
         var urgencies = (global.NewCard && global.NewCard.URGENCIES) || [];
         var colors = { bientot: '#9fadbc', 'assez-vite': '#e2b203', vite: '#f38a3f', 'au-plus-vite': '#e34935' };
@@ -158,6 +146,50 @@
       document.removeEventListener('keydown', onKey);
       if (unmountNew) unmountNew();
     };
+  }
+
+  /* "Bloqué" is a card flag, not a Trello list, yet it is picked like a status. A board that has its own
+   * Bloqué list keeps that one only. */
+  var BLOCKED_ID = '__blocked';
+
+  function statusChoices(lists, canBlock) {
+    var TM = global.TableModel;
+    var items = (lists || []).map(function (l) {
+      return { id: l.id, label: l.name, icon: TM && TM.statutIcon ? TM.statutIcon(l.category || '_none') : 'circle', color: l.color };
+    });
+    var hasList = (lists || []).some(function (l) { return l.category === 'blocked'; });
+    if (canBlock && !hasList) items.push({ id: BLOCKED_ID, label: 'Bloqué', icon: 'player-pause', color: '#e34935' });
+    return items;
+  }
+
+  function currentStatus(row, lists) {
+    if (!row.blocked) return row.listId;
+    var own = (lists || []).filter(function (l) { return l.category === 'blocked'; })[0];
+    return own ? own.id : BLOCKED_ID;
+  }
+
+  /** Picking Bloqué blocks the card where it is; picking a list unblocks it, then moves it. */
+  function chooseStatus(o, id) {
+    var row = o.row;
+    if (id === BLOCKED_ID) {
+      if (!row.blocked) o.setBlocked(row, true);
+      return;
+    }
+    var list = (o.lists || []).filter(function (l) { return l.id === id; })[0];
+    if (!list) return;
+    var move = function () { if (list.id !== row.listId) o.setStatus(row, list); };
+    if (row.blocked && o.setBlocked && list.category !== 'blocked') return Promise.resolve(o.setBlocked(row, false)).then(move);
+    move();
+  }
+
+  function openStatus(o) {
+    global.LinearPick.open({
+      anchor: o.anchor,
+      placeholder: 'Changer le statut…',
+      current: currentStatus(o.row, o.lists),
+      items: statusChoices(o.lists, !!o.setBlocked),
+      onPick: function (it) { chooseStatus(o, it.id); },
+    });
   }
 
   /**
@@ -230,5 +262,5 @@
     return PT.saveCardInputsById(t, cardId, { empressement: urgencyId });
   }
 
-  global.LinearKeys = { attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID };
+  global.LinearKeys = { statusChoices: statusChoices, currentStatus: currentStatus, chooseStatus: chooseStatus, openStatus: openStatus, attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID };
 })(typeof window !== 'undefined' ? window : this);

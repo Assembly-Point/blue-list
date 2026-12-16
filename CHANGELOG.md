@@ -1,11 +1,21 @@
 # Journal des nouveautés
 
-Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
+Les plus récentes en premier. Une section par jour : `## 2026-12-16
+- Statut : une carte bloquée affiche « Bloqué », et on peut choisir Bloqué dans le menu des statuts (choisir un autre statut la débloque).
+
+## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- La page Assistant a la même boîte de message que les autres pages : fichiers, images, accès aux outils, puissance, contexte et modèle.
+- Tableau et Kanban : une case à côté de chaque titre pour choisir des tâches, comme dans le Gantt.
+- Tableau : la barre des actions sur la sélection (Fusionner, Terminer, Archiver) s’affiche de nouveau.
+- Panneau latéral : les sous-éléments (Épinglées, Archive, etc.) ont la même taille de texte et d’icône que les autres onglets.
 - Notes : un seul champ « Rechercher ou prendre une note », avec les boutons Nouvelle note et Nouvelle liste (Maj+Entrée crée une note avec le texte tapé).
 - Paramètres › Sauvegardes montre aussi les copies gardées sur cet appareil, avec téléchargement.
+- Parcours : les liens contournent les cartes au lieu de passer à travers.
+- Le « + » d'insertion suit la souris à l'horizontale.
+- « Supprimer la sous-tâche » devient « Archiver la sous-tâche ».
 - Google Sheet enregistré depuis l’app : police Lexend, première ligne figée, plus de lignes ni de colonnes vides.
 - Le mot « Blue » du logo, en haut à gauche, est maintenant bleu.
 - Barres d’outils : le bouton sélectionné reste lisible au survol, dans tous les thèmes.

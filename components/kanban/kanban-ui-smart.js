@@ -352,6 +352,7 @@
         .concat(facets, [M.HD.decorate ? M.HD.decorate(hide, M.state.hideDone, done) : hide, '|',
           M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history']);
       window.PageToolbar.arrange(M.els.bar, left, right);
+      M.paintBulk();
       M.paintStatus();
       M.paintCount();
     };
@@ -513,7 +514,11 @@
       }));
       var kids = [];
       if (row.category) kids.push(S.h('div', { class: 'kb-cat', text: row.category }));
-      kids.push(S.h('div', { class: 'kb-title', text: row.name || 'Sans titre' }));
+      var picked = !!M.state.multi[row.id];
+      kids.push(S.h('div', { class: 'kb-head' }, [
+        global.TableMenu.selectBox(picked, 'Sélectionner', function (e) { M.pickCard(row.id, e.shiftKey); }),
+        S.h('div', { class: 'kb-title', text: row.name || 'Sans titre' }),
+      ]));
       var stepText = global.WorkOS && global.WorkOS.stepText(row);
       if (stepText) kids.push(S.h('div', { class: 'kb-step', text: stepText }));
       var place = M.state.places && global.WorkOS ? global.WorkOS.placeLabel(M.state.places[row.id]) : '';
@@ -592,13 +597,17 @@
       // Completed / canceled (status, list or 100 %): the tile is grayed out, color returns on hover.
       var closedCard = !blockedDone && (S.KM().isClosedKey(row.statutKey) || S.KM().isClosedKey(list && list.category) || (typeof row.progress === 'number' && row.progress >= 100));
       var el = S.h('div', {
-        class: 'kb-card' + (blockedDone ? ' is-blocked-done' : '') + (closedCard ? ' is-complete' : '') + (M.state.smartIds ? (M.state.smartIds.has(row.id) ? ' is-match' : ' is-dim') : '') + (M.state.detailId === row.id ? ' is-selected' : ''),
+        class: 'kb-card' + (blockedDone ? ' is-blocked-done' : '') + (closedCard ? ' is-complete' : '') + (M.state.smartIds ? (M.state.smartIds.has(row.id) ? ' is-match' : ' is-dim') : '') + (M.state.detailId === row.id ? ' is-selected' : '') + (picked ? ' is-picked' : ''),
         draggable: 'true',
         tabindex: '0',
         'data-id': row.id,
         'aria-selected': M.state.detailId === row.id ? 'true' : 'false',
         style: '--kb-accent:' + accent + (blockedDone ? ';--kb-blocked:' + (row.statutKey === 'blocked' ? accent : '#e34935') : ''),
-        onclick: function () { if (!M.state.swallowClick) M.openDetail(row); },
+        onclick: function (e) {
+          if (M.state.swallowClick) return;
+          if (e.shiftKey || e.ctrlKey || e.metaKey) return M.pickCard(row.id, e.shiftKey);
+          M.openDetail(row);
+        },
         onkeydown: function (e) {
           if (e.key === 'Enter' && e.target === el) {
             e.preventDefault();
@@ -719,8 +728,71 @@
         people: global.Isolation.peopleOf(row),
       }) : []));
     };
+    /** Ids of the cards as the board shows them. */
+    M.shownIds = function shownIds() {
+      return [].slice.call(M.els.board.querySelectorAll('.kb-card[data-id]')).map(function (n) { return n.getAttribute('data-id'); });
+    };
+    M.pickedRows = function pickedRows() {
+      return M.shownIds()
+        .filter(function (id) { return M.state.multi[id]; })
+        .map(function (id) { return M.state.rows.filter(function (r) { return r.id === id; })[0]; })
+        .filter(Boolean);
+    };
+    M.pickCard = function pickCard(id, range) {
+      var order = M.shownIds();
+      var a = order.indexOf(M.state.multiAnchor);
+      var b = order.indexOf(id);
+      if (range && a >= 0 && b >= 0) {
+        order.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (rid) { M.state.multi[rid] = true; });
+      } else {
+        if (M.state.multi[id]) delete M.state.multi[id];
+        else M.state.multi[id] = true;
+        M.state.multiAnchor = id;
+      }
+      M.paintPicks();
+    };
+    M.paintPicks = function paintPicks() {
+      M.els.board.querySelectorAll('.kb-card[data-id]').forEach(function (card) {
+        var on = !!M.state.multi[card.getAttribute('data-id')];
+        card.classList.toggle('is-picked', on);
+        var box = card.querySelector('.sel-box');
+        if (box) box.checked = on;
+      });
+      M.paintBulk();
+    };
+    M.clearPicks = function clearPicks() {
+      M.state.multi = Object.create(null);
+      M.state.multiAnchor = '';
+      M.paintPicks();
+    };
+    M.paintBulk = function paintBulk() {
+      if (!M.els.bar) return;
+      var old = M.els.bar.querySelector('.tb-bulk');
+      if (old) old.parentNode.removeChild(old);
+      var n = M.pickedRows().length;
+      if (!n) return;
+      var bar = global.TableMenu.bulkBar(n, [
+        M.btn('circle-check', null, { title: 'Terminer les cartes choisies', onclick: M.completePicked }),
+        M.btn('archive', null, { title: 'Archiver les cartes choisies', onclick: M.archivePicked }),
+        M.btn('x', null, { title: 'Effacer la sélection', onclick: M.clearPicks }),
+      ]);
+      var anchor = M.els.bar.querySelector('.kb-status');
+      if (anchor) anchor.parentNode.insertBefore(bar, anchor);
+      else M.els.bar.appendChild(bar);
+    };
+    M.completePicked = function completePicked() {
+      var rows = M.pickedRows().filter(function (r) { return !(r.progress >= 100); });
+      M.clearPicks();
+      // One after the other: each write reloads the board and keeps its own undo entry.
+      rows.reduce(function (chain, row) { return chain.then(function () { return M.saveProgress(row, 100); }); }, Promise.resolve());
+    };
+    M.archivePicked = function archivePicked() {
+      var rows = M.pickedRows();
+      M.clearPicks();
+      rows.reduce(function (chain, row) { return chain.then(function () { return M.archiveRow(row); }); }, Promise.resolve());
+    };
     M.archiveRow = function archiveRow(row) {
-      S.TT().archiveCard(M.t, row.id).then(function () {
+      return S.TT().archiveCard(M.t, row.id).then(function () {
         M.record({ type: 'archive', targetId: row.id, title: row.name, after: row.statut || '' }); // offers its own Annuler toast
         M.state.rows = M.state.rows.filter(function (r) { return r.id !== row.id; });
         if (M.state.detailId === row.id) M.closeDetail();
@@ -1197,6 +1269,8 @@
       detailId: null,
       quick: null,
       quickId: null,
+      multi: Object.create(null), // picked card id -> true
+      multiAnchor: '',
       dragId: null,
       dragProjectId: null, // project shell being dragged to another column
       dragListId: null, // list id of the column being dragged by its header
