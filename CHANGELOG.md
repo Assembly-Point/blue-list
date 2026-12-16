@@ -6,6 +6,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 
 - Nouveau : au premier lancement, un accueil en quatre étapes règle l’apparence, le profil, la journée et la vue de départ. On y revient par Avancé, Onboarding.
+- Parcours : une longue colonne de tâches se replie en grille, sans l’éventail de liens vers « Sans projet ».
 - Ouvrir une vue sur bluelist.io hors de Trello mène maintenant à l’application (/app) au lieu d’afficher une erreur.
 - Assistant : sans crédits OpenRouter, un modèle gratuit prend le relais, et une clé Gemini (gratuite) peut remplacer OpenRouter.
 - Style unifié : même fond de page, mêmes couches (colonnes, cartes) et mêmes couleurs dans toutes les vues et les pages publiques, dans chaque thème. Nouveau gym des composants à /testing/gym.

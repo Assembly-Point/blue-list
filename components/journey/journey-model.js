@@ -37,6 +37,8 @@
   var NEST_STEP = 20; // each level of subtask sits this much further in
   var PROGRESS_H = 14; // the progress row every task box carries under its name and details
   var BABY_CHARS = 20; // characters per line in a subtask box (its pause button takes the right-hand side)
+  var WRAP_H = 640; // a column of tasks taller than this is folded into a grid
+  var WRAP_COLS = 4;
   var ADD_SIZE = 24; // the "+" under a task's subtasks
 
   function levelById(id) {
@@ -608,6 +610,38 @@
     return 'ready';
   }
 
+  /**
+   * A long column of tasks is folded into up to four side-by-side columns, read top to bottom then left to right.
+   * A task moves with everything hanging under it (checklist boxes and "+"); later columns shift right.
+   */
+  function wrapColumns(cols, babies) {
+    var under = Object.create(null);
+    babies.forEach(function (b) { (under[b.parent] || (under[b.parent] = [])).push(b); });
+    var shift = 0;
+    Object.keys(cols).map(Number).sort(function (a, b) { return a - b; }).forEach(function (col) {
+      var blocks = cols[col].map(function (n) {
+        var kids = under[n.id] || [];
+        var bottom = kids.reduce(function (m, b) { return Math.max(m, b.y + b.h); }, n.y + n.h);
+        return { n: n, kids: kids, h: bottom - n.y };
+      });
+      var total = blocks.reduce(function (sum, b) { return sum + b.h + 16; }, 0);
+      var count = blocks[0].n.kind === 'task' && total > WRAP_H ? Math.min(WRAP_COLS, Math.ceil(total / WRAP_H)) : 1;
+      var target = total / count;
+      var sub = 0;
+      var done = 0;
+      var y = PAD;
+      blocks.forEach(function (b) {
+        if (sub < count - 1 && y > PAD && done + b.h / 2 > target * (sub + 1)) { sub += 1; y = PAD; }
+        var dx = (shift + (count > 1 ? sub : 0)) * STEP_X;
+        var dy = count > 1 ? y - b.n.y : 0;
+        [b.n].concat(b.kids).forEach(function (box) { box.x += dx; box.y += dy; });
+        y += b.h + 16;
+        done += b.h + 16;
+      });
+      shift += count - 1;
+    });
+  }
+
   function layout(graph, opts) {
     opts = opts || {};
     var empty = { zoom: opts.zoom || 'overview', focus: opts.focus || null, nodes: [], edges: [], width: 0, height: 0, truncated: 0 };
@@ -974,7 +1008,14 @@
         if (below > n.y + n.h) y = below + 16;
       });
     });
+    wrapColumns(byCol, babies);
     babies.forEach(function (b) { laid.push(b); });
+    width = PAD;
+    height = PAD;
+    laid.forEach(function (n) {
+      width = Math.max(width, n.x + n.w + PAD);
+      height = Math.max(height, n.y + n.h + PAD);
+    });
 
     var laidIds = Object.create(null);
     laid.forEach(function (n) { laidIds[n.id] = true; });
@@ -984,9 +1025,12 @@
       return { id: e.id, kind: e.kind, dep: e.dep, from: e.from, to: e.to, cross: !!e.cross };
     });
     babyEdges.forEach(function (e) { outEdges.push(e); });
-    orphans.forEach(function (id) {
-      outEdges.push({ id: 'serves:' + id + '>' + ORPHAN, kind: 'serves', dep: null, from: id, to: ORPHAN, cross: false });
-    });
+    // a fan of wires to "Sans projet" says nothing once the tasks sit in a grid: only a lone column keeps them
+    if (orphans.length <= 6) {
+      orphans.forEach(function (id) {
+        outEdges.push({ id: 'serves:' + id + '>' + ORPHAN, kind: 'serves', dep: null, from: id, to: ORPHAN, cross: false });
+      });
+    }
 
     return {
       zoom: zoom,
