@@ -28,3 +28,8 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: top-left logo links to the Dashboard instead of folding the side panel (side-nav.js)
 2026-12-16 claude: icons on Aujourd'hui section headers (today-ui-start.js, today-ui.css, dashboard.html)
 2026-12-16 claude: wordmark in top bar links like the blueberry (components/shared/side-nav.js, side-nav.css)
+2026-12-16 claude: larger new-version dialog (components/shared/version.js, CHANGELOG.md)
+- 2026-12-16 claude: landed feat/triage-pickers (Impact drag bar) and vvd-all (vvd-icons, no Tabler webfont); fixed app-store test imports and triage-sub fake DOM.
+- 2026-12-16 claude: task card choices fill the value column width (components/dashboard/triage-ui.css, CHANGELOG.md)
+- 2026-12-16 claude: Trello button icons generated from vvd-icons into assets/trello (connector.html, sync-icons.mjs)
+- 2026-12-16 claude: dated Triage cards show in Orchestrateur (dashboard-model.js, test/orch-triage-dated.test.js, CHANGELOG.md)

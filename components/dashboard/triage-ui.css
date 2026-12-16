@@ -317,9 +317,10 @@
 .tri-bar .tri-opt[aria-checked="true"] { background: var(--tri-c); color: var(--tp-primary-text, #fff); box-shadow: none; }
 .tri-bar.is-default::before, .tri-bar.is-default .tri-opt[aria-checked="true"] { opacity: 0.55; }
 
-/* Impact, Urgence and Facilité: one width, every button the same share of it. */
-.tri-seg.tri-wide { display: flex; width: min(100%, 440px); box-sizing: border-box; }
-.tri-seg.tri-wide .tri-opt { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+/* Choices take the whole value column; Impact, Urgence and Facilité give every button the same share. */
+.tri-v > .tri-seg { flex: 1 1 auto; box-sizing: border-box; }
+.tri-v > .tri-seg > .tri-opt { flex: 1 1 auto; }
+.tri-v > .tri-seg.tri-wide > .tri-opt { flex: 1 1 0; min-width: 0; padding: 0 4px; }
 
 /* Three-axis diagram in the Priorité panel. */
 .tri-axes-wrap { display: flex; justify-content: flex-start; padding-top: 4px; }

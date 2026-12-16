@@ -162,9 +162,6 @@ html[data-color-mode] .tp-page--mindmap {
 /* ── Canvas ──────────────────────────────────────────────────────── */
 .mm-canvas {
   position: relative;
-  background-color: var(--tp-bg);
-  background-image: radial-gradient(color-mix(in srgb, var(--tp-text) 11%, transparent) 1px, transparent 1.2px);
-  background-size: 18px 18px;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -442,7 +439,6 @@ html[data-color-mode] .tp-page--mindmap {
 
 /* Smart guides while dragging, zoom percentage */
 .mm-guide { stroke: #f06292; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
-.mm-zoom { min-width: 52px; font-variant-numeric: tabular-nums; justify-content: center; }
 
 /* Loose groups: a soft boundary, not a box. The name stays readable at any zoom. */
 .mm-hull {
@@ -508,3 +504,9 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-empty { color: var(--tp-text-muted); opacity: 0.55; font-size: 12px; }
 .mm-ent:hover .mm-empty { opacity: 0.8; }
 .mm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+
+/* Phone: the legend wraps and stays clear of the + button. */
+@media (max-width: 600px) {
+  .mm-legend { right: 84px; flex-wrap: wrap; gap: 4px 12px; }
+  .mm-canvas .ar-line--float { bottom: 80px; }
+}
