@@ -1,13 +1,13 @@
 /*
- * Role: turns what the Onboarding imports (a pasted list, a CSV or TSV, a Word document, a Google Sheet) into the
+ * Role: turns what the Onboarding imports (a pasted list, a CSV or TSV, a file, a Google Sheet) into the
  * plain outline the Triage Document reads (TriageDocModel.outlineRaw): one task per line, "# Projet" headings,
- * indented subtasks, an ISO date at the end of a line. Pure except readDocx, which needs DOMParser.
+ * indented subtasks, an ISO date at the end of a line. Pure; files are read by import-files.js.
  *
  *   ImportModel.parseCsv(text, sep?)   -> [[cell]]
  *   ImportModel.rowsToText(rows)       -> outline
  *   ImportModel.tidy(text)             -> outline (pasted spreadsheet cells become tasks)
  *   ImportModel.sheetCsvUrl(link)      -> CSV address of a Google Sheet, or ''
- *   ImportModel.readFile(file)         -> Promise<outline>
+ *   ImportModel.pdfLines, indentLines, isDateFormat, serialDate, columnOf: helpers of import-files.js
  */
 (function (global) {
   'use strict';
@@ -113,51 +113,48 @@
     return 'https://docs.google.com/spreadsheets/d/' + id[1] + '/gviz/tq?tqx=out:csv' + (gid ? '&gid=' + gid[1] : '');
   }
 
-  /** The bytes of one file of a zip (a .docx is one), found through the central directory. */
-  async function unzipEntry(buffer, wanted) {
-    var view = new DataView(buffer);
-    var end = buffer.byteLength - 22;
-    while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
-    if (end < 0) throw new Error('not a zip');
-    var at = view.getUint32(end + 16, true);
-    for (var n = view.getUint16(end + 10, true); n > 0; n--) {
-      var method = view.getUint16(at + 10, true);
-      var size = view.getUint32(at + 20, true);
-      var nameLen = view.getUint16(at + 28, true);
-      var local = view.getUint32(at + 42, true);
-      var name = new TextDecoder().decode(new Uint8Array(buffer, at + 46, nameLen));
-      if (name === wanted) {
-        var start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-        var bytes = new Uint8Array(buffer, start, size);
-        if (!method) return new TextDecoder().decode(bytes);
-        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        return new Response(stream).text();
+  /** Excel's built-in date formats, or a custom one naming a day or a year (outside quotes and [colours]). */
+  function isDateFormat(id, code) {
+    if ((id >= 14 && id <= 17) || id === 22) return true;
+    return /[dy]/i.test(String(code || '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, ''));
+  }
+
+  /** Excel counts days from 1899-12-30. */
+  function serialDate(n) {
+    return new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000).toISOString().slice(0, 10);
+  }
+
+  /** "C7" -> 2: the column of a cell reference. */
+  function columnOf(ref) {
+    return /^[A-Z]*/.exec(ref)[0].split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0) - 1;
+  }
+
+  /** The text pieces of one PDF page, joined into lines, each with its left edge. */
+  function pdfLines(items) {
+    var lines = [];
+    var cur = null;
+    (items || []).forEach(function (it) {
+      var x = it.transform[4];
+      var y = it.transform[5];
+      if (!cur || Math.abs(y - cur.y) > 2) {
+        cur = { x: null, y: y, text: '' };
+        lines.push(cur);
       }
-      at += 46 + nameLen + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
-    }
-    throw new Error('entry not found');
+      if (cur.x === null && it.str.trim()) cur.x = x;
+      cur.text += it.str;
+    });
+    return lines.filter(function (l) { return l.text.trim(); });
   }
 
-  /** One line per paragraph; a list level becomes an indent, so it reads as a subtask. */
-  async function readDocx(file) {
-    var xml = await unzipEntry(await file.arrayBuffer(), 'word/document.xml');
-    var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-    var doc = new global.DOMParser().parseFromString(xml, 'application/xml');
-    return Array.from(doc.getElementsByTagNameNS(W, 'p')).map(function (p) {
-      var level = p.getElementsByTagNameNS(W, 'ilvl')[0];
-      var text = Array.from(p.getElementsByTagNameNS(W, 't')).map(function (t) { return t.textContent; }).join('');
-      return (level ? '\t'.repeat(Number(level.getAttributeNS(W, 'val')) || 0) : '') + text;
-    }).join('\n').trim();
+  /** A left edge further right than the leftmost one becomes an indent, so it reads as a subtask. */
+  function indentLines(lines) {
+    var left = Math.min.apply(null, lines.map(function (l) { return l.x; }));
+    return lines.map(function (l) {
+      return '\t'.repeat(Math.min(3, Math.round((l.x - left) / 24))) + l.text.trim();
+    }).join('\n');
   }
 
-  async function readFile(file) {
-    if (/\.docx$/i.test(file.name)) return readDocx(file);
-    var text = await file.text();
-    if (/\.(csv|tsv)$/i.test(file.name)) return rowsToText(parseCsv(text));
-    return tidy(text);
-  }
-
-  var api = { parseCsv: parseCsv, rowsToText: rowsToText, tidy: tidy, sheetCsvUrl: sheetCsvUrl, readFile: readFile };
+  var api = { parseCsv: parseCsv, rowsToText: rowsToText, tidy: tidy, sheetCsvUrl: sheetCsvUrl, isDateFormat: isDateFormat, serialDate: serialDate, columnOf: columnOf, pdfLines: pdfLines, indentLines: indentLines };
   global.ImportModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

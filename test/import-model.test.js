@@ -24,3 +24,17 @@ test('only a Google Sheet link gives a CSV address, keeping its tab', () => {
   );
   assert.strictEqual(M.sheetCsvUrl('https://example.com/spreadsheets/d/' + id), '');
 });
+
+test('Excel date cells and references are decoded', () => {
+  assert.strictEqual(M.serialDate(46392), '2027-01-05');
+  assert.strictEqual(M.isDateFormat(14), true);
+  assert.strictEqual(M.isDateFormat(164, 'yyyy-mm-dd'), true);
+  assert.strictEqual(M.isDateFormat(165, '#,##0 "days"'), false);
+  assert.strictEqual(M.columnOf('AB12'), 27);
+});
+
+test('PDF pieces make lines, and an indented line reads as a subtask', () => {
+  const item = (str, x, y) => ({ str, transform: [1, 0, 0, 1, x, y] });
+  const lines = M.pdfLines([item('Peindre ', 50, 700), item('le salon', 90, 700), item('Acheter', 74, 680), item(' ', 0, 660)]);
+  assert.strictEqual(M.indentLines(lines), 'Peindre le salon\n\tAcheter');
+});

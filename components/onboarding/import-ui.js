@@ -44,14 +44,14 @@
 
     var picker = el('input');
     picker.type = 'file';
-    picker.accept = '.txt,.md,.csv,.tsv,.docx';
+    picker.accept = '.txt,.md,.csv,.tsv,.docx,.xlsx,.pdf';
     picker.hidden = true;
     picker.addEventListener('change', function () {
       var file = picker.files && picker.files[0];
       picker.value = '';
       if (!file) return;
       status.textContent = '';
-      M.readFile(file).then(function (text) {
+      global.ImportFiles.readFile(file).then(function (text) {
         if (!text) status.textContent = 'Aucune tâche trouvée dans « ' + file.name + ' ».';
         else add(text);
       }, function (err) {
