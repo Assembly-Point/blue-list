@@ -2,6 +2,8 @@
   "name": "blue-list",
   "private": true,
   "license": "MIT",
+  "homepage": "https://bluelist.io",
+  "repository": "github:Assembly-Point/trello-priority-powerup",
   "description": "Blue List — Power-Up Trello pour décider quoi faire en premier (urgence, impact, facilité)",
   "engines": {
     "node": ">=18"
