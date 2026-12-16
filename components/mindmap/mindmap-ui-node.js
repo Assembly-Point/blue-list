@@ -168,14 +168,14 @@
           title: 'Trello doit être autorisé pour lire et enregistrer les objectifs',
           onclick: function () { M.authorizeGoals(); },
         }, [S.icon('key'), 'Autoriser Trello']) : null,
-        S.h('span', { class: 'mm-spacer' }),
       ];
+      var right = [];
       if (M.state.status) {
         var statusKids = M.state.statusKind === 'busy' ? [S.h('i', { class: 'ti ti-loader-2 mm-spin', 'aria-hidden': 'true' }), M.state.status] : [M.state.status];
         if (M.state.statusOpen) statusKids = [S.h('button', { class: 'hp-status-link', title: 'Ouvrir l’historique', onclick: M.state.statusOpen }, [M.state.status])];
-        kids.push(S.h('span', { class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
+        right.push(S.h('span', { class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
       }
-      kids.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
+      right.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
       var doneCount = M.state.records.filter(function (r) { return S.MM().isClosed(r); }).length;
       var hdTool = M.tool(M.HD.icon(M.state.hideDone), M.HD.label(M.state.hideDone, doneCount), {
         pressed: M.state.hideDone,
@@ -184,14 +184,9 @@
         onclick: function () { M.HD.set(!M.state.hideDone); },
       });
       if (M.HD.decorate) M.HD.decorate(hdTool, M.state.hideDone, doneCount).classList.add('mm-tool--hd');
-      kids.push(S.h('div', { class: 'mm-tools', role: 'group', 'aria-label': 'Affichage' }, [
-        hdTool,
-        M.toolSep(),
-        M.tool('layout-grid', 'Réorganiser', { toggle: false, onclick: function () { M.rebuild({ relayout: true, fresh: true }); } }),
-        M.tool('refresh', 'Actualiser', { toggle: false, onclick: function () { M.reload().then(M.loadGoals); } }),
-      ]));
-      M.els.bar.textContent = '';
-      kids.forEach(function (k) { if (k) M.els.bar.appendChild(k); });
+      right.push(hdTool, '|', M.tool('refresh', 'Actualiser', { toggle: false, onclick: function () { M.reload().then(M.loadGoals); } }), 'history');
+      kids.push(M.tool('layout-grid', 'Réorganiser', { toggle: false, onclick: function () { M.rebuild({ relayout: true, fresh: true }); } }));
+      window.PageToolbar.arrange(M.els.bar, kids, right);
       if (document.activeElement === document.body && M.state.filter) {
         // keep typing flow after a re-render triggered by the filter
         var f = M.els.bar.querySelector('.mm-filter');

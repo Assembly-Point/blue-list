@@ -120,6 +120,7 @@
         body.appendChild(picker);
         global.ThemePicker.mount(picker);
         if (global.SideNav) body.appendChild(check('bolt', 'Afficher les raccourcis', global.SideNav.showShortcuts(), global.SideNav.setShowShortcuts));
+        body.appendChild(global.ThemeDemo.create());
       },
 
       profile: function () {

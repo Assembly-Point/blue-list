@@ -5,6 +5,12 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - À l’ouverture d’une tâche, sa silhouette s’affiche avec le détail en direct de ce qui est lu, au lieu de « Chargement… ».
+- Sur téléphone, une carte ouverte laisse voir le fond grisé : touchez-le pour la fermer.
+- Gantt, Tableau, Kanban, Mindmap et Parcours ont la même barre d’outils : recherche et outils à gauche, filtres, actualisation, annulation et historique à droite.
+- Gantt : « Ajouter une sous-tâche » dans le menu du clic droit.
+- Sur téléphone, le titre d’une page n’est plus répété sous la barre du haut.
+- Sur téléphone, les boutons Précédent et Suivant de l’accueil restent au bas de l’écran.
+- L’accueil montre un aperçu des éléments sous le choix du style.
 - Blue List (/app) enregistre maintenant dans Google Drive par défaut : l’autorisation est demandée à la connexion.
 - Réglages, « Synchronisation Trello » (facultatif) : un tableau Trello et Blue List restent à jour dans les deux sens (titres, descriptions, dates, listes, étiquettes, terminé).
 - Sur téléphone, l’avis de nouvelle version tient toujours dans l’écran : la liste des nouveautés défile et les boutons restent visibles.

@@ -456,7 +456,7 @@
       var keys = opts.getKeys();
       ui.button.textContent = '';
       ui.button.appendChild(icon('ti-arrows-sort'));
-      ui.button.appendChild(document.createTextNode('Trier : ' + sortFieldLabel(keys[0].by)));
+      ui.button.appendChild(el('span', 'gantt-btn-label', { text: 'Trier : ' + sortFieldLabel(keys[0].by) }));
       var sortDir = el('span', 'gantt-sort-dir');
       sortDir.appendChild(icon(keys[0].dir === 'desc' ? 'ti-chevron-down' : 'ti-chevron-up'));
       ui.button.appendChild(sortDir);
@@ -745,7 +745,7 @@
     function refreshButton() {
       ui.button.textContent = '';
       ui.button.appendChild(icon('ti-filter'));
-      ui.button.appendChild(document.createTextNode('Filtres'));
+      ui.button.appendChild(el('span', 'gantt-btn-label', { text: 'Filtres' }));
       var n = activeCount();
       ui.button.appendChild(badge(n));
       ui.button.classList.toggle('is-active', n > 0);

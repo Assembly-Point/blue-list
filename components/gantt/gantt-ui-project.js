@@ -12,7 +12,6 @@
   P.list.push({
     define: function (M) {
     M.renderToolbar = function renderToolbar() {
-      M.toolbar.innerHTML = '';
       if (M.state.filterMenuOutsideHandler) {
         document.removeEventListener(
           'pointerdown',
@@ -57,7 +56,6 @@
         zoom.appendChild(btn);
       });
       viewGroup.appendChild(zoom);
-      M.toolbar.appendChild(viewGroup);
 
       var navGroup = tbGroup();
       var nav = S.el('div', 'gantt-nav gantt-segmented');
@@ -99,7 +97,6 @@
       nav.appendChild(today);
       nav.appendChild(next);
       navGroup.appendChild(nav);
-      M.toolbar.appendChild(navGroup);
 
       var title = S.el('div', 'gantt-title');
       var r = M.range();
@@ -138,7 +135,6 @@
           ' \u2013 ' +
           r.end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
       }
-      M.toolbar.appendChild(title);
 
       var displayGroup = tbGroup();
       var GF = global.GanttFilters;
@@ -170,7 +166,6 @@
             M.onSortChanged();
           },
         });
-        displayGroup.appendChild(M.sortPanel.wrap);
 
         M.filterPanel = GF.createFilterPanel({
           getCriteria: function () {
@@ -191,9 +186,7 @@
           getCounts: M.taskCounts,
           onReset: M.resetAllFilters,
         });
-        displayGroup.appendChild(M.filterPanel.wrap);
       }
-      M.toolbar.appendChild(displayGroup);
       M.renderSummaryBar();
 
       filters = tbGroup();
@@ -313,6 +306,7 @@
         ],
       });
 
+      var moreWrap = null;
       if (GF && typeof GF.createPopover === 'function') {
         var toolsPop = GF.createPopover({
           className: 'gantt-pop--menu',
@@ -344,13 +338,12 @@
           });
           toolsPop.pop.appendChild(secEl);
         });
-        filters.appendChild(toolsPop.wrap);
+        moreWrap = toolsPop.wrap;
       }
 
       var refresh = M.makeIconBtn('gantt-btn gantt-btn--icon', 'ti-reload', 'Actualiser', function () {
         M.reload();
       });
-      filters.appendChild(refresh);
       var HD = global.HideDone;
       if (HD) {
         var hdBtn = M.makeIconBtn(
@@ -368,8 +361,9 @@
         filters.appendChild(hdBtn);
         M.refreshHideDoneBtn();
       }
-      if (M.histBtn) filters.appendChild(M.histBtn);
-      M.toolbar.appendChild(filters);
+      global.PageToolbar.arrange(M.toolbar,
+        [viewGroup, '|', navGroup, title, '|', GF ? M.sortPanel.wrap : null],
+        [GF ? M.filterPanel.wrap : null, filters, '|', refresh, 'history', moreWrap]);
     };
     M.openGoogleSheetsSync = function openGoogleSheetsSync() {
       var url =

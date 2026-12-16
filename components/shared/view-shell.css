@@ -1129,3 +1129,16 @@ body { overscroll-behavior: none; }
 .lk-help-title { font-weight: 600; margin-bottom: 8px; }
 .lk-help-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 6px 0; }
 .lk-help-row kbd { min-width: 22px; padding: 2px 7px; text-align: center; border-radius: 5px; font: inherit; font-size: 12px; background: var(--tp-surface-hover, rgba(255, 255, 255, 0.08)); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); }
+
+/* ── Phone: an open card is a sheet over a grayed view; a tap on the gray closes it (task-focus.js, Kanban detail). */
+.card-back { display: none; }
+@media (max-width: 760px) {
+  .card-back { position: fixed; inset: 0; z-index: 46; background: rgba(9, 30, 66, 0.45); }
+  div.card-back { display: block; }
+  .kb-detail[hidden] + .card-back { display: none; }
+  html body .tf-panel,
+  html body .kb-detail:not([hidden]) {
+    position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 0 0; z-index: 47;
+    width: auto; border: 0; border-radius: 16px 16px 0 0; background: var(--tp-surface);
+  }
+}

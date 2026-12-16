@@ -39,6 +39,18 @@
 .ob-btn.ob-primary { background: var(--tp-primary); color: var(--tp-on-primary, #fff); }
 .ob-btn.ob-primary:hover { background: var(--tp-primary); filter: brightness(1.08); }
 .ob-btn:focus-visible, .ob-step:focus-visible, .ob-view:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
+.ob-demo { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--tp-r-panel, 12px); background: var(--tp-surface-subtle); }
+.ob-demo-label { font-size: 13px; color: var(--tp-text-muted); }
+.ob-demo-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 84px; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--tp-r-ctl, 8px); background: var(--tp-surface); box-shadow: 0 0 0 1px var(--tp-border); font-size: 14px; }
+.ob-demo-pill { justify-self: stretch; padding: 2px 8px; border-radius: 99px; background: var(--tp-surface-subtle); font-size: 12px; text-align: center; }
+.ob-demo-row.is-done { color: var(--tp-text-muted); }
+.ob-demo-row.is-blocked { color: var(--tp-danger, #c9372c); }
+.ob-demo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Phones: the step buttons stay in reach above the bottom bar, however long the step is. */
+@media (max-width: 760px) {
+  .ob-foot { position: sticky; bottom: var(--mn-h, 0px); z-index: 5; margin-inline: -4px; padding: 10px 4px; background: var(--tp-bg); border-top: 1px solid var(--tp-border); }
+  .ob-status:empty { margin: 0; min-height: 8px; }
+}
 @media (max-width: 480px) {
   .ob-body { padding: 16px; }
   .ob-count { display: none; }

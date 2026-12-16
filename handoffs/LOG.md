@@ -40,3 +40,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: indent Blue List.json in Drive (workers/trello-sheet-sync/src/work/google.js)
 - 2026-12-16 claude: landing Google button goes straight to Google (index.html, work/app.js, test)
 - 2026-12-16 claude: onboarding redesign (step dots, icons, dropdown icons): components/onboarding/*, onboarding.html.
+2026-12-16 claude: Gantt right-click menu gets « Ajouter une sous-tâche » (context-menu-builders.js, gantt-ui-chart.js)
