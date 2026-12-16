@@ -105,6 +105,7 @@
     if (!current) return;
     var c = current;
     current = null;
+    if (c.sizer) c.sizer.disconnect();
     document.removeEventListener('keydown', c.onKey, true);
     document.removeEventListener('pointerdown', c.onOutside, true);
     if (c.api && typeof c.api.destroy === 'function') {
@@ -160,6 +161,14 @@
     }, 0);
     current = c;
     position(pop, opts.anchor);
+    if (global.ResizeObserver) {
+      // Editors grow after mounting (e.g. turning the deadline on): slide up so nothing falls below the screen.
+      c.sizer = new global.ResizeObserver(function () {
+        var over = pop.getBoundingClientRect().bottom - (document.documentElement.clientHeight - 8);
+        if (over > 1) pop.style.top = Math.max(8, Math.round(pop.getBoundingClientRect().top - over)) + 'px';
+      });
+      c.sizer.observe(pop);
+    }
     return c;
   }
 
@@ -221,6 +230,7 @@
     var GT = global.GanttTrello;
     if (!PT || !ui || typeof ui.mountMiniDue !== 'function') return o.onError && o.onError('Éditeur d’échéance indisponible');
     var c = shell('Échéance', o);
+    c.pop.classList.add('cf-pop--due');
     var ld = loading(c);
     PT.getCardInputsById(o.t, o.cardId)
       .then(function (inputs) {

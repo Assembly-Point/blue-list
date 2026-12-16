@@ -326,3 +326,16 @@
   .field--due-date .due-date-cell { aspect-ratio: auto; height: 40px; }
   .field--due-date .due-date-day { width: 40px; height: 40px; font-size: 14px; }
 }
+
+/* Due date on a wide screen: room for the calendar and the clock side by side, without repeating the title. */
+.cf-pop--due .field--due-date .section-collapse-btn { display: none; }
+.cf-pop--due .field--due-date .due-date-master-clear { margin-left: auto; }
+.cf-pop--due .field--due-date .due-date-body { padding-left: 0; }
+@media (min-width: 601px) {
+  .cf-pop--due { width: min(640px, calc(100vw - 16px)); }
+  .cf-pop--due .field--due-date .due-date-suggestions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-left: 0; }
+  .cf-pop--due .field--due-date .due-date-body:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .cf-pop--due .field--due-date .due-date-body > :not(.due-limit-state-switch):not(.due-date-fixe-row) { grid-column: 1 / -1; }
+  .cf-pop--due .field--due-date .due-limit-state-switch,
+  .cf-pop--due .field--due-date .due-date-fixe-row { margin: 0; align-self: stretch; }
+}
