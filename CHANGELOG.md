@@ -6,6 +6,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Mindmap : les liens entre cartes côte à côte sortent toujours par les côtés qui se font face, en courbes douces (plus de boucle par le bas).
 - Nouvelle icône : un bleuet remplace le cerveau (icône, favicon et page /brand).
 ## 2026-12-16
+- Tableau de bord : une seule recherche, celle du haut de la page (la deuxième, dans le panneau de gauche, est retirée).
 - Statistiques : 17 nouveaux indicateurs (taux de complétion, retards, cartes inactives, âge médian, tendance sur 30 jours, séries de jours, meilleure semaine) et des graphiques par âge, délai, jour de la semaine, liste, étiquette et personne.
 - Paramètres : nouvelle section « Mode développeur » (détails techniques : IDs du membre, du tableau et de la carte, version, navigateur) avec un bouton pour copier chaque valeur ou tout le rapport de débogage.
 - Assistant : le menu d’une conversation (clic droit) permet maintenant d’épingler, renommer (aussi par double-clic), marquer comme lue ou non lue, dupliquer et copier l’identifiant.

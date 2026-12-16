@@ -124,6 +124,7 @@
 <script src="./components/profile/profile-people.js"></script>
 <script src="./components/profile/profile-places.js"></script>
 <script src="./components/profile/profile-settings.js"></script>
+ <script src="./components/profile/dev-mode.js"></script>
   <script src="./components/sheets/sheets-trello.js"></script>
   <script src="./components/docs/docs-model-core-constants-naming-packing.js"></script>
   <script src="./components/docs/docs-model-core-html.js"></script>
@@ -158,6 +159,7 @@
   <script src="./components/shared/theme.js"></script>
   <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/profile/dev-mode.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
@@ -458,6 +460,26 @@
     </summary>
     <div class="tp-settings-body">
       <div class="tp-profile-features" id="experimentalFlags" role="group" aria-label="Fonctionnalités expérimentales"></div>
+    </div>
+  </details>
+
+  <details class="tp-settings-section" id="devModeSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-code"></i></span>
+      <span class="tp-settings-summary-title">Mode développeur</span>
+    </summary>
+    <div class="tp-settings-body">
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="devModeToggle" />
+        <span>Afficher les détails techniques</span>
+      </label>
+      <div id="devModePanel" hidden>
+        <div class="tp-dev-rows" id="devModeRows" role="list" aria-label="Détails techniques"></div>
+        <div class="tp-capabilities-actions">
+          <button type="button" class="tp-button tp-button--secondary" id="devModeCopyAll"><i class="ti ti-copy"></i> Copier tout</button>
+        </div>
+        <p class="tp-capabilities-copy-status" id="devModeStatus" aria-live="polite" hidden></p>
+      </div>
     </div>
   </details>
 
@@ -1262,6 +1284,96 @@
       }
     }
 
+    async function initDevModeSettings() {
+      var section = document.getElementById('devModeSection');
+      var toggle = document.getElementById('devModeToggle');
+      var panel = document.getElementById('devModePanel');
+      var rowsEl = document.getElementById('devModeRows');
+      var statusEl = document.getElementById('devModeStatus');
+      var Profile = window.UserProfile;
+      var Dev = window.DevMode;
+      if (!section || !toggle || !Profile || !Dev) {
+        if (section) section.hidden = true;
+        return;
+      }
+      var profileState = null;
+      var rows = [];
+
+      function say(text) {
+        statusEl.hidden = !text;
+        statusEl.textContent = text || '';
+        resizeSettingsPopup();
+      }
+
+      function copy(text, label) {
+        Dev.copyText(text).then(
+          function () { say(label + ' copié.'); },
+          function () { say('Copie impossible : sélectionnez le texte manuellement.'); }
+        );
+      }
+
+      function renderRows() {
+        rowsEl.replaceChildren();
+        rows.forEach(function (r) {
+          var line = document.createElement('div');
+          line.className = 'tp-dev-row';
+          line.setAttribute('role', 'listitem');
+          var name = document.createElement('span');
+          name.className = 'tp-dev-row-label';
+          name.textContent = r.label;
+          var val = document.createElement('code');
+          val.className = 'tp-dev-row-value';
+          val.textContent = r.value || '-';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tp-dev-row-copy';
+          btn.title = 'Copier : ' + r.label;
+          btn.setAttribute('aria-label', 'Copier : ' + r.label);
+          btn.disabled = !r.value;
+          btn.innerHTML = '<i class="ti ti-copy"></i>';
+          btn.addEventListener('click', function () { copy(r.value, r.label); });
+          line.append(name, val, btn);
+          rowsEl.appendChild(line);
+        });
+        resizeSettingsPopup();
+      }
+
+      function applyMode(on) {
+        toggle.checked = on;
+        panel.hidden = !on;
+        if (!on) { resizeSettingsPopup(); return; }
+        Dev.collect(t, profileState).then(function (r) {
+          rows = r;
+          renderRows();
+        });
+      }
+
+      toggle.addEventListener('change', function () {
+        var next = Profile.normalizeProfile(
+          Object.assign({}, profileState, { developerMode: !!toggle.checked })
+        );
+        Profile.save(t, next).then(function (saved) {
+          profileState = saved;
+          say('');
+          applyMode(saved.developerMode === true);
+        }).catch(function (err) {
+          console.error('Developer mode save failed', err);
+          toggle.checked = !toggle.checked;
+        });
+      });
+      document.getElementById('devModeCopyAll').addEventListener('click', function () {
+        copy(Dev.formatReport(rows), 'Rapport de débogage');
+      });
+
+      try {
+        profileState = await Profile.load(t);
+        applyMode(profileState.developerMode === true);
+      } catch (err) {
+        console.error('Developer mode init failed', err);
+        section.hidden = true;
+      }
+    }
+
     async function initExperimentalSettings() {
       var section = document.getElementById('experimentalSettingsSection');
       var wrap = document.getElementById('experimentalFlags');
@@ -2042,6 +2154,7 @@
       initDisplaySettings(),
       initDebugSettings(),
       initExperimentalSettings(),
+      initDevModeSettings(),
     ]).then(function () {
       applySettingsSearch();
       resizeSettingsPopup();
