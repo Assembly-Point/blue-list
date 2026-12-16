@@ -98,3 +98,12 @@ describe('GraphCanvas helpers', () => {
 
   function pick(a) { return { x: a.x, y: a.y, nx: a.nx, ny: a.ny }; }
 });
+
+it('wheelView: the wheel zooms at the pointer, a sideways scroll pans', () => {
+  loadComponent('shared/graph-canvas.js');
+  const GC = global.GraphCanvas;
+  const view = { x: 0, y: 0, k: 1 };
+  assert.ok(Math.abs(GC.wheelView(view, { deltaX: 0, deltaY: -100 }, 50, 50).k - 1.12) < 1e-9);
+  assert.ok(GC.wheelView(view, { deltaX: 0, deltaY: 4, ctrlKey: true }, 0, 0).k < 1);
+  assert.deepEqual(GC.wheelView(view, { deltaX: 30, deltaY: 5 }, 0, 0), { k: 1, x: -30, y: -5 });
+});
