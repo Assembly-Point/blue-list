@@ -486,7 +486,7 @@
   }
 
   function statistics() {
-    return view('st-root', div('', box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field'), 'display:flex;gap:10px;padding:16px') + div('', box('100%', 220, false, 'sk-box--field'), 'padding:0 16px'));
+    return view('st-root', div('', sk('24%', 16, 'sk--soft'), 'padding:16px 16px 0') + div('', box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field'), 'display:flex;gap:10px;padding:16px') + div('', box('100%', 220, false, 'sk-box--field'), 'padding:0 16px'));
   }
 
   function docs() {
