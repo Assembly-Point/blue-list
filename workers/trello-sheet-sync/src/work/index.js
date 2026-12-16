@@ -10,7 +10,7 @@
 
 import { NotAllowedError, OPEN_APP, WORK_APP, finishGoogleSignIn, isConfigured, publicOrigin, readSession, sessionCookie, startGoogleSignIn } from './auth.js';
 import { allData, boot, changes, jsonResponse, proxyTrello, rpc } from './api.js';
-import { handleAppApi, handleAppAuth } from './app.js';
+import { handleAppApi, handleAppAuth, homeView } from './app.js';
 import { identityOf } from './native.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
@@ -214,7 +214,7 @@ async function handlePage(request, env, url, app) {
   if (!path) {
     const user = await readSession(request, env, app);
     if (!user) return new Response(signInPage(url.searchParams.get('signin'), app), { status: signInStatus(request, app), headers: htmlHeaders });
-    return redirect(`${app.prefix}/dashboard`);
+    return redirect(`${app.prefix}/${homeView(request)}`);
   }
   if (path.includes('..')) return new Response('bad path', { status: 400 });
   // The address never shows .html: /work/docs.html moves to /work/docs (the query and hash are kept)

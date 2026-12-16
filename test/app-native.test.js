@@ -344,6 +344,8 @@ test('app: the sign-in link goes to Google, or to the board when already signed 
   assert.equal(new URL(visitor.headers.get('location')).host, 'accounts.google.com');
   const member = await handleWork(new Request(url, { headers: { cookie: await signedInCookie() } }), env, {}, null);
   assert.equal(member.headers.get('location'), '/app/dashboard');
+  const phone = await handleWork(new Request(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile/15E148', cookie: await signedInCookie() } }), env, {}, null);
+  assert.equal(phone.headers.get('location'), '/app/notes');
 });
 
 test('app: a visitor sees the Google sign-in, with no allowlist message', async () => {
