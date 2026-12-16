@@ -41,3 +41,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: landing Google button goes straight to Google (index.html, work/app.js, test)
 - 2026-12-16 claude: onboarding redesign (step dots, icons, dropdown icons): components/onboarding/*, onboarding.html.
 2026-12-16 claude: Gantt right-click menu gets « Ajouter une sous-tâche » (context-menu-builders.js, gantt-ui-chart.js)
+- 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
+- 2026-12-16 claude: assistant dock (phone composer under nav bar, log height cap, 40px input/send, primary send). Files: assistant-dock.js/.css, mobile-nav.css, view-shell.css

@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.
+- Nouvelle page d’accueil de bluelist.io : claire ou sombre, avec un aperçu interactif des cinq vues.
 - Sur téléphone, Blue List s’ouvre sur les notes, présentées comme Google Keep : recherche en haut, grille ou liste, tri, bouton « + ».
 
 - Les boutons en haut à droite ont la même taille et le même alignement, surtout sur téléphone.
@@ -48,6 +49,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
 
 - Assistant : boîte plus aérée, avec les réglages visibles (outils, puissance, contexte, modèle) et un bouton pour ajouter une image.
+- Sur téléphone, la zone de message de l’assistant n’est plus cachée sous la barre du bas.
+- La conversation de l’assistant ne s’agrandit plus au-delà de son contenu.
+- Le bouton d’envoi de l’assistant garde la couleur de l’application, même quand il est inactif.
 - La recherche (Ctrl K) est de retour dans la vue Assistant.
 - Le Dashboard s’ouvre sur Aujourd’hui, placé en premier, avec seulement la liste « À faire » ; le reste s’ajoute avec « + ».
 - Aujourd’hui : « Vue mobile » montre la page à la taille d’un téléphone, redimensionnable ; la disposition mobile est gardée et reprise sur le téléphone.
