@@ -164,11 +164,9 @@
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
- <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
- <script src="./components/shared/mobile-nav.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/view-stack.js"></script>
@@ -210,6 +208,10 @@
     </summary>
     <div class="tp-settings-body">
       <div id="themePickerMount"></div>
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="showShortcutsToggle" />
+        <span>Afficher les raccourcis</span>
+      </label>
     </div>
   </details>
 
@@ -600,6 +602,12 @@
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'settings' });
     ThemePicker.mount(document.getElementById('themePickerMount'));
+    (function () {
+      var box = document.getElementById('showShortcutsToggle');
+      if (!box || !window.SideNav) return;
+      box.checked = SideNav.showShortcuts();
+      box.addEventListener('change', function () { SideNav.setShowShortcuts(box.checked); });
+    })();
 
     function initCapacitySettings() {
       var section = document.getElementById('capacitySettingsSection');
