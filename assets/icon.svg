@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="Blue List">
   <rect width="144" height="144" rx="32" fill="#161B22"/>
-  <!-- Two mirrored hemispheres with a clear gap, flat color -->
-  <path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/>
-  <path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/>
-  <!-- One fold per side, cut out in the tile color -->
-  <g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M67 58H55c-5 0-9-4-9-9"/>
-    <path d="M67 84H52c-5 0-8-3-8-8"/>
-    <path d="M77 58h12c5 0 9-4 9-9"/>
-    <path d="M77 84h15c5 0 8-3 8-8"/>
-  </g>
+  <!-- Blueberry: flat body, darker shade on the lower right, light highlight -->
+  <circle cx="72" cy="76" r="44" fill="#4DA3FF"/>
+  <path fill="#2F7FDB" d="M72 120a44 44 0 0 0 39-64 52 52 0 0 1-39 64z"/>
+  <path fill="none" stroke="#9CCBFF" stroke-width="5" stroke-linecap="round" d="M43 70c2-10 8-18 17-23"/>
+  <!-- Five-point crown with a centre dot -->
+  <path fill="#1F5FB0" stroke="#1F5FB0" stroke-width="4" stroke-linejoin="round" d="M64.6 35.3L71.3 44.7L82.8 43.6L75.9 52.9L80.5 63.5L69.6 59.8L60.9 67.5L61.0 55.9L51.1 50.1L62.1 46.6z"/>
+  <circle cx="68" cy="52" r="3.5" fill="#4DA3FF"/>
 </svg>
