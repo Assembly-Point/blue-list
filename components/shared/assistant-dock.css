@@ -422,3 +422,9 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   z-index: 50;
 }
 body.ad-dock-page { padding-bottom: var(--ad-dock-h, 0px); }
+/* Phone: the fixed box sits on top of the bottom bar, not over it (mobile-nav.css). */
+@media (max-width: 760px) {
+  body.has-mobile-nav .ad-dock-fixed { bottom: var(--mn-h, 0px); }
+  html body.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-h, 0px) + var(--mn-h, 0px)); }
+  html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
+}
