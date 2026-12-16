@@ -9,6 +9,9 @@ const fail = (msg) => { console.error(`\nSTOP: ${msg}\nRe-run: npm run sync`); p
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
 if (branch !== 'main') fail(`on "${branch}", not main. Merge into main first or use a PR.`);
 
+// Turns on the handoff reminder in clones that have not set it up.
+if (!git('config', 'core.hooksPath').stdout.trim()) git('config', 'core.hooksPath', '.githooks');
+
 const dirty = git('status', '--porcelain').stdout.trim();
 if (dirty) fail(`the tree has uncommitted files (commit your own by name; if they are not yours, work in a worktree):\n${dirty}`);
 
@@ -27,7 +30,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   const c = run('npm', ['run', 'check'], { stdio: 'inherit', encoding: undefined });
   if (c.status) fail('npm run check failed.');
   const p = git('push', 'origin', 'main');
-  if (!p.status) { console.log('Pushed main.', git('log', '-1', '--format=%h %s').stdout.trim()); process.exit(0); }
+  if (!p.status) { console.error(p.stderr); console.log('Pushed main.', git('log', '-1', '--format=%h %s').stdout.trim()); process.exit(0); }
   console.log('push rejected, someone pushed first; retrying');
 }
 fail('push rejected 3 times.');
