@@ -19,3 +19,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: Parcours drag a subtask onto a sibling to nest it | components/journey/journey-ui-sub.js, CHANGELOG.md
 2026-12-16 claude: right-click a task note offers Nouveau sous-document, children nest under the task | components/docs/docs-ui-folder.js, docs-ui-cover.js
 - 2026-12-16 claude: Afficher les raccourcis (Paramètres > Apparence) hides Ctrl K and key hints when off
+2026-12-16 claude: icons on toggle/dropdown choices (Carte, Projet, Tâche...) | components/shared/button-icons.js, test/button-icons.test.js, CHANGELOG.md
