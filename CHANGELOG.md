@@ -9,6 +9,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Fiche d’une tâche : les choix (Impact, Urgence, Estimation, Jour prévu, Avancement, etc.) occupent toute la largeur disponible.
 
 - Assistant : boîte plus aérée, avec les réglages visibles (outils, puissance, contexte, modèle) et un bouton pour ajouter une image.
+- La recherche (Ctrl K) est de retour dans la vue Assistant.
 - Le Dashboard s’ouvre sur Aujourd’hui, placé en premier, avec seulement la liste « À faire » ; le reste s’ajoute avec « + ».
 - Aujourd’hui : « Vue mobile » montre la page à la taille d’un téléphone, redimensionnable ; la disposition mobile est gardée et reprise sur le téléphone.
 - Paramètres : des sections dans le menu de gauche (Apparence, Langue, Tâches, Profil et annuaires, Assistant, Développeur) ; la recherche parcourt toujours tout.

@@ -32,3 +32,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: landed feat/triage-pickers (Impact drag bar) and vvd-all (vvd-icons, no Tabler webfont); fixed app-store test imports and triage-sub fake DOM.
 - 2026-12-16 claude: task card choices fill the value column width (components/dashboard/triage-ui.css, CHANGELOG.md)
 - 2026-12-16 claude: Trello button icons generated from vvd-icons into assets/trello (connector.html, sync-icons.mjs)
+- 2026-12-16 claude: restored search (Ctrl K) on the Assistant page (assistant.html, components/shared/side-nav.js).
