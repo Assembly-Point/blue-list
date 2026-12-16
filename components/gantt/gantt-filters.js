@@ -994,6 +994,7 @@
       reset.addEventListener('click', function () {
         opts.onReset();
         searchInput.value = '';
+        if (window.SearchScope) window.SearchScope.set('', searchInput);
         refresh();
       });
       foot.appendChild(reset);
@@ -1007,6 +1008,20 @@
       refreshButton();
       updateFoot();
     });
+
+    if (window.SearchScope) {
+      var scope = window.SearchScope;
+      var applyScope = function (q) {
+        var next = model.normalizeCriteria(opts.getCriteria());
+        next.query = q;
+        opts.setCriteria(next);
+        refreshButton();
+        updateFoot();
+      };
+      scope.bind(searchInput, applyScope);
+      // The shared text wins over a query saved with the criteria, so a page opens with the filter you typed elsewhere.
+      if ((opts.getCriteria().query || '') !== scope.get()) applyScope(scope.get());
+    }
 
     ensureShell();
 

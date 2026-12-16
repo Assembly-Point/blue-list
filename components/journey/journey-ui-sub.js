@@ -732,6 +732,13 @@
         M.state.fitNext = true;
         M.paint();
       });
+      if (global.SearchScope) {
+        global.SearchScope.bind(search, function (q) {
+          M.state.query = q;
+          M.state.fitNext = true;
+          M.paint();
+        });
+      }
       var searchBox = S.el('label', 'tp-search');
       searchBox.appendChild(S.icon('search'));
       searchBox.appendChild(search);
@@ -974,13 +981,6 @@
         }
         if (n.kind === 'check') {
           // a subtask moves on its own (the card's drag takes it along); a click selects its card (a double-click renames it)
-          gc.dragNode(node, {
-            node: n,
-            onMove: function (x, y, ev) {
-              node.style.left = x + 'px';
-              node.style.top = y + 'px';
-              redrawAround(n.id);
-            },
           // dropping a first-level subtask on a sibling nests it under that one (as dropping a card on a goal sets its parent)
           var subTarget = function (ev) {
             if (n.parentItemId || !ev || !global.document) return null;
@@ -992,20 +992,27 @@
             }
             return null;
           };
+          gc.dragNode(node, {
+            node: n,
+            onMove: function (x, y, ev) {
+              node.style.left = x + 'px';
+              node.style.top = y + 'px';
+              var tn = subTarget(ev);
+              mark(tn ? tn.id : null);
+              redrawAround(n.id);
+            },
             onEnd: function (moved, ev) {
               mark(null);
               if (!moved) return;
+              var into = subTarget(ev);
+              if (into) { M.nestSub(n, into); return; }
               var owner = byPos[n.parent];
               if (!owner) return;
               n.offX = n.x - owner.x;
-              var tn = subTarget(ev);
-              mark(tn ? tn.id : null);
               n.offY = n.y - owner.y;
               M.state.pos[n.id] = { dx: n.offX, dy: n.offY };
               M.savePos();
             },
-              var into = subTarget(ev);
-              if (into) { M.nestSub(n, into); return; }
             onClick: function () { M.pickNode(n, node); },
           });
           gc.world.appendChild(node);
@@ -1210,7 +1217,7 @@
       zoom: 'overview',
       focus: null,
       selected: null,
-      query: '',
+      query: global.SearchScope ? global.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: global.HideDone ? global.HideDone.get() : true,
       toast: '',
       toastToken: 0,

@@ -271,6 +271,7 @@
           M.paintCount();
         },
       });
+      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderBoard(); M.paintCount(); });
       var done = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var viewed = S.KM().rowsInView(M.state.rows, M.state.lists, { filter: M.state.filter, hideDone: M.state.hideDone });
       var counts = S.KM().facetCounts(viewed, S.todayIso());
@@ -1181,7 +1182,7 @@
       rows: [],
       places: {},
       goals: { nodes: [], links: [] },
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       facets: { blocked: false, overdue: false },
       lanes: S.readStored(S.LANES_KEY, false) === true, // rows = priority tiers (Y axis), columns stay the board's lists
       lanesFolded: S.readStored(S.LANES_FOLDED_KEY, {}) || {}, // lane key -> true when its row is folded

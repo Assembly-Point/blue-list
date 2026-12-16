@@ -212,6 +212,7 @@
           M.renderGrid({ keepFocus: 'filter' });
         },
       });
+      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid(); });
       var kids = [
         S.h('label', { class: 'tb-search tp-search' }, [S.icon('search'), filter]),
         S.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }),
@@ -1256,7 +1257,7 @@
       widths: {},
       sheetTheme: 'light',
       sorts: [], // [{key, dir}] — first is the main sort, the rest break ties
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: M.HD.get(),
       categoryFieldId: null,
       categoryAvailable: false,

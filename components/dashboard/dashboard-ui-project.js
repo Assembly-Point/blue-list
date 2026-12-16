@@ -1214,7 +1214,7 @@
       me: null, // the viewer as a person (PeopleBoardModel.meOf): my row of the Orchestrateur
       teamRaw: null, // { members, catalog }: who can be handed a card (see teamList)
       teamAt: 0,
-      filter: '', // side-panel search: narrows every section
+      filter: global.SearchScope ? global.SearchScope.get() : '', // the shared search text (top bar): narrows every section
       docOpen: false, // the Document pane (paste text and images, get tasks) replaces the card pane of the Triage
       triageTree: !global.TriageTree || global.TriageTree.prefs.treeOn(), // projects > tasks > subtasks, or the flat list
       triageFold: global.TriageTree ? global.TriageTree.prefs.collapsed() : {}, // folded lines of the tree (keys of TriageTree)
@@ -1239,6 +1239,12 @@
     M.root.appendChild(M.shell);
     M.queues = {};
     M.buildSide();
+    if (global.SearchScope) {
+      global.SearchScope.subscribe(function (q) {
+        M.state.filter = q;
+        M.render();
+      });
+    }
     M.people = [];
     M.projectDocs = Object.create(null);
     M.projectDocMiss = Object.create(null);
