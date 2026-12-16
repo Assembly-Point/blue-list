@@ -171,3 +171,8 @@ footer a:hover { color: var(--accent); }
   .branches > div::before { width: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Lite mode (default): only the Google sign-in; the rest is an experimental setting. */
+.lite [data-details] { display: none !important; }
+.lite .hero { padding: 18vh 0 14vh; }
+.lite .hero > .wrap > img { margin-bottom: 28px; }
