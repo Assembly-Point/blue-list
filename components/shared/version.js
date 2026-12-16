@@ -161,6 +161,11 @@
   const RELOAD_KEY = 'cerveau-build-reload';
   const POLL_MS = 30000;
 
+  // Inline SVG: some pages that show the notice do not load the icon font.
+  function svg(path) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+  }
+
   function watchBuild() {
     const doc = global.document;
     if (!doc || typeof doc.querySelector !== 'function' || !global.location || typeof global.fetch !== 'function') {
@@ -194,19 +199,26 @@
       if (!doc.getElementById('cerveau-update-css')) {
         const style = doc.createElement('style');
         style.id = 'cerveau-update-css';
-        style.textContent = '#cerveau-update{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;'
-          + 'flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));padding:10px 12px;border-radius:12px;'
-          + 'background:#1f2430;color:#f2f4f8;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 28px rgba(0,0,0,.35);'
-          + 'font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;animation:cerveau-up .25s ease-out}'
+        // App theme tokens first; the fallbacks follow data-color-mode on pages without them.
+        style.textContent = ':root[data-color-mode=dark] #cerveau-update{--cu-bg:#22272b;--cu-tx:#dee4ea;--cu-sub:#9fadbc;--cu-line:rgba(166,197,226,.2);--cu-go:#579dff;--cu-go-tx:#1d2125}'
+          + '#cerveau-update{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;'
+          + 'flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));padding:10px 12px;border-radius:var(--tp-r-panel,12px);'
+          + 'background:var(--tp-surface,var(--cu-bg,#fff));color:var(--tp-text,var(--cu-tx,#172b4d));'
+          + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 8px 28px rgba(0,0,0,.18);'
+          + 'font:13px/1.35 var(--tp-font,system-ui,-apple-system,"Segoe UI",sans-serif);animation:cerveau-up .25s ease-out}'
           + '#cerveau-update .cu-row{display:flex;align-items:center;gap:10px}'
-          + '#cerveau-update .cu-ic{flex:none;font-size:18px}'
-          + '#cerveau-update .cu-ver{display:block;margin-top:2px;color:#aab0bd;font:11px ui-monospace,Consolas,monospace}'
-          + '#cerveau-update .cu-new{margin:0;padding:8px 0 0 16px;border-top:1px solid rgba(255,255,255,.12);max-height:168px;overflow:auto;color:#d6dae3;font-size:12px}'
+          + '#cerveau-update svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+          + '#cerveau-update .cu-ic{display:flex;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
+          + '#cerveau-update .cu-ver{display:block;margin-top:2px;color:var(--tp-text-muted,var(--cu-sub,#626f86));font:11px ui-monospace,Consolas,monospace}'
+          + '#cerveau-update .cu-new{margin:0;padding:8px 0 0 16px;border-top:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));'
+          + 'max-height:168px;overflow:auto;color:var(--tp-text-subtle,var(--cu-sub,#44546f));font-size:12px}'
           + '#cerveau-update .cu-new li{margin:0 0 4px}'
           + '#cerveau-update .cu-tx{flex:1;min-width:0}'
-          + '#cerveau-update button{flex:none;font:inherit;border:0;border-radius:8px;padding:5px 10px;cursor:pointer}'
-          + '#cerveau-update .cu-go{background:#6366f1;color:#fff}#cerveau-update .cu-go:hover{background:#7477f4}'
-          + '#cerveau-update .cu-x{background:transparent;color:#aab0bd;padding:5px 6px}#cerveau-update .cu-x:hover{color:#fff}'
+          + '#cerveau-update button{flex:none;display:flex;align-items:center;gap:6px;font:inherit;border:0;border-radius:var(--tp-r-ctl,8px);padding:5px 10px;cursor:pointer}'
+          + '#cerveau-update .cu-go{background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
+          + '#cerveau-update .cu-go:hover{filter:brightness(1.1)}'
+          + '#cerveau-update .cu-x{background:transparent;color:var(--tp-text-muted,var(--cu-sub,#626f86));padding:5px}'
+          + '#cerveau-update .cu-x:hover{color:var(--tp-text,var(--cu-tx,#172b4d))}'
           + '@keyframes cerveau-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
         doc.head.appendChild(style);
       }
@@ -216,7 +228,7 @@
       box.setAttribute('aria-live', 'polite');
       const ic = doc.createElement('span');
       ic.className = 'cu-ic';
-      ic.textContent = '✨';
+      ic.innerHTML = svg('M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z');
       const tx = doc.createElement('span');
       tx.className = 'cu-tx';
       tx.textContent = 'Une nouvelle version est disponible, veuillez actualiser.';
@@ -227,13 +239,13 @@
       const go = doc.createElement('button');
       go.type = 'button';
       go.className = 'cu-go';
-      go.textContent = 'Actualiser';
+      go.innerHTML = svg('M20 11a8 8 0 0 0-15-3M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4') + '<span>Actualiser</span>';
       go.addEventListener('click', () => reloadTo(remote));
       const x = doc.createElement('button');
       x.type = 'button';
       x.className = 'cu-x';
       x.setAttribute('aria-label', 'Plus tard');
-      x.textContent = '✕';
+      x.innerHTML = svg('M6 6l12 12M18 6L6 18');
       x.addEventListener('click', () => box.remove());
       const row = doc.createElement('div');
       row.className = 'cu-row';
