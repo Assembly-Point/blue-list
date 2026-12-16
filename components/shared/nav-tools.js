@@ -88,5 +88,18 @@
     return box;
   }
 
-  global.NavTools = { mount: mount };
+  /** Undo, redo and history leave the tab strip for the view's toolbar (page-toolbar.js). One cached node, so redraws keep it. */
+  var group = null;
+  function historyGroup() {
+    if (group) return group;
+    var doc = global.document;
+    var moved = doc.querySelectorAll('.vt-hist [data-nav="undo"], .vt-hist [data-nav="redo"], .vt-hist [data-nav="history"]');
+    if (!moved.length) return null;
+    group = doc.createElement('div');
+    group.className = 'vt-hist pt-hist';
+    Array.prototype.forEach.call(moved, function (b) { group.appendChild(b); });
+    return group;
+  }
+
+  global.NavTools = { mount: mount, historyGroup: historyGroup };
 })(typeof window !== 'undefined' ? window : this);
