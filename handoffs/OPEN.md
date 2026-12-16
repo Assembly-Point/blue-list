@@ -41,3 +41,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: Trello sync of /app was tested only against a fake Trello. Owner: add https://bluelist.io to the Allowed origins of the Power-Up key at trello.com/power-ups/admin, then Réglages > Synchronisation Trello with a test board. Drive by default also needs the drive.file scope on the Google consent screen.
 2026-12-16 claude: landing page has no contact link or paid edition mention (mockup had "Blue Moon"): needs a real contact address from the owner.
 - 2026-12-16 claude: on a 375x812 phone the Assistant composer sits partly under the bottom bar (assistant.html, mobile-nav.css).
+- 2026-12-16: decide whether Mindmap wires should also route around cards (components/shared/graph-route.js).
+2026-12-16 claude: look at the mobile Plus sheet at 390px (indents, Avancé heading): open any page, tap Plus.
+2026-12-16 claude: mobile Plus edit mode reorders with arrows; add drag handles if wanted (components/shared/mobile-nav.js renderEdit).

@@ -675,6 +675,7 @@
         now: now,
         hereId: here,
         adding: M.state.adding,
+        metaOf: function (n) { return n.kind === 'task' ? M.taskMeta(n) : S.countLabel(n.counts); },
       });
       var byPos = Object.create(null);
       view.nodes.forEach(function (n) {

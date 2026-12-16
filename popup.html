@@ -169,6 +169,8 @@
   <script src="./components/shared/isolation.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/back-button.js"></script>
+  <link rel="stylesheet" href="./components/shared/back-button.css" />
   <script src="./components/shared/page-toolbar.js"></script>
   <script src="./components/shared/view-stack.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
@@ -332,6 +334,7 @@
     }
     // popup.html is opened as a fullscreen Trello modal (form + Assistant rail).
     document.body.classList.add('is-cerveau-fullscreen');
+    if (window.BackButton) BackButton.mount();
 
     var POPUP_BOOT_TIMEOUT_MS = 12000;
     var bootTimer = null;

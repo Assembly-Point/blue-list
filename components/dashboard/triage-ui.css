@@ -323,6 +323,10 @@
 .tri-seg.tri-wide { touch-action: none; }
 .tri-v > .tri-seg.tri-wide > .tri-opt { flex: 1 1 0; min-width: 0; padding: 0 4px; }
 
+/* Not enough width for the words (set by triage-ui.js): icons only, the name stays in the tooltip. */
+.tri-seg.is-icons .tri-opt-t { display: none; }
+.tri-seg.is-icons .tri-opt { padding: 0 6px; }
+
 /* Three-axis diagram in the Priorité panel. */
 .tri-axes-wrap { display: flex; justify-content: flex-start; padding-top: 4px; }
 .tri-axes { width: 290px; max-width: 100%; height: auto; overflow: visible; touch-action: none; user-select: none; }
@@ -414,7 +418,8 @@
 
 /* Too narrow for one row: "do it" and Annuler on the first row, "park it" under them. */
 @container (max-width: 760px) {
-  .tri-act--end { order: 1; }
+  .tri-group--do { order: 0; }
+  .tri-act--end { order: 1; margin-left: 0; }
   .tri-group--park { order: 2; flex-basis: 100%; }
 }
 

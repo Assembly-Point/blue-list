@@ -242,6 +242,8 @@ async function handlePage(request, env, url, app) {
     config = { board: info.board, member: info.member, user: { email: user.email, name: user.name, picture: user.picture }, app: app.name };
   }
   const res = await fetchAsset(env, path, request);
+  // A signed-in person who follows a dead address lands on their board rather than on a bare 404.
+  if (app.open && isHtml && res.status === 404) return redirect(`${app.prefix}/${homeView(request)}`);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
   if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
   return new Response(rewriteHtml(await res.text(), config, app), { status: 200, headers: htmlHeaders });

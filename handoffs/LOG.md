@@ -54,6 +54,18 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: saved Google Sheet formatted via Sheets API (work/google.js, test/app-native.test.js, CHANGELOG.md); needs sheets.googleapis.com enabled on the OAuth client project.
 - 2026-12-16 claude: sidebar sub-items 14px/500, icon 18px (components/shared/side-nav.css, CHANGELOG.md)
 2026-12-16 claude: notes page, search and composer merged into one field (components/keep/keep-ui.js, keep-ui.css, keep-phone.css, CHANGELOG.md)
+- 2026-12-16 claude: assistant dock (phone composer under nav bar, log height cap, 40px input/send, primary send). Files: assistant-dock.js/.css, mobile-nav.css, view-shell.css
+2026-12-16 claude: fix triage decision buttons wrapping on narrow screens (Annuler stranded right) - components/dashboard/triage-ui.css, triage-ui.js
+2026-12-16 claude: triage segmented choices collapse to icons when words overflow (triage-ui.js, triage-ui.css)
+2026-12-16 claude: Notes grid columns shrink and recount on panel resize (no sideways scroll); components/keep/keep-ui.css, keep-ui.js
+2026-12-16 claude: return arrow top left on fullscreen note (phone) and task page; components/shared/back-button.{js,css}, keep-ui.js, keep-phone.css, popup.html
+2026-12-16 claude: landing lite by default (Google sign-in only), details behind experimental 'landing' flag / ?details=1 (index.html, landing-page.css, user-profile.js)
+2026-12-16 claude: landing lite = hero only; signed-in visitors auto-redirect via /app/api/me (index.html, landing-page.css)
+2026-12-16 claude: Notes cards show relative created/edited time when sorted by date (keep-model.js, keep-ui.js, keep-ui.css, test/keep-model.test.js)
+2026-12-16 claude: day page warning closable via x (docs-daily.js, docs-trello.js, docs-ui-paint.js, docs-rich.css)
+2026-12-16 claude: sync icon on day page warning (docs-rich.css)
+2026-12-16 claude: AgentConnect Autre fournisseur collapsible + 5 presets (agent-connect.js/.css, agent-base.js, agent-ui-btn.js)
 2026-12-16 claude: landing page hides everything under the hero unless ?experimental=1 (index.html, components/landing/landing-page.js)
+- 2026-12-16 claude: Parcours, box height now counts wrapped name and details (journey-model.js, journey-ui-sub.js, journey.html, test); fixed a CHANGELOG line stamped into its own header.
 2026-12-16 | claude | retrait de « tout doux » sur l'accueil | index.html, CHANGELOG.md
 - 2026-12-16 claude: image de marque Blue List et préparation open source (README.md, README.en.md, CONTRIBUTING.md, package.json, --help retiré, description GitHub)

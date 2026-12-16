@@ -113,7 +113,10 @@
   });
 
   // Experimental, off by default: the view demo, the features, the closing call and the footer.
-  if (params.get('experimental') === '1') {
+  var experimental = params.get('experimental') === '1';
+  // Or turned on in Settings > Experimental (user-profile.js).
+  try { experimental = experimental || localStorage.getItem('bluelist.landingDetails') === '1'; } catch (e) {}
+  if (experimental) {
     document.querySelectorAll('[data-experimental]').forEach(function (el) { el.hidden = false; });
   }
 

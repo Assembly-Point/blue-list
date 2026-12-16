@@ -595,7 +595,7 @@
     M.providerBody = S.el('div', 'agent-settings-fold-body');
     M.presetRow = S.el('div', 'agent-preset-row', { role: 'group', 'aria-label': 'Pr\u00e9r\u00e9glages' });
     M.presetButtons = {};
-    ['openai', 'openrouter', 'gemini', 'custom'].forEach(function (id) {
+    ['openai', 'openrouter', 'gemini', 'mistral', 'groq', 'deepseek', 'xai', 'together', 'custom'].forEach(function (id) {
       var preset = M.Agent.PRESETS[id];
       var btn = S.el('button', 'agent-preset-btn', { type: 'button', 'data-preset': id });
       btn.textContent = preset.label;

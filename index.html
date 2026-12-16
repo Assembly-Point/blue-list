@@ -32,7 +32,7 @@
     <div class="wrap">
       <a class="brand" href="./"><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></a>
       <nav>
-        <a href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a>
+        <a data-experimental hidden href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a>
         <div class="lang" role="group" aria-label="Langue / Language">
           <button type="button" data-set-lang="fr" aria-label="Français">FR</button>
           <button type="button" data-set-lang="en" aria-label="English">EN</button>
@@ -49,7 +49,7 @@
         <p><span data-lang="fr">Vos tâches, enfin sous un ciel dégagé. Gratuit, à code source ouvert, et vos données restent dans votre Google Drive.</span><span data-lang="en" hidden>Your tasks, under a clear sky at last. Free, open source, and your data stays in your Google Drive.</span></p>
         <div class="cta">
         <a class="btn btn--primary" href="./app/api/auth/google"><span data-lang="fr">Se connecter avec Google</span><span data-lang="en" hidden>Sign in with Google</span></a>
-        <a class="btn" href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
+        <a class="btn" data-experimental hidden href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
       </div>
       </div>
     </section>
@@ -116,20 +116,26 @@
         <h2><span data-lang="fr">Commencez en quelques secondes</span><span data-lang="en" hidden>Get started in seconds</span></h2>
         <div class="cta">
         <a class="btn btn--primary" href="./app/api/auth/google"><span data-lang="fr">Se connecter avec Google</span><span data-lang="en" hidden>Sign in with Google</span></a>
-        <a class="btn" href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
+        <a class="btn" data-experimental hidden href="./config.html"><span data-lang="fr">Installer dans Trello</span><span data-lang="en" hidden>Install in Trello</span></a>
       </div>
       </div>
     </section>
     </div>
   </main>
 
-  <footer data-experimental hidden>
+  <footer>
     <div class="wrap">
-      <span class="brand"><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></span>
-      <span><a href="./privacy.html"><span data-lang="fr">Confidentialité</span><span data-lang="en" hidden>Privacy</span></a><a href="./changelog.html"><span data-lang="fr">Nouveautés</span><span data-lang="en" hidden>Changelog</span></a><a href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a></span>
+      <span class="brand" data-experimental hidden><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></span>
+      <span><a href="./privacy.html"><span data-lang="fr">Confidentialité</span><span data-lang="en" hidden>Privacy</span></a><a data-experimental hidden href="./changelog.html"><span data-lang="fr">Nouveautés</span><span data-lang="en" hidden>Changelog</span></a><a data-experimental hidden href="https://github.com/AldeRoberge/trello-priority-powerup" rel="noopener">GitHub</a></span>
     </div>
   </footer>
 
   <script src="./components/landing/landing-page.js"></script>
+  <script>
+    // Already signed in: this route sends the visitor straight to their board (phone: notes, else dashboard).
+    fetch('./app/api/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (r.ok) location.replace('./app/api/auth/google'); })
+      .catch(function () {});
+  </script>
 </body>
 </html>

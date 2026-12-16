@@ -156,8 +156,8 @@
   }
 
   /** The page body. Empty "today" and "later" keep one blank checkbox: that is where the user types. */
-  function markdown(sections, notes) {
-    var out = ['> [!warning]', '> ' + WARNING, ''];
+  function markdown(sections, notes, opts) {
+    var out = opts && opts.warning === false ? [] : ['> [!warning]', '> ' + WARNING, ''];
     (sections || []).forEach(function (s) {
       var typed = s.kind === 'today' || s.kind === 'later';
       if (!s.items.length && !typed) return;
@@ -188,6 +188,12 @@
       if (RE_RULE.test(lines[i])) return { head: lines.slice(0, i), notes: lines.slice(i + 1).join('\n') };
     }
     return { head: lines, notes: '' };
+  }
+
+  /** False once the user closed the warning: the page was written before and no longer carries it. */
+  function keepsWarning(body) {
+    var b = String(body == null ? '' : body);
+    return !b.trim() || b.indexOf(WARNING) >= 0;
   }
 
   function parse(body) {
@@ -233,6 +239,7 @@
   global.DocsDaily = {
     TITLE: TITLE,
     WARNING: WARNING,
+    keepsWarning: keepsWarning,
     build: build,
     bringLists: bringLists,
     markdown: markdown,
