@@ -57,3 +57,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-16 claude: assistant dock (phone composer under nav bar, log height cap, 40px input/send, primary send). Files: assistant-dock.js/.css, mobile-nav.css, view-shell.css
 2026-12-16 claude: fix triage decision buttons wrapping on narrow screens (Annuler stranded right) - components/dashboard/triage-ui.css, triage-ui.js
 2026-12-16 claude: triage segmented choices collapse to icons when words overflow (triage-ui.js, triage-ui.css)
+2026-12-16 claude: Notes grid columns shrink and recount on panel resize (no sideways scroll); components/keep/keep-ui.css, keep-ui.js
+2026-12-16 claude: return arrow top left on fullscreen note (phone) and task page; components/shared/back-button.{js,css}, keep-ui.js, keep-phone.css, popup.html
