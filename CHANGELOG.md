@@ -5,6 +5,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 
+- Sur téléphone : l'échéance et les autres réglages d'une carte s'ouvrent en panneau au bas de l'écran, plus clair et facile à toucher.
+- Sur téléphone : les barres d'outils passent à la ligne au lieu de cacher des boutons, et l'assistant de la page d'une carte prend moins de place.
 - Les boutons en haut à droite ont la même taille et le même alignement, surtout sur téléphone.
 - La recherche trouve les réglages (« thème », « langue »), même avec une faute de frappe, et montre une icône pour chaque type de résultat.
 - Sur téléphone, une seule disquette en haut à droite montre l’enregistrement (crochet vert, croix rouge ou roue qui tourne) et ouvre le détail et l’historique.

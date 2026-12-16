@@ -220,3 +220,6 @@ body:has(.vt-hist) .hp-toolbar-btn { display: none; }
 @media (max-width: 640px) {
   .vt-hist [data-nav="back"], .vt-hist [data-nav="forward"], .vt-hist [data-nav="undo"]:disabled, .vt-hist [data-nav="redo"]:disabled, .vt-hist [data-nav="history"]:disabled { display: none; }
 }
+
+/* Sub-section rows belong to the side panel; pages without side-nav.css (the card page) showed them as raw links. */
+.vt-sub:not(.has-side-nav .vt-sub) { display: none; }

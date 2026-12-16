@@ -77,3 +77,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .mn-card { animation: none; } }
+
+/* Phone: toolbars wrap. A sideways-scrolling row hid half the controls with nothing saying they were there. */
+@media (max-width: 600px) {
+  .tb-bar, .gantt-toolbar, .kb-bar, .mm-bar, .jy-bar, .dc-toolbar {
+    flex-wrap: wrap !important; height: auto !important; max-height: none !important; overflow: visible !important; row-gap: 6px;
+  }
+  .mn-card { max-height: 88dvh; }
+  .pt-bar .pt-left, .pt-bar .pt-right { flex-wrap: wrap !important; min-width: 0; max-width: 100%; }
+}

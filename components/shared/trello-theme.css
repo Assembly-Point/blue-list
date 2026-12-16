@@ -6279,3 +6279,11 @@ html[data-color-mode='light'], html:not([data-color-mode]) { --tp-scroll-thumb: 
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--tp-scroll-thumb) transparent; }
 }
+
+/* Phone card page: the assistant leaves most of the screen to the card, and folds to its title bar. */
+@media (max-width: 600px) {
+  .tp-page--priority.is-split-assistant .cerveau-assistant { min-height: min(34dvh, 260px); max-height: 44dvh; }
+  .tp-page--priority.is-split-assistant .cerveau-assistant:has(.chat-enable-title):has(.section-collapse-btn[aria-expanded='false']) {
+    flex: 0 0 auto !important; min-height: 0;
+  }
+}
