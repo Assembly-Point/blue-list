@@ -5,6 +5,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-16
 - Nouvelle page Statistiques (/app/statistics) : vélocité, cartes créées et terminées par jour ou par semaine, cartes ouvertes et délai médian.
+- Fiche d’une tâche : Impact, Urgence, Priorité et Estimation ont maintenant chacun une icône devant leur nom.
 - Menu de gauche : chaque section a un chevron pour se replier, et seule la section de la page ouverte reste dépliée quand on change de vue.
 - Kanban : cliquer sur « 2 masquées » dans une colonne affiche les tâches terminées.
 - Assistant : « Nouvelle conversation » et les conversations sont maintenant sous Assistant dans le menu de gauche, avec une liste repliable et « Afficher plus ».
