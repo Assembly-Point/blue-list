@@ -38,6 +38,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Page du jour : l’encadré « Document généré automatiquement » affiche une icône de synchronisation.
 - Page du jour : on peut fermer l’encadré « Document généré automatiquement » avec la croix, et il ne revient pas.
 - Notes : quand on trie par date de création ou de modification, chaque carte indique depuis combien de temps (« Modifiée il y a 3 h », « Créée il y a 2 j »).
+- Sur téléphone, « Plus » a un bouton « Modifier » : choisissez les pages épinglées dans la barre du bas (jusqu’à 5), masquez des pages et changez leur ordre.
+- Sur téléphone, la page « Plus » reprend les sous-pages du menu de bureau : Avancé et ses pages, Notes sous Documents, avec leurs sections.
 - La page de connexion est plus soignée : logo lumineux, « Blue List » en grand, bouton plus gros, et un thème clair ou sombre selon votre appareil.
 - Sur téléphone, la recherche est repliée dans une icône au centre de la barre du bas et s’ouvre quand on la touche.
 - Nouvelle page d’accueil de bluelist.io : claire ou sombre, avec un aperçu interactif des cinq vues.
