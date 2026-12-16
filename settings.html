@@ -247,6 +247,7 @@
     <div class="tp-settings-body">
       <div class="tp-member-roles-list" id="memberRolesCatalogList" aria-label="Catalogue des rôles"></div>
       <div class="tp-member-roles-create">
+        <i class="ti ti-plus tp-member-roles-icon" aria-hidden="true"></i>
         <input
           type="text"
           id="memberRoleCreateInput"
@@ -1755,7 +1756,9 @@
           var removeBtn = document.createElement('button');
           removeBtn.type = 'button';
           removeBtn.className = 'tp-button tp-button--secondary tp-member-roles-remove';
-          removeBtn.textContent = 'Retirer';
+          removeBtn.innerHTML = '<i class="ti ti-trash" aria-hidden="true"></i>';
+          removeBtn.title = 'Retirer';
+          removeBtn.setAttribute('aria-label', 'Retirer le rôle ' + (entry.label || ''));
           removeBtn.disabled = busy;
           removeBtn.addEventListener('click', function () {
             if (busy) return;

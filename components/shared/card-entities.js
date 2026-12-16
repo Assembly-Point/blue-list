@@ -213,7 +213,7 @@
           el('span', 'ce-name', { text: action.label }),
         ]);
         add.addEventListener('click', function () {
-          if (action.kind === 'new') { input.placeholder = cfg.newPlaceholder; input.focus(); return; }
+          if (action.kind === 'new') { input.placeholder = cfg.newPlaceholder; input.focus(); input.select(); return; }
           act(function () { input.value = ''; return cfg.create(q); });
         });
         list.appendChild(add);
@@ -332,7 +332,7 @@
       if (c && c.pop) c.pop.dispatchEvent(new Event('ce-data'));
     }, function () {});
 
-    var c = pickerPopover(opts, { title: 'Personnes', placeholder: 'Chercher ou ajouter une personne…', items: items, onPick: toggle, create: create, newLabel: 'Nouvelle personne', newPlaceholder: 'Nom de la personne, puis Entrée' });
+    var c = pickerPopover(opts, { title: 'Personnes', placeholder: 'Chercher ou ajouter une personne…', items: items, onPick: toggle, create: create, newLabel: 'Créer une nouvelle personne', newPlaceholder: 'Nom de la personne, puis Entrée' });
     c.pop.addEventListener('ce-data', function () { var i = c.pop.querySelector('.ce-input'); if (i) i.dispatchEvent(new Event('input')); });
   }
 
@@ -392,7 +392,7 @@
       items: items,
       onPick: pick,
       create: create,
-      newLabel: 'Nouveau lieu',
+      newLabel: 'Créer un nouveau lieu',
       newPlaceholder: 'Nom du lieu, puis Entrée',
     });
     c.pop.addEventListener('ce-data', function () { var i = c.pop.querySelector('.ce-input'); if (i) i.dispatchEvent(new Event('input')); });

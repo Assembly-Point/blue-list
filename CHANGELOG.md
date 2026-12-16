@@ -6,6 +6,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-16
 - « Mon profil » fait maintenant partie des réglages (identité, assistant, personnes, lieux, fonctionnalités), avec enregistrement automatique.
 - Lieux et Personnes : le menu propose maintenant « Nouveau lieu » ou « Nouvelle personne » pour créer directement sur place.
+- Réglages, rôles des assignés : Sous-titres a maintenant son icône, les champs sont alignés et « Retirer » devient une corbeille.
+- Lieux et Personnes : le menu propose maintenant « Créer un nouveau lieu » ou « Créer une nouvelle personne » pour créer directement sur place.
 - Page d’accueil : les pastilles du bas sont retirées et le choix FR/EN est maintenant une liste déroulante en haut à droite.
 - Connexion avec Google sur bluelist.io : le bouton de l’accueil ouvre l’application (bluelist.io/app) sans Trello, avec un tableau à soi (Inbox, À faire, En cours, Terminé) prêt à l’emploi.
 - Sauvegardes facultatives dans votre Google Drive : une copie complète qu’on peut restaurer, une feuille Google Sheets avec une ligne par carte, et la sauvegarde automatique. Le rond de compte en bas à gauche mène à la page « Sauvegarde Google » (aussi : exporter en JSON, se déconnecter).
