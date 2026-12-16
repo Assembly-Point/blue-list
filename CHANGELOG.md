@@ -4,6 +4,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+
+- Assistant : boîte plus aérée, avec les réglages visibles (outils, puissance, contexte, modèle) et un bouton pour ajouter une image.
 - Le nom « Blue List » en haut à gauche est cliquable, comme le bleuet.
 - Aujourd’hui : chaque section (En retard, À faire, Bilan de la semaine, etc.) a son icône.
 - Toutes les icônes de l’application viennent maintenant de vvd-icons : même style partout, affichées sans police externe.

@@ -157,6 +157,18 @@
     clip.title = 'Joindre des fichiers';
     clip.setAttribute('aria-label', 'Joindre des fichiers');
     clip.appendChild(icon('paperclip'));
+    var photo = el('input');
+    photo.type = 'file';
+    photo.accept = 'image/*';
+    photo.multiple = true;
+    photo.hidden = true;
+    var photoBtn = el('button', 'ad-dock-btn');
+    photoBtn.type = 'button';
+    photoBtn.title = 'Ajouter une image';
+    photoBtn.setAttribute('aria-label', 'Ajouter une image');
+    photoBtn.appendChild(icon('photo'));
+    var bar = el('div', 'ad-dock-bar');
+    var chipsEl = el('div', 'ad-dock-chips');
     var input = el('textarea', 'ad-dock-input');
     input.setAttribute('data-ai', 'off');
     input.rows = 1;
@@ -167,8 +179,11 @@
     send.title = 'Envoyer (Entrée)';
     send.setAttribute('aria-label', 'Envoyer');
     send.appendChild(icon('arrow-up'));
-    composer.appendChild(clip);
     composer.appendChild(input);
+    composer.appendChild(bar);
+    bar.appendChild(clip);
+    bar.appendChild(photoBtn);
+    bar.appendChild(chipsEl);
     var schedTasks = [];
     var schedTimer = null;
     var schedBtn = el('button', 'ad-dock-btn ad-dock-sched');
@@ -183,14 +198,11 @@
     schedBtn.appendChild(schedCount);
     var schedPop = el('div', 'agent-sched-pop');
     schedPop.hidden = true;
-    composer.appendChild(schedBtn);
+    bar.appendChild(schedBtn);
     composer.appendChild(schedPop);
-    var cfgBtn = el('button', 'ad-dock-btn ad-dock-cfg');
-    cfgBtn.type = 'button';
-    cfgBtn.appendChild(icon('adjustments-horizontal'));
-    composer.appendChild(cfgBtn);
-    composer.appendChild(send);
+    bar.appendChild(send);
     composer.appendChild(picker);
+    composer.appendChild(photo);
     var loadHost = el('div', 'ad-dock-load');
     loadHost.hidden = true;
     var cardsEl = el('div', 'ad-dock-cards'); // task panels float above the box, so the view behind does not move
@@ -639,10 +651,13 @@
     });
     send.addEventListener('click', submit);
     clip.addEventListener('click', function () { picker.click(); });
-    picker.addEventListener('change', function () {
-      addFiles(picker.files);
-      picker.value = '';
-      input.focus();
+    photoBtn.addEventListener('click', function () { photo.click(); });
+    [picker, photo].forEach(function (field) {
+      field.addEventListener('change', function () {
+        addFiles(field.files);
+        field.value = '';
+        input.focus();
+      });
     });
     root.addEventListener('dragover', function (e) {
       if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) {
@@ -662,8 +677,7 @@
       input.focus();
     });
 
-    var cfg = global.AssistantDockSettings && global.AssistantDockPrefs ? global.AssistantDockSettings.attach({ button: cfgBtn, host: composer, t: t }) : null;
-    if (!cfg) cfgBtn.hidden = true;
+    var cfg = global.AssistantDockSettings && global.AssistantDockPrefs ? global.AssistantDockSettings.attach({ bar: chipsEl, host: composer, t: t }) : null;
     renderLog();
     renderAtts();
     function focus() { try { input.focus(); } catch (e) { /* ignore */ } }

@@ -4,8 +4,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 8px 16px calc(22px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--tp-border-strong, var(--tp-border));
   background: var(--tp-surface-subtle);
 }
@@ -19,7 +19,7 @@
   align-items: center;
   justify-content: center;
   height: 18px;
-  margin: -8px -12px 0;
+  margin: -8px -16px 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -175,114 +175,123 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   color: var(--tp-text);
 }
 
-/* Message box: paperclip · text · send */
+/* Conversation and box share one centered column, readable on wide screens. */
+.ad-dock-log,
+.ad-dock-load,
+.ad-dock-atts,
+.ad-dock-composer { box-sizing: border-box; width: 100%; max-width: 880px; align-self: center; }
+
+/* Message box: one card, the text on top, the controls under it. */
 .ad-dock-composer {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--tp-border-strong, var(--tp-border));
+  border-radius: 16px;
+  background: var(--tp-surface);
+  box-shadow: 0 2px 10px rgba(9, 30, 66, 0.1);
 }
+.ad-dock-composer:focus-within { border-color: var(--tp-primary); }
 .ad-dock-input {
-  flex: 1 1 auto;
-  min-width: 0;
   box-sizing: border-box;
-  min-height: 36px;
+  width: 100%;
+  min-height: 40px;
   max-height: 140px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 9px 10px 7px;
   resize: none;
   overflow-y: auto;
-  border: 1px solid var(--tp-border-strong, var(--tp-border));
-  border-radius: 8px;
-  background: var(--tp-surface);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--tp-text);
   font: inherit;
   line-height: 1.4;
 }
-.ad-dock-input:focus {
-  outline: 2px solid var(--tp-primary);
-  outline-offset: -1px;
-}
-.ad-dock-input::placeholder {
-  color: var(--tp-text-muted);
-  opacity: 0.55;
-}
+.ad-dock-input:focus { outline: none; }
+.ad-dock-input::placeholder { color: var(--tp-text-muted); opacity: 0.55; }
 .ad-dock-input:hover::placeholder,
-.ad-dock-input:focus::placeholder {
-  opacity: 0.8;
-}
-/* Settings popover (components/shared/assistant-dock-settings.js): opens upward from the gear. */
-.ad-dock-cfg[hidden] { display: none !important; }
-.ad-dock-cfg.is-custom { color: var(--tp-primary); }
-.ad-dock-cfg.is-open { background: var(--tp-surface-hover); color: var(--tp-text); }
-.ad-cfg-pop {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  z-index: 30;
-  box-sizing: border-box;
+.ad-dock-input:focus::placeholder { opacity: 0.8; }
+.ad-dock-bar { display: flex; align-items: center; gap: 2px; }
+.ad-dock-chips {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(420px, calc(100vw - 24px));
-  padding: 12px;
-  border: 1px solid var(--tp-border-strong, var(--tp-border));
-  border-radius: 10px;
-  background: var(--tp-surface);
-  box-shadow: 0 8px 24px rgba(9, 30, 66, 0.25);
-}
-.ad-cfg-pop[hidden] { display: none !important; }
-.ad-cfg-row {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  margin-left: 6px;
 }
-.ad-cfg-label {
+/* Controls (assistant-dock-settings.js): a chip per setting, its menu opens upward. */
+.ad-dock-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--tp-text-subtle);
-  font-size: 12px;
-  font-weight: 600;
-}
-.ad-cfg-label .ti { font-size: 16px; }
-.ad-cfg-seg {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--tp-surface-subtle);
-}
-.ad-cfg-opt {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 5px 6px;
-  border: 0;
-  border-radius: 6px;
+  max-width: 200px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--tp-border);
+  border-radius: 999px;
   background: transparent;
   color: var(--tp-text-subtle);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
-.ad-cfg-opt:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
-.ad-cfg-opt.is-on {
-  background: var(--tp-primary);
-  color: var(--tp-primary-text, #fff);
-}
-.ad-cfg-select {
-  width: 100%;
-  min-width: 0;
+.ad-dock-chip .ti { flex: none; font-size: 15px; }
+.ad-dock-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-dock-chip:hover,
+.ad-dock-chip[aria-expanded="true"] { background: var(--tp-surface-hover); color: var(--tp-text); }
+.ad-dock-chip.is-custom { border-color: var(--tp-primary); color: var(--tp-primary); }
+.ad-cfg-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 45;
   box-sizing: border-box;
-  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(280px, calc(100vw - 32px));
+  max-height: min(50vh, 360px);
+  overflow-y: auto;
+  padding: 6px;
   border: 1px solid var(--tp-border-strong, var(--tp-border));
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--tp-surface);
+  box-shadow: 0 8px 24px rgba(9, 30, 66, 0.25);
+}
+.ad-cfg-menu[hidden] { display: none !important; }
+.ad-cfg-title { padding: 4px 8px; color: var(--tp-text-muted); font-size: 11px; font-weight: 600; }
+.ad-cfg-opt {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: var(--tp-text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
 }
+.ad-cfg-opt:hover { background: var(--tp-surface-hover); }
+.ad-cfg-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.ad-cfg-hint { color: var(--tp-text-muted); font-size: 11px; }
+.ad-cfg-opt .ti { flex: none; visibility: hidden; color: var(--tp-primary); }
+.ad-cfg-opt.is-on .ti { visibility: visible; }
+@media (max-width: 620px) {
+  .ad-dock { padding-left: 10px; padding-right: 10px; }
+  .ad-dock-grip { margin-left: -10px; margin-right: -10px; }
+  .ad-dock-chips { margin-left: 2px; flex-wrap: nowrap; }
+  .ad-dock-chip { width: 34px; justify-content: center; padding: 0; }
+  .ad-dock-chip-text { display: none; }
+}
+
 .ad-dock-guide[hidden] { display: none !important; }
 .ad-dock .ag-guide { margin: 0; }
 .ad-dock-sched { position: relative; }
@@ -308,11 +317,11 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--tp-text-subtle);
   font-size: 18px;
