@@ -187,17 +187,6 @@
       kids.push(S.h('div', { class: 'mm-tools', role: 'group', 'aria-label': 'Affichage' }, [
         hdTool,
         M.toolSep(),
-        M.tool('zoom-out', 'Dézoomer', { toggle: false, onclick: function () { M.zoomBy(1 / 1.25); } }),
-        S.h('button', {
-          class: 'mm-tool mm-tool--zoom mm-zoom',
-          type: 'button',
-          title: 'Zoom 100 %',
-          'aria-label': 'Zoom 100 %',
-          onclick: function () { M.zoomBy(1 / M.state.view.k); },
-        }, [Math.round(M.state.view.k * 100) + ' %']),
-        M.tool('zoom-in', 'Zoomer', { toggle: false, onclick: function () { M.zoomBy(1.25); } }),
-        M.toolSep(),
-        M.tool('focus-2', 'Recentrer', { toggle: false, onclick: M.fit }),
         M.tool('layout-grid', 'Réorganiser', { toggle: false, onclick: function () { M.rebuild({ relayout: true, fresh: true }); } }),
         M.tool('refresh', 'Actualiser', { toggle: false, onclick: function () { M.reload().then(M.loadGoals); } }),
       ]));
@@ -1141,7 +1130,7 @@
     M.els = {
       bar: S.h('div', { class: 'mm-bar', role: 'toolbar', 'aria-label': 'Outils' }),
       hint: S.h('div', { class: 'mm-hint', hidden: true }),
-      canvas: S.h('div', { class: 'mm-canvas' }),
+      canvas: S.h('div', { class: 'mm-canvas gc-surface' }),
       panel: S.h('aside', { class: 'mm-panel', hidden: true }),
       composer: S.h('form', { class: 'mm-composer', hidden: true }),
     };
@@ -1183,6 +1172,12 @@
         },
       }));
     }
+    M.zoomTools = global.GraphCanvas.zoomTools({
+      zoomBy: function (f) { M.zoomBy(f); },
+      reset: function () { M.zoomBy(1 / M.state.view.k); },
+      fit: function () { M.fit(true); },
+    });
+    M.els.canvas.appendChild(M.zoomTools.el);
     M.els.canvas.appendChild(S.h('div', { class: 'mm-legend' }, [
       M.legendItem('serves', 'Contribue à'),
       M.legendItem('depends', 'Dépend de'),
