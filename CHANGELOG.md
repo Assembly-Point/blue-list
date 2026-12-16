@@ -4,6 +4,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Mindmap : un clic sur le nom d’un groupe (« Sans projet » compris) le renomme, et le nom ne chevauche plus le contour.
+- Notes est maintenant sous Documents dans le menu de gauche, avec « Épinglées » et « Archive » en dessous.
+- La page Notes reprend le style de l’application, sans le logo ni les couleurs de Keep.
 - Gantt : lignes sur une seule rangée, heures hors travail plus discrètes, chevrons plus clairs, et le bouton « Aujourd’hui » indique la période affichée (« Semaine prochaine »…).
 - Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
 - Triage, Orchestrateur et Aujourd’hui sont maintenant sous Dashboard dans le menu de gauche (grand écran).
