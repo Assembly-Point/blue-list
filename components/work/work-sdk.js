@@ -231,16 +231,16 @@
     '.wk-backdrop{position:fixed;inset:0;background:rgba(9,30,66,.54);z-index:2147483000;display:flex;align-items:center;justify-content:center}' +
     '.wk-modal{background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 24px rgba(9,30,66,.4);display:flex;flex-direction:column;overflow:hidden;max-width:100vw;max-height:100vh}' +
     '.wk-modal.wk-full{width:min(1400px,calc(100vw - 32px));height:calc(100vh - 32px)}' +
-    '.wk-head{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 16px;font:600 14px system-ui,sans-serif;background:#22272b;color:#fff}' +
+    '.wk-head{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 16px;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);background:#22272b;color:#fff}' +
     '.wk-x{background:transparent;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:4px}' +
     '.wk-x:hover{background:rgba(255,255,255,.14)}' +
     '.wk-modal iframe{border:0;flex:1;width:100%;min-height:0;background:#fff}' +
     'html[data-color-mode="dark"] .wk-modal iframe{background:#1d2125}' +
-    '.wk-pop{position:fixed;z-index:2147483100;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);width:304px;font:14px system-ui,sans-serif;overflow:hidden}' +
+    '.wk-pop{position:fixed;z-index:2147483100;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);width:304px;font:14px var(--tp-font,Lexend,system-ui,sans-serif);overflow:hidden}' +
     '.wk-pop h4{margin:0;padding:10px 12px;font-size:14px;border-bottom:1px solid #dfe1e6;display:flex;justify-content:space-between}' +
     '.wk-pop button.wk-item{display:block;width:100%;text-align:left;padding:8px 12px;border:0;background:none;cursor:pointer;font:inherit}' +
     '.wk-pop button.wk-item:hover{background:#f1f2f4}.wk-pop iframe{border:0;width:100%;display:block}' +
-    '.wk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172b4d;color:#fff;padding:10px 16px;border-radius:6px;z-index:2147483200;font:14px system-ui,sans-serif}';
+    '.wk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172b4d;color:#fff;padding:10px 16px;border-radius:6px;z-index:2147483200;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}';
 
   function Host() {
     this.modal = null;
@@ -391,11 +391,11 @@
   // (view-tabs.js calls WorkAccount.mount); a page without one gets it pinned top right.
   var ACCOUNT_TEXT = { profile: 'Mon profil', backup: 'Sauvegarde Google', signOut: 'Se déconnecter', account: 'Compte' };
   var ACCOUNT_CSS =
-    '.wk-acct{position:relative;margin-left:4px;font:14px system-ui,sans-serif}' +
+    '.wk-acct{position:relative;margin-left:4px;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}' +
     '.wk-acct.is-floating{position:fixed;right:12px;top:11px;z-index:2147482000}' +
-    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '.wk-acct-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:#0b4fb3;color:#fff;font:600 14px var(--tp-font,Lexend,system-ui,sans-serif);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
     '.wk-acct-btn:hover{background:#0a3f8f}.wk-acct-btn img{width:100%;height:100%;object-fit:cover}' +
-    '.wk-acct-menu{position:fixed;font:14px system-ui,sans-serif;z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
+    '.wk-acct-menu{position:fixed;font:14px var(--tp-font,Lexend,system-ui,sans-serif);z-index:2147482000;min-width:220px;background:#fff;color:#172b4d;border-radius:8px;box-shadow:0 8px 16px rgba(9,30,66,.25);overflow:hidden}' +
     '.wk-acct-menu[hidden]{display:none}' +
     '.wk-acct-who{padding:10px 12px;border-bottom:1px solid #dfe1e6;overflow-wrap:anywhere}' +
     '.wk-acct-menu a,.wk-acct-menu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}' +

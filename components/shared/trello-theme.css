@@ -1,6 +1,11 @@
 /* Trello Power-Up theme — light/dark via html[data-color-mode] */
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
 
+/* The app font, for every page and every visual style. */
+html {
+  --tp-font: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
 html[data-color-mode="light"] {
   color-scheme: light;
   --tp-bg: transparent;
@@ -79,7 +84,7 @@ html:not([data-color-mode]) {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  font-family: var(--tp-font);
   font-size: 14px;
   line-height: 1.4286;
   background: var(--tp-bg);

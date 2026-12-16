@@ -214,7 +214,7 @@
 .is-docked .agent-chats-fold,
 .is-docked .agent-chats-more,
 .is-docked .agent-chats-archived-toggle {
-  flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 32px; margin: 0; padding: 0 12px 0 47px;
+  flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 32px; margin: 0; padding: 0 4px 0 47px;
   border: 0; border-radius: 0 10px 10px 0; background: transparent; color: var(--tp-text); font: inherit; text-align: left; cursor: pointer;
 }
 .is-docked .agent-chats-new .ti,

@@ -1,4 +1,6 @@
 /* Shared by the standalone public pages (changelog, status). */
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap');
+
 :root { color-scheme: light dark; }
 body { margin: 0; font-family: Lexend, system-ui, sans-serif; background: #f4f8ff; color: #172b4d; }
 .sp-main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
