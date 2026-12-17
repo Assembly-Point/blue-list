@@ -58,19 +58,11 @@ html[data-color-mode] body.tp-page.tp-page--calendar, body.tp-page--calendar { m
 .cal-cell { grid-row: 1 / 40; display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--cal-line); cursor: pointer; }
 .cal-cell:first-child { border-left: 0; }
 .cal-cell.is-drop, .cal-allday-cell.is-drop { background: color-mix(in srgb, var(--cal-accent) 22%, transparent); }
+.cal-cell.is-out .cal-num { color: var(--cal-muted); }
 .cal-dow { font-size: 0.7rem; font-weight: 500; color: var(--cal-muted); margin-top: 4px; line-height: 1.2; }
 .cal .cal-num { min-width: 24px; height: 24px; margin-top: 4px; padding: 0 6px; border-radius: 13px; font-size: 0.8rem; }
-.cal .cal-berry { position: relative; min-width: 28px; height: 28px; margin-top: 7px; border: 0; border-radius: 50%; color: #fff; font-weight: 600;
-  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--berry) 55%, #fff), var(--berry) 48%, color-mix(in srgb, var(--berry) 75%, #000)); }
-.cal .cal-berry::before { content: ''; position: absolute; top: -3px; left: 50%; width: 12px; height: 7px; transform: translateX(-50%);
-  background: color-mix(in srgb, var(--berry) 60%, #000); clip-path: polygon(0 0, 28% 35%, 50% 0, 72% 35%, 100% 0, 80% 100%, 20% 100%); }
-.cal .cal-berry:hover { filter: brightness(1.2); }
-.cal .cal-berry--past { --berry: #3d2163; }
-.cal .cal-berry--now { --berry: #5b52d6; }
-.cal .cal-berry--tomorrow { --berry: #92488f; }
-.cal .cal-berry--unripe { --berry: #c9728c; }
-.cal .cal-berry--green { --berry: #a3c46c; color: #1f2d0c; }
-.cal .cal-cell.is-out .cal-berry { opacity: 0.45; }
+.cal .cal-num:hover { background: var(--tp-surface-hover); }
+.cal .cal-num.is-today { background: var(--cal-accent); color: var(--tp-bg); font-weight: 600; }
 
 /* events and tasks */
 .cal .cal-chip { --cal-c: var(--cal-accent); display: flex; align-items: center; gap: 4px; min-width: 0; height: 20px; margin: 0 8px 0 2px; padding: 0 8px; border-radius: 7px; font-size: 0.78rem; text-align: left; z-index: 1; }

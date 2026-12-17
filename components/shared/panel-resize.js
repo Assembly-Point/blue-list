@@ -44,6 +44,12 @@
     return { size: Math.round(Math.max(spec.min, Math.min(hi, n))), collapsed: false };
   }
 
+  /** Pure: the chevron of a panel's handle; it points where a click will move the edge. */
+  function chevron(edge, collapsed) {
+    var dir = { left: ['right', 'left'], right: ['left', 'right'], top: ['down', 'up'], bottom: ['up', 'down'] }[edge];
+    return 'ti ti-chevron-' + dir[collapsed ? 1 : 0];
+  }
+
   function density(size, spec, collapsed) {
     if (collapsed) return 'collapsed';
     return spec.compactAt && size < spec.compactAt ? 'compact' : 'regular';
@@ -65,7 +71,7 @@
   }
 
   var doc = global.document;
-  if (!doc || !doc.body) return { PANELS: PANELS, resolve: resolve, density: density };
+  if (!doc || !doc.body) return { PANELS: PANELS, resolve: resolve, density: density, chevron: chevron };
 
   var layers = {}; // one for the page, one above dialogs
   var items = []; // { el, spec, grip, chev, st: { size, collapsed } | null }
@@ -102,8 +108,7 @@
       el.style.flex = '0 0 ' + sz + 'px';
     }
     el.setAttribute('data-pr-size', sz == null ? 'regular' : density(sz, spec, st.collapsed));
-    var dir = { left: ['right', 'left'], right: ['left', 'right'], top: ['down', 'up'], bottom: ['up', 'down'] }[spec.edge];
-    it.chev.className = 'ti ti-chevron-' + dir[st && st.collapsed ? 1 : 0];
+    it.chev.className = chevron(spec.edge, !!(st && st.collapsed));
     it.grip.setAttribute('aria-expanded', st && st.collapsed ? 'false' : 'true');
   }
 
@@ -281,5 +286,5 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
   else start();
 
-  return { PANELS: PANELS, resolve: resolve, density: density, attach: attach, sync: sync, release: release };
+  return { PANELS: PANELS, resolve: resolve, density: density, chevron: chevron, attach: attach, sync: sync, release: release };
 });

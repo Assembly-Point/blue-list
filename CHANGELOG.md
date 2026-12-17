@@ -4,6 +4,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Automatisations : nouvel onglet Connecteurs avec la liste des connecteurs, leur statut et leurs réglages.
+- Les dossiers ouverts (entre autres ceux importés de Google Drive) affichent une icône de dossier ouvert au lieu d’une étiquette; même correction pour les icônes Estimation et Connexion.
+- Corrigé : une erreur au chargement des pages avec un panneau à gauche (Calendrier, Notes) ; une page restée ouverte pendant une mise à jour se recharge au lieu de planter.
+- Cloche de notifications en haut à droite (pâle quand il n’y en a pas) : les erreurs graves et les nouvelles versions y apparaissent.
 - Une page qui plantait après une mise à jour (fichier manquant gardé en cache) se répare maintenant au rechargement.
 - Calendrier : un déplacement, un ajout, une suppression ou un archivage s’affiche tout de suite, avec une roue pendant l’enregistrement et « Réessayer » en cas d’échec. Le Gantt montre aussi la roue.
 - Calendrier : en vue Mois, une tâche glissée tombe maintenant sur la bonne semaine.
@@ -14,7 +17,6 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - « En cours » a maintenant la même icône (le demi-cercle) dans le Gantt, le Tableau, les listes déroulantes et la carte.
 - La console du navigateur affiche maintenant une bannière 🫐 Blue List et un avertissement contre les arnaques par copier-coller.
 - Tableau : la colonne des numéros de ligne s’élargit en glissant son bord (double-clic pour réinitialiser).
-- Agenda : les dates sont de petits bleuets, dont la maturité indique si le jour est passé, aujourd’hui ou à venir.
 - Nouvelle page Langage visuel (bluelist.io/brand/design/language) : sens des icônes, philosophie, éléments réutilisés et règles de design.
 - Agenda : la date du jour affiche « Aujourd’hui », une heure à moins d’une heure devient « dans 25 min », et chaque liste a son icône.
 - L’adresse suit maintenant la tâche, le document, la note, l’entité ou la conversation ouverte, avec un titre lisible : le lien rouvre la même chose.

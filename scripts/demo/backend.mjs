@@ -35,7 +35,7 @@ if (!window.__DEMO_START__ && !store.isSeeded()) window.location.replace('/demo/
 
 /** One chip on the top page: this is a demo, and where to sign in. */
 function chip() {
-  if (window !== window.top || window.__DEMO_START__) return;
+  if (window !== window.top || window.__DEMO_START__ || !document.body) return; // no body: an unseeded demo already left for its start page
   const style = document.createElement('style');
   style.textContent =
     '.demo-chip{position:fixed;left:10px;bottom:10px;z-index:2147482000;display:flex;gap:10px;align-items:center;white-space:nowrap;padding:6px 8px 6px 14px;border-radius:999px;background:#172b4d;color:#fff;font:500 13px var(--tp-font,Lexend,system-ui,sans-serif);box-shadow:0 4px 12px rgba(9,30,66,.3)}' +
