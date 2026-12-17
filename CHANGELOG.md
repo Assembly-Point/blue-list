@@ -6,6 +6,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Documents : les sections Tâches, Notes et Documents ont une icône et se replient.
 - Le menu du clic droit s’affiche correctement dans À propos, Statistiques, Historique et les autres pages avancées.
 - La page ouverte sous « À propos » est surlignée dans le menu et a sa propre adresse.
+- Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
+
+- Tous les panneaux latéraux se redimensionnent et se replient, dont la tâche et le plan dans Documents.
 - Menu de gauche : Console est maintenant sous Développeur, et À propos sous Paramètres.
 - La barre de recherche n’a plus de deuxième boîte à l’intérieur.
 - Menu de gauche : Paramètres est maintenant placé tout en bas.

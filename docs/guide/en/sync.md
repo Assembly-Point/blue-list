@@ -19,6 +19,10 @@ In Settings, Trello sync links lists and cards both ways. The most recent change
 
 Meetings can be brought in from Outlook: see the [Entra setup](https://github.com/Assembly-Point/blue-list/blob/main/docs/outlook-entra-setup.md) or [Power Automate](https://github.com/Assembly-Point/blue-list/blob/main/docs/outlook-power-automate.md) guide (in French).
 
+## Delete your data
+
+On bluelist.io/app, Settings > Security can delete all your data (you stay signed in, with a new board) or delete your account (you are also signed out). Either way, Google and Trello access is withdrawn and files already in your Drive stay. It cannot be undone: download a copy from Backups first.
+
 ## Your data
 
 See the [privacy page](https://bluelist.io/privacy) and the [terms](https://bluelist.io/terms).

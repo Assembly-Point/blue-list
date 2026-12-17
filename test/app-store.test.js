@@ -50,6 +50,9 @@ async function loadStoreClass() {
         },
         transactionSync: (fn) => fn(),
         getAlarm: async () => ctx.alarm,
+        deleteAlarm: async () => {
+          ctx.alarm = null;
+        },
         setAlarm: async (at) => {
           ctx.alarm = at;
         },
@@ -235,4 +238,20 @@ storeTest('store: Drive is asked for by default, never again after a no, and the
   assert.ok(!seen.includes('secret-token'));
   assert.equal(store.unlinkTrello(), 'secret-token');
   assert.deepEqual(store.trelloView(), { linked: false });
+});
+
+storeTest('eraseAll empties the account and hands back the tokens to revoke', async () => {
+  const newStore = await loadStoreClass();
+  const { store, ctx } = newStore();
+  const board = store.board(USER);
+  board.rest('POST', '/cards', { name: 'secret plan', idList: board.snapshot().lists[0].id });
+  store.flushBoard(board);
+  store.connectCalendar({ refreshToken: 'cal-token', email: USER.email });
+  ctx.alarm = 1;
+  const tokens = await store.eraseAll({ keepDriveOff: true });
+  assert.deepEqual(tokens, { google: ['cal-token'], trello: null });
+  assert.equal(ctx.alarm, null);
+  assert.equal(store.calendarConnection(), null);
+  assert.ok(!JSON.stringify(store.boardSnapshot(USER)).includes('secret plan'));
+  assert.equal(store.wantsDrive(), false);
 });

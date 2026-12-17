@@ -19,6 +19,10 @@ Dans Paramètres, la synchronisation Trello relie les listes et les cartes dans 
 
 Les réunions peuvent venir d’Outlook : voir le guide [Entra](https://github.com/Assembly-Point/blue-list/blob/main/docs/outlook-entra-setup.md) ou [Power Automate](https://github.com/Assembly-Point/blue-list/blob/main/docs/outlook-power-automate.md).
 
+## Supprimer vos données
+
+Sur bluelist.io/app, Paramètres > Sécurité permet de supprimer toutes vos données (vous restez connecté, avec un tableau neuf) ou de supprimer votre compte (vous êtes aussi déconnecté). Dans les deux cas, les accès Google et Trello sont retirés et les fichiers déjà dans votre Drive restent en place. C’est irréversible : téléchargez d’abord une copie dans Sauvegardes.
+
 ## Vos données
 
 Voir la [politique de confidentialité](https://bluelist.io/privacy) et les [conditions](https://bluelist.io/terms).
