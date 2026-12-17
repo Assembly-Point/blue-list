@@ -53,6 +53,7 @@
       if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
     };
     M.notifyLayout = function notifyLayout() {
+      if (M.syncChatUrl) M.syncChatUrl();
       if (M.chatsUi) M.chatsUi.syncLock(); // runs whenever a turn starts or settles
       M.onLayoutChange();
     };

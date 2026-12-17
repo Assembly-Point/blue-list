@@ -37,6 +37,15 @@
         M.state.board = data || M.state.board;
         if (global.Isolation) global.Isolation.adopt(M.t, (M.state.board && M.state.board.cards) || [], M.state.board && M.state.board.goals);
         M.state.status = '';
+        if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
+          global.ItemUrl.restore(kind, function (id) {
+            var goals = (M.state.board.goals && M.state.board.goals.nodes) || [];
+            if (!(kind === 'task' ? M.recOf(id) : goals.some(function (g) { return g.id === id; }))) return false;
+            M.state.selected = id;
+            M.state.focus = id;
+            M.state.scrollTo = id;
+          });
+        });
         if (!M.state.didHl && global.location) {
           var hl = new URLSearchParams(global.location.search).get('hl');
           if (hl && M.recOf(hl)) {
@@ -645,6 +654,13 @@
       if (items.length) global.ContextMenu.show(point, items);
     };
     M.paint = function paint() {
+      if (global.ItemUrl && !M.state.loading) {
+        var sel = M.state.selected;
+        var card = sel && M.recOf(sel);
+        var goal = sel && !card && ((M.state.board.goals && M.state.board.goals.nodes) || []).filter(function (g) { return g.id === sel; })[0];
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl(card ? 'task' : 'goal', card || goal ? sel : '', card ? card.name : goal && (goal.label || goal.name || goal.title));
+      }
       M.live = null;
       var search = M.container.querySelector('.jy-search');
       var shown = M.container.querySelector('.jy-insp-scroll');

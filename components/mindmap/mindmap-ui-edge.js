@@ -1095,6 +1095,12 @@
       });
     };
     M.renderPanel = function renderPanel() {
+      if (global.ItemUrl) {
+        var picked = M.state.selected && M.nodeById(M.state.selected);
+        var task = picked && picked.kind === 'task' && picked.rec;
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl(task ? 'task' : 'goal', picked && (task ? picked.rec.id : picked.kind === 'goal' ? picked.id : ''), picked && picked.label);
+      }
       if (M.taskPanel) { M.taskPanel.destroy(); M.taskPanel = null; }
       M.els.panel.classList.remove('tkp-wide');
       M.els.panel.textContent = '';

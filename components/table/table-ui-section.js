@@ -763,6 +763,11 @@
           M.showNewHierarchyColumns();
           M.renderBanner();
           M.renderGrid();
+          if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+            var row = M.findRow(id);
+            if (!row) return false;
+            M.openCard(row);
+          });
           global.Skeleton.remember('table', { rows: M.visibleRows().length });
           M.schedulePush();
           M.loadAlerts();

@@ -51,6 +51,7 @@
     if (!current) return;
     document.removeEventListener('keydown', current.onKey, true);
     current.root.remove();
+    clearInterval(current.tick);
     if (current.focus && current.focus.focus) current.focus.focus();
     current = null;
   }
@@ -95,7 +96,15 @@
     var addTime = el('button', 'cal-pill', 'Ajouter une heure');
     addTime.type = 'button';
     var dates = el('div', 'cal-pop-dates');
-    [from, fromTime, el('span', null, '–'), to, toTime, addTime].forEach(function (n) { dates.appendChild(n); });
+    var R = global.CalendarRelative;
+    var relative = [
+      R.wrap(from, function () { return R.dayText(from.value, new Date()); }),
+      R.wrap(fromTime, function () { return R.timeText(from.value, fromTime.value, new Date()); }),
+      R.wrap(to, function () { return R.dayText(to.value, new Date()); }),
+      R.wrap(toTime, function () { return R.timeText(to.value, toTime.value, new Date()); }),
+    ];
+    function repaint() { relative.forEach(function (r) { r.paint(); }); }
+    [relative[0].el, relative[1].el, el('span', null, '–'), relative[2].el, relative[3].el, addTime].forEach(function (n) { dates.appendChild(n); });
     var sep = dates.children[2];
     var where = input('text', event ? event.location : '', 'Ajouter un lieu');
     var desc = input('textarea', event ? event.description : '', 'Ajouter une description');
@@ -118,6 +127,7 @@
       whereRow.hidden = task;
       calendarRow.hidden = task;
       listRow.hidden = !task;
+      repaint();
       tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === kind)); });
     }
 
@@ -143,6 +153,8 @@
       fromTime.focus();
     };
     from.onchange = function () { if (to.value < from.value) to.value = from.value; };
+    dates.addEventListener('change', repaint);
+    var tick = setInterval(repaint, 15000);
 
     box.appendChild(row('clock', [dates]));
     box.appendChild(whereRow);
@@ -210,7 +222,7 @@
         close();
       }
     }
-    current = { root: root, onKey: onKey, focus: document.activeElement };
+    current = { root: root, onKey: onKey, focus: document.activeElement, tick: tick };
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(root);
     paint();

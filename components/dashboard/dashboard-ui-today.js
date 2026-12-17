@@ -557,6 +557,11 @@
         }
         global.Skeleton.remember('dashboard', { rows: S.DM().todayList(M.state.rows, M.today).length });
         M.render();
+        if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+          var row = M.state.rows.filter(function (r) { return r.id === id; })[0];
+          if (!row) return false;
+          M.openCard(row);
+        });
       }).catch(function (err) {
         M.root.innerHTML = '';
         M.root.appendChild(S.h('div', { class: 'db-loading', text: 'Impossible de charger le Dashboard : ' + (err && err.message) }));

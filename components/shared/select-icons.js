@@ -73,7 +73,13 @@
   var STATUT = { '': 'ban', unstarted: 'circle', triage: 'inbox', backlog: 'stack', todo: 'circle', ready: 'circle', doing: 'half', progress: 'half',
     in_progress: 'half', started: 'half', blocked: 'pause', waiting: 'clock', review: 'search', completed: 'check', done: 'check', canceled: 'ban', cancelled: 'ban' };
 
-  /** Icon name for one option of a select described by { id, cls, label }; pure, exported for tests. */
+  /** Icon of a list picker option, from the list's name (Inbox, À faire, En cours, Terminé, Bloqué…). */
+  function listIcon(text) {
+    var match = global.StatutMatch && global.StatutMatch.matchListToCategory(text);
+    return (match && STATUT[match.key]) || 'list';
+  }
+
+  /** Icon name for one option of a select described by { id, cls, label, text }; pure, exported for tests. */
   function iconName(info, value) {
     var v = String(value == null ? '' : value);
     var cls = ' ' + (info.cls || '') + ' ';
@@ -87,7 +93,7 @@
     if (cls.indexOf(' axis-factor-select ') !== -1) return 'gauge';
     if (info.label === 'Projet') return v ? 'folder' : 'folder-plus';
     if (info.label === 'Objectif parent') return 'target';
-    return 'list';
+    return info.label === 'Liste' ? listIcon(info.text) : 'list';
   }
 
   /** Full SVG markup for a flag or line icon; `color` paints the line icons (a data URI cannot inherit it). */
@@ -106,7 +112,7 @@
 
   function optionIcon(select, option) {
     if (option.dataset.icon) return option.dataset.icon;
-    return iconName({ id: select.id, cls: select.className, label: select.getAttribute('aria-label') }, option.value);
+    return iconName({ id: select.id, cls: select.className, label: select.getAttribute('aria-label'), text: option.textContent }, option.value);
   }
 
   function paint(select) {
