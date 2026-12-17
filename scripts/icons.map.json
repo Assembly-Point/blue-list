@@ -1,11 +1,11 @@
 {
+  "123": "hash",
   "brand-telegram": "send",
   "brand-slack": "hash",
   "brand-discord": "message-circle",
   "brand-whatsapp": "phone",
   "webhook": "link",
   "terminal-2": "terminal",
-  "123": "hash",
   "settings": "settings",
   "menu-2": "menu",
   "layout-list": "list",
@@ -433,5 +433,12 @@
     "icon": "dot",
     "variant": "filled"
   },
-  "badge-cc": "captions"
+  "badge-cc": "captions",
+  "pause": "pause",
+  "week": "calendar",
+  "month": "calendar",
+  "half": "contrast",
+  "alert": "alert",
+  "google-drive": "google-drive",
+  "trello": "trello"
 }
