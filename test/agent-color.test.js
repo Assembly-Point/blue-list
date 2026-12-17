@@ -13,6 +13,12 @@ describe('UserProfile agent colors', () => {
     UserProfile = loadComponent('profile/user-profile.js').UserProfile;
   });
 
+  it('defaults to Blue, the blueberry', () => {
+    const p = UserProfile.ensureAgentIdentity(UserProfile.emptyProfile()).profile;
+    assert.equal(p.agentColor, 'blue');
+    assert.equal(p.agentName, 'Blue');
+  });
+
   it('normalizes named colors and aliases', () => {
     assert.equal(UserProfile.normalizeAgentColor('orange'), 'orange');
     assert.equal(UserProfile.normalizeAgentColor('Jaune'), 'yellow');

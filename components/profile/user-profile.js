@@ -100,6 +100,12 @@
     sky: { hi: '#dff4ff', mid: '#8ec8e8', lo: '#5aa8d0', glow: '#3f8ab3' }
   };
 
+  /** Blueberry calyx drawn on top of the 40x40 avatar face, whatever its colour. */
+  var BERRY_CROWN =
+    '<path class="agent-face-crown" d="M20 2.4l1.6 2.9 3.6.1-2.4 2.3 1.1 3.3-3.9-1.7-3.9 1.7 1.1-3.3-2.4-2.3 3.6-.1z" ' +
+    'fill="rgba(16,32,84,0.62)" stroke="rgba(16,32,84,0.62)" stroke-width="0.8" stroke-linejoin="round"/>' +
+    '<circle class="agent-face-crown" cx="20" cy="7" r="1.5" fill="rgba(8,16,48,0.7)"/>';
+
   /** Permanent face shape / feature set (independent of emotion & color). */
   var AGENT_FACE_KEYS = ['classic', 'soft', 'bold', 'sly', 'calm', 'spark'];
 
@@ -118,7 +124,7 @@
     yellow: ['Soleil', 'Lemon', 'Banana', 'Honey', 'Gold', 'Butter', 'Canary'],
     green: ['Lime', 'Pea', 'Kiwi', 'Moss', 'Clover', 'Jade', 'Olive'],
     purple: ['Plum', 'Grape', 'Fig', 'Violet', 'Lilac', 'Orchid', 'Raisin'],
-    blue: ['Blueberry', 'Ocean', 'Sky', 'Azure', 'Cobalt', 'Indigo', 'Denim'],
+    blue: ['Blue', 'Blueberry', 'Ocean', 'Sky', 'Azure', 'Cobalt', 'Indigo', 'Denim'],
     pink: ['Cherry', 'Blush', 'Rose', 'Peony', 'Berry', 'Cotton', 'Petal'],
     red: ['Apple', 'Tomato', 'Paprika', 'Ruby', 'Cherry', 'Berry', 'Cranberry'],
     teal: ['Mint', 'Aqua', 'Lagoon', 'Seafoam', 'Jade', 'Tide', 'Foam'],
@@ -648,7 +654,7 @@
   }
 
   /**
-   * Fill missing agent color / name with a random color-based identity.
+   * Fill missing agent color / name: the default is Blue, a blueberry.
    * Does not overwrite a custom name unless forceName is true.
    */
   function ensureAgentIdentity(profile, options) {
@@ -656,7 +662,7 @@
     var p = normalizeProfile(profile);
     var changed = false;
     if (!p.agentColor || options.forceColor) {
-      p.agentColor = pickRandomAgentColor();
+      p.agentColor = 'blue';
       changed = true;
     }
     var needName =
@@ -664,7 +670,7 @@
       !p.agentName ||
       (options.resyncStockName && isStockAgentName(p.agentName));
     if (needName) {
-      p.agentName = pickAgentNameForColor(p.agentColor);
+      p.agentName = p.agentColor === 'blue' ? 'Blue' : pickAgentNameForColor(p.agentColor);
       changed = true;
     }
     return { profile: p, changed: changed };
@@ -1238,6 +1244,7 @@
     AGENT_PERSONALITIES: AGENT_PERSONALITIES,
     AGENT_FACE_KEYS: AGENT_FACE_KEYS,
     AGENT_FACE_LABELS: AGENT_FACE_LABELS,
+    BERRY_CROWN: BERRY_CROWN,
     MAX_AGENT_NAME: MAX_AGENT_NAME,
     MAX_AGENT_PERSONALITY: MAX_AGENT_PERSONALITY,
     emptyProfile: emptyProfile,

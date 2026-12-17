@@ -129,6 +129,7 @@
         '<path class="agent-face-mouth agent-face-mouth--excited" d="M14 24.2c2 2.8 4.4 4 6 4s4-1.2 6-4" fill="none" stroke="#6b3f2a" stroke-width="1.65" stroke-linecap="round"/>' +
         '</g>' +
         '</g>' +
+        ((global.UserProfile && global.UserProfile.BERRY_CROWN) || '') +
         '</svg>';
       M.applyFaceStyle(face, style);
       face.addEventListener('click', function (e) {

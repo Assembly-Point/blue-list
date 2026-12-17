@@ -414,7 +414,7 @@
     M.agentIdentity = {
       agentName: '',
       agentPersonality: '',
-      agentColor: 'orange',
+      agentColor: 'blue',
       agentFace: 'classic'
     };
     M.settingsBtn = S.el('button', 'agent-settings-btn', {
