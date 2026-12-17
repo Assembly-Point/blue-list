@@ -55,3 +55,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: open a conversation on /app/assistant with a connected AI and reload: check ?chat= restores it (not testable in the demo); same for a task opened from the Calendar.
 2026-12-17 claude: Drive page tested only with a fake Google. Owner: Google Cloud Console, add the drive.readonly scope (restricted) to the consent screen, then on bluelist.io/app/drive connect and import a folder.
 - 2026-12-17 claude: Sécurité > Supprimer mon compte leaves other devices' session cookies valid (stateless): signing in there or a queued offline write recreates an empty account. Fix: store a deletedAt tombstone and reject older sessions in handleApi (work/index.js).
+2026-12-17 claude: the hover prefetch inside Trello (components/shared/view-stack.js prefetch) and the bundled pages were not tried inside real Trello: open the board, hover Gantt, click it, and check the console.

@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildDemo } = require('./build-demo.js');
 const { buildDocs } = require('./build-docs.js');
+const { bundleSite } = require('./bundle-site.js');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist');
@@ -74,15 +75,28 @@ const HEADERS = `/*.html
 /app/components/work/*
   ! Cache-Control
   Cache-Control: no-cache
+# Named by their content (bundle-site.js): never asked for twice.
+/components/b/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/app/components/b/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/demo/components/b/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 `;
 
 fs.rmSync(out, { recursive: true, force: true });
 copy(root, out);
+if (!process.env.NO_MINIFY) minify(out);
+if (!process.env.NO_BUNDLE) bundleSite(out);
+// After bundling: the demo pages load the same files. Before the rename: the demo keeps docs.html.
 buildDemo(out);
 // bluelist.io/docs is the documentation; the Documents view moves aside and worker/index.js picks between them.
 fs.renameSync(path.join(out, 'docs.html'), path.join(out, 'documents.html'));
 buildDocs(out);
-if (!process.env.NO_MINIFY) minify(out);
+if (!process.env.NO_MINIFY) minify(path.join(out, 'docs'));
 // The open app asks for these under /app/: a second copy lets Cloudflare answer without running a Worker.
 for (const name of ['components', 'assets', 'build-info.json']) {
   fs.cpSync(path.join(out, name), path.join(out, 'app', name), { recursive: true });

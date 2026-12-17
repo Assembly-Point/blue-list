@@ -25,10 +25,16 @@
     try { return bare(new URL(url, doc.baseURI).href); } catch (e) { return bare(url); }
   }
 
+  /** The files a tag stands for: itself, or the ones joined into it (scripts/bundle-site.js). */
+  function filesOf(n, attr) {
+    var joined = n.getAttribute('data-files');
+    return joined ? joined.split(' ') : [n.getAttribute(attr)];
+  }
+
   function present(kind) {
     var have = {};
     Array.prototype.forEach.call(doc.querySelectorAll(kind === 'js' ? 'script[src]' : 'link[rel="stylesheet"]'), function (n) {
-      have[absolute(n.getAttribute(kind === 'js' ? 'src' : 'href'))] = true;
+      filesOf(n, kind === 'js' ? 'src' : 'href').forEach(function (u) { have[absolute(u)] = true; });
     });
     return have;
   }
@@ -53,7 +59,7 @@
     }).then(function (html) {
       var parsed = new DOMParser().parseFromString(html, 'text/html');
       function list(sel, attr, keep) {
-        return Array.prototype.map.call(parsed.querySelectorAll(sel), function (n) { return n.getAttribute(attr); })
+        return Array.prototype.reduce.call(parsed.querySelectorAll(sel), function (all, n) { return all.concat(filesOf(n, attr)); }, [])
           .filter(function (u) { return u && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u) && keep(u); });
       }
       return {
