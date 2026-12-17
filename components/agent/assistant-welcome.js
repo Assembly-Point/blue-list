@@ -39,7 +39,7 @@
     });
     M.chatPanel.insertBefore(title, M.chatPanel.firstChild);
     M.chatPanel.appendChild(list);
-    M.input.placeholder = 'Demander à Blue List';
+    M.input.placeholder = 'Demander à Blue';
   }
 
   global.AssistantWelcome = { mount: mount };

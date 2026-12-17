@@ -350,6 +350,7 @@
 
     async function reload() {
       ui.notes = await store.visible();
+      ui.loaded = true;
       drawGrid();
       setStatus(ui.status === 'offline' ? 'offline' : 'idle', await store.pending());
     }
@@ -390,7 +391,6 @@
 
     function draw() {
       navs.forEach(function (it) { it.btn.classList.toggle('is-on', it.key === sectionKey()); });
-      if (global.ViewTabs && global.ViewTabs.showSection) global.ViewTabs.showSection(sectionKey());
       composerSlot.hidden = !ui.composing || ui.archive || ui.pinnedOnly;
       drawGrid();
     }
@@ -485,6 +485,12 @@
     }
 
     function drawGrid() {
+      if (global.ViewTabs && global.ViewTabs.showSection) {
+        global.ViewTabs.showSection(sectionKey(), ui.loaded && {
+          pinned: ui.notes.filter(function (n) { return n.pin && !n.arch; }).length,
+          archive: ui.notes.filter(function (n) { return n.arch; }).length,
+        });
+      }
       gridArea.textContent = '';
       drawToolbar();
       var visible = ui.notes.filter(function (n) { return !ui.hidden[n.id] && (ui.showHidden || !n.hide); });
