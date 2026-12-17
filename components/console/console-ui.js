@@ -10,7 +10,18 @@
     { key: 'warn', label: 'Avertissements', icon: 'ti-alert-triangle' },
     { key: 'error', label: 'Erreurs', icon: 'ti-circle-x' },
   ];
-  var ICONS = { error: 'ti-circle-x', warn: 'ti-alert-triangle' };
+  var KINDS = {
+    error: { label: 'Erreur', icon: 'ti-circle-x' },
+    warn: { label: 'Alerte', icon: 'ti-alert-triangle' },
+    log: { label: 'Info', icon: 'ti-info-circle' },
+  };
+  var COLUMNS = [
+    { key: 'level', label: 'Niveau', first: 'desc' },
+    { key: 'message', label: 'Message', first: 'asc' },
+    { key: 'page', label: 'Page', first: 'asc' },
+    { key: 'count', label: 'Fois', first: 'desc' },
+    { key: 'time', label: 'Quand', first: 'desc' },
+  ];
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -36,15 +47,45 @@
     return out.filter(function (x) { return (x.m + ' ' + x.p).toLowerCase().indexOf(q) !== -1; });
   }
 
-  /** Pure: folds back-to-back identical lines into one, with a repeat count and the latest time. */
+  /** Pure: folds identical lines (same level, page, message) into one, with a repeat count and the latest time. */
   function groupLines(lines) {
+    var seen = Object.create(null);
     var out = [];
     lines.forEach(function (x) {
-      var last = out[out.length - 1];
-      if (last && last.l === x.l && last.p === x.p && last.m === x.m) { last.n++; last.t = x.t; return; }
-      out.push({ t: x.t, l: x.l, p: x.p, m: x.m, n: 1, key: x.t + '|' + x.m });
+      var key = x.l + '|' + x.p + '|' + x.m;
+      var g = seen[key];
+      if (g) { g.n++; if (x.t > g.t) g.t = x.t; return; }
+      out.push(seen[key] = { t: x.t, l: x.l, p: x.p, m: x.m, n: 1, key: key });
     });
     return out;
+  }
+
+  /** Pure: a sorted copy of the grouped lines. Ties fall back to newest first. */
+  function sortLines(rows, col, dir) {
+    var rank = { error: 3, warn: 2 };
+    var value = {
+      level: function (x) { return rank[x.l] || 1; },
+      message: function (x) { return String(x.m).toLowerCase(); },
+      page: function (x) { return x.p; },
+      count: function (x) { return x.n; },
+      time: function (x) { return x.t; },
+    }[col];
+    var sign = dir === 'asc' ? 1 : -1;
+    return rows.slice().sort(function (a, b) {
+      var va = value(a), vb = value(b);
+      if (va === vb) return b.t - a.t;
+      return (va < vb ? -1 : 1) * sign;
+    });
+  }
+
+  /** Pure: "il y a 5 min". */
+  function ago(t, now) {
+    var s = Math.max(0, Math.floor((now - t) / 1000));
+    if (s < 5) return 'à l’instant';
+    if (s < 60) return 'il y a ' + s + ' s';
+    if (s < 3600) return 'il y a ' + Math.floor(s / 60) + ' min';
+    if (s < 86400) return 'il y a ' + Math.floor(s / 3600) + ' h';
+    return 'il y a ' + Math.floor(s / 86400) + ' j';
   }
 
   function syncUrl(key, value) {
@@ -61,25 +102,26 @@
     return lines.map(function (x) { return clock(x.t) + ' ' + x.l.toUpperCase() + ' [' + x.p + '] ' + x.m; }).join('\n');
   }
 
-  /** One entry: first line of the message, expandable when there is a stack below. */
+  /** One table row; the message expands when there is a stack below. */
   function row(x, open, redraw) {
     var parts = String(x.m).split('\n');
     var more = parts.length > 1;
     var isOpen = more && !!open[x.key];
-    var el = h('div', { class: 'cs-line' + (ICONS[x.l] ? ' cs-' + x.l : '') + (more ? ' cs-more' : '') }, [
-      h('span', { class: 'cs-icon' }, [icon(ICONS[x.l] || 'ti-point')]),
-      h('span', { class: 'cs-msg', text: isOpen ? x.m : parts[0] }),
-      h('span', { class: 'cs-meta' }, [
-        x.n > 1 ? h('span', { class: 'cs-repeat', text: '×' + x.n }) : null,
-        h('span', { class: 'cs-page-name', text: x.p }),
-        h('span', { class: 'cs-time', text: clock(x.t) }),
-        h('span', { class: 'cs-chevron' }, [more ? icon(isOpen ? 'ti-chevron-up' : 'ti-chevron-down') : null]),
+    var level = KINDS[x.l] ? x.l : 'log';
+    var kind = KINDS[level];
+    var el = h('div', { class: 'cs-line cs-' + level + (more ? ' cs-more' : ''), role: 'row' }, [
+      h('span', { class: 'cs-level', role: 'cell' }, [h('span', { class: 'cs-pill' }, [icon(kind.icon), h('span', { text: kind.label })])]),
+      h('span', { class: 'cs-msg', role: 'cell' }, [
+        h('span', { text: isOpen ? x.m : parts[0] }),
+        more ? icon(isOpen ? 'ti-chevron-up' : 'ti-chevron-down') : null,
       ]),
+      h('span', { class: 'cs-page-name', role: 'cell' }, [h('span', { class: 'cs-tag', text: x.p })]),
+      h('span', { class: 'cs-num', role: 'cell' }, [h('span', { class: 'cs-repeat', text: '×' + x.n })]),
+      h('time', { class: 'cs-time', role: 'cell', 'data-t': x.t, title: new Date(x.t).toLocaleString('fr-CA'), text: ago(x.t, Date.now()) }),
     ]);
     if (more) {
       var toggle = function () { if (isOpen) delete open[x.key]; else open[x.key] = true; redraw(); };
       el.setAttribute('tabindex', '0');
-      el.setAttribute('role', 'button');
       el.setAttribute('aria-expanded', String(isOpen));
       // A drag to select text is not a click to expand.
       el.addEventListener('click', function () { if (!String(global.getSelection())) toggle(); });
@@ -96,9 +138,24 @@
     var level = params.get('level') || 'all';
     var query = params.get('q') || '';
     var Debug = global.TpDebug;
+    var sort = params.get('sort');
+    if (!COLUMNS.some(function (c) { return c.key === sort; })) sort = 'time';
+    var dir = params.get('dir') === 'asc' ? 'asc' : 'desc';
     var open = {};
     var drawn = null;
-    var list = h('div', { class: 'cs-list', role: 'log' });
+    var list = h('div', { class: 'cs-list', role: 'table', 'aria-label': 'Lignes de la console' });
+    var head = h('div', { class: 'cs-head', role: 'row' }, COLUMNS.map(function (c) {
+      var b = h('button', { type: 'button', class: 'cs-col' }, [h('span', { text: c.label }), icon('ti-arrow-down')]);
+      b.addEventListener('click', function () {
+        dir = sort === c.key ? (dir === 'asc' ? 'desc' : 'asc') : c.first;
+        sort = c.key;
+        syncUrl('sort', sort === 'time' ? '' : sort);
+        syncUrl('dir', dir === 'desc' ? '' : dir);
+        list.scrollTop = 0;
+        draw();
+      });
+      return h('span', { role: 'columnheader', 'data-col': c.key }, [b]);
+    }));
     var count = h('span', { class: 'cs-count' });
     var tabs = h('div', { class: 'cs-tabs' });
     var search = h('input', { type: 'search', class: 'cs-search', placeholder: 'Chercher…', 'aria-label': 'Chercher dans la console' });
@@ -112,14 +169,26 @@
       var all = Debug ? Debug.consoleLines() : [];
       var last = all[all.length - 1];
       // Nothing new: keep the DOM, so a text selection and the focus survive the refresh timer.
-      var signature = [all.length, last && last.t, last && last.m, level, query].join('|');
-      if (signature === drawn) return;
+      var signature = [all.length, last && last.t, last && last.m, level, query, sort, dir].join('|');
+      if (signature === drawn) {
+        // Only the clock moved: refresh the relative times in place.
+        Array.prototype.forEach.call(list.querySelectorAll('time'), function (t) {
+          var text = ago(Number(t.getAttribute('data-t')), Date.now());
+          if (t.textContent !== text) t.textContent = text;
+        });
+        return;
+      }
       drawn = signature;
       var shown = filterLines(all, level, query);
-      var stick = list.scrollTop + list.clientHeight >= list.scrollHeight - 24;
       var top = list.scrollTop;
       list.textContent = '';
-      groupLines(shown).forEach(function (x) { list.appendChild(row(x, open, redraw)); });
+      if (shown.length) list.appendChild(head);
+      Array.prototype.forEach.call(head.children, function (th) {
+        var on = th.getAttribute('data-col') === sort;
+        th.setAttribute('aria-sort', on ? (dir === 'asc' ? 'ascending' : 'descending') : 'none');
+        th.firstChild.lastChild.className = 'ti ' + (on && dir === 'asc' ? 'ti-arrow-up' : 'ti-arrow-down');
+      });
+      sortLines(groupLines(shown), sort, dir).forEach(function (x) { list.appendChild(row(x, open, redraw)); });
       if (!shown.length) {
         list.appendChild(h('div', { class: 'st-empty' }, [icon('ti-terminal-2'), h('div', { text: query.trim() ? 'Aucun résultat.' : 'Rien à afficher.' })]));
       }
@@ -131,7 +200,7 @@
         b.querySelector('.cs-badge').textContent = filterLines(all, key, '').length;
       });
       copy.disabled = clear.disabled = !all.length;
-      list.scrollTop = stick ? list.scrollHeight : top;
+      list.scrollTop = top;
     }
 
     LEVELS.forEach(function (l) {
@@ -157,11 +226,10 @@
     root.appendChild(h('div', { class: 'cs-bar' }, [h('label', { class: 'cs-search-box' }, [icon('ti-search'), search]), tabs]));
     root.appendChild(list);
     draw();
-    list.scrollTop = list.scrollHeight;
     // Other pages write to the shared buffer: the storage event fires here, a timer covers this page's own lines.
     global.addEventListener('storage', function (e) { if (!e.key || e.key === (Debug && Debug.CONSOLE_KEY)) draw(); });
     global.setInterval(draw, 1500);
   }
 
-  global.ConsoleUI = { mount: mount, filterLines: filterLines, groupLines: groupLines };
+  global.ConsoleUI = { mount: mount, filterLines: filterLines, groupLines: groupLines, sortLines: sortLines, ago: ago };
 })(typeof window !== 'undefined' ? window : this);
