@@ -95,7 +95,7 @@
     var s = doc.createElement('style');
     s.id = 'tp-err-style';
     s.textContent =
-      '.tp-err-icon{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:36px;height:36px;border-radius:50%;border:0;background:#dc2626;color:#fff;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}' +
+      '.tp-err-icon{position:fixed;right:16px;top:12px;z-index:2147483646;width:36px;height:36px;border-radius:50%;border:0;background:#dc2626;color:#fff;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}' +
       '.tp-err-icon:hover{background:#b91c1c}' +
       '.tp-err-veil{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55);font:14px/1.45 system-ui,sans-serif}' +
       '.tp-err-panel{box-sizing:border-box;width:min(640px,100%);max-height:90vh;overflow:auto;background:#fff;color:#1f2937;border-radius:14px;border-top:5px solid #dc2626;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
@@ -140,7 +140,8 @@
     setTimeout(function () { if (t.parentNode) t.remove(); }, 12000);
   }
 
-  /** A fatal error only shows an icon; the panel opens on click. */
+  /** A fatal error goes to the notification bell, or shows an icon top right where there is none;
+   *  the panel opens on click. */
   function showFatal(err, details) {
     if (fatalShown) return;
     fatalShown = true;
@@ -149,7 +150,16 @@
     icon.title = 'Une erreur grave est survenue';
     icon.setAttribute('aria-label', icon.title);
     icon.addEventListener('click', function () { icon.remove(); openPanel(err, details); });
-    doc.body.appendChild(icon);
+    var notices = global.TpNotices;
+    if (!notices || !notices.hasBell()) doc.body.appendChild(icon);
+    if (!notices) return;
+    notices.add({
+      id: 'fatal', kind: 'error', icon: 'alert-triangle',
+      title: 'Une erreur grave est survenue', text: messageOf(err),
+      action: 'Voir les détails', run: function () { icon.remove(); openPanel(err, details); },
+      dismiss: function () { dismiss(err); icon.remove(); fatalShown = false; },
+      fallback: icon
+    });
   }
 
   function openPanel(err, details) {
@@ -163,7 +173,10 @@
     var row = mk('div', 'tp-err-row');
     row.appendChild(button('Copier les détails de l’erreur', true, function (b) { copy(details, b); }));
     row.appendChild(button('Recharger la page', false, function () { global.location.reload(); }));
-    row.appendChild(button('Fermer', false, function () { dismiss(err); veil.remove(); fatalShown = false; }));
+    row.appendChild(button('Fermer', false, function () {
+      dismiss(err); veil.remove(); fatalShown = false;
+      if (global.TpNotices) global.TpNotices.remove('fatal');
+    }));
     p.appendChild(row);
     veil.appendChild(p);
     doc.body.appendChild(veil);

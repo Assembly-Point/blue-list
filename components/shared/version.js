@@ -198,12 +198,24 @@
         return;
       }
       notified = remote;
+      const release = info && Array.isArray(info.releases) && info.releases[0];
+      // The open app has a bell in its header: the notice waits there instead of floating.
+      if (global.TpNotices && global.TpNotices.hasBell()) {
+        const news = release && Array.isArray(release.items) ? release.items.slice(0, 3) : [];
+        global.TpNotices.add({
+          id: 'update', kind: 'update', icon: 'sparkles',
+          title: 'Nouvelle version disponible',
+          text: news.map((text) => String(text).replace(/[`*_]/g, '')).join('\n'),
+          action: 'Actualiser', run: () => reloadTo(remote),
+        });
+        return;
+      }
       if (!doc.getElementById('cerveau-update-css')) {
         const style = doc.createElement('style');
         style.id = 'cerveau-update-css';
         // App theme tokens first; the fallbacks follow data-color-mode on pages without them.
         style.textContent = ':root[data-color-mode=dark] #cerveau-update{--cu-bg:#22272b;--cu-tx:#dee4ea;--cu-sub:#9fadbc;--cu-line:rgba(166,197,226,.2);--cu-go:#579dff;--cu-go-tx:#1d2125}'
-          + '#cerveau-update{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;flex-direction:column;gap:10px;'
+          + '#cerveau-update{position:fixed;right:16px;top:56px;z-index:2147483000;display:flex;flex-direction:column;gap:10px;'
           + 'box-sizing:border-box;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:12px;'
           + 'border-radius:var(--tp-r-panel,12px);background:var(--tp-surface,var(--cu-bg,#fff));color:var(--tp-text,var(--cu-tx,#172b4d));'
           + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 8px 28px rgba(0,0,0,.3);'
@@ -224,8 +236,7 @@
           + '#cerveau-update .cu-btn:hover{color:var(--tp-text,var(--cu-tx,#172b4d));background:var(--tp-border,var(--cu-line,rgba(9,30,66,.14)))}'
           + '#cerveau-update .cu-go{padding:8px 16px;font-weight:600;background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
           + '#cerveau-update .cu-go:hover{filter:brightness(1.1)}'
-          // Above the bottom bar of narrow screens.
-          + '@media (max-width:600px){#cerveau-update{right:8px;bottom:calc(72px + env(safe-area-inset-bottom));width:calc(100vw - 16px);max-height:calc(100vh - 96px)}}'
+          + '@media (max-width:600px){#cerveau-update{right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 96px)}}'
           + '@keyframes cerveau-up{from{opacity:0}to{opacity:1}}';
         doc.head.appendChild(style);
       }

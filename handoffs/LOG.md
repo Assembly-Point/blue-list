@@ -102,5 +102,6 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: Blue List DevTools console banner (components/shared/brand.js, CHANGELOG.md)
 2026-12-17 claude: console banner also on the landing page (index.html)
 2026-12-17 claude: HTML rabbit now eats a blueberry (all *.html).
+2026-12-17 claude: reverted blueberry calendar dates at user request (calendar-grid.js, calendar-ui.css)
 2026-12-17 claude: « Bloqué » uses the II pause icon in Table and card statut field (table-model.js, statut-match.js, priority-ui-statut-field.js).
 2026-12-17 claude: a missing /components/ chunk is served no-store by the site Worker (worker/index.js, wrangler.jsonc, bundle-site.js new chunk names).
