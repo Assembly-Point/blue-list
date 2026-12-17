@@ -65,3 +65,22 @@ test('calendar: access withdrawn at Google asks to connect again', async () => {
   const res = await handleCalendar(new Request(url), {}, url, { calendarConnection: () => ({ refreshToken: 'c' }) }, '/calendar', true, async () => reply({ error: 'invalid_grant' }, 400));
   assert.deepEqual([res.status, (await res.json()).error], [200, 'revoked']);
 });
+
+test('calendar: a dragged block moves and resizes on quarter hours', () => {
+  const item = { startDay: '2026-12-16', endDay: '2026-12-16', startMin: 600, endMin: 660 };
+  const at = (day, min) => ({ day, min });
+  assert.deepEqual(M.dragged('move', item, at('2026-12-16', 610), at('2026-12-17', 724)), { startDay: '2026-12-17', endDay: '2026-12-17', startMin: 720, endMin: 780 });
+  assert.equal(M.dragged('end', item, at('2026-12-16', 660), at('2026-12-16', 500)).endMin, 615);
+  assert.equal(M.dragged('start', item, at('2026-12-16', 600), at('2026-12-16', 541)).startMin, 540);
+  assert.deepEqual(M.dragged('move', item, at('2026-12-16', 610), at('2026-12-18', null)), { startDay: '2026-12-18', endDay: '2026-12-18', startMin: null, endMin: null });
+  assert.deepEqual(M.dragged('create', null, at('2026-12-16', 610), at('2026-12-16', 545)), { startDay: '2026-12-16', endDay: '2026-12-16', startMin: 540, endMin: 615 });
+});
+
+test('calendar: a card stays a point until it is resized, then keeps a start and a due time', () => {
+  const point = M.fromRecord({ id: '1', dueDate: '2026-12-16', dueTime: '10:30' });
+  const to = (startMin, endMin) => ({ startDay: '2026-12-16', endDay: '2026-12-16', startMin, endMin });
+  assert.deepEqual(M.cardDates(point, to(660, 690)), { startDate: '', startTime: '', dueDate: '2026-12-16', dueTime: '11:00' });
+  assert.deepEqual(M.cardDates(point, to(630, 720)), { startDate: '2026-12-16', startTime: '10:30', dueDate: '2026-12-16', dueTime: '12:00' });
+  const block = M.fromRecord({ id: '2', startDate: '2026-12-16', startTime: '10:30', dueDate: '2026-12-16', dueTime: '12:00' });
+  assert.deepEqual([block.startMin, block.endMin], [630, 720]);
+});
