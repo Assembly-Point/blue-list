@@ -139,12 +139,50 @@
     document.addEventListener('mouseover', onOver);
     document.addEventListener('mouseleave', onLeave);
     document.addEventListener('keydown', onKey);
+    var stopNew = typeof o.newCard === 'function' ? exposeNew(function () { if (!blocked()) o.newCard(); }, o.lists) : null;
     var unmountNew = typeof o.newCard === 'function' ? mountNewButton(function () { if (!blocked()) o.newCard(); }) : null;
     return function detach() {
       document.removeEventListener('mouseover', onOver);
       document.removeEventListener('mouseleave', onLeave);
       document.removeEventListener('keydown', onKey);
       if (unmountNew) unmountNew();
+      if (stopNew) stopNew();
+    };
+  }
+
+  /* The side panel's "Nouvelle tâche" button (side-nav.js): the composer of the view on screen. */
+  var opener = null;
+  function newCard() {
+    if (!opener) return false;
+    opener();
+    return true;
+  }
+
+  /** Also opens the composer asked for from a page that has none, once the lists are loaded. */
+  function exposeNew(open, lists) {
+    opener = open;
+    var timer = null;
+    function pending() {
+      try { return global.sessionStorage.getItem('bluelist.newcard') === '1'; } catch (e) { return false; }
+    }
+    function consume(tries) {
+      if (timer) clearTimeout(timer);
+      var VS = global.ViewStack;
+      if (!pending() || (VS && !VS.isShown(global))) return;
+      if (!(lists && (lists() || []).length)) {
+        if (tries < 60) timer = setTimeout(function () { consume(tries + 1); }, 200);
+        return;
+      }
+      global.sessionStorage.removeItem('bluelist.newcard');
+      open();
+    }
+    function onShown() { consume(0); }
+    if (global.addEventListener) global.addEventListener('viewstack:shown', onShown);
+    consume(0);
+    return function () {
+      if (timer) clearTimeout(timer);
+      if (global.removeEventListener) global.removeEventListener('viewstack:shown', onShown);
+      opener = null;
     };
   }
 
@@ -262,5 +300,5 @@
     return PT.saveCardInputsById(t, cardId, { empressement: urgencyId });
   }
 
-  global.LinearKeys = { statusChoices: statusChoices, currentStatus: currentStatus, chooseStatus: chooseStatus, openStatus: openStatus, attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID };
+  global.LinearKeys = { statusChoices: statusChoices, currentStatus: currentStatus, chooseStatus: chooseStatus, openStatus: openStatus, attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID, newCard: newCard };
 })(typeof window !== 'undefined' ? window : this);
