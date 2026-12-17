@@ -95,11 +95,70 @@
     if (!rec || !rec.dueDate) return null;
     var span = rec.startDate && rec.startDate < rec.dueDate;
     var min = span ? null : minutesOf(rec.dueTime);
+    // A start and a due time on the same day is a block; a due time alone is a point.
+    var from = rec.startDate && rec.startDate !== rec.dueDate ? null : minutesOf(rec.startTime);
+    var ranged = min !== null && from !== null && from < min;
     return {
       key: 'c:' + rec.id, kind: 'card', title: rec.name || '(Sans titre)', color: '', done: !!done, canEdit: true, raw: rec,
       startDay: span ? rec.startDate : rec.dueDate, endDay: rec.dueDate,
-      startMin: min, endMin: min === null ? null : Math.min(1440, min + 30),
+      startMin: ranged ? from : min, endMin: ranged ? min : min === null ? null : Math.min(1440, min + 30), ranged: ranged,
     };
+  }
+
+  var SNAP = 15;
+  function snap(min) { return Math.round(min / SNAP) * SNAP; }
+
+  /**
+   * Where a drag puts an item: mode is move, start, end (an edge) or create; from and to are { day, min } under
+   * the pointer, min being null outside the hours. Returns { startDay, endDay, startMin, endMin }.
+   */
+  function dragged(mode, item, from, to) {
+    if (mode === 'create') {
+      var a = from.day < to.day ? from.day : to.day;
+      var b = from.day < to.day ? to.day : from.day;
+      if (from.min === null) return { startDay: a, endDay: b, startMin: null, endMin: null };
+      var anchor = Math.min(1440 - SNAP, Math.floor(from.min / SNAP) * SNAP);
+      var at = snap(to.min);
+      return { startDay: from.day, endDay: from.day, startMin: Math.min(anchor, at), endMin: Math.min(1440, Math.max(anchor + SNAP, at)) };
+    }
+    var next = { startDay: item.startDay, endDay: item.endDay, startMin: item.startMin, endMin: item.endMin };
+    var shift = diffDays(from.day, to.day);
+    if (mode === 'start' || mode === 'end') {
+      if (to.min === null) {
+        var day = addDays(mode === 'start' ? item.startDay : item.endDay, shift);
+        if (mode === 'start') next.startDay = day > item.endDay ? item.endDay : day;
+        else next.endDay = day < item.startDay ? item.startDay : day;
+      } else if (mode === 'start') next.startMin = Math.max(0, Math.min(item.endMin - SNAP, snap(to.min)));
+      else next.endMin = Math.min(1440, Math.max(item.startMin + SNAP, snap(to.min)));
+      return next;
+    }
+    var bar = isBar(item);
+    if (to.min === null) {
+      // Over the days: a bar slides by as many days, a timed block dropped here becomes all-day.
+      if (!bar && from.min !== null) return { startDay: to.day, endDay: to.day, startMin: null, endMin: null };
+      next.startDay = addDays(item.startDay, shift);
+      next.endDay = addDays(item.endDay, shift);
+      return next;
+    }
+    var block = !bar && from.min !== null;
+    var length = block ? item.endMin - item.startMin : 60;
+    var begin = snap(block ? item.startMin + to.min - from.min : to.min);
+    begin = Math.max(0, Math.min(1440 - length, begin));
+    return { startDay: to.day, endDay: to.day, startMin: begin, endMin: begin + length };
+  }
+
+  /** The card fields that put a card where `next` says. */
+  function cardDates(item, next) {
+    var span = next.endDay > next.startDay;
+    if (next.startMin === null || span) {
+      var out = { startDate: span ? next.startDay : '', dueDate: next.endDay };
+      if (item.startMin !== null) { out.startTime = ''; out.dueTime = ''; }
+      return out;
+    }
+    var clamp = function (min) { return timeOf(Math.min(1439, min)); };
+    var ranged = item.ranged || (item.startMin !== null && next.endMin - next.startMin !== item.endMin - item.startMin);
+    if (!ranged) return { startDate: '', startTime: '', dueDate: next.startDay, dueTime: clamp(next.startMin) };
+    return { startDate: next.startDay, startTime: clamp(next.startMin), dueDate: next.startDay, dueTime: clamp(next.endMin) };
   }
 
   /** All-day or several days: drawn as a bar; otherwise as a timed line. */
@@ -165,15 +224,9 @@
     return list;
   }
 
-  /** The dates an item gets when it is dropped on another day (its length is kept). */
-  function moved(item, day) {
-    var shift = diffDays(item.startDay, day);
-    return { startDay: day, endDay: addDays(item.endDay, shift), shift: shift };
-  }
-
   return {
     isoOf: isoOf, dateOf: dateOf, addDays: addDays, addMonths: addMonths, diffDays: diffDays, weekStart: weekStart,
     visibleDays: visibleDays, step: step, minutesOf: minutesOf, timeOf: timeOf,
-    fromEvent: fromEvent, fromRecord: fromRecord, isBar: isBar, layoutRow: layoutRow, layoutDay: layoutDay, moved: moved,
+    fromEvent: fromEvent, fromRecord: fromRecord, isBar: isBar, layoutRow: layoutRow, layoutDay: layoutDay, dragged: dragged, cardDates: cardDates,
   };
 });

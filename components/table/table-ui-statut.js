@@ -487,7 +487,7 @@
         onclick: function (e) { e.stopPropagation(); },
         // The header is draggable (column reorder): that native drag would swallow the resize gesture.
         onmouseenter: function (e) { e.currentTarget.parentNode.draggable = false; },
-        onmouseleave: function (e) { if (!document.body.classList.contains('tb-resizing')) e.currentTarget.parentNode.draggable = true; },
+        onmouseleave: function (e) { if (!document.body.classList.contains('tb-resizing')) e.currentTarget.parentNode.draggable = key !== M.GUTTER; },
         onmousedown: function (e) { e.preventDefault(); e.stopPropagation(); },
         ondragstart: function (e) { e.preventDefault(); e.stopPropagation(); },
         ondblclick: function (e) {
@@ -506,16 +506,17 @@
           var startTable = table.offsetWidth;
           document.body.classList.add('tb-resizing');
           function move(ev) {
-            var w = Math.max(M.MIN_COL, Math.round(startW + ev.clientX - startX));
+            var w = Math.max(key === M.GUTTER ? M.GUTTER_W : M.MIN_COL, Math.round(startW + ev.clientX - startX));
             th.style.width = th.style.minWidth = w + 'px';
             table.style.width = startTable + (w - startW) + 'px';
+            if (key === M.GUTTER) table.style.setProperty('--tb-gutter', w + 'px');
             M.state.widths[key] = w;
           }
           function up() {
             document.removeEventListener('pointermove', move);
             document.removeEventListener('pointerup', up);
             document.body.classList.remove('tb-resizing');
-            th.draggable = true;
+            th.draggable = key !== M.GUTTER;
             M.saveWidths();
           }
           document.addEventListener('pointermove', move);
@@ -542,8 +543,9 @@
       else M.paintCount();
       var rows = M.visibleRows();
       var table = S.h('table', { class: 'tb-grid' });
-      var head = S.h('tr', {}, [S.h('th', { class: 'tb-corner' })]);
-      var tableWidth = M.isPhone() ? 44 : 96;
+      var gutter = M.isPhone() ? 44 : Math.max(M.GUTTER_W, M.state.widths[M.GUTTER] || 0);
+      var head = S.h('tr', {}, [S.h('th', { class: 'tb-corner', style: M.isPhone() ? null : 'min-width:' + gutter + 'px;width:' + gutter + 'px' }, [M.resizer(M.GUTTER)])]);
+      var tableWidth = gutter;
       M.shownColumns().forEach(function (key) {
         var spec = S.TM().COLUMNS[key];
         var width = M.colWidth(key);
@@ -613,6 +615,7 @@
         );
       });
       table.style.width = tableWidth + 'px';
+      table.style.setProperty('--tb-gutter', gutter + 'px');
       table.appendChild(S.h('thead', {}, [head]));
 
       var body = S.h('tbody');
@@ -1357,6 +1360,9 @@
     M.shell = S.h('div', { class: 'tb-root', tabindex: '-1' }, [M.els.bar, M.els.banner, M.els.alert, M.els.wrap, M.els.drawer]);
     M.root.appendChild(M.shell);
     M.MIN_COL = 60;
+    // Row-number column: saved with the other widths, never narrower than its buttons.
+    M.GUTTER = '_num';
+    M.GUTTER_W = 96;
     M.POP_KIND = { progress: 'progress', urgency: 'priority', priority: 'priority', tier: 'priority', due: 'due', desc: 'desc' };
     M.URGENCY_TONE = { Aucun: 0, 'Bientôt': 1, 'Assez vite': 2, Vite: 3, 'Au plus vite': 4 };
     M.RING_C = 2 * Math.PI * 7;

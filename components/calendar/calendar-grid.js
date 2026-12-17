@@ -1,14 +1,13 @@
 /*
  * Role: draws the month grid and the week / day time grid of the Calendar view.
  * Exposes window.CalendarGrid.month(ctx) and .time(ctx); ctx = { days, items, today, month, open, menu, create,
- * move, goDay, maxLanes }.
+ * createRange, change, settled, goDay, maxLanes }. Dragging lives in calendar-drag.js.
  */
 (function (global) {
   'use strict';
 
   var M = global.CalendarModel;
   var HOUR_PX = 48;
-  var DRAG_TYPE = 'text/plain';
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -39,21 +38,23 @@
     c.title = item.title;
     c.onclick = function (e) { e.stopPropagation(); ctx.open(item); };
     c.oncontextmenu = function (e) { e.preventDefault(); e.stopPropagation(); ctx.menu(item, e); };
-    if (item.canEdit) {
-      c.draggable = true;
-      c.ondragstart = function (e) { e.dataTransfer.setData(DRAG_TYPE, item.key); e.dataTransfer.effectAllowed = 'move'; };
-    }
+    if (item.canEdit) c.classList.add('is-editable');
     return c;
   }
 
-  function droppable(node, ctx, day) {
-    node.ondragover = function (e) { e.preventDefault(); node.classList.add('is-drop'); };
-    node.ondragleave = function () { node.classList.remove('is-drop'); };
-    node.ondrop = function (e) {
-      e.preventDefault();
-      node.classList.remove('is-drop');
-      ctx.move(e.dataTransfer.getData(DRAG_TYPE), day);
-    };
+  /** Edge handles: top and bottom of a block, left and right of a bar (not where the week cuts it). */
+  function grips(node, item, edges) {
+    if (!item.canEdit) return node;
+    edges.forEach(function (edge) {
+      var g = el('span', 'cal-grip cal-grip--' + edge);
+      g.dataset.edge = edge;
+      node.appendChild(g);
+    });
+    return node;
+  }
+  function barGrips(node, s) {
+    if (!M.isBar(s.item)) return node;
+    return grips(node, s.item, [!s.before && 'start', !s.after && 'end'].filter(Boolean));
   }
 
   // Each day number is a blueberry whose ripeness follows how far the day is from today.
@@ -85,7 +86,6 @@
         var d = M.dateOf(day);
         cell.appendChild(dayNumber(ctx, day, d.getDate() === 1 ? fmt(day, { day: 'numeric', month: 'short' }) : String(d.getDate())));
         cell.onclick = function () { ctx.create(this.dataset.day, null); };
-        droppable(cell, ctx, day);
         row.appendChild(cell);
       });
       if (!w) row.classList.add('cal-week--head');
@@ -106,7 +106,7 @@
         var node = chip(ctx, s.item, (s.before ? 'is-before' : '') + (s.after ? ' is-after' : ''));
         node.style.gridColumn = (s.col + 1) + ' / span ' + s.span;
         node.style.gridRow = String(s.lane + 2);
-        row.appendChild(node);
+        row.appendChild(barGrips(node, s));
       });
       more.forEach(function (n, c) {
         if (!n) return;
@@ -142,15 +142,18 @@
     ctx.days.forEach(function (day, c) {
       var cell = el('div', 'cal-allday-cell');
       cell.style.gridColumn = String(c + 2);
+      cell.dataset.day = day;
       cell.onclick = function () { ctx.create(day, null); };
-      droppable(cell, ctx, day);
       allDay.appendChild(cell);
     });
-    M.layoutRow(ctx.items.filter(M.isBar), ctx.days).forEach(function (s) {
+    var bars = M.layoutRow(ctx.items.filter(M.isBar), ctx.days);
+    var lanes = bars.reduce(function (n, s) { return Math.max(n, s.lane + 1); }, 1);
+    Array.prototype.forEach.call(allDay.children, function (cell) { cell.style.gridRow = '1 / ' + (lanes + 1); });
+    bars.forEach(function (s) {
       var node = chip(ctx, s.item, (s.before ? 'is-before' : '') + (s.after ? ' is-after' : ''));
       node.style.gridColumn = (s.col + 2) + ' / span ' + s.span;
       node.style.gridRow = String(s.lane + 1);
-      allDay.appendChild(node);
+      allDay.appendChild(barGrips(node, s));
     });
     wrap.appendChild(allDay);
 
@@ -167,18 +170,25 @@
     var now = new Date();
     ctx.days.forEach(function (day) {
       var col = el('div', 'cal-col');
+      col.dataset.day = day;
       col.onclick = function (e) {
         var y = e.clientY - col.getBoundingClientRect().top;
         ctx.create(day, Math.min(23 * 60, Math.max(0, Math.floor(y / (HOUR_PX / 2)) * 30)));
       };
-      droppable(col, ctx, day);
       M.layoutDay(ctx.items, day).forEach(function (s) {
         var node = chip(ctx, s.item, 'cal-chip--block');
         node.style.top = (s.top / 60) * HOUR_PX + 'px';
         node.style.height = Math.max(22, ((s.bottom - s.top) / 60) * HOUR_PX - 2) + 'px';
         node.style.left = (s.col / s.cols) * 100 + '%';
         node.style.width = 'calc(' + 100 / s.cols + '% - 4px)';
-        col.appendChild(node);
+        // Room for two lines: the title, then the hours.
+        if (s.bottom - s.top >= 45) {
+          var hours = node.querySelector('.cal-time');
+          hours.textContent += ' – ' + M.timeOf(Math.min(1439, s.bottom));
+          node.appendChild(hours);
+          node.classList.add('is-tall');
+        }
+        col.appendChild(grips(node, s.item, ['start', 'end']));
       });
       if (day === ctx.today) {
         var line = el('div', 'cal-now');
