@@ -101,7 +101,7 @@ describe('StatutMatch / StatutTrello', () => {
 
   it('categoryStyle icons', () => {
     assert.equal(SM.categoryStyle('completed').icon, 'check');
-    assert.equal(SM.categoryStyle('blocked').icon, 'ban');
+    assert.equal(SM.categoryStyle('blocked').icon, 'pause');
     assert.equal(SM.categoryStyle('started').icon, 'half');
   });
 
