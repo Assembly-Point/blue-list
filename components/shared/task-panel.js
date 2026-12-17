@@ -235,6 +235,7 @@
         toggle: function () {
           var on = !wide(opts.container);
           opts.container.classList.toggle('tkp-wide', on);
+          if (global.PanelResize && global.PanelResize.release) global.PanelResize.release(opts.container);
           try { global.localStorage.setItem(WIDE_KEY + (opts.key || ''), on ? '1' : '0'); } catch (e) { /* storage off */ }
         },
       } : null,

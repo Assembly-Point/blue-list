@@ -1,5 +1,6 @@
 /* Resize handles for the right, bottom and top panels (panel-resize.js). Colour changes on hover, never size. */
 .pr-layer { position: fixed; inset: 0; z-index: 58; pointer-events: none; }
+.pr-layer.is-over { z-index: 1201; }
 .pr-grip {
   position: fixed;
   pointer-events: auto;
