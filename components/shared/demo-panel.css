@@ -68,7 +68,7 @@
 .demo-progress-note:empty { display: none; }
 .demo-progress.is-error .demo-progress-note { color: #c9372c; }
 
-#createDemo { display: inline-flex; align-items: center; gap: 8px; }
+#createDemo, #removeDemo { display: inline-flex; align-items: center; gap: 8px; }
 
 .demo-spinner {
   display: inline-block;

@@ -10,7 +10,7 @@ const { loadComponent } = require('./helpers/load');
   'priority/priority-matrix.js', 'priority/priority-ui.js', 'priority/priority-trello.js',
   'completion/completion-trello.js', 'mindmap/mindmap-model.js', 'mindmap/mindmap-goals-trello.js', 'shared/work-os.js', 'gantt/gantt-model.js', 'gantt/gantt-trello.js',
   'sheets/sheets-trello.js', 'people/people.js', 'places/places.js', 'docs/docs-model.js', 'docs/docs-trello.js',
-  'entities/entities-model.js', 'entities/entities-trello.js', 'shared/demo-blueberry-data.js', 'shared/demo-blueberry.js',
+  'entities/entities-model.js', 'entities/entities-trello.js', 'shared/demo-blueberry-data.js', 'shared/demo-blueberry.js', 'shared/demo-remove.js',
 ].forEach(loadComponent);
 
 /** The open app's own board behind the same REST calls, plus the Power-Up storage in memory. */
@@ -67,4 +67,25 @@ test('the demo farm fills the board, and a second run adds nothing', async () =>
   const count = board.state.cards.length;
   assert.deepEqual(await global.DemoBlueberry.create(t), { cards: 0, entities: 0, docs: 0 });
   assert.equal(board.state.cards.length, count);
+});
+
+test('removing the test data keeps what was changed since', async () => {
+  const data = global.DemoBlueberryData;
+  const { board, t } = await world();
+  await global.DemoBlueberry.create(t);
+  const edited = board.state.cards.find((c) => c.name.startsWith('Installer'));
+  edited.desc = 'Mon plan à moi';
+
+  const found = await global.DemoRemove.plan(t);
+  assert.deepEqual(found.kept, [edited.name]);
+  const out = await global.DemoRemove.apply(t, found);
+  assert.deepEqual([out.cards, out.entities, out.docs], [data.CARDS.length - 1, data.ENTITIES.length, data.DOCS.length]);
+
+  assert.deepEqual(board.state.cards.filter((c) => !c.closed).map((c) => c.name), ['Bienvenue dans Blue List', edited.name]);
+  assert.equal(board.state.labels.find((l) => l.name === data.TEST_LABEL.name), undefined);
+  const goals = await global.MindmapGoalsTrello.load(t);
+  assert.deepEqual(goals.nodes.map((n) => n.name).sort(), [data.OBJECTIVE, data.PROJECTS.plantation].sort());
+  assert.deepEqual((await global.PriorityTrello.getPlaceCatalog(t)).map((p) => p.name), ['Champ Nord']);
+  assert.equal((await global.EntitiesTrello.load(t, { force: true })).entities.length, 0);
+  assert.equal((await global.DocsTrello.listDocs(t)).length, 0);
 });

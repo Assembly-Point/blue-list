@@ -157,6 +157,7 @@
   <script src="./components/shared/work-os.js"></script>
   <script src="./components/shared/demo-blueberry-data.js"></script>
   <script src="./components/shared/demo-blueberry.js"></script>
+  <script src="./components/shared/demo-remove.js"></script>
   <script src="./components/shared/demo-panel.js"></script>
   <link rel="stylesheet" href="./components/shared/demo-panel.css" />
   <script src="./components/shared/settings-index.js"></script>
@@ -614,8 +615,10 @@
     <div class="tp-settings-body">
       <p class="tp-profile-field-label">Ferme de bleuets : cartes, entités, documents, objectifs, personnes et lieux, ajoutés à ce tableau.</p>
       <div id="demoProgress" hidden></div>
+      <div id="demoRemoved" hidden></div>
       <div class="tp-profile-actions">
         <button type="button" class="tp-button tp-button--secondary" id="createDemo">Créer un environnement de démonstration</button>
+        <button type="button" class="tp-button tp-button--secondary" id="removeDemo">Retirer les données de test</button>
       </div>
     </div>
   </details>
@@ -2162,6 +2165,19 @@
       });
     }
 
+    function initDemoRemoval() {
+      var allowed = function () {
+        return EntitiesTrello.isAuthorized(t).then(function (ok) { return ok || EntitiesTrello.authorize(t); });
+      };
+      DemoPanel.initRemove({
+        button: document.getElementById('removeDemo'),
+        box: document.getElementById('demoRemoved'),
+        onResize: resizeSettingsPopup,
+        plan: function () { return allowed().then(function () { return DemoRemove.plan(t); }); },
+        apply: function (found) { return DemoRemove.apply(t, found); },
+      });
+    }
+
     function initSettingsSearch() {
       var input = document.getElementById('settingsSearch');
       if (!input) return;
@@ -2172,6 +2188,7 @@
     initSettingsSearch();
     SettingsNav.init(applySettingsSearch);
     initDemoSettings();
+    initDemoRemoval();
 
     return Promise.allSettled([
       loadBuildInfo(),
