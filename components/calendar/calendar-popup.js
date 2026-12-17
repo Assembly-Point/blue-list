@@ -67,8 +67,8 @@
 
     var startDay = item ? item.startDay : o.day;
     var startMin = item ? item.startMin : o.startMin == null ? null : o.startMin;
-    var endDay = item ? item.endDay : o.day;
-    var endMin = item ? item.endMin : startMin == null ? null : Math.min(1439, startMin + 60);
+    var endDay = item ? item.endDay : o.endDay || o.day;
+    var endMin = item ? item.endMin : startMin == null ? null : Math.min(1439, o.endMin || startMin + 60);
     if (endMin === 1440) endMin = 1439;
 
     var root = el('div', 'cal-scrim');

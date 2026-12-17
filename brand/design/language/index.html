@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Langage visuel · Blue List</title>
+  <meta name="description" content="Icônes, philosophie, éléments réutilisés et règles de design de Blue List." />
+  <link rel="icon" type="image/png" href="/assets/icon.png" />
+  <script>
+    // Follow the app's theme choice, else the system's.
+    (function () {
+      var dark = window.matchMedia('(prefers-color-scheme: dark)');
+      function apply() { document.documentElement.setAttribute('data-color-mode', dark.matches ? 'dark' : 'light'); }
+      apply();
+      dark.addEventListener('change', apply);
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/components/shared/tokens.css" />
+  <link rel="stylesheet" href="/components/shared/vvd-icons.generated.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--tp-font); font-size: 15px; line-height: 1.5; color: var(--tp-text); background: var(--tp-bg); }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 24px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    header a, header button { font: inherit; font-size: 13px; color: inherit; background: var(--tp-surface); border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); padding: 5px 10px; text-decoration: none; cursor: pointer; }
+    header a:hover, header button:hover, header [aria-pressed='true'] { background: var(--tp-surface-active); }
+    header .spacer { flex: 1; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 20px; font-size: 13px; }
+    nav a { color: var(--tp-link); text-decoration: none; }
+    h1 { font-size: 28px; font-weight: 600; margin: 24px 0 4px; }
+    h2 { font-size: 19px; font-weight: 600; margin: 44px 0 8px; }
+    h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
+    p { margin: 0; }
+    .note { color: var(--tp-text-muted); margin-bottom: 12px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .card { background: var(--tp-surface-subtle); border-radius: var(--tp-r-panel); padding: 14px 16px; min-width: 0; }
+    .card h3 { margin: 0 0 4px; }
+    .card p { font-size: 13px; color: var(--tp-text-subtle); }
+    .swatches { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .chip { height: 44px; border-radius: var(--tp-r-ctl); border: 1px solid var(--tp-border-strong); margin-bottom: 8px; }
+    code { font-size: 12px; color: var(--tp-text-muted); overflow-wrap: anywhere; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    .icons { display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .icons li { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--tp-border); }
+    .icons i { font-size: 18px; }
+    .rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 0; border-bottom: 1px solid var(--tp-border); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--tp-border); }
+    .pair > * { display: flex; gap: 8px; min-width: 0; margin: 0; }
+    .pair i { flex: none; margin-top: 3px; }
+    .do i { color: var(--tp-success); }
+    .dont i { color: var(--tp-danger-text); }
+    @media (max-width: 560px) { .pair { grid-template-columns: 1fr; gap: 4px; } .pair.head { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="/brand/">Blue List</a>
+      <span class="spacer"></span>
+      <button type="button" data-set-lang="fr">Français</button>
+      <button type="button" data-set-lang="en">English</button>
+    </header>
+    <nav id="toc"></nav>
+    <main id="main"></main>
+  </div>
+  <script src="language-data.js"></script>
+  <script src="language.js"></script>
+</body>
+</html>

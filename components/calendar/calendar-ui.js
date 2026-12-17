@@ -150,26 +150,65 @@
     }
     function ignore() { /* the notice already says it */ }
 
-    function setDates(item, startDay, endDay) {
-      if (item.kind === 'card') {
-        var dates = { dueDate: endDay };
-        if (item.raw.startDate) dates.startDate = M.addDays(item.raw.startDate, M.diffDays(item.raw.dueDate, endDay));
-        Object.assign(item.raw, dates);
-        render();
-        return write(D.saveCardDates(t, item.raw.id, dates), loadCards);
-      }
-      var e = item.raw;
-      var next = { allDay: e.allDay, start: startDay, end: endDay };
-      if (!e.allDay) {
-        var shift = M.diffDays(item.startDay, startDay);
-        var move = function (iso) { var d = new Date(iso); d.setDate(d.getDate() + shift); return d.toISOString(); };
-        next.start = move(e.start);
-        next.end = move(e.end);
-        next.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      }
-      Object.assign(e, { start: next.start, end: next.end });
+    function saveCard(card, dates) {
+      Object.assign(card, dates);
       render();
-      return write(D.writeEvent('update', e.calendarId, e.id, next), loadAgenda);
+      return write(D.saveCardDates(t, card.id, dates), loadCards);
+    }
+    function saveEvent(e, when) {
+      Object.assign(e, { allDay: when.allDay, start: when.start, end: when.end });
+      render();
+      return write(D.writeEvent('update', e.calendarId, e.id, when), loadAgenda);
+    }
+
+    /** Puts an item where `next` = { startDay, endDay, startMin, endMin } says, and remembers how to go back. */
+    function change(item, next) {
+      var raw = item.raw;
+      var back;
+      var done;
+      if (item.kind === 'card') {
+        var dates = M.cardDates(item, next);
+        var old = {};
+        Object.keys(dates).forEach(function (k) { old[k] = raw[k] || ''; });
+        back = function () { return saveCard(raw, old); };
+        done = saveCard(raw, dates);
+      } else {
+        var zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        var was = { allDay: raw.allDay, start: raw.start, end: raw.end, timeZone: zone };
+        var iso = function (day, min) { var d = M.dateOf(day); d.setMinutes(min); return d.toISOString(); };
+        var allDay = next.startMin === null;
+        back = function () { return saveEvent(raw, was); };
+        done = saveEvent(raw, {
+          allDay: allDay, timeZone: zone,
+          start: allDay ? next.startDay : iso(next.startDay, next.startMin),
+          end: allDay ? next.endDay : iso(next.endDay, next.endMin),
+        });
+      }
+      offerUndo(item.kind === 'card' ? 'Tâche modifiée' : 'Événement modifié', back);
+      done.catch(dropUndo);
+    }
+
+    var toast = el('div', 'cal-toast');
+    toast.setAttribute('role', 'status');
+    toast.hidden = true;
+    var toastTimer = 0;
+    function dropUndo() {
+      state.undo = null;
+      toast.hidden = true;
+    }
+    function undo() {
+      var back = state.undo;
+      dropUndo();
+      if (back) back().catch(ignore);
+    }
+    function offerUndo(text, back) {
+      state.undo = back;
+      toast.textContent = '';
+      toast.appendChild(el('span', null, text));
+      toast.appendChild(button('cal-link', 'Annuler', null, undo));
+      toast.hidden = false;
+      global.clearTimeout(toastTimer);
+      toastTimer = global.setTimeout(function () { toast.hidden = true; }, 8000);
     }
 
     function removeEvent(item) {
@@ -177,9 +216,9 @@
       write(D.writeEvent('delete', item.raw.calendarId, item.raw.id), loadAgenda).catch(ignore);
     }
 
-    function popup(day, startMin, item) {
+    function popup(day, startMin, item, range) {
       var ok = global.CalendarPopup.open({
-        day: day, startMin: startMin, item: item,
+        day: day, startMin: startMin, item: item, endDay: range && range.endDay, endMin: range && range.endMin,
         calendars: state.agenda.calendars, lists: state.lists,
         onSaveEvent: function (calendarId, id, event) {
           return write(D.writeEvent(id ? 'update' : 'create', calendarId, id, event), loadAgenda);
@@ -209,14 +248,15 @@
         var length = M.diffDays(item.startDay, item.endDay);
         list.push({ id: 'due', label: 'Déplacer', icon: 'calendar-event', children: [['Aujourd’hui', 0], ['Demain', 1], ['Dans une semaine', 7]].map(function (c) {
           var day = M.addDays(today, c[1]);
-          return { id: 'd' + c[1], label: c[0], icon: 'calendar', action: function () { setDates(item, day, M.addDays(day, length)).catch(ignore); } };
+          return { id: 'd' + c[1], label: c[0], icon: 'calendar', action: function () { change(item, { startDay: day, endDay: M.addDays(day, length), startMin: item.startMin, endMin: item.endMin }); } };
         }) });
       }
       if (item.kind === 'card') {
         list.push({ sep: true });
         list.push({ id: 'archive', label: 'Archiver', icon: 'archive', danger: true, action: function () {
-          write(D.archiveCard(t, item.raw.id), loadCards).catch(ignore);
-          state.archived = item.raw.id;
+          var id = item.raw.id;
+          offerUndo('Carte archivée', function () { return write(D.unarchiveCard(t, id), loadCards); });
+          write(D.archiveCard(t, id), loadCards).catch(dropUndo);
         } });
       } else {
         if (item.raw.link) list.push({ id: 'google', label: 'Ouvrir dans Google Agenda', icon: 'external-link', action: function () { global.open(item.raw.link, '_blank', 'noopener'); } });
@@ -340,6 +380,8 @@
     }
 
     function renderStage() {
+      // A refresh must not pull the grid from under a drag; settled() draws it after.
+      if (global.CalendarDrag.active()) return;
       var old = stage.querySelector('.cal-hours');
       if (old) scrolled = old.scrollTop;
       var days = visible();
@@ -350,15 +392,14 @@
         open: openItem, menu: menu,
         create: function (day, min) { popup(day, min, null); },
         goDay: function (day) { go(day, 'day'); },
-        move: function (key, day) {
-          var item = ctx.items.filter(function (i) { return i.key === key; })[0];
-          if (!item || item.startDay === day) return;
-          var next = M.moved(item, day);
-          setDates(item, next.startDay, next.endDay).catch(ignore);
-        },
+        createRange: function (range) { popup(range.startDay, range.startMin, null, range); },
+        change: change,
+        settled: renderStage,
       };
       stage.textContent = '';
-      stage.appendChild(state.mode === 'month' ? global.CalendarGrid.month(ctx) : global.CalendarGrid.time(ctx));
+      var grid = state.mode === 'month' ? global.CalendarGrid.month(ctx) : global.CalendarGrid.time(ctx);
+      global.CalendarDrag.attach(grid, ctx);
+      stage.appendChild(grid);
       var hours = stage.querySelector('.cal-hours');
       if (hours) hours.scrollTop = scrolled || 7 * global.CalendarGrid.HOUR_PX;
     }
@@ -373,14 +414,13 @@
     render();
     loadAgenda();
     loadCards();
-    // Ctrl+Z brings back the card archived from here.
+    view.appendChild(toast);
+    // Ctrl+Z undoes the last move, resize or archive made here.
     document.addEventListener('keydown', function (e) {
-      if (!state.archived || !(e.ctrlKey || e.metaKey) || e.shiftKey || String(e.key).toLowerCase() !== 'z') return;
+      if (!state.undo || !(e.ctrlKey || e.metaKey) || e.shiftKey || String(e.key).toLowerCase() !== 'z') return;
       if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
       e.preventDefault();
-      var id = state.archived;
-      state.archived = null;
-      write(D.unarchiveCard(t, id), loadCards).catch(ignore);
+      undo();
     });
     if (global.HideDone) global.HideDone.subscribe(render);
     // The rows that fit depend on the stage, which shrinks when the assistant bar mounts.
