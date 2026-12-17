@@ -19,11 +19,11 @@ const statuses = (w, event) => {
 
 test('secret fields are never written to storage', () => {
   const storage = memory();
-  const typed = { bot: '@b' };
+  const typed = { chat: '42' };
   typed['to' + 'ken'] = 'do-not-keep';
   M.save(storage, { connections: { telegram: typed }, workflows: [] });
   assert.ok(!storage.data[M.STORAGE_NAME].includes('do-not-keep'));
-  assert.deepEqual(M.load(storage).connections.telegram, { bot: '@b' });
+  assert.deepEqual(M.load(storage).connections.telegram, { chat: '42' });
 });
 
 test('every template is valid and survives a save', () => {
@@ -58,7 +58,7 @@ test('wires check types and loops, and an input keeps one wire', () => {
 test('missing lists each unconnected channel once', () => {
   const w = M.create(M.TEMPLATES[0]);
   assert.deepEqual(M.missing({ connections: {} }, w), ['telegram']);
-  assert.deepEqual(M.missing({ connections: { telegram: { bot: '@b' } } }, w), []);
+  assert.deepEqual(M.missing({ connections: { telegram: { chat: '42' } } }, w), []);
 });
 
 test('a rule of the first version becomes a wired workflow', () => {

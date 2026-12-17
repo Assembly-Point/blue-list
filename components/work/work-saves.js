@@ -99,8 +99,26 @@
   function dropOp(id) {
     return tx('ops', 'readwrite', function (s) { return s.delete(id); }).catch(function () { /* replayed twice at worst: writes are idempotent */ });
   }
+  /** Data erased from another device (Settings > Sécurité): what this one kept from before must not come back. */
+  var ERASED_AT = Number(CFG.erasedAt) || 0;
+  var purged = null;
+  function purgeErased() {
+    if (!purged) {
+      purged = !ERASED_AT ? Promise.resolve() : tx('ops', 'readwrite', function (s) {
+        s.openCursor().onsuccess = function (e) {
+          var cursor = e.target.result;
+          if (!cursor) return;
+          // An op id is its time in microseconds (nextId).
+          if (cursor.value.uid === UID && cursor.value.id < ERASED_AT * 1000) cursor.delete();
+          cursor.continue();
+        };
+      }).catch(function () {});
+    }
+    return purged;
+  }
+
   function loadOps() {
-    return tx('ops', 'readonly', function (s) { return s.getAll(); }).then(function (rows) {
+    return purgeErased().then(function () { return tx('ops', 'readonly', function (s) { return s.getAll(); }); }).then(function (rows) {
       return (rows || []).filter(function (r) { return r.uid === UID; }).sort(function (a, b) { return a.id - b.id; });
     }, function () { return []; });
   }
@@ -119,7 +137,7 @@
     emit();
   }
   function loadSnapshot() {
-    return tx('kv', 'readonly', function (s) { return s.get('snap|' + UID); }).then(function (v) { return v && v.data ? v.data : null; }, function () { return null; });
+    return tx('kv', 'readonly', function (s) { return s.get('snap|' + UID); }).then(function (v) { return v && v.data && !(v.at < ERASED_AT) ? v.data : null; }, function () { return null; });
   }
 
   function cacheRead(key, text) {

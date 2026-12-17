@@ -162,8 +162,17 @@
     var cards = await planCards(t, data, boardId);
     var entities = await planEntities(t, data);
     var docs = await planDocs(t, data);
+    var goingCards = Object.create(null);
+    cards.remove.forEach(function (c) { goingCards[c.id] = true; });
+    var goingEntities = Object.create(null);
+    entities.remove.forEach(function (e) { goingEntities[e.id] = true; });
+    var left = cards.open.filter(function (c) { return !goingCards[c.id]; });
+    var alone = await orphans(t, data, left, entities.state.entities.filter(function (e) { return !goingEntities[e.id]; }));
+    var lists = await emptyDemoLists(t, boardId, left);
     return {
       boardId: boardId,
+      // Still there after the cards were deleted or archived by hand.
+      leftovers: alone.people.count + alone.places.count + lists.length,
       cards: cards,
       entities: entities,
       docs: docs,
@@ -198,8 +207,8 @@
     });
   }
 
-  /** Places and people nobody left on the board refers to. */
-  async function removeCatalogs(t, data, cards, entities) {
+  /** Demo places and people that no remaining card or entity refers to, and the catalogs without them. */
+  async function orphans(t, data, cards, entities) {
     var PT = global.PriorityTrello;
     var used = Object.create(null);
     for (var i = 0; i < cards.length; i++) {
@@ -212,17 +221,27 @@
     }
     entities.forEach(function (e) { used[key(e.name)] = true; });
 
-    // The place catalog keeps names only, so the name is all there is to compare.
-    var places = data.PLACES.map(function (p) { return key(p.name); });
-    var allPlaces = (await PT.getPlaceCatalog(t)) || [];
-    var nextPlaces = allPlaces.filter(function (p) { return places.indexOf(key(p.name)) < 0 || used[key(p.name)]; });
-    if (nextPlaces.length !== allPlaces.length) await PT.savePlaceCatalog(t, nextPlaces);
-
-    var people = data.PEOPLE.map(key);
+    // The catalogs keep names only, so the name is all there is to compare.
+    function split(list, demoNames) {
+      var demo = demoNames.map(key);
+      var next = list.filter(function (p) { return demo.indexOf(key(p.name)) < 0 || used[key(p.name)]; });
+      return { next: next, count: list.length - next.length };
+    }
     var stored = await t.get('board', 'shared', 'customAssigneeCatalog');
-    var allPeople = Array.isArray(stored) ? stored : [];
-    var nextPeople = allPeople.filter(function (p) { return people.indexOf(key(p.name)) < 0 || used[key(p.name)]; });
-    if (nextPeople.length !== allPeople.length) await PT.saveCustomAssigneeCatalog(t, nextPeople);
+    return {
+      places: split((await PT.getPlaceCatalog(t)) || [], data.PLACES.map(function (p) { return p.name; })),
+      people: split(Array.isArray(stored) ? stored : [], data.PEOPLE),
+    };
+  }
+
+  /** Lists the demo itself created (ids noted by the seeder) that no open card is left in. */
+  async function emptyDemoLists(t, boardId, cards) {
+    var made = (await t.get('board', 'shared', 'demoLists')) || [];
+    if (!made.length) return [];
+    var busy = Object.create(null);
+    cards.forEach(function (c) { busy[c.idList] = true; });
+    var lists = await rest(t, '/boards/' + boardId + '/lists', 'GET');
+    return lists.filter(function (l) { return made.indexOf(l.id) >= 0 && !busy[l.id]; });
   }
 
   async function removeLabels(t, data, boardId, cards) {
@@ -284,10 +303,22 @@
     progress('Objectifs');
     await removeGoals(t, data, gone);
     progress('Lieux et personnes');
-    await removeCatalogs(t, data, left, entities);
+    var alone = await orphans(t, data, left, entities);
+    if (alone.places.count) await global.PriorityTrello.savePlaceCatalog(t, alone.places.next);
+    if (alone.people.count) await global.PriorityTrello.saveCustomAssigneeCatalog(t, alone.people.next);
     progress('Listes');
+    var lists = await emptyDemoLists(t, found.boardId, left);
+    for (var l = 0; l < lists.length; l++) await rest(t, '/lists/' + lists[l].id + '?closed=true', 'PUT');
     await removeLabels(t, data, found.boardId, left);
-    return { cards: total, entities: found.entities.remove.length, docs: found.docs.remove.length, kept: found.kept };
+    return {
+      cards: total,
+      entities: found.entities.remove.length,
+      docs: found.docs.remove.length,
+      people: alone.people.count,
+      places: alone.places.count,
+      lists: lists.length,
+      kept: found.kept,
+    };
   }
 
   global.DemoRemove = { plan: plan, apply: apply };

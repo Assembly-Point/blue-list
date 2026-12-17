@@ -332,6 +332,8 @@ async function memoryStore() {
     getValue: (bucket, key) => ((buckets.get(bucket) || {})[key] ?? null),
     getBucket: (bucket) => buckets.get(bucket) || {},
     getAllBuckets: () => Object.fromEntries(buckets),
+    marks: {},
+    erasedMarks: () => store.marks,
   };
   return store;
 }
@@ -475,4 +477,22 @@ test('app: the home marked in the side panel wins over the default landing page'
   assert.equal(ask('a=1; bl_home=kanban'), 'kanban');
   assert.equal(ask('bl_home=dashboard?section=triage'), 'dashboard?section=triage');
   assert.equal(ask('bl_home=//evil.example'), 'dashboard');
+});
+
+test('app: a session opened before the account was deleted is refused everywhere, a new one works', async () => {
+  const { handleWork } = await load('index.js');
+  const store = await memoryStore();
+  const { env } = await appEnv(store);
+  const headers = { cookie: await signedInCookie() };
+  const call = (route) => handleWork(new Request(`https://bluelist.io/app/${route}`, { headers }), env, {}, null);
+  store.marks = { deletedAt: Math.floor(Date.now() / 1000) + 5 };
+
+  const api = await call('api/me');
+  assert.equal(api.status, 409);
+  assert.equal(api.headers.get('x-account-changed'), '1');
+  assert.equal((await call('dashboard')).status, 401);
+
+  store.marks = { deletedAt: Math.floor(Date.now() / 1000) - 5 };
+  const fresh = await appEnv(store);
+  assert.equal((await handleWork(new Request('https://bluelist.io/app/api/me', { headers }), fresh.env, {}, null)).status, 200);
 });

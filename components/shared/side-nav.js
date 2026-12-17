@@ -174,6 +174,24 @@
     return g;
   }
 
+  /** Top of the panel: opens the composer of this view, or goes to the Tableau and opens it there. */
+  function newTaskButton() {
+    var b = el('button', 'sn-new');
+    b.type = 'button';
+    b.title = 'Nouvelle tâche';
+    b.setAttribute('aria-label', b.title);
+    b.appendChild(icon('plus'));
+    b.appendChild(global.document.createElement('span')).textContent = b.title;
+    b.addEventListener('click', function () {
+      var LK = global.LinearKeys;
+      if (LK && LK.newCard && LK.newCard()) return;
+      try { global.sessionStorage.setItem('bluelist.newcard', '1'); } catch (e) {}
+      var vt = global.ViewTabs;
+      global.location.href = vt && vt.hrefFor ? vt.hrefFor('./table.html', global.location) : './table.html';
+    });
+    return b;
+  }
+
   /*
    * On wide screens the history buttons go top left, the isolation chip and the account circle (work-sdk)
    * top right; else all three stay in the tab strip.
@@ -221,6 +239,7 @@
     loadPanelResize(doc);
     doc.body.classList.add('has-side-nav');
     doc.body.appendChild(topBar());
+    container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
     global.addEventListener('storage', function (e) {

@@ -44,6 +44,7 @@
     def.inputs = def.inputs || [];
     def.outputs = def.outputs || [];
     def.config = def.config || [];
+    def.source = def.source || def.provider || '';
     return register(nodeTypes, def);
   }
 
@@ -163,6 +164,9 @@
   /** What stops the workflow from being ready, as [{ node, text }]. */
   function issues(w) {
     var list = [];
+    w.nodes.forEach(function (n) {
+      if (!nodeType(n.type).live) list.push({ node: n.id, text: 'Bientôt disponible : ' + nodeType(n.type).name });
+    });
     if (!w.nodes.some(function (n) { return nodeType(n.type).category === 'Déclencheurs'; })) {
       list.push({ node: '', text: 'Aucun déclencheur' });
     }
@@ -191,7 +195,7 @@
         var v = values[e.from.node + '/' + e.from.port];
         if (v !== undefined) inputs[e.to.port] = v;
       });
-      var ready = def.category === 'Déclencheurs' ? def.provider === event.provider
+      var ready = def.category === 'Déclencheurs' ? def.source === event.provider
         : def.inputs.every(function (p) { return !p.required || inputs[p.name] !== undefined; });
       if (!ready) { steps[id] = { status: 'idle', value: '' }; return; }
       var out = def.run(inputs, node.config, event);
@@ -298,4 +302,4 @@
     load: load,
     save: save,
   };
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
     (function () {
@@ -196,8 +197,15 @@
   <link rel="stylesheet" href="./components/work/backup.css" />
 </head>
 <body class="tp-page tp-page--settings">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Settings -->
   <main class="tp-settings-main">
+  <!-- Search the settings -->
   <div class="tp-settings-search">
     <input
       type="search"
@@ -211,6 +219,7 @@
     <p class="tp-settings-search-empty" id="settingsSearchEmpty" hidden>Aucun paramètre ne correspond.</p>
   </div>
 
+  <!-- Settings section: theme -->
   <details class="tp-settings-section" id="themeSettingsSection" open>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brush"></i></span>
@@ -226,6 +235,7 @@
     </div>
   </details>
 
+  <!-- Settings section: trello sync -->
   <details class="tp-settings-section" id="trello-sync" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brand-trello"></i></span>
@@ -237,6 +247,7 @@
     </div>
   </details>
 
+  <!-- Settings section: security -->
   <details class="tp-settings-section" id="securitySettingsSection" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-shield"></i></span>
@@ -248,6 +259,7 @@
     </div>
   </details>
 
+  <!-- Settings section: sauvegardes -->
   <details class="tp-settings-section" id="sauvegardes" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-device-floppy"></i></span>
@@ -261,6 +273,7 @@
     </div>
   </details>
 
+  <!-- Settings section: goals -->
   <details class="tp-settings-section" id="goalsSettingsSection" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-hierarchy-2"></i></span>
@@ -271,6 +284,7 @@
     </div>
   </details>
 
+  <!-- Settings section: statut -->
   <details class="tp-settings-section" id="statutSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-list"></i></span>
@@ -344,6 +358,7 @@
     </div>
   </details>
 
+  <!-- Settings section: member roles -->
   <details class="tp-settings-section" id="memberRolesSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user-star"></i></span>
@@ -367,6 +382,7 @@
     </div>
   </details>
 
+  <!-- Settings section: color scheme -->
   <details class="tp-settings-section" id="colorSchemeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-palette"></i></span>
@@ -381,6 +397,7 @@
     </div>
   </details>
 
+  <!-- Settings section: completion scheme -->
   <details class="tp-settings-section" id="completionSchemeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-percentage"></i></span>
@@ -391,6 +408,7 @@
     </div>
   </details>
 
+  <!-- Settings section: auto sort -->
   <details class="tp-settings-section" id="autoSortSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-lock"></i></span>
@@ -404,6 +422,7 @@
     </div>
   </details>
 
+  <!-- Settings section: language -->
   <details class="tp-settings-section" id="languageSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-language"></i></span>
@@ -422,6 +441,7 @@
     </div>
   </details>
 
+  <!-- Settings section: capacity -->
   <details class="tp-settings-section" id="capacitySettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-clock"></i></span>
@@ -435,6 +455,7 @@
     </div>
   </details>
 
+  <!-- Settings section: gantt -->
   <details class="tp-settings-section" id="ganttSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-calendar-time"></i></span>
@@ -455,6 +476,7 @@
     </div>
   </details>
 
+  <!-- Settings section: display -->
   <details class="tp-settings-section" id="displaySettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout"></i></span>
@@ -480,6 +502,7 @@
     </div>
   </details>
 
+  <!-- Settings section: debug -->
   <details class="tp-settings-section" id="debugSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bug"></i></span>
@@ -506,6 +529,7 @@
     </div>
   </details>
 
+  <!-- Settings section: experimental -->
   <details class="tp-settings-section" id="experimentalSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-flask"></i></span>
@@ -516,6 +540,7 @@
     </div>
   </details>
 
+  <!-- Settings section: dev mode -->
   <details class="tp-settings-section" id="devModeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-code"></i></span>
@@ -536,6 +561,7 @@
     </div>
   </details>
 
+  <!-- Settings section: profile -->
   <details class="tp-settings-section" id="profileSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user"></i></span>
@@ -568,6 +594,7 @@
     </div>
   </details>
 
+  <!-- Settings section: assistant pref -->
   <details class="tp-settings-section" id="assistantPrefSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-message-chatbot"></i></span>
@@ -582,6 +609,7 @@
     </div>
   </details>
 
+  <!-- Settings section: people -->
   <details class="tp-settings-section" id="peopleSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-users"></i></span>
@@ -595,6 +623,7 @@
     </div>
   </details>
 
+  <!-- Settings section: places -->
   <details class="tp-settings-section" id="placesSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
@@ -608,6 +637,7 @@
     </div>
   </details>
 
+  <!-- Settings section: features -->
   <details class="tp-settings-section" id="featuresSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-navbar"></i></span>
@@ -620,6 +650,7 @@
 
   <p class="tp-profile-status" id="profileStatus" aria-live="polite" hidden></p>
 
+  <!-- Settings section: demo -->
   <details class="tp-settings-section" id="demoSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-plant"></i></span>
@@ -636,7 +667,9 @@
     </div>
   </details>
 
+  <!-- Footer -->
   <div class="tp-settings-footer">
+    <!-- Footer links -->
     <div class="tp-settings-footer-links">
       <button type="button" class="tp-link" id="showGuide">Voir le guide de configuration</button>
       <a class="tp-link" href="./about?section=changelog" target="_blank" rel="noopener">Nouveautés</a>
@@ -644,6 +677,7 @@
       <a class="tp-link" href="./about?section=status" target="_blank" rel="noopener">État</a>
       <a class="tp-link" href="./brand" target="_blank" rel="noopener">Marque</a>
     </div>
+    <!-- Version and build date -->
     <div class="tp-build-info" id="buildInfo">Build : chargement…</div>
   </div>
 

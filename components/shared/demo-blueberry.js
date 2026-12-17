@@ -204,8 +204,13 @@
     var boardId = String((board && board.id) || board);
 
     progress('Listes');
-    var lists = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/lists', 'GET'), data.LISTS, function (name) {
-      return rest(t, '/lists?' + query({ name: name, idBoard: boardId, pos: 'bottom' }), 'POST');
+    var made = (await t.get('board', 'shared', 'demoLists')) || [];
+    var lists = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/lists', 'GET'), data.LISTS, async function (name) {
+      var list = await rest(t, '/lists?' + query({ name: name, idBoard: boardId, pos: 'bottom' }), 'POST');
+      made = made.concat([list.id]);
+      // Noted right away, so an interrupted run can still be undone.
+      await t.set('board', 'shared', 'demoLists', made);
+      return list;
     });
     var labels = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/labels', 'GET'), data.LABELS.concat([data.TEST_LABEL]), function (l) {
       return rest(t, '/labels?' + query({ name: l.name, color: l.color, idBoard: boardId }), 'POST');

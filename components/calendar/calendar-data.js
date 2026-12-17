@@ -73,7 +73,10 @@
     return global.TableTrello.createRow(t, name, listId).then(function (res) {
       var id = need(res).cardId;
       var more = desc ? global.PriorityTrello.restPutCard(t, id, { desc: desc }) : Promise.resolve();
-      return more.then(function () { return saveCardDates(t, id, dates); });
+      return more.then(function () { return saveCardDates(t, id, dates); }).catch(function (err) {
+        err.created = true; // sending it all again would make a second card
+        throw err;
+      });
     });
   }
 

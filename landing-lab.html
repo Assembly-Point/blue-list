@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>Blue List, variations</title>
@@ -13,8 +14,14 @@
   <link rel="stylesheet" href="./components/landing/journey/journey.css" />
 </head>
 <body>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <canvas class="bl-layer" id="journey" aria-hidden="true"></canvas>
 
+  <!-- Top bar -->
   <div class="bl-top">
     <nav class="lab-bar" aria-label="Variations"><div class="lab-dots" id="labDots"></div></nav>
     <button type="button" class="bl-chip-btn" data-set-lang="fr" aria-pressed="true">FR</button>
@@ -22,7 +29,9 @@
   </div>
   <p class="lab-name" id="labName"></p>
 
+  <!-- Page content -->
   <main>
+    <!-- Hero scene -->
     <section class="bl-hero">
       <h1 id="brandName">Blue List</h1>
       <p class="bl-tag">

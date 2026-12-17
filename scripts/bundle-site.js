@@ -72,7 +72,7 @@ function write(out, urls, kind) {
     const text = urls.map((u) => inlineCss(out, bare(u), remote)).join('\n');
     body = [...remote].join('') + text;
   }
-  const hash = crypto.createHash('sha1').update(body).digest('hex').slice(0, 12);
+  const hash = crypto.createHash('sha1').update('v2' + body).digest('hex').slice(0, 12);
   fs.mkdirSync(path.join(out, 'components', 'b'), { recursive: true });
   fs.writeFileSync(path.join(out, 'components', 'b', `${hash}.${kind}`), body);
   // data-files: assistant-dock-boot.js must know what the page already holds.

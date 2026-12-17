@@ -13,7 +13,7 @@ test('open app: a missing page sends a signed-in person home and asks others to 
   const { OPEN_APP } = await load('auth.js');
   const env = {
     SESSION_SECRET: 'shh',
-    WORK_STORE: { idFromName: (n) => n, get: () => ({ boardMember: async () => ({ id: 'm' }) }) },
+    WORK_STORE: { idFromName: (n) => n, get: () => ({ boardMember: async () => ({ id: 'm' }), erasedMarks: async () => ({}) }) },
     SITE: { fetch: async () => new Response('', { status: 404 }) },
   };
   const get = (headers = {}) => handleWork(new Request('https://bluelist.io/app/demo', { headers }), env, {}, {});

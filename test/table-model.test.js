@@ -180,7 +180,7 @@ describe('TableModel', () => {
     assert.equal(TM.statutIcon('nope'), 'circle-dotted');
     const sm = { categoryStyle: (c) => ({ color: c === 'started' ? '#0c66e4' : '#626f86' }), applyStateColors() {} };
     const lists = TM.enrichLists([{ id: 'l1', name: 'Doing' }, { id: 'l2', name: 'Autre' }], { listCategories: { l1: 'started' } }, sm);
-    assert.deepEqual(lists[0], { id: 'l1', name: 'Doing', category: 'started', color: '#0c66e4', icon: 'circle-half-2' });
+    assert.deepEqual(lists[0], { id: 'l1', name: 'Doing', category: 'started', color: '#0c66e4', icon: 'half' });
     assert.equal(lists[1].icon, 'circle-dotted');
   });
 

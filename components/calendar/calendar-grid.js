@@ -36,6 +36,11 @@
     if (!bar) c.appendChild(el('span', 'cal-time', M.timeOf(item.startMin)));
     c.appendChild(el('span', 'cal-name', item.title));
     c.title = item.title;
+    if (item.pending) {
+      var spin = el('i', 'ti ti-loader-2 tp-spin cal-chip-spin');
+      spin.setAttribute('aria-label', 'Enregistrement\u2026');
+      c.appendChild(spin);
+    }
     c.onclick = function (e) { e.stopPropagation(); ctx.open(item); };
     c.oncontextmenu = function (e) { e.preventDefault(); e.stopPropagation(); ctx.menu(item, e); };
     if (item.canEdit) c.classList.add('is-editable');

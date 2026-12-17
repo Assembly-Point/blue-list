@@ -34,8 +34,10 @@
     var score = Infinity;
     for (var i = 0; i < nodes.length; i++) {
       var r = nodes[i].getBoundingClientRect();
+      // A month cell runs on past its week (clipped there), so only the part inside it counts.
+      var bottom = zone === 'day' ? Math.min(r.bottom, nodes[i].parentNode.getBoundingClientRect().bottom) : r.bottom;
       var dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
-      var dy = zone === 'col' ? 0 : y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+      var dy = zone === 'col' ? 0 : y < r.top ? r.top - y : y > bottom ? y - bottom : 0;
       if (dx + dy * 10 < score) { score = dx + dy * 10; best = nodes[i]; }
     }
     if (!best) return null;

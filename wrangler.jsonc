@@ -17,9 +17,10 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // Only the open app runs the script first; every other path is answered by the static files directly.
-    // Scripts, styles and images of the app are plain files (build-site.js copies them under dist/app/): no Worker.
-    "run_worker_first": ["/app", "/app/*", "!/app/components/*", "!/app/assets/*", "!/app/build-info.json", "/roadmap/api/*", "/docs", "/docs.html"]
+    // Only these run the script first; every other path is answered by the static files directly.
+    // The chunks do, so that a missing one is never cached (worker/index.js). Images of the app do not.
+    // /app/components/* is under /app/*: a negative rule would also take the app's chunks out.
+    "run_worker_first": ["/app", "/app/*", "!/app/assets/*", "!/app/build-info.json", "/components/b/*", "/demo/components/b/*", "/roadmap/api/*", "/docs", "/docs.html"]
   },
   // /app/* is forwarded to the data Worker, which holds the Google sign-in and each account's board.
   "services": [{ "binding": "DATA", "service": "trello-sheet-sync" }]
