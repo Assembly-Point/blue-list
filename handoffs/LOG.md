@@ -91,3 +91,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: icons on Gantt En cours / À faire / Bloqué headers (gantt-ui-chart.js, gantt-ui.css)
 - 2026-12-17 claude: pin Paramètres to bottom of side panel (components/shared/side-nav.css, side-nav-items.js)
 2026-12-17 claude: no inner box in wrapped search inputs (components/shared/trello-polish.css)
+- 2026-12-17 claude: update notice is a small bottom-right card, Actualiser always reloads (components/shared/version.js, CHANGELOG.md)
