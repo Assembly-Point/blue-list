@@ -30,7 +30,8 @@ async function timed(run) {
   try {
     const value = await run();
     return { ok: true, ms: Date.now() - start, value };
-  } catch {
+  } catch (e) {
+    console.warn('status check failed:', String((e && e.message) || e));
     return { ok: false, ms: Date.now() - start, value: null };
   }
 }
@@ -95,6 +96,8 @@ let cached = null;
 export async function checkServices(fetcher = (u, o) => fetch(u, o), now = Date.now()) {
   if (cached && now - cached.at < TTL_MS) return cached;
   const list = await Promise.all(SERVICES.map((s) => checkService(s, fetcher)));
+  // Nothing at all reachable means this server's own network failed, not fourteen providers: say unknown, ask again.
+  if (list.every((s) => s.latencyMs === null)) return { at: now, list: list.map((s) => ({ ...s, state: 'unknown' })) };
   cached = { at: now, list };
   return cached;
 }

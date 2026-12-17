@@ -28,6 +28,9 @@
     if (!report) return { state: 'unknown', text: 'État détaillé indisponible' };
     if (report.server.some(function (s) { return s.state === 'down'; })) return { state: 'down', text: 'Le serveur a un problème' };
     var bad = report.services.filter(function (s) { return s.state === 'down' || s.state === 'warn'; });
+    if (!bad.length && report.services.length && report.services.every(function (s) { return s.state === 'unknown'; })) {
+      return { state: 'unknown', text: 'Services externes non vérifiables' };
+    }
     if (!bad.length) return { state: 'ok', text: 'Tout fonctionne' };
     return { state: 'warn', text: bad.length === 1 ? '1 service perturbé' : bad.length + ' services perturbés' };
   }
