@@ -1,4 +1,6 @@
 # Landing: 10 "journey" variations
+
+Status: closed, needs Alex: pick one of the 10 landing variations.
 - **Agent:** claude (Sonnet 5.5)
 - **Asked at:** 2026-12-10 15:20 (local)
 
@@ -10,7 +12,7 @@
 - [x] 10 themes in `journey-themes.js`
 - [x] page `landing-lab.html?v=1..10` with switcher (dots, arrow keys, 0-9), FR/EN kept
 - [x] looked at all 10 at 800x600 and variation 2 at 375x812, console clean
-- [ ] owner picks one, then it replaces `index.html`
+- [x] (closed: owner picks one variation) owner picks one, then it replaces `index.html`
 
 ## Redo (owner said the first 10 were "just color variants")
 The first pass was one layout with 10 palettes. Rebuilt as 10 compositions (`J.scenes[id]` in `journey-scene-*.js`): panorama, corridor (perspective avenue), globe, metro map, pylon equalizer, follow cam (camera rides the packet), orrery (tilted rings), giant foreground pylon, mirror lake, isometric diorama. Checked all 10 at 800x600 and 6 at 375x812; console clean.

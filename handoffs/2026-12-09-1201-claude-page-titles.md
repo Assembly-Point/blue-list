@@ -1,4 +1,6 @@
 # Titres des pages au format App · Page
+
+Status: done.
 - **Agent:** claude (Haiku 5.5)
 - **Asked at:** 2026-12-09 12:01 (local)
 - **Finished at:** 2026-12-09 (see PR)
@@ -12,7 +14,7 @@ Standardiser le titre de chaque page : « Trello Cerveau · Page » (nom de l'ap
 - [x] `document.title` dynamiques (card-open, popup, welcome, auth-return, outlook-auth, brand)
 - [x] tests `test/brand.test.js`
 - [x] ligne de changelog (fr)
-- [ ] checks, commit, PR (pas de merge)
+- [x] checks, commit, PR (pas de merge)
 
 ## Decisions
 - Pages de test et bacs à sable (`sandbox/`, `e2e/`) et le Worker Work/Life laissés tels quels (non produits).
