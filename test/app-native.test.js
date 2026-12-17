@@ -468,3 +468,11 @@ test('app: the open app reads the site files over the SITE binding, and falls ba
     global.fetch = realFetch;
   }
 });
+
+test('app: the home marked in the side panel wins over the default landing page', async () => {
+  const { homeView } = await load('app.js');
+  const ask = (cookie) => homeView(new Request('https://bluelist.io/app/api/auth/google', { headers: { cookie } }));
+  assert.equal(ask('a=1; bl_home=kanban'), 'kanban');
+  assert.equal(ask('bl_home=dashboard?section=triage'), 'dashboard?section=triage');
+  assert.equal(ask('bl_home=//evil.example'), 'dashboard');
+});

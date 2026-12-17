@@ -146,6 +146,34 @@ html.is-embed body.has-side-nav { padding: 0 !important; }
 /* Folding groups in the side panel (view-tabs.js collapsible) */
 .vt-collapsed { display: none !important; }
 /* 24px hit area; focus ring inside the box so the panel does not clip it. */
+/* Hide and home buttons float over the row in a fixed column: hover never moves or resizes anything. */
+.has-side-nav .vt-tab,
+.has-side-nav .vt-sub { position: relative; }
+.sn-acts { display: none; }
+@media (min-width: 761px) {
+  .has-side-nav .sn-acts { display: flex; position: absolute; top: 0; bottom: 0; right: 34px; align-items: center; gap: 2px; }
+  html.sn-closed .has-side-nav .sn-acts { display: none; }
+}
+.sn-act { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; visibility: hidden; color: var(--tp-text-muted); background: var(--tp-surface); }
+.has-side-nav .vt-tabs .sn-act .ti { font-size: 15px; opacity: 1; }
+.sn-act:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+.sn-act:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--tp-text-muted); }
+.has-side-nav .vt-tabs > a:hover .sn-act,
+.has-side-nav .vt-tabs > a:focus-within .sn-act { visibility: visible; }
+/* The eye is the last column, so the home mark keeps the same place on every row. */
+.has-side-nav .vt-tabs > a.sn-is-home .sn-act--home { visibility: visible; color: var(--tp-primary); }
+.has-side-nav .vt-tabs > a.sn-is-hidden { display: none !important; }
+.has-side-nav .vt-tabs > a.sn-is-dim { opacity: 0.5; }
+.has-side-nav .vt-tabs > a.sn-drop-before { box-shadow: inset 0 2px 0 var(--tp-primary); }
+.has-side-nav .vt-tabs > a.sn-drop-after { box-shadow: inset 0 -2px 0 var(--tp-primary); }
+.sn-hidden { display: none; }
+@media (min-width: 761px) {
+  .has-side-nav .sn-hidden { display: flex; flex-direction: column; flex: none; }
+  html.sn-closed .has-side-nav .sn-hidden { display: none; }
+}
+.sn-hidden-btn { display: flex; align-items: center; gap: 12px; height: 30px; padding: 0 12px 0 20px; border: 0; background: none; color: var(--tp-text-muted); font: inherit; font-size: 13px; cursor: pointer; border-radius: 0 10px 10px 0; }
+.sn-hidden-btn:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+
 .has-side-nav .vt-chev { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; opacity: 0.55; cursor: pointer; }
 .has-side-nav .vt-chev:hover { opacity: 1; background: var(--tp-surface-hover); }
 .has-side-nav .vt-chev:focus { outline: none; }
