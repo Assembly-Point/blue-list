@@ -101,3 +101,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: sidebar New task button, left padding, dark contrast (side-nav.js/css, linear-keys.js)
 2026-12-17 claude: Blue List DevTools console banner (components/shared/brand.js, CHANGELOG.md)
 2026-12-17 claude: console banner also on the landing page (index.html)
+2026-12-17 claude: HTML rabbit now eats a blueberry (all *.html).
