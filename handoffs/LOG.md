@@ -97,3 +97,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
 - 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
 2026-12-17 claude: calendar date circles drawn as blueberries by ripeness (calendar-grid.js, calendar-ui.css)
+2026-12-17 claude: Blue List DevTools console banner (components/shared/brand.js, CHANGELOG.md)
