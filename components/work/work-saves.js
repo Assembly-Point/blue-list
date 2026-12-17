@@ -289,7 +289,7 @@
     return 'il y a ' + Math.round(s / 86400) + ' j';
   }
   function localView() {
-    if (S.local === 'error') return { kind: 'error', icon: 'database-exclamation', text: 'Erreur : impossible d’enregistrer sur cet appareil (' + S.localError + '). Les changements risquent d’être perdus.' };
+    if (S.local === 'error') return { kind: 'error', icon: 'alert-triangle', text: 'Erreur : impossible d’enregistrer sur cet appareil (' + S.localError + '). Les changements risquent d’être perdus.' };
     if (S.local === 'saving') return { kind: 'busy', icon: 'database', text: 'Enregistrement sur cet appareil…' };
     if (S.local === 'saved') return { kind: 'ok', icon: 'database', text: 'Enregistré sur cet appareil · ' + clock(S.localAt) };
     return { kind: 'idle', icon: 'database', text: 'Copie locale en préparation' };
@@ -322,9 +322,10 @@
   }
 
   var CSS =
-    '.wk-saves{display:inline-flex;align-items:center;gap:2px;margin-right:2px}' +
-    '.wk-save{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;font-size:18px;line-height:1;color:var(--tp-muted,#8590a2);text-decoration:none;background:none;border:0;padding:0}' +
-    'a.wk-save{cursor:pointer}a.wk-save:hover{background:rgba(128,128,128,.16)}' +
+    '.wk-saves{display:inline-flex;align-items:center;gap:4px;margin-right:4px}' +
+    '.wk-save{display:inline-flex;align-items:center;justify-content:center;width:var(--vt-btn,32px);height:var(--vt-btn,32px);border-radius:50%;font-size:18px;line-height:1;color:var(--tp-muted,#65676b);text-decoration:none;background:#e4e6eb;border:0;padding:0}' +
+    'a.wk-save{cursor:pointer}a.wk-save:hover{background:#d8dadf}' +
+    'html[data-color-mode="dark"] .wk-save{background:#3a3b3c}html[data-color-mode="dark"] a.wk-save:hover{background:#4e4f50}' +
     '.wk-save[data-kind="ok"]{color:#1f845a}.wk-save[data-kind="busy"],.wk-save[data-kind="warn"]{color:#b38600}.wk-save[data-kind="error"]{color:#c9372c}' +
     'html[data-color-mode="dark"] .wk-save[data-kind="ok"]{color:#4bce97}html[data-color-mode="dark"] .wk-save[data-kind="busy"],html[data-color-mode="dark"] .wk-save[data-kind="warn"]{color:#e2b203}html[data-color-mode="dark"] .wk-save[data-kind="error"]{color:#f87168}' +
     '.wk-save[data-kind="busy"] i{animation:wk-pulse 1s ease-in-out infinite}' +

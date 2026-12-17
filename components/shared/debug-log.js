@@ -220,9 +220,13 @@
   try {
     var self = global.document && global.document.currentScript;
     if (self && self.src && !global.TpErrors) {
-      var panel = global.document.createElement('script');
-      panel.src = self.src.replace(/debug-log\.js(\?.*)?$/, 'error-panel.js$1');
-      global.document.head.appendChild(panel);
+      // In order (async = false): the error panel reports to the notification bell.
+      ['notices.js', 'error-panel.js'].forEach(function (name) {
+        var script = global.document.createElement('script');
+        script.src = self.src.replace(/debug-log\.js(\?.*)?$/, name + '$1');
+        script.async = false;
+        global.document.head.appendChild(script);
+      });
     }
   } catch (e) { /* optional */ }
 
