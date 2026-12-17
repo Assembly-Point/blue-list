@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Menu de gauche : Console est maintenant sous Développeur, et À propos sous Paramètres.
 - La barre de recherche n’a plus de deuxième boîte à l’intérieur.
 - Menu de gauche : Paramètres est maintenant placé tout en bas.
 - Gantt : les sections En cours, À faire et Bloqué ont chacune leur icône.
