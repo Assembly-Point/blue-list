@@ -482,6 +482,15 @@
       else if (e.key === 'ArrowRight') { e.preventDefault(); M.moveCardFocus(1, 0); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); M.moveCardFocus(-1, 0); }
     });
+    // Picked cards, else the focused card.
+    global.TableMenu.onDeleteKey(M.els.root, function (target) {
+      if (target.closest && target.closest('.kb-detail')) return false;
+      if (M.pickedRows().length) { M.archivePicked(); return true; }
+      var card = target.closest && target.closest('.kb-card[data-id]');
+      var row = card && M.findRow(card.getAttribute('data-id'));
+      if (row) M.archiveRow(row);
+      return !!row;
+    });
     M.renderBar();
     M.els.board.innerHTML = global.Skeleton.html('kanban.cols');
     if (global.AssistantDock) {

@@ -126,3 +126,35 @@ describe('TableMenu', () => {
     assert.equal(global.document.body.children.length, 0);
   });
 });
+
+describe('TableMenu.onDeleteKey', () => {
+  it('removes on Backspace or Delete, but leaves typing and empty selections alone', () => {
+    const saved = global.document;
+    let listener;
+    const body = {};
+    global.document = { body, addEventListener: (type, fn) => { listener = fn; }, querySelector: () => null };
+    try {
+      clearComponentCache();
+      loadComponent('table/table-menu.js');
+      let picked = true;
+      let removed = 0;
+      global.TableMenu.onDeleteKey({ getClientRects: () => [1], contains: () => true }, () => {
+        if (picked) removed += 1;
+        return picked;
+      });
+      const press = (key, target) => {
+        let prevented = false;
+        listener({ key, target: target || body, preventDefault() { prevented = true; }, stopPropagation() {} });
+        return prevented;
+      };
+      assert.equal(press('Backspace'), true);
+      assert.equal(press('Delete'), true);
+      assert.equal(press('Backspace', { closest: () => ({}) }), false); // in a field
+      picked = false;
+      assert.equal(press('Backspace'), false);
+      assert.equal(removed, 2);
+    } finally {
+      global.document = saved;
+    }
+  });
+});
