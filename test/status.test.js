@@ -53,3 +53,13 @@ describe('status report', () => {
     assert.equal(AboutStatus.summarize(null).state, 'unknown');
   });
 });
+
+describe('status report without network', () => {
+  it('says unknown, not down, when nothing at all answers', async () => {
+    const { checkServices, resetStatusCache } = await load();
+    resetStatusCache();
+    const out = await checkServices(async () => { throw new Error('offline'); });
+    assert.ok(out.list.every((s) => s.state === 'unknown'));
+    resetStatusCache();
+  });
+});

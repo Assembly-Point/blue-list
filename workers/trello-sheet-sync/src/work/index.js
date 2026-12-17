@@ -145,7 +145,8 @@ async function handleApi(request, env, ctx, url, worker, app) {
   if (url.pathname === `${base}/health`) return jsonResponse({ ok: true, signInConfigured: isConfigured(env, app) });
   if (url.pathname === `${base}/status` && request.method === 'GET') {
     const probes = [
-      { id: 'storage', name: 'Base de données', run: () => storeOf(env).getValue('meta', 'status-ping') },
+      // Its own empty object: the route is public, so no account's store is opened.
+      { id: 'storage', name: 'Base de données', run: () => env.WORK_STORE.get(env.WORK_STORE.idFromName('status')).getValue('meta', 'ping') },
       {
         id: 'site',
         name: 'Fichiers du site',
