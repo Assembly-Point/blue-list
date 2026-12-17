@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Automatisations : elles s’exécutent pour vrai dans bluelist.io/app, avec des blocs en phrases (« Quand je reçois un message Telegram », « Créer une carte »), l’historique de chaque exécution et les connexions Telegram, Discord, Slack, webhook et assistant.
 - Agenda : la date du jour affiche « Aujourd’hui », une heure à moins d’une heure devient « dans 25 min », et chaque liste a son icône.
 - L’adresse suit maintenant la tâche, le document, la note, l’entité ou la conversation ouverte, avec un titre lisible : le lien rouvre la même chose.
 - La Console est un tableau triable et plus contrasté, avec des pastilles de niveau, l’heure relative et les messages répétés regroupés.

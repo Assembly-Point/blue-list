@@ -31,7 +31,7 @@ async function loadStoreClass() {
   const { DatabaseSync } = require('node:sqlite');
   let source = fs.readFileSync(path.join(workDir, 'store.js'), 'utf8');
   source = source.replace("import { DurableObject } from 'cloudflare:workers';", 'class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }');
-  source = source.replace(/from '(\.\.?\/[\w-]+\.js)'/g,(_, rel) => `from '${pathToFileURL(path.join(workDir, rel)).href}'`);
+  source = source.replace(/from '(\.\.?\/[\w/-]+\.js)'/g,(_, rel) => `from '${pathToFileURL(path.join(workDir, rel)).href}'`);
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'app-store-')), 'store.mjs');
   fs.writeFileSync(file, source);
   const { WorkStore } = await import(pathToFileURL(file).href);
