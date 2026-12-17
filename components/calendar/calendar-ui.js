@@ -78,6 +78,7 @@
     view.appendChild(notice);
     view.appendChild(main);
     root.appendChild(view);
+    if (global.TaskFocus) global.TaskFocus.dock('Cliquer une tâche');
 
     function visible() { return M.visibleDays(state.mode, state.day); }
 

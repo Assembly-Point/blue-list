@@ -3,8 +3,15 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Calendrier : le panneau de tâche à droite reste toujours ouvert et peut être redimensionné.
+- Trello : les boutons du tableau et des cartes s’affichent de nouveau.
+- Assistant sur téléphone : ouvrir une conversation ne fait plus planter la page.
+- Calendrier : en mode clair, il ressemble davantage à Google Agenda (fond pâle, grille blanche, boutons bordés).
 - Accueil : nouvelle étape pour nommer et colorer votre assistant, qui a maintenant l’air d’un bleuet (Blue par défaut).
 - Aujourd’hui : en mode clair, la météo et l’accueil ont un ciel pâle au texte foncé; icônes et texte des prévisions plus gros.
+- Barre latérale : au survol (ou quand un filtre global est actif), chaque sous-section affiche son nombre, comme « Épinglées (3) »; à zéro, elle est grisée.
+- Marque : nouvelle page bluelist.io/brand/avatar, l’avatar de Blue est un bleuet; la boîte de l’assistant affiche « Demander à Blue ».
+- Barre latérale : au survol (ou quand un filtre global est actif), chaque sous-section affiche son nombre, comme « Épinglées (3) »; à zéro, elle est grisée.
 - Assistant : la conversation au bas des vues est plus haute et son texte plus gros.
 - Rôle (accueil et Paramètres) : plusieurs étiquettes, avec des suggestions et un bouton « Effacer ».
 - Assistant : boutons ronds Arrêter et Envoyer dans la boîte de message.

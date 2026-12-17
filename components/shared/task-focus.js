@@ -5,6 +5,7 @@
  *   TaskFocus.open({ t, cardId, name, onChange, onToast, onGone, isolate, mentions })
  *   TaskFocus.refresh()   // reload the open card (e.g. once mentions are known)
  *   TaskFocus.close()
+ *   TaskFocus.dock(hint)  // the panel stays on wide screens; closing a task only empties it
  *   TaskFocus.currentId() -> string
  *   TaskFocus.next(currentId, cardId) -> { action: 'noop'|'close'|'open', id }
  *
@@ -21,6 +22,11 @@
   var ownedId = '';
   var isolated = true;
   var listening = false;
+  var dockHint = '';
+
+  function wideDock() {
+    return !!dockHint && (!global.matchMedia || global.matchMedia('(min-width: 900px)').matches);
+  }
 
   function next(currentId, cardId) {
     var id = cardId == null ? '' : String(cardId);
@@ -49,7 +55,7 @@
   }
 
   function onIsolation() {
-    if (!panel || !isolated) return;
+    if (!panel || !ownedId || !isolated) return;
     var Iso = global.Isolation;
     var cur = Iso && typeof Iso.read === 'function' ? Iso.read() : null;
     if (!cur || cur.kind !== 'task' || cur.id !== ownedId) close(false);
@@ -79,6 +85,27 @@
     back = null;
     if (release) releaseIsolation();
     else ownedId = '';
+    if (dockHint) showEmpty();
+  }
+
+  /** The docked panel with no task in it. Narrow screens hide it (task-focus.css). */
+  function showEmpty() {
+    var doc = global.document;
+    if (panel || !doc || !doc.body) return;
+    panel = doc.createElement('aside');
+    panel.className = 'tf-panel is-docked is-empty';
+    panel.setAttribute('aria-label', 'Tâche');
+    var hint = doc.createElement('div');
+    hint.className = 'tf-hint';
+    hint.textContent = dockHint;
+    panel.appendChild(hint);
+    doc.body.appendChild(panel);
+  }
+
+  function dock(hint) {
+    dockHint = String(hint || '');
+    ensureListen();
+    showEmpty();
   }
 
   function open(opts) {
@@ -97,8 +124,10 @@
     if (global.ItemUrl) global.ItemUrl.set('task', step.id, name);
     var doc = global.document;
     if (!doc || typeof doc.createElement !== 'function' || !doc.body) return;
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
     var el = doc.createElement('aside');
-    el.className = 'tf-panel';
+    el.className = dockHint ? 'tf-panel is-docked' : 'tf-panel';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', name || 'Tâche');
     var x = doc.createElement('button');
@@ -115,10 +144,13 @@
     body.className = 'tf-body';
     el.appendChild(x);
     el.appendChild(body);
-    back = doc.createElement('div');
-    back.className = 'card-back';
-    back.addEventListener('click', function () { close(true); });
-    doc.body.appendChild(back);
+    // A docked panel sits beside the view, so nothing covers the view behind it.
+    if (!wideDock()) {
+      back = doc.createElement('div');
+      back.className = 'card-back';
+      back.addEventListener('click', function () { close(true); });
+      doc.body.appendChild(back);
+    }
     doc.body.appendChild(el);
     panel = el;
     if (global.CardQuick && typeof global.CardQuick.mount === 'function') {
@@ -139,6 +171,7 @@
 
   global.TaskFocus = {
     open: open,
+    dock: dock,
     close: function () { close(true); },
     refresh: function () { if (quick && typeof quick.refresh === 'function') quick.refresh(); },
     currentId: function () { return panel ? ownedId : ''; },

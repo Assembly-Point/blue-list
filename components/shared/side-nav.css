@@ -97,7 +97,10 @@
   .has-side-nav .vt-sub:hover { background: var(--tp-surface-hover); }
   .has-side-nav .vt-sub.is-on { background: color-mix(in srgb, var(--tp-primary) 12%, transparent); }
   .vt-sub-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .vt-count { font-size: 11px; opacity: 0.6; }
+  .vt-count { font-size: 11px; opacity: 0.6; visibility: hidden; }
+.vt-bar:hover .vt-count, .vt-bar:focus-within .vt-count, .vt-filtered .vt-count { visibility: visible; }
+.has-side-nav .vt-sub.is-zero { opacity: 0.55; }
+.has-side-nav .vt-sub.is-zero:hover { opacity: 0.8; }
   html.sn-closed .has-side-nav .vt-sub,
   html.sn-closed .has-side-nav .vt-sub--deep { font-size: 0; gap: 0; padding-left: 24px; }
   html.sn-closed .has-side-nav .vt-sub-label,
