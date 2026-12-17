@@ -25,3 +25,10 @@ test('density says what the panel can show', () => {
   assert.strictEqual(density(28, spec, true), 'collapsed');
   assert.strictEqual(density(50, { ...spec, compactAt: 0 }, false), 'regular');
 });
+
+test('every panel edge has a chevron, folded or not', () => {
+  const { PANELS, chevron } = require('../components/shared/panel-resize.js');
+  for (const p of PANELS) {
+    for (const folded of [false, true]) assert.match(chevron(p.edge, folded), /^ti ti-chevron-(left|right|up|down)$/);
+  }
+});
