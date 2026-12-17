@@ -62,3 +62,5 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: "En cours" has three icons (Gantt player-play, Table circle-half-2, dropdowns half); unify in one shared statut icon map.
 - 2026-12-17 claude: Gantt ignores a second drag while a save is running (M.state.saving in gantt-ui-*.js): replace the lock with a per-card write queue like components/calendar/calendar-pending.js.
 - 2026-12-17 claude: assistant welcome suggestions not clicked with a real AI: open bluelist.io/app/assistant, new conversation, click one.
+- 2026-12-17 claude: roadmap vote identity is a client header (x-voter), spoofable. See handoffs/2026-12-17-1447-claude-roadmap-vote-identity.md
+- 2026-12-17 claude: Settings > Security has no account info or session list. See handoffs/2026-12-17-1447-claude-security-account-sessions.md
