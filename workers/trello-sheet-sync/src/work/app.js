@@ -12,10 +12,14 @@
 //   POST /app/api/google/save            saves now
 //   POST /app/api/google/restore         reads the Drive backup back into the board
 //   POST /app/api/google/disconnect      forgets the connection and revokes the token
+//   GET  /app/api/auth/google/calendar   asks Google for permission to read and write the calendar
+//   *    /app/api/calendar/*             the Calendar view (calendar-routes.js)
 //   *    /app/api/trello-link/*          the optional two-way sync with a Trello board (trello-routes.js)
 //   GET  /app/api/export                 the whole account as a JSON file (no Google needed)
 
 import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js';
+import { CALENDAR_SCOPES } from './calendar.js';
+import { handleCalendar } from './calendar-routes.js';
 import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
@@ -55,6 +59,11 @@ export async function handleAppAuth(request, env, url, user, route) {
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/settings?section=saves&error=unconfigured#sauvegardes`);
     return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email }));
   }
+  if (route === '/google/calendar') {
+    if (!user) return redirect(`${app.prefix}/`);
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/calendar?error=unconfigured`);
+    return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'calendar', scope: CALENDAR_SCOPES.join(' ') }));
+  }
   if (route === '/google/callback') {
     // The person closed or refused the Google page: back to where they started, nothing was changed.
     let state;
@@ -63,6 +72,7 @@ export async function handleAppAuth(request, env, url, user, route) {
     } catch {
       return redirect(`${app.prefix}/?signin=failed`);
     }
+    if (state.purpose === 'calendar') return finishCalendar(request, env, user, state);
     if (state.purpose === 'connect') return finishConnect(request, env, user, state);
     if (url.searchParams.get('error')) return redirect(`${app.prefix}/?signin=failed`);
     try {
@@ -113,6 +123,24 @@ async function finishConnect(request, env, user, state) {
   }
 }
 
+/** Ends a calendar connect: back to the Calendar view, which shows what happened. */
+async function finishCalendar(request, env, user, state) {
+  const back = (outcome) => redirect(`${OPEN_APP.prefix}/calendar?${outcome}`);
+  if (!user || !state.sub || user.sub !== state.sub) return back('error=connect');
+  if (new URL(request.url).searchParams.get('error')) return back('error=declined');
+  try {
+    const granted = await finishGoogleConnect(env, request.url, OPEN_APP, state);
+    // Google lets the person untick a permission: both are needed.
+    const scopes = granted.scope.split(' ');
+    if (!CALENDAR_SCOPES.every((scope) => scopes.includes(scope))) return back('error=declined');
+    await storeOf({ ...env, APP_USER: user }).connectCalendar({ refreshToken: granted.refreshToken, email: granted.email });
+    return back('connected=1');
+  } catch (err) {
+    console.error('calendar connect failed', err);
+    return back('error=connect');
+  }
+}
+
 const filename = () => `blue-list-${new Date().toISOString().slice(0, 10)}.json`;
 
 /** The Google save routes and the export. Returns null for a path that is not one of them. */
@@ -146,9 +174,12 @@ export async function handleAppApi(request, env, url, user) {
   if (route === '/google/restore' && request.method === 'POST') return restore(env, store, user);
   if (route === '/google/disconnect' && request.method === 'POST') {
     const refreshToken = await store.disconnectGoogle();
-    if (refreshToken) await revokeToken(refreshToken);
+    // Revoking withdraws the calendar too: keep the grant while the calendar uses it.
+    if (refreshToken && !(await store.calendarConnection())) await revokeToken(refreshToken);
     return jsonResponse({ connected: false });
   }
+  const calendar = await handleCalendar(request, env, url, store, route, isConfigured(env, OPEN_APP));
+  if (calendar) return calendar;
   return handleTrelloLink(request, env, store, route);
 }
 

@@ -410,6 +410,12 @@
     return view('jy', journeyBar() + journeyBody());
   }
 
+  function calendar() {
+    return view('cal-sk', times(5, function () {
+      return div('', times(7, function (i) { return sk(40 + i * 3, 14, 'sk-cal'); }), 'display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:12px;min-height:88px');
+    }));
+  }
+
   /** Left panel shared by Dashboard, Documents and Entités: title + round buttons, search, rows. */
   function sidePanel(head, search, body, foot) {
     return (
@@ -573,6 +579,7 @@
 
   var BUILDERS = {
     dashboard: dashboard,
+    calendar: calendar,
     gantt: gantt,
     'gantt.body': ganttBody,
     table: table,
@@ -599,7 +606,7 @@
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'onboarding', 'statistics', 'automations', 'entities', 'about'];
+  var VIEWS = ['dashboard', 'gantt', 'calendar', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'onboarding', 'statistics', 'automations', 'entities', 'about'];
 
   function html(name) {
     var build = BUILDERS[name];

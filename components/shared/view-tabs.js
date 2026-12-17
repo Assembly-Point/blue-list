@@ -3,7 +3,7 @@
  * Trello modal. Switching navigates the iframe to the sibling page and keeps the query/hash that
  * carry the Trello iframe context, so the handshake works on the new page.
  *
- *   ViewTabs.mount(el, { active: 'dashboard' | 'gantt' | 'table' | 'kanban' | 'mindmap' | 'journey' | 'docs' | 'entities' | 'assistant' | 'settings' | 'task' } — one list (VIEWS) for every page; add a view there only)
+ *   ViewTabs.mount(el, { active: 'dashboard' | 'gantt' | 'table' | 'kanban' | 'mindmap' | 'journey' | 'calendar' | 'docs' | 'entities' | 'assistant' | 'settings' | 'task' } — one list (VIEWS) for every page; add a view there only)
  *     UTILS[0] (Assistant) is a labelled tab after Dashboard; Settings is a labelled tab after the views. The task page (popup.html) passes
  *     { active: 'task', task: true, fixed: true, resolveCardId }: a first "Tâche" tab, and the views open on (and highlight) that card.
  */
@@ -18,6 +18,7 @@
       { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '3' },
     ] },
     { key: 'gantt', label: 'Gantt', icon: 'timeline', page: './gantt.html' },
+    { key: 'calendar', label: 'Calendrier', icon: 'calendar', page: './calendar.html' },
     { key: 'table', label: 'Tableau', icon: 'table', page: './table.html' },
     { key: 'kanban', label: 'Kanban', icon: 'layout-kanban', page: './kanban.html' },
     { key: 'mindmap', label: 'Mindmap', icon: 'hierarchy-2', page: './mindmap.html' },

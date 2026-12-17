@@ -34,19 +34,20 @@ export const redirectUri = (origin, app = WORK_APP) => `${origin}${app.prefix}/a
 /**
  * The Google sign-in address. With `connect` it asks for Drive access instead of only the identity: the same
  * callback receives both, told apart by the signed state (`purpose`), so the OAuth client needs one redirect URI.
+ * `connect.scope` and `connect.purpose` ask for something else than Drive (the calendar).
  * `sub` pins a connect to the signed-in account, so a refresh token can never land on someone else's board.
  */
 export async function startGoogleSignIn(env, requestUrl, app = WORK_APP, connect = null) {
   const { origin } = new URL(requestUrl);
   const verifier = randomToken();
   const nonce = randomToken();
-  const state = await signJwt({ verifier, nonce, purpose: connect ? 'connect' : 'signin', sub: connect ? connect.sub : undefined, first: connect && connect.first ? true : undefined }, env.SESSION_SECRET, 600);
+  const state = await signJwt({ verifier, nonce, purpose: connect ? connect.purpose || 'connect' : 'signin', sub: connect ? connect.sub : undefined, first: connect && connect.first ? true : undefined }, env.SESSION_SECRET, 600);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
     redirect_uri: redirectUri(origin, app),
     response_type: 'code',
-    scope: connect ? `openid email ${DRIVE_SCOPE}` : 'openid email profile',
+    scope: connect ? `openid email ${connect.scope || DRIVE_SCOPE}` : 'openid email profile',
     prompt: connect ? 'consent' : 'select_account',
     state,
     nonce,

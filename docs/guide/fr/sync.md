@@ -8,6 +8,9 @@ Depuis la page Sauvegardes de l’application : une copie de tout le tableau (`B
 
 Vous pouvez aussi exporter le tableau en JSON, sans Google.
 
+## Google Agenda
+Dans la vue Calendrier de l’application, « Connecter Google Agenda » affiche vos agendas à côté de vos tâches datées. Vous pouvez y créer, modifier, déplacer et supprimer des événements, et les changements faits dans Google apparaissent en une minute.
+
 ## Trello
 
 Dans Paramètres, la synchronisation Trello relie les listes et les cartes dans les deux sens. Le changement le plus récent gagne, et rien n’est supprimé : une carte supprimée d’un côté est archivée de l’autre.
