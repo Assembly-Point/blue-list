@@ -41,13 +41,55 @@
     });
   }
 
+  /** Runs `go` for the address of another view the pointer rests on, or presses. */
+  function onIntent(go) {
+    var timer = null;
+    function aim(e, wait) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      clearTimeout(timer);
+      if (!a) return;
+      var to = clean(a.href);
+      var here = clean(global.location.href);
+      if (to.origin !== here.origin || !pageOf(to) || pageOf(to) === pageOf(here)) return;
+      timer = setTimeout(function () { go(to.href); }, wait);
+    }
+    global.document.addEventListener('pointerover', function (e) { aim(e, 80); }, { passive: true });
+    global.document.addEventListener('pointerdown', function (e) { aim(e, 0); }, { passive: true, capture: true });
+  }
+
+  /** Inside Trello each view is a new page: fetch the pointed one's files ahead, so the click only has to run them. */
+  function prefetch() {
+    var seen = {};
+    onIntent(function (href) {
+      var page = pageOf(new URL(href));
+      if (seen[page]) return;
+      seen[page] = true;
+      global.fetch(href).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+        (html.match(/components\/b\/\w+\.(?:js|css)/g) || []).forEach(function (file) {
+          var url = new URL('./' + file, href).href;
+          if (doc.querySelector('[href="' + url + '"]')) return;
+          var link = doc.createElement('link');
+          link.rel = 'prefetch';
+          link.href = url;
+          doc.head.appendChild(link);
+        });
+      }).catch(function () { seen[page] = false; });
+    });
+  }
+
   var doc = global.document;
-  if (!doc || !global.navigation || !global.TrelloPowerUp || !global.TrelloPowerUp.__work) return;
+  if (!doc) return;
+  if (!global.TrelloPowerUp || !global.TrelloPowerUp.__work) {
+    if (global.TrelloPowerUp && global.fetch) prefetch();
+    return;
+  }
+  if (!global.navigation) return;
 
   var above = owner();
   if (above) {
     global.ViewStack = above;
     intercept(above);
+    onIntent(above.preload);
     // Filters and open items live in the URL: the address bar shows the visible view's.
     global.navigation.addEventListener('currententrychange', function () { above.mirror(global); });
     return;
@@ -187,7 +229,33 @@
     });
   };
 
+  /** Loads a view in the background, so showing it later is instant. */
+  function preload(href, onReady) {
+    var url = clean(href);
+    var page = pageOf(url);
+    if (!page || entries[page]) return onReady && onReady();
+    open(entries[page] = { page: page, href: url.href, frame: null, stale: false }, onReady);
+  }
+
+  /** Once this page is quiet, the most used views are loaded one after the other (not on phones or small machines). */
+  function warm() {
+    var nav = global.navigator;
+    if (global.innerWidth <= 760 || nav.deviceMemory < 4 || (nav.connection && nav.connection.saveData)) return;
+    var queue = ['dashboard', 'table', 'gantt', 'kanban'].filter(function (p) { return p !== host.page; });
+    var idle = global.requestIdleCallback || function (f) { global.setTimeout(f, 200); };
+    (function next() {
+      var page = queue.shift();
+      if (!page) return;
+      var url = new URL(page, global.location.href);
+      url.search = global.location.search.replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      idle(function () { preload(url.href, next); });
+    })();
+  }
+
   intercept({ show: show });
+  onIntent(preload);
+  if (doc.readyState === 'complete') global.setTimeout(warm, 1500);
+  else global.addEventListener('load', function () { global.setTimeout(warm, 1500); });
   global.addEventListener('popstate', function () {
     var url = clean(global.location.href);
     if (pageOf(url)) show(url.href, true);
@@ -195,6 +263,7 @@
 
   global.ViewStack = {
     show: show,
+    preload: preload,
     /** Draws the view in this window again, behind the old one so there is no blank. */
     reload: function (win) {
       Object.keys(entries).forEach(function (k) {
