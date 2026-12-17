@@ -374,6 +374,10 @@
               onChoose: function (next) { M.saveProjectIcon(row.projectId, next); },
             }));
           }
+          var stateIcon = { started: 'player-play', pending: 'circle', blocked: 'player-pause' }[row.sectionKey];
+          if (stateIcon) {
+            sectionCell.appendChild(S.el('i', 'ti ti-' + stateIcon + ' gantt-section-icon', { 'aria-hidden': 'true' }));
+          }
           sectionCell.appendChild(sectionTitle);
           M.projectSectionMeta(row).forEach(function (node) { sectionCell.appendChild(node); });
           if (row.children && row.children.length) {
