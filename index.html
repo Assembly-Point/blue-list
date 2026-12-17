@@ -4,6 +4,7 @@
   <!-- Trello may still load this page as the Power-Up connector: hand its iframe to connector.html. -->
   <script>if (window.self !== window.top) window.location.replace('./connector.html' + window.location.search + window.location.hash);</script>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blue List</title>
   <meta name="description" content="Vos tâches, enfin sous un ciel dégagé : Kanban, Gantt, calendrier et assistant IA. Vos données restent dans votre Google Drive. Code source ouvert." />
@@ -28,6 +29,11 @@
   <link rel="stylesheet" href="./components/landing/landing-page.css" />
 </head>
 <body>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🥕
+  -->
   <header class="top">
     <div class="wrap">
       <a class="brand bl-word" href="./"><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></a>
@@ -41,7 +47,9 @@
     </div>
   </header>
 
+  <!-- Page content -->
   <main>
+    <!-- Hero: headline and sign-in buttons -->
     <section class="hero">
       <div class="wrap">
         <img src="./assets/icon.svg" alt="" />
@@ -56,6 +64,7 @@
 
     <!-- Shown only with ?experimental=1 (landing-page.js). -->
     <div data-experimental hidden>
+    <!-- Preview of the views (experimental) -->
     <section class="views">
       <div class="wrap">
         <div class="tabs" role="tablist">
@@ -72,6 +81,7 @@
       </div>
     </section>
 
+    <!-- Features (experimental) -->
     <section class="features">
       <div class="wrap">
         <h2><span data-lang="fr">Tout ce qu’il faut, rien de plus</span><span data-lang="en" hidden>Everything you need, nothing more</span></h2>
@@ -110,6 +120,7 @@
       </div>
     </section>
 
+    <!-- Closing call to action -->
     <section class="closing">
       <div class="wrap">
         <img src="./assets/icon.svg" alt="" />
@@ -123,6 +134,7 @@
     </div>
   </main>
 
+  <!-- Footer -->
   <footer>
     <div class="wrap">
       <span class="brand bl-word" data-experimental hidden><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></span>
@@ -130,6 +142,7 @@
     </div>
   </footer>
 
+  <script src="./components/shared/brand.js"></script>
   <script src="./components/landing/landing-page.js"></script>
   <script>
     // Already signed in: this route sends the visitor straight to their board (phone: notes, else dashboard).
