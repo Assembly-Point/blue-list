@@ -60,7 +60,15 @@
     var body = h('div', { class: 'ab-body' });
     root.append(title, body);
 
+    /** The open section is highlighted in the side panel and named in the address. */
+    function mark() {
+      var loc = global.location;
+      global.history.replaceState(global.history.state, '', loc.pathname + writeSearch(loc.search, section) + loc.hash);
+      if (global.ViewTabs && global.ViewTabs.showSection) global.ViewTabs.showSection(section);
+    }
+
     function draw() {
+      mark();
       title.textContent = '';
       title.append(icon(ICONS[section]), h('span', { text: LABELS[section] }));
       body.textContent = '';
@@ -83,7 +91,6 @@
     function show(key) {
       if (SECTIONS.indexOf(key) < 0) return;
       section = key;
-      global.history.replaceState(global.history.state, '', global.location.pathname + writeSearch(global.location.search, key) + global.location.hash);
       draw();
     }
 
