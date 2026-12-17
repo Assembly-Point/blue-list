@@ -23,6 +23,7 @@ test('app-only groups fall back to appearance in the demo, where their cards sta
     globalThis.__WORK__ = { app: 'demo' };
     assert.equal(Nav.keyFrom('?section=saves'), 'appearance');
     assert.equal(Nav.keyFrom('?section=trello'), 'appearance');
+    assert.equal(Nav.keyFrom('?section=security'), 'appearance');
     globalThis.__WORK__ = { app: 'app' };
     assert.equal(Nav.keyFrom('?section=saves'), 'saves');
   } finally {

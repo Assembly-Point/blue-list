@@ -189,6 +189,22 @@
     return Promise.all(tasks);
   }
 
+  /** Settings > Sécurité: forgets what this device keeps for this account, unsent changes included. */
+  function wipeDevice() {
+    var drop = function (store) {
+      return tx(store, 'readwrite', function (s) {
+        s.openCursor().onsuccess = function (e) {
+          var cursor = e.target.result;
+          if (!cursor) return;
+          if (cursor.value.uid === UID) cursor.delete();
+          cursor.continue();
+        };
+      }).catch(function () {});
+    };
+    clearTimeout(snapTimer);
+    return Promise.all([drop('ops'), drop('lost'), clearPrivate()]);
+  }
+
   /* ── network, Drive ────────────────────────────────────────────────────── */
   function isNetworkError(err) {
     if (navigator.onLine === false) return true;
@@ -511,6 +527,7 @@
     reconcile: reconcile,
     sig: sig,
     clearPrivate: clearPrivate,
+    wipeDevice: wipeDevice,
     isNetworkError: isNetworkError,
     refreshDrive: refreshDrive,
   };
