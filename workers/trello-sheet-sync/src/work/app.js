@@ -15,6 +15,7 @@
 //   GET  /app/api/auth/google/calendar   asks Google for permission to read and write the calendar
 //   *    /app/api/calendar/*             the Calendar view (calendar-routes.js)
 //   *    /app/api/trello-link/*          the optional two-way sync with a Trello board (trello-routes.js)
+//   POST /app/api/erase                  erases the account's data; /app/api/delete-account also signs it out
 //   GET  /app/api/export                 the whole account as a JSON file (no Google needed)
 
 import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js';
@@ -25,6 +26,7 @@ import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
 import { storeOf, jsonResponse } from './api.js';
+import { trelloClient } from './trello-sync.js';
 import { accessToken, backupDocument, parseBackup, readFileText, revokeToken } from './google.js';
 
 /** Where a signed-in visitor lands: phones get their notes (like Google Keep), larger screens the dashboard. */
@@ -180,6 +182,7 @@ export async function handleAppApi(request, env, url, user) {
     const doc = backupDocument({ ...(await store.exportAccount(user)), savedAt: new Date().toISOString() });
     return new Response(JSON.stringify(doc, null, 2), { headers: { 'content-type': 'application/json', 'content-disposition': `attachment; filename="${filename()}"`, 'cache-control': 'no-store' } });
   }
+  if ((route === '/erase' || route === '/delete-account') && request.method === 'POST') return erase(request, env, store, user, route === '/delete-account');
   if (route === '/google' && request.method === 'GET') return jsonResponse({ configured: isConfigured(env, OPEN_APP), ...(await store.connectionView()) });
   if (route === '/google/config' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
@@ -209,6 +212,20 @@ export async function handleAppApi(request, env, url, user) {
   const imported = await handleDriveImport(request, env, url, store, route, isConfigured(env, OPEN_APP));
   if (imported) return imported;
   return handleTrelloLink(request, env, store, route);
+}
+
+/**
+ * Erases what Blue List keeps for this account and withdraws its Google and Trello access. Files already in the
+ * person's Drive are theirs and stay. Deleting the account also forgets its session in this browser.
+ */
+async function erase(request, env, store, user, deleteAccount) {
+  const body = await request.json().catch(() => ({}));
+  if (body.confirm !== 'supprimer') return jsonResponse({ error: 'not_confirmed' }, 400);
+  const tokens = await store.eraseAll({ keepDriveOff: !deleteAccount });
+  // Best effort: the data is gone either way.
+  for (const token of new Set(tokens.google)) await revokeToken(token).catch(() => {});
+  if (tokens.trello) await trelloClient(tokens.trello).del(`/tokens/${tokens.trello}`).catch(() => {});
+  return deleteAccount ? signOut(new Request(request.url, { headers: request.headers }), env, user) : jsonResponse({ ok: true });
 }
 
 /** Reads the backup file from Drive and replaces the board with it. */

@@ -50,3 +50,9 @@
 
 /* Synchronisation Trello (trello-link-ui.js). */
 .bk-select { min-width: 0; flex: 1 1 200px; padding: 8px 10px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); background: var(--tp-surface); color: inherit; font: inherit; }
+
+/* Settings > Securite */
+.bk-danger > .bk-btn[hidden], .bk-confirm[hidden] { display: none; }
+.bk-confirm { display: flex; flex-direction: column; gap: 10px; }
+.bk-warn { margin: 0; overflow-wrap: anywhere; }
+.bk-input { max-width: 280px; padding: 8px 10px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); background: transparent; color: inherit; font: inherit; }

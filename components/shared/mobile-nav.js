@@ -112,7 +112,7 @@
         node: a,
         on: a.classList.contains('is-on'),
         group: group,
-        depth: child ? 1 : 0,
+        depth: child ? (a.classList.contains('vt-grand') ? 2 : 1) : 0,
         parent: child ? top : '',
       });
     });

@@ -4,6 +4,16 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Nouvelle page Drive (bluelist.io/app) : importez un dossier Google Drive ; vos Docs, Sheets et Slides apparaissent aussi dans Notes et se synchronisent.
+- À propos > État : santé du serveur, temps de réponse et état de chaque service externe, avec bouton Actualiser.
+- Documentation : même allure que l’application (logotype, menu avec icônes, choix FR / EN).
+- L’avis de nouvelle version est maintenant une petite carte en bas à droite, qui se ferme ou s’agrandit et disparaît après 15 secondes ; le bouton Actualiser recharge à tout coup.
+- Documents : les sections Tâches, Notes et Documents ont une icône et se replient.
+- Le menu du clic droit s’affiche correctement dans À propos, Statistiques, Historique et les autres pages avancées.
+- La page ouverte sous « À propos » est surlignée dans le menu et a sa propre adresse.
+- Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
+
+- Tous les panneaux latéraux se redimensionnent et se replient, dont la tâche et le plan dans Documents.
+- Menu de gauche : Console est maintenant sous Développeur, et À propos sous Paramètres.
 - La barre de recherche n’a plus de deuxième boîte à l’intérieur.
 - Menu de gauche : Paramètres est maintenant placé tout en bas.
 - Gantt : les sections En cours, À faire et Bloqué ont chacune leur icône.
