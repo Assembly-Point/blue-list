@@ -124,6 +124,7 @@
 <script src="./components/places/places.js"></script>
 <script src="./components/profile/profile-people.js"></script>
 <script src="./components/profile/profile-places.js"></script>
+<script src="./components/shared/tag-field.js"></script>
 <script src="./components/profile/profile-settings.js"></script>
  <script src="./components/profile/dev-mode.js"></script>
   <script src="./components/sheets/sheets-trello.js"></script>
@@ -165,6 +166,7 @@
   <script src="./components/shared/theme.js"></script>
   <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/shared/tag-field.css" />
   <link rel="stylesheet" href="./components/profile/dev-mode.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
@@ -572,10 +574,10 @@
         <span class="tp-profile-field-label">Prénom ou nom</span>
         <input type="text" class="tp-input" id="profileDisplayName" maxlength="80" placeholder="ex. Alex" autocomplete="nickname" />
       </label>
-      <label class="tp-profile-field">
+      <div class="tp-profile-field">
         <span class="tp-profile-field-label">Rôle</span>
-        <input type="text" class="tp-input" id="profileRole" maxlength="80" placeholder="ex. Chef de projet" autocomplete="organization-title" />
-      </label>
+        <input type="hidden" id="profileRole" />
+      </div>
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Notes pour l’assistant</span>
         <textarea class="tp-input tp-textarea" id="profileNotes" maxlength="400" rows="3" placeholder="ex. Préfère les échéances le vendredi, évite le jargon technique…"></textarea>

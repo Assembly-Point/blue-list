@@ -80,10 +80,10 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
 }
-.ad-dock.is-open .ad-dock-log { overflow-y: auto; }
+.ad-dock.is-open .ad-dock-log { overflow-y: auto; gap: 10px; }
 .ad-dock:not(.is-open) .ad-dock-log {
   max-height: 32px;
   cursor: pointer;
@@ -192,6 +192,8 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-dock-log,
 .ad-dock-load { border-radius: 12px; background: var(--tp-surface); }
 .ad-dock-log:not(:empty) { padding: 4px 10px; border: 1px solid var(--tp-border); }
+.ad-dock.is-open .ad-dock-log:not(:empty) { padding: 12px 16px; }
+.ad-dock.is-open .ad-dock-msg.is-ai .ad-dock-msg-text { padding-top: 3px; white-space: pre-wrap; }
 
 /* Message box: one card, the text on top, the controls under it. */
 .ad-dock-composer {
@@ -360,23 +362,37 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   outline-offset: 2px;
 }
 .ad-dock-composer:has(.ad-dock-input:focus-visible) { outline: 2px solid var(--tp-primary); outline-offset: 1px; }
-/* As tall as the message box above it. */
-.ad-dock-send {
+/* Stop and send: two round buttons, a quiet one with a square and a high-contrast one with the arrow. */
+.ad-dock-send,
+.ad-dock-stop {
   width: 40px;
   height: 40px;
-  background: var(--tp-primary);
-  color: var(--tp-primary-text, #fff);
 }
-.ad-dock-send:hover {
-  background: var(--tp-primary-hover);
-  color: var(--tp-primary-text, #fff);
-}
+.ad-dock-send,
+.ad-dock-send:hover,
 .ad-dock-send:disabled {
-  background: var(--tp-primary);
-  color: var(--tp-primary-text, #fff);
-  opacity: 0.55;
+  background: var(--tp-text);
+  color: var(--tp-surface);
+}
+.ad-dock-send:hover { opacity: 0.88; }
+.ad-dock-send:disabled {
+  opacity: 0.4;
   cursor: default;
 }
+.ad-dock-stop,
+.ad-dock-stop:hover {
+  background: var(--tp-surface-hover);
+  color: var(--tp-text);
+}
+.ad-dock-stop:hover { filter: brightness(1.2); }
+.ad-dock-stop::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: currentColor;
+}
+.ad-dock-stop[hidden] { display: none; }
 .ad-dock.is-busy .ad-dock-input {
   opacity: 0.6;
 }

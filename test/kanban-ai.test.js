@@ -163,6 +163,19 @@ describe('KanbanAI', () => {
     });
   });
 
+  describe('stop', () => {
+    it('writes nothing when stopped while the model answers', async () => {
+      global.PriorityAgent = {
+        getProvider: async () => ({}),
+        isConfigured: () => true,
+        chatCompletions: async () => ({ content: '{"message":"ok","actions":[{"op":"create","title":"X"}]}' }),
+      };
+      const res = await AI.run({}, { text: 'Appeler le plombier', rows: [], lists: [], isStopped: () => true });
+      assert.equal(res.stopped, true);
+      assert.deepEqual(res.applied, []);
+    });
+  });
+
   describe('suggestions', () => {
     it('picks a helpful, runnable sentence from the card state', () => {
       const row = (o) => Object.assign({ id: 'x', name: 'T', statutKey: 'started', progress: 0, desc: 'd' }, o);

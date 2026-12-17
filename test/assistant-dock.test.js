@@ -13,19 +13,19 @@ describe('AssistantDock.clampLog', () => {
   });
 
   it('folds under the collapse line', () => {
-    assert.deepEqual(clampLog(0), { open: false, h: 220 });
-    assert.deepEqual(clampLog(20), { open: false, h: 220 });
-    assert.deepEqual(clampLog(NaN), { open: false, h: 220 });
+    assert.deepEqual(clampLog(0), { open: false, h: 360 });
+    assert.deepEqual(clampLog(20), { open: false, h: 360 });
+    assert.deepEqual(clampLog(NaN), { open: false, h: 360 });
   });
 
   it('opens at least the minimum and never past the cap', () => {
-    assert.deepEqual(clampLog(30), { open: true, h: 48 });
+    assert.deepEqual(clampLog(30), { open: true, h: 160 });
     assert.deepEqual(clampLog(180), { open: true, h: 180 });
     assert.deepEqual(clampLog(900, 400), { open: true, h: 400 });
   });
 
   it('does not let a tiny cap go under the minimum', () => {
-    assert.deepEqual(clampLog(100, 10), { open: true, h: 48 });
+    assert.deepEqual(clampLog(100, 10), { open: true, h: 160 });
   });
 });
 

@@ -486,6 +486,8 @@
           }
         }
         M.endTurnStatus(thinking);
+        M.stopTurn = null; // the reply is in: nothing left to stop
+        if (M.syncStop) M.syncStop();
         thinking.classList.remove('is-pending', 'is-streaming');
         thinking.removeAttribute('aria-busy');
         thinking.removeAttribute('aria-label');

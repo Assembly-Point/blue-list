@@ -1050,6 +1050,7 @@
       M.composer.hidden = !configured;
       M.composerFoot.hidden = !configured;
       M.sendBtn.disabled = !configured;
+      if (M.syncStop) M.syncStop();
       M.modelModeSelect.disabled = !configured;
       M.input.disabled = !configured;
       if (!configured) {

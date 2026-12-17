@@ -139,15 +139,36 @@
     return (m && m[1]) || FIRST_SECTION[view] || '';
   }
 
-  /** Marks the open section and writes the counts on the child links. */
+  /** Last known count of each child link, kept so every page can show them. */
+  var COUNTS_STORE = 'bluelist.navCounts';
+
+  function storedCounts() {
+    try { return JSON.parse(global.localStorage.getItem(COUNTS_STORE)) || {}; } catch (e) { return {}; }
+  }
+
+  /** Writes "(n)" on every child link with a known count; a zero one is grayed out. */
+  function paintCounts(links, all) {
+    Array.prototype.forEach.call(links, function (a) {
+      var k = a.getAttribute('data-section');
+      var n = a.querySelector('.vt-count');
+      if (!n || all[k] === undefined) return;
+      n.textContent = '(' + all[k] + ')';
+      a.classList.toggle('is-zero', !all[k]);
+    });
+  }
+
+  /** Marks the open section; `counts` ({ section: n }) updates the numbers of those child links. */
   function showSection(key, counts) {
     var links = global.document ? global.document.querySelectorAll('.vt-sub') : [];
     Array.prototype.forEach.call(links, function (a) {
-      var k = a.getAttribute('data-section');
-      a.classList.toggle('is-on', k === key);
-      var n = a.querySelector('.vt-count');
-      if (n) n.textContent = counts && counts[k] ? String(counts[k]) : '';
+      a.classList.toggle('is-on', a.getAttribute('data-section') === key);
     });
+    var all = storedCounts();
+    if (counts) {
+      Object.keys(counts).forEach(function (k) { all[k] = Number(counts[k]) || 0; });
+      try { global.localStorage.setItem(COUNTS_STORE, JSON.stringify(all)); } catch (e) { /* not kept */ }
+    }
+    paintCounts(links, all);
   }
 
   function sectionLink(view, s, active) {
@@ -359,6 +380,15 @@
       a.classList.toggle('is-on', a.getAttribute('data-section') === open);
     });
     collapse = collapsible(nav, active);
+    paintCounts(nav.querySelectorAll ? nav.querySelectorAll('.vt-sub') : [], storedCounts());
+    // A global filter (isolation) keeps the counts on screen; otherwise they show on hover.
+    var doc = global.document;
+    var markFiltered = function () {
+      var Iso = global.Isolation;
+      container.classList.toggle('vt-filtered', !!(Iso && typeof Iso.read === 'function' && Iso.read()));
+    };
+    markFiltered();
+    if (doc && doc.addEventListener) doc.addEventListener('tp-isolation', markFiltered);
     var on = container.querySelector('.is-on');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return nav;
