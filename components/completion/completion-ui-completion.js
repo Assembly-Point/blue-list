@@ -486,7 +486,7 @@ var S = (global.CompletionUiParts = global.CompletionUiParts || {});
     { max: 0, text: 'Pas commenc\u00e9', icon: 'ti-player-pause', tone: 'idle' },
     { max: 10, text: 'Amorc\u00e9e', icon: 'ti-player-play', tone: 'active' },
     { max: 25, text: 'D\u00e9but\u00e9', icon: 'ti-player-play', tone: 'active' },
-    { max: 50, text: 'En cours', icon: 'ti-player-play', tone: 'active' },
+    { max: 50, text: 'En cours', icon: 'ti-half', tone: 'active' },
     { max: 75, text: 'Bon progr\u00e8s', icon: 'ti-player-play', tone: 'active' },
     { max: 90, text: 'Bien avanc\u00e9', icon: 'ti-player-skip-forward', tone: 'near' },
     { max: 99, text: 'Bient\u00f4t termin\u00e9', icon: 'ti-player-skip-forward', tone: 'near' },
