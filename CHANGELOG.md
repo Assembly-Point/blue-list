@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- À propos > État : santé du serveur, temps de réponse et état de chaque service externe, avec bouton Actualiser.
 - Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
 
 - Tous les panneaux latéraux se redimensionnent et se replient, dont la tâche et le plan dans Documents.

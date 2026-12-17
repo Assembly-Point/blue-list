@@ -51,26 +51,6 @@
     });
   }
 
-  function row(grid, label, value, href) {
-    var dd = h('dd', {});
-    if (href) dd.appendChild(h('a', { href: href, target: '_blank', rel: 'noopener', text: value }));
-    else dd.textContent = value;
-    grid.append(h('dt', { text: label }), dd);
-  }
-
-  /** The deployed build: the same facts the standalone État page showed. */
-  function status(box, info) {
-    var grid = h('dl', { class: 'ab-status' });
-    box.appendChild(grid);
-    row(grid, 'Service', info ? 'En ligne' : 'Informations de version indisponibles');
-    if (!info) return;
-    if (info.version) row(grid, 'Version', info.version);
-    if (global.SitePage) row(grid, 'Construite', global.SitePage.formatBuilt(info.builtAt));
-    if (info.commit) row(grid, 'Commit', info.commit, 'https://github.com/Assembly-Point/blue-list/commit/' + info.commit);
-    if (info.runUrl) row(grid, 'Déploiement', 'Journal CI', info.runUrl);
-    row(grid, 'Interface', 'OpenAPI', '/openapi.json');
-  }
-
   function mount(root) {
     // The loading skeleton the page put in place is replaced, not kept above the content.
     root.textContent = '';
@@ -95,7 +75,7 @@
       global.SitePage.loadBuild().then(function (info) {
         if (loading.parentNode !== body) return;
         loading.remove();
-        if (section === 'status') status(body, info);
+        if (section === 'status') global.AboutStatus.render(body, info);
         else changelog(body, info);
       });
     }
