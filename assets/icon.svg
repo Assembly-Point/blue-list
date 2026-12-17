@@ -19,6 +19,6 @@
     <ellipse cx="330" cy="330" rx="300" ry="290" fill="url(#top)" opacity=".9"/>
   </g>
   <path d="M290 430C300 360 330 300 380 262" fill="none" stroke="#CFE6FF" stroke-width="16" stroke-linecap="round" opacity=".7"/>
-  <path fill="#2140B5" stroke="#2140B5" stroke-width="10" stroke-linejoin="round" d="M380 46Q384 40 390 46L440 120L500 124Q510 126 504 134L462 186L547 322Q552 333 540 333L470 318L410 366Q400 377 393 368L340 300L240 196Q232 186 243 182L318 150Z"/>
+  <path fill="#183478" stroke="#183478" stroke-width="10" stroke-linejoin="round" d="M380 46Q384 40 390 46L440 120L500 124Q510 126 504 134L462 186L547 322Q552 333 540 333L470 318L410 366Q400 377 393 368L340 300L240 196Q232 186 243 182L318 150Z"/>
   <path fill="#5AA8F5" d="M332 196L352 180L425 258L584 103L608 82L440 292Q430 300 422 290Z"/>
 </svg>
