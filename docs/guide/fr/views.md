@@ -1,6 +1,6 @@
 # Les vues
 
-Toutes les vues montrent les mêmes tâches : un changement dans l’une apparaît dans les autres. Les éléments terminés sont masqués par défaut, et Ctrl+Z annule.
+Toutes les vues montrent les mêmes tâches : un changement dans l’une apparaît dans les autres. Les éléments terminés sont masqués par défaut, et Ctrl+Z annule. Retour arrière ou Suppr archive les cartes choisies (le Gantt demande d’abord).
 
 Dans le menu de gauche, survolez une ligne : la maison en fait votre page d’accueil et l’œil la masque. Glissez les lignes (ou Alt+flèches) pour les réordonner ; « Masqués » les fait réapparaître.
 

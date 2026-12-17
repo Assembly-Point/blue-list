@@ -1046,6 +1046,11 @@
     M.root.appendChild(M.dragTip);
     M.mount.innerHTML = '';
     M.mount.appendChild(M.root);
+    global.TableMenu.onDeleteKey(M.root, function () {
+      if (!M.selectedCount()) return false;
+      M.runBulk('delete'); // asks first, like the bulk bar
+      return true;
+    });
     if (
       global.ContextMenu &&
       typeof global.ContextMenu.bind === 'function'

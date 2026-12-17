@@ -107,3 +107,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: a missing /components/ chunk is served no-store by the site Worker (worker/index.js, wrangler.jsonc, bundle-site.js new chunk names).
 2026-12-17 claude: Automatisations tab Connecteurs (?tab=connectors): components/automations/automations-connectors.js, -ui.js, -ui.css, automations.html, guide, changelog.
 - 2026-12-17 claude: add missing folder-open, stopwatch, login-2 icons (scripts/icons.map.json, generated icons, CHANGELOG.md)
+- 2026-12-17 claude: Backspace/Delete removes the selection in Table, Kanban, Gantt (TableMenu.onDeleteKey in table-menu.js, test, docs, CHANGELOG.md)

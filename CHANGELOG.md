@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Historique : un clic sur une ligne compare « Avant » et « Après » côte à côte; le temps est relatif (la date exacte au survol) et chaque action est un verbe.
+- Retour arrière (ou Suppr) archive les cartes choisies dans le Tableau et le Kanban, et lance la suppression de la sélection dans le Gantt.
 - Assistant : une nouvelle conversation s’ouvre sur « Par où commencer ? », avec la boîte de message au centre et trois suggestions.
 - Automatisations : nouvel onglet Connecteurs avec la liste des connecteurs, leur statut et leurs réglages.
 - Les dossiers ouverts (entre autres ceux importés de Google Drive) affichent une icône de dossier ouvert au lieu d’une étiquette; même correction pour les icônes Estimation et Connexion.

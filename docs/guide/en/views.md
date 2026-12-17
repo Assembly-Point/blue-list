@@ -1,6 +1,6 @@
 # Views
 
-Every view shows the same tasks: a change in one shows in the others. Completed items are hidden by default, and Ctrl+Z undoes.
+Every view shows the same tasks: a change in one shows in the others. Completed items are hidden by default, and Ctrl+Z undoes. Backspace or Delete archives the selected cards (in the Gantt, it asks first).
 
 In the left menu, hover a row: the house makes it your home page and the eye hides it. Drag rows (or Alt+arrows) to reorder them; "Masqués" brings hidden ones back.
 

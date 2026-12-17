@@ -163,6 +163,17 @@
       e.stopPropagation(); // keeps the task panel open
       M.clearPicks();
     });
+    // Picked rows, else the row whose name cell is selected (other cells clear their value).
+    global.TableMenu.onDeleteKey(M.shell, function () {
+      if (!M.pickedRows().length) {
+        var sel = M.state.selected;
+        if (!sel || sel.key !== 'name' || M.state.editing || !M.findRow(sel.rowId)) return false;
+        M.state.multi[sel.rowId] = true;
+        M.state.selected = null;
+      }
+      M.archivePicked();
+      return true;
+    });
     }
   });
 })(typeof window !== 'undefined' ? window : this);
