@@ -2,6 +2,9 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-17
+- Page Marque : nouvelle section Éléments (le bleuet, la case cochée et l’étoile) avec téléchargements SVG, et téléchargement de la police Lexend.
+
 ## 2026-12-16
 - Navigation et recherche : page active plus visible, résultats groupés par type avec le texte surligné, et un message quand rien ne correspond.
 - Téléphone : barre du bas lisible avec « Chercher », barres d’outils sur une seule rangée et boutons plus faciles à toucher.
