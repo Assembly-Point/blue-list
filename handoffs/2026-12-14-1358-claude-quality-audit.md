@@ -1,6 +1,8 @@
 # Quality audit against the 43-item checklist, small fixes
 - **Status:** done
 
+Status: done.
+
 - **Agent:** claude (Haiku 5.5), audit subagent
 - **Asked at:** 2026-12-14 13:58 (local)
 - **Finished at:** 2026-12-14 (see PR)

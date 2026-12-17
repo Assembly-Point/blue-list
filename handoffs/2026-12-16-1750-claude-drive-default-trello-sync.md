@@ -1,5 +1,6 @@
 # Drive by default, optional two-way Trello sync (/app)
-- **Status:** closed, needs Alex: real Google and Trello run
+
+Status: closed, needs Alex: real Google and Trello run.
 
 ## Asked
 "Make it save in google drive by default, trello as optional bidirectional sync".
@@ -8,7 +9,7 @@
 - [x] Sign-in asks for drive.file once; a refusal or disconnect is remembered
 - [x] Three-way Trello merge, settings section, tests
 - [x] Docs, changelog, push
-- [x] (closed: needs Alex, real accounts) Real Google and real Trello run (owner)
+- [x] (closed: needs the owner's real Google and Trello accounts) Real Google and real Trello run (owner)
 
 ## Decisions
 Never delete (archive). Newer card wins a conflict. Priorities only Trello to app (REST cannot write plugin data). Polling every 5 min, no webhooks.

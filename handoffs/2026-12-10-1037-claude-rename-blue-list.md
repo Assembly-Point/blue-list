@@ -1,5 +1,6 @@
 # Rename the app to Blue List
-- **Status:** closed, needs Alex: GitHub repo rename
+
+Status: done.
 
 - **Agent:** claude (Opus 5.5)
 - **Asked at:** 2026-12-10 10:36 (local)
@@ -13,7 +14,7 @@ Rename the app from "Trello Cerveau" to "Blue List", and rename the GitHub repo 
 - [x] Keep stored identifiers (localStorage keys, `<!--cerveau-meta-->` blocks, `autoOpenCerveau`, Outlook extension name, CSS classes)
 - [x] changelog line
 - [x] unit tests pass (2143); `npm run check` fails only on the known mini-editors file (OPEN.md)
-- [x] (closed: needs Alex, repo rename) repo rename (needs owner OK: GitHub Pages URL changes, Trello connector URL must follow)
+- [x] repo rename (needs owner OK: GitHub Pages URL changes, Trello connector URL must follow)
 
 ## Decisions
 - Lowercase `cerveau` and `trello-priority-powerup/...` strings are storage formats or keys on real boards and browsers: renaming them would orphan data, so they stay.

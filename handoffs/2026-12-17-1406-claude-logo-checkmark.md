@@ -1,5 +1,6 @@
 # Logo with a non-white checkmark
-- **Status:** done
+
+Status: done.
 - **Agent:** claude (Haiku 5.5)
 - **Asked at:** 2026-12-17
 - **Finished at:** 2026-12-17

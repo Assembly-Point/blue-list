@@ -1,5 +1,6 @@
 # Titres des pages au format App · Page
-- **Status:** done
+
+Status: done.
 - **Agent:** claude (Haiku 5.5)
 - **Asked at:** 2026-12-09 12:01 (local)
 - **Finished at:** 2026-12-09 (see PR)
