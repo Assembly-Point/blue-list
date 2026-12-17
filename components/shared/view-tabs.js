@@ -134,7 +134,7 @@
 
   /** Pure: the section of `view` the address names, else the one it opens on, else ''. */
   function sectionFromUrl(view, search) {
-    var m = /[?&]section=([w-]+)/.exec(search || '');
+    var m = /[?&]section=([a-z-]+)/.exec(search || '');
     return (m && m[1]) || FIRST_SECTION[view] || '';
   }
 

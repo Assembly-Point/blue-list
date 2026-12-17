@@ -94,3 +94,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: update notice is a small bottom-right card, Actualiser always reloads (components/shared/version.js, CHANGELOG.md)
 - 2026-12-17 claude: side panel: Console under Développeur, À propos under Paramètres (view-tabs.js, side-nav.css)
 - 2026-12-17 claude: Documents side panel: Tâches, Notes (loose docs), Documents (folders) with icons, collapsible (docs-ui-folder.js, docs-task.css, docs.html)
+- 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
+- 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
