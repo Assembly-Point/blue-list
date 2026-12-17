@@ -226,7 +226,7 @@
     note.classList.toggle('is-empty', !blocks.length);
     if (!blocks.length) {
       note.appendChild(icon('plus'));
-      note.appendChild(h('span', { text: 'Cliquer pour ajouter…' }));
+      note.appendChild(h('span', { text: 'Ajouter une description' }));
       return;
     }
     blocks.forEach(function (b) {
@@ -941,6 +941,13 @@
 
     // Personnes, Lieux, Étiquettes, Projet: properties like the others; the value opens the shared picker.
     var found = CE() ? CE().describe(row) : { people: [], places: [], labels: [] };
+    // Empty values say what they add (or what to choose); add controls carry the plus, a choice carries the pencil.
+    var EMPTY = {
+      people: { text: 'Ajouter une personne', icon: 'plus' },
+      places: { text: 'Ajouter un lieu', icon: 'plus' },
+      labels: { text: 'Ajouter une étiquette', icon: 'plus' },
+      project: { text: 'Choisir un projet', icon: 'pencil' },
+    };
     function entity(kind, values, open, glyph) {
       if (kind === 'people' && CE() && CE().loadAvatars) CE().loadAvatars(host.t);
       var b = h('button', {
@@ -949,7 +956,9 @@
         'data-fk': 'ent:' + kind,
         onclick: function () { open(b); },
       }, []);
-      if (!values.length) b.appendChild(h('span', { class: 'tri-ent-t', text: 'Cliquer pour ajouter…' }));
+      if (!values.length) {
+        b.appendChild(h('span', { class: 'tri-ent-t' }, [icon(EMPTY[kind].icon), text(EMPTY[kind].text)]));
+      }
       values.forEach(function (v) {
         b.appendChild(h('span', { class: 'tri-tag', title: v.title || null }, [
           glyph ? icon(glyph) : null,
@@ -958,7 +967,17 @@
           text(v.text),
         ]));
       });
-      return b;
+      if (kind !== 'labels' || !values.length) return b;
+      // Labels already set: a trailing plus opens the same picker, next to the chips.
+      var plus = h('button', {
+        class: 'tri-ent-add',
+        type: 'button',
+        title: 'Ajouter une étiquette',
+        'aria-label': 'Ajouter une étiquette',
+        'data-fk': 'ent:labels:add',
+        onclick: function () { open(b); },
+      }, [icon('plus')]);
+      return h('span', { class: 'tri-ent-row' }, [b, plus]);
     }
     var project = host.projectOf ? host.projectOf(row) : null;
     props.appendChild(prop('Personnes', [entity('people', found.people, function (b) { host.openEntities(row, 'people', b); })]));
@@ -1005,7 +1024,7 @@
         subs.appendChild(line);
       });
       subSummary.textContent = all ? finished + ' / ' + all : 'Aucune';
-      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Nouvelle sous-tâche', 'aria-label': 'Nouvelle sous-tâche', maxlength: '200' });
+      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key !== 'Enter') return;
@@ -1150,7 +1169,7 @@
     var facts = h('div', { class: 'tri-facts' });
     facts.appendChild(fact('flag', 'Résultat', valueButton(
       p.outcome,
-      'Cliquer pour ajouter…',
+      'Choisir un résultat',
       p.outcome ? 'Changer le résultat' : 'Choisir un résultat',
       'outcome',
       function (b) { if (host.pickOutcome) host.pickOutcome(p, b); }
@@ -1162,7 +1181,7 @@
       var stepInput = h('input', {
         class: 'tri-fact-input' + (step ? '' : ' is-empty'),
         type: 'text',
-        placeholder: 'Cliquer pour ajouter…',
+        placeholder: 'Ajouter la prochaine action',
         'aria-label': 'Prochaine action',
         'data-fk': 'pstep',
         maxlength: '300',
@@ -1400,7 +1419,7 @@
           onclick: function () { host.toggleChild(it.id, !done); },
         }, [icon(done ? 'circle-check' : 'circle'), h('span', { class: 'tri-sub-t', text: it.text })]));
       });
-      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Nouvelle sous-tâche', 'aria-label': 'Nouvelle sous-tâche', maxlength: '200' });
+      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key !== 'Enter') return;

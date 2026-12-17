@@ -702,13 +702,28 @@
     return cellLabel(row, key);
   }
 
+  // Empty cells say what they add (plus) or what to choose (pencil), keyed by the edit they open.
+  var EMPTY_CELL = {
+    places: { text: 'Ajouter un lieu', icon: 'plus' },
+    desc: { text: 'Ajouter une description', icon: 'plus' },
+    estimate: { text: 'Ajouter une estimation', icon: 'plus' },
+    due: { text: 'Choisir une échéance', icon: 'pencil' },
+    priority: { text: 'Choisir une priorité', icon: 'pencil' },
+  };
+
   function editButton(key, row, ctx, text) {
     var empty = !text;
+    var spec = EMPTY_CELL[COLUMNS[key] && COLUMNS[key].edit] || { text: 'Ajouter', icon: 'plus' };
     var b = el('button', 'tt-cell' + (empty ? ' is-empty' : ''), {
       type: 'button',
-      title: empty ? 'Cliquer pour ajouter…' : text,
+      title: empty ? spec.text : text,
     });
-    b.textContent = empty ? 'Cliquer pour ajouter…' : text;
+    if (empty) {
+      b.appendChild(icon(spec.icon));
+      b.appendChild(el('span', null, { text: spec.text }));
+    } else {
+      b.textContent = text;
+    }
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       if (typeof ctx.edit === 'function') ctx.edit(row, key, b);
@@ -717,7 +732,7 @@
   }
 
   function emptyPriority(row, ctx) {
-    var b = el('button', 'tt-cell is-empty', { type: 'button', title: 'Cliquer pour ajouter…', 'aria-label': 'Cliquer pour ajouter…' });
+    var b = el('button', 'tt-cell is-empty', { type: 'button', title: EMPTY_CELL.priority.text, 'aria-label': EMPTY_CELL.priority.text });
     b.appendChild(icon('flag'));
     b.addEventListener('click', function (e) {
       e.stopPropagation();
