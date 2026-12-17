@@ -11,6 +11,7 @@
   var STEPS = [
     { key: 'look', title: 'Apparence', icon: 'palette', heading: 'Choisissez votre style' },
     { key: 'profile', title: 'Profil', icon: 'user', heading: 'Faisons connaissance' },
+    { key: 'avatar', title: 'Avatar', icon: 'mood-smile', heading: 'Personnalisez votre assistant' },
     { key: 'day', title: 'Journée', icon: 'sun', heading: 'Votre journée type' },
     { key: 'start', title: 'Vue de départ', icon: 'rocket', heading: 'Par où commencer?' },
     { key: 'import', title: 'Importer', icon: 'file-import', heading: 'Importez vos tâches' },
@@ -149,6 +150,10 @@
         })));
         var labels = Profile.dialectLabelsFor(profile.language);
         body.appendChild(field('message-circle', 'Dialecte', select('settingsDialect', options(Profile.dialectKeysFor(profile.language), labels), profile.dialect, function (v) { saveProfile({ dialect: v }); })));
+      },
+
+      avatar: function () {
+        if (profile) body.appendChild(global.AvatarStep.create(profile, saveProfile));
       },
 
       day: function () {
