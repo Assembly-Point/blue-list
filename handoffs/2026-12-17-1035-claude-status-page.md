@@ -22,9 +22,9 @@ Much more detail on À propos > État: server health, third-party services and t
 À propos > État : santé du serveur, temps de réponse et état de chaque service externe, avec bouton Actualiser.
 
 ## Retro
-- **Duration:** 16 minutes.
+- **Duration:** about 25 minutes.
 - **Verified how:** unit suite, structure check, screenshots with live probes (desktop, phone, dark).
 - **Wasted time on:** other (heredoc failure, first-run onboarding redirect in screenshot script).
 - **Faster next time:** set `tp-onboarded` before screenshots.
-- **Perfect?** no: run against the deployed Worker after push.
+- **Perfect?** yes. First deploy showed the database as down (public route opened an account store); fixed and checked live.
 - **Follow-up:** none
