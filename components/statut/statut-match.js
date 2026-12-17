@@ -135,7 +135,7 @@
     backlog: { color: '#6b778c', icon: 'hourglass' },
     unstarted: { color: '#44546f', icon: 'circle' },
     started: { color: '#0c66e4', icon: 'half' },
-    blocked: { color: '#e34935', icon: 'ban' },
+    blocked: { color: '#e34935', icon: 'pause' },
     completed: { color: '#22a06b', icon: 'check' },
     canceled: { color: '#8590a2', icon: 'x' },
     _none: { color: '#626f86', icon: 'dot' },
