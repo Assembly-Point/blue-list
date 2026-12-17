@@ -111,3 +111,9 @@ test('filters, sorting and optimistic votes', () => {
   assert.deepEqual(Model.flipVote(ideas[2]), { id: 'c', status: 'planned', votes: 4, createdAt: 3, voted: false });
   assert.equal(Model.withIdea(ideas, { id: 'z', votes: 0 }).length, 4);
 });
+
+test('the roadmap keeps the app address: its own keys change, ?section= and Trello keys stay', () => {
+  assert.equal(Model.writeSearch('?section=roadmap', { tab: 'ideas', status: '', sort: 'top' }), '?section=roadmap');
+  assert.equal(Model.writeSearch('?section=roadmap&tab=ideas&status=done', { tab: 'projects', status: '', sort: 'new' }), '?section=roadmap&tab=projects&sort=new');
+  assert.equal(Model.writeSearch('?board=abc&tab=projects', { tab: 'ideas', status: '', sort: 'top' }), '?board=abc');
+});

@@ -4,7 +4,8 @@
   'use strict';
 
   var M = global.RoadmapModel;
-  var API = './roadmap/api';
+  // Absolute: the page also runs under /app/, where a relative path would miss the Worker's /roadmap/api/*.
+  var API = '/roadmap/api';
   var VOTER_KEY = 'bl-roadmap-voter';
   var T = {
     ideas: 'Idées',
@@ -76,9 +77,14 @@
     var ideasFailed = false;
     var projectsFailed = false;
 
+    // Only the roadmap's own keys change: the page's ?section= and any Trello parameters stay.
+    function setUrl() {
+      history.replaceState(null, '', location.pathname + M.writeSearch(location.search, state) + location.hash);
+    }
+
     function go(patch) {
       state = Object.assign({}, state, patch);
-      history.replaceState(null, '', location.pathname + M.writeState(state));
+      setUrl();
       render();
     }
 
@@ -100,7 +106,7 @@
       ['ideas', 'projects'].forEach(function (key) {
         var a = el('a', 'rm-tab' + (state.tab === key ? ' is-on' : ''));
         a.append(el('i', 'ti ti-' + ICONS[key]), ' ' + T[key]);
-        a.href = M.writeState({ tab: key });
+        a.href = M.writeSearch(location.search, Object.assign({}, state, { tab: key }));
         a.setAttribute('role', 'tab');
         a.setAttribute('aria-selected', String(state.tab === key));
         a.addEventListener('click', function (e) { e.preventDefault(); go({ tab: key }); });
@@ -193,7 +199,7 @@
           function (d) {
             ideas = M.withIdea(ideas, d.idea);
             state = Object.assign({}, state, { tab: 'ideas', status: '', sort: 'new' });
-            history.replaceState(null, '', location.pathname + M.writeState(state));
+            setUrl();
             render();
           },
           function (err) {
