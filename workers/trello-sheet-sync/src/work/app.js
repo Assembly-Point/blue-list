@@ -15,15 +15,18 @@
 //   GET  /app/api/auth/google/calendar   asks Google for permission to read and write the calendar
 //   *    /app/api/calendar/*             the Calendar view (calendar-routes.js)
 //   *    /app/api/trello-link/*          the optional two-way sync with a Trello board (trello-routes.js)
+//   POST /app/api/erase                  erases the account's data; /app/api/delete-account also signs it out
 //   GET  /app/api/export                 the whole account as a JSON file (no Google needed)
 
 import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js';
 import { CALENDAR_SCOPES } from './calendar.js';
 import { handleCalendar } from './calendar-routes.js';
+import { IMPORT_SCOPE, handleDriveImport } from './drive-import.js';
 import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
 import { storeOf, jsonResponse } from './api.js';
+import { trelloClient } from './trello-sync.js';
 import { accessToken, backupDocument, parseBackup, readFileText, revokeToken } from './google.js';
 
 /** Where a signed-in visitor lands: phones get their notes (like Google Keep), larger screens the dashboard. */
@@ -67,6 +70,11 @@ export async function handleAppAuth(request, env, url, user, route) {
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/calendar?error=unconfigured`);
     return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'calendar', scope: CALENDAR_SCOPES.join(' ') }));
   }
+  if (route === '/google/import') {
+    if (!user) return redirect(`${app.prefix}/`);
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/drive?error=unconfigured`);
+    return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'import', scope: IMPORT_SCOPE }));
+  }
   if (route === '/google/callback') {
     // The person closed or refused the Google page: back to where they started, nothing was changed.
     let state;
@@ -75,6 +83,7 @@ export async function handleAppAuth(request, env, url, user, route) {
     } catch {
       return redirect(`${app.prefix}/?signin=failed`);
     }
+    if (state.purpose === 'import') return finishImport(request, env, user, state);
     if (state.purpose === 'calendar') return finishCalendar(request, env, user, state);
     if (state.purpose === 'connect') return finishConnect(request, env, user, state);
     if (url.searchParams.get('error')) return redirect(`${app.prefix}/?signin=failed`);
@@ -126,6 +135,22 @@ async function finishConnect(request, env, user, state) {
   }
 }
 
+/** Ends an import connect: back to the Drive view, which shows what happened. */
+async function finishImport(request, env, user, state) {
+  const back = (outcome) => redirect(`${OPEN_APP.prefix}/drive?${outcome}`);
+  if (!user || !state.sub || user.sub !== state.sub) return back('error=connect');
+  if (new URL(request.url).searchParams.get('error')) return back('error=declined');
+  try {
+    const granted = await finishGoogleConnect(env, request.url, OPEN_APP, state);
+    if (!granted.scope.split(' ').includes(IMPORT_SCOPE)) return back('error=declined');
+    await storeOf({ ...env, APP_USER: user }).connectImport({ refreshToken: granted.refreshToken, email: granted.email });
+    return back('connected=1');
+  } catch (err) {
+    console.error('drive import connect failed', err);
+    return back('error=connect');
+  }
+}
+
 /** Ends a calendar connect: back to the Calendar view, which shows what happened. */
 async function finishCalendar(request, env, user, state) {
   const back = (outcome) => redirect(`${OPEN_APP.prefix}/calendar?${outcome}`);
@@ -157,6 +182,7 @@ export async function handleAppApi(request, env, url, user) {
     const doc = backupDocument({ ...(await store.exportAccount(user)), savedAt: new Date().toISOString() });
     return new Response(JSON.stringify(doc, null, 2), { headers: { 'content-type': 'application/json', 'content-disposition': `attachment; filename="${filename()}"`, 'cache-control': 'no-store' } });
   }
+  if ((route === '/erase' || route === '/delete-account') && request.method === 'POST') return erase(request, env, store, user, route === '/delete-account');
   if (route === '/google' && request.method === 'GET') return jsonResponse({ configured: isConfigured(env, OPEN_APP), ...(await store.connectionView()) });
   if (route === '/google/config' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
@@ -178,12 +204,28 @@ export async function handleAppApi(request, env, url, user) {
   if (route === '/google/disconnect' && request.method === 'POST') {
     const refreshToken = await store.disconnectGoogle();
     // Revoking withdraws the calendar too: keep the grant while the calendar uses it.
-    if (refreshToken && !(await store.calendarConnection())) await revokeToken(refreshToken);
+    if (refreshToken && !(await store.calendarConnection()) && !(await store.importConnection())) await revokeToken(refreshToken);
     return jsonResponse({ connected: false });
   }
   const calendar = await handleCalendar(request, env, url, store, route, isConfigured(env, OPEN_APP));
   if (calendar) return calendar;
+  const imported = await handleDriveImport(request, env, url, store, route, isConfigured(env, OPEN_APP));
+  if (imported) return imported;
   return handleTrelloLink(request, env, store, route);
+}
+
+/**
+ * Erases what Blue List keeps for this account and withdraws its Google and Trello access. Files already in the
+ * person's Drive are theirs and stay. Deleting the account also forgets its session in this browser.
+ */
+async function erase(request, env, store, user, deleteAccount) {
+  const body = await request.json().catch(() => ({}));
+  if (body.confirm !== 'supprimer') return jsonResponse({ error: 'not_confirmed' }, 400);
+  const tokens = await store.eraseAll({ keepDriveOff: !deleteAccount });
+  // Best effort: the data is gone either way.
+  for (const token of new Set(tokens.google)) await revokeToken(token).catch(() => {});
+  if (tokens.trello) await trelloClient(tokens.trello).del(`/tokens/${tokens.trello}`).catch(() => {});
+  return deleteAccount ? signOut(new Request(request.url, { headers: request.headers }), env, user) : jsonResponse({ ok: true });
 }
 
 /** Reads the backup file from Drive and replaces the board with it. */

@@ -102,6 +102,7 @@
       var id = M.state.detailId;
       M.state.detailId = null;
       M.state.quickId = null;
+      if (id && global.ItemUrl) global.ItemUrl.clear('task', id);
       if (M.state.quick) {
         M.state.quick.destroy();
         M.state.quick = null;
@@ -124,6 +125,7 @@
         global.Isolation.set({ kind: 'task', id: row.id, label: row.name || '' });
       }
       M.state.detailId = row.id;
+      if (global.ItemUrl) global.ItemUrl.set('task', row.id, row.name);
       M.els.detail.hidden = false;
       M.els.board.querySelectorAll('.kb-card').forEach(function (n) {
         var on = n.getAttribute('data-id') === row.id;

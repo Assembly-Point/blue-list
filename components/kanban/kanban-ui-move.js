@@ -328,6 +328,11 @@
         M.renderBanner();
         M.renderBar();
         M.renderBoard();
+        if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+          var row = M.state.rows.filter(function (r) { return r.id === id; })[0];
+          if (!row) return false;
+          M.openDetail(row);
+        });
       }).catch(function (err) {
         M.els.board.textContent = '';
         M.els.board.appendChild(S.h('div', { class: 'kb-loading', text: 'Impossible de charger le tableau : ' + (err && err.message) }));

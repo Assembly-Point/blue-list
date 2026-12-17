@@ -13,7 +13,7 @@ export async function handleCalendar(request, env, url, store, route, configured
     const connection = await store.calendarConnection();
     await store.disconnectCalendar();
     // Revoking one token withdraws every permission of this app, Drive included: only when Drive is not in use.
-    if (connection && !(await store.connection())) await revokeToken(connection.refreshToken, fetchImpl);
+    if (connection && !(await store.connection()) && !(store.importConnection && (await store.importConnection()))) await revokeToken(connection.refreshToken, fetchImpl);
     return json({ connected: false });
   }
 

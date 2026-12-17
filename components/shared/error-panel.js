@@ -201,7 +201,8 @@
       if (t && t !== global && t.tagName) { // a script or stylesheet failed to load
         if (t.tagName !== 'SCRIPT') return;
         if (isCriticalScript(t.src || '')) fatal(new Error('Fichier introuvable : ' + (t.src || '')), { source: 'resource' });
-        else console.warn('[Blue List] script externe non chargé : ' + t.src);
+        // Content blockers stop the analytics beacon on every page: nothing is broken, so say nothing.
+        else if ((t.src || '').indexOf('cloudflareinsights.com') === -1) console.warn('[Blue List] script externe non chargé : ' + t.src);
         return;
       }
       var err = e.error || e.message;

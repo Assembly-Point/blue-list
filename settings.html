@@ -170,6 +170,7 @@
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
   <script src="./components/shared/side-nav-items.js"></script>
@@ -233,6 +234,17 @@
     <div class="tp-settings-body">
       <p id="trelloNotice" class="bk-notice" role="status" hidden></p>
       <div id="trelloPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
+  <details class="tp-settings-section" id="securitySettingsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-shield"></i></span>
+      <span class="tp-settings-summary-title">Sécurité</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="securityNotice" class="bk-notice" role="status" hidden></p>
+      <div id="securityPanel" class="bk-panel"></div>
     </div>
   </details>
 
@@ -2217,6 +2229,7 @@
   <script src="./components/work/backup-ui.js"></script>
   <script src="./components/work/backup-local.js"></script>
   <script src="./components/work/trello-link-ui.js"></script>
+<script src="./components/work/security-ui.js"></script>
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>

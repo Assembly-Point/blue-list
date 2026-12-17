@@ -381,6 +381,16 @@
       }
       return M.history.length > 0;
     };
+    M.syncChatUrl = function syncChatUrl() {
+      if (!global.ItemUrl || !M.chats || !/\/assistant(\.html)?$/.test((global.location && global.location.pathname) || '')) return;
+      global.ItemUrl.restore('chat', function (id) {
+        if (M.chatLocked()) return false;
+        M.openConversation(id);
+      });
+      var cur = M.chats.current();
+      if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+      M.trackUrl('chat', M.chats.view().isDraft && !M.history.length ? '' : cur.id, cur.title);
+    };
     M.restoreChatHistory = async function restoreChatHistory() {
       if (!M.t) return false;
       var loader = M.isProjectScope ? M.Agent.loadBoardChat : M.Agent.loadCardChat;

@@ -9,7 +9,8 @@
 // Power-Up data and its own session cookie; only /work is wired to the Google Sheet sync.
 
 import { NotAllowedError, OPEN_APP, WORK_APP, finishGoogleSignIn, isConfigured, publicOrigin, readSession, sessionCookie, startGoogleSignIn } from './auth.js';
-import { allData, boot, changes, jsonResponse, proxyTrello, rpc } from './api.js';
+import { allData, boot, changes, jsonResponse, proxyTrello, rpc, storeOf } from './api.js';
+import { statusReport } from './status.js';
 import { handleAppApi, handleAppAuth, homeView } from './app.js';
 import { identityOf } from './native.js';
 
@@ -142,6 +143,21 @@ function logout(request, app) {
 async function handleApi(request, env, ctx, url, worker, app) {
   const base = `${app.prefix}/api`;
   if (url.pathname === `${base}/health`) return jsonResponse({ ok: true, signInConfigured: isConfigured(env, app) });
+  if (url.pathname === `${base}/status` && request.method === 'GET') {
+    const probes = [
+      // Its own empty object: the route is public, so no account's store is opened.
+      { id: 'storage', name: 'Base de données', run: () => env.WORK_STORE.get(env.WORK_STORE.idFromName('status')).getValue('meta', 'ping') },
+      {
+        id: 'site',
+        name: 'Fichiers du site',
+        run: async () => {
+          const res = await fetchAsset(env, 'build-info.json', request);
+          if (!res.ok) throw new Error(String(res.status));
+        },
+      },
+    ];
+    return jsonResponse(await statusReport({ request, probes, signInConfigured: isConfigured(env, app) }));
+  }
   if (url.pathname.startsWith(`${base}/auth/`)) return handleAuth(request, env, url, app);
 
   const user = await readSession(request, env, app);
