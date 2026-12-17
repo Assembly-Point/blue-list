@@ -115,7 +115,7 @@ var uncatHidden = groupsHidden.filter(function (g) { return g.key === '_none'; }
 check('includeUnassigned false hides uncategorized', !uncatHidden);
 
 check('categoryStyle completed green', !!(SM.categoryStyle && SM.categoryStyle('completed').icon === 'check'));
-check('categoryStyle blocked ban', SM.categoryStyle('blocked').icon === 'ban');
+check('categoryStyle blocked ban', SM.categoryStyle('blocked').icon === 'pause');
 check('categoryStyle started half', SM.categoryStyle('started').icon === 'half');
 
 // --- Previous Statut restore (Progrès leaves 100%) ---

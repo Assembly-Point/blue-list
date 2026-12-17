@@ -297,6 +297,7 @@
     check: 'check',
     ban: 'ban',
     half: 'half',
+    pause: 'player-pause',
     inbox: 'inbox',
     layers: 'stack-2',
     hourglass: 'hourglass',

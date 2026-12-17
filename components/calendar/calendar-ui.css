@@ -160,3 +160,7 @@ body.cal-resizing-x, body.cal-resizing-x * { cursor: ew-resize !important; }
   .cal-more-word { display: none; }
 }
 .cal .cal-chip--card.cal-chip--bar, .cal .cal-chip--card.cal-chip--block { color: #fff; }
+
+/* Writes still on their way. */
+.cal .cal-chip .cal-chip-spin { flex: none; margin-left: auto; font-size: 0.8rem; }
+.cal .cal-busy { align-self: center; font-size: 1.1rem; color: var(--tp-text-muted, currentColor); }

@@ -31,7 +31,7 @@
     backlog: 'circle-dashed',
     unstarted: 'circle',
     started: 'half',
-    blocked: 'ban',
+    blocked: 'player-pause',
     completed: 'circle-check',
     canceled: 'circle-x',
     _none: 'circle-dotted',
