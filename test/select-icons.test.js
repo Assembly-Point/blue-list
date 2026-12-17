@@ -13,3 +13,9 @@ test('statut and fallback icons', () => {
   assert.strictEqual(iconName({ cls: 'tp-select tp-statut-map-select' }, 'blocked'), 'pause');
   assert.strictEqual(iconName({ id: 'unknown' }, 'x'), 'list');
 });
+
+test('list pickers get one icon per kind of list', () => {
+  global.StatutMatch = require('../components/statut/statut-match.js').StatutMatch || require('../components/statut/statut-match.js');
+  const icons = ['Inbox', 'À faire', 'En cours', 'Terminé', 'Bloqué'].map((text) => iconName({ label: 'Liste', text }, 'id'));
+  assert.deepStrictEqual(icons, ['inbox', 'circle', 'half', 'check', 'pause']);
+});

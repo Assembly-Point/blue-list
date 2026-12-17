@@ -107,6 +107,13 @@ html[data-color-mode] body.tp-page.tp-page--calendar, body.tp-page--calendar { m
 .cal-pop-row > i { margin-top: 8px; }
 .cal-pop-body { flex: 1; min-width: 0; }
 .cal-pop-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cal-rel { position: relative; display: inline-flex; }
+.cal-rel:has(> [hidden]) { display: none; }
+.cal-rel.is-rel > input[type='time'] { min-width: 10em; }
+.cal-rel-text { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none; }
+.cal-rel:focus-within .cal-rel-text { display: none; }
+.cal-pop .cal-rel.is-rel > .cal-field:not(:focus) { color: transparent; }
+.cal-rel.is-rel > .cal-field:not(:focus)::-webkit-datetime-edit { opacity: 0; }
 .cal-pop .cal-field { background: var(--tp-surface-subtle); border: 0; border-radius: 8px; padding: 7px 10px; min-width: 0; }
 .cal-pop-body > .cal-field { width: 100%; }
 .cal-pop textarea.cal-field { min-height: 64px; resize: vertical; }
