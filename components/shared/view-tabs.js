@@ -130,6 +130,15 @@
   /** The Dashboard page takes over its child links: switches in place instead of loading. */
   function onSection(fn) { sectionHandler = fn; }
 
+  // A view opened without ?section= shows this one (Notes shows all notes: none).
+  var FIRST_SECTION = { dashboard: 'today', about: 'changelog', settings: 'appearance' };
+
+  /** Pure: the section of `view` the address names, else the one it opens on, else ''. */
+  function sectionFromUrl(view, search) {
+    var m = /[?&]section=([w-]+)/.exec(search || '');
+    return (m && m[1]) || FIRST_SECTION[view] || '';
+  }
+
   /** Marks the open section and writes the counts on the child links. */
   function showSection(key, counts) {
     var links = global.document ? global.document.querySelectorAll('.vt-sub') : [];
@@ -344,6 +353,11 @@
     if (global.WorkAccount) global.WorkAccount.mount(utils);
     container.appendChild(nav);
     container.appendChild(utils);
+    // Mark the open sub-page now: its page may wait on Trello, or never answer, before saying which one it is.
+    var open = sectionFromUrl(active, global.location && global.location.search);
+    Array.prototype.forEach.call(nav.querySelectorAll ? nav.querySelectorAll('.vt-sub') : [], function (a) {
+      a.classList.toggle('is-on', a.getAttribute('data-section') === open);
+    });
     collapse = collapsible(nav, active);
     var on = container.querySelector('.is-on');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -604,6 +618,7 @@
     rememberView: rememberView,
     mount: mount,
     onSection: onSection,
+    sectionFromUrl: sectionFromUrl,
     showSection: showSection,
     go: go,
     hrefFor: hrefFor,

@@ -13,6 +13,7 @@ Implement /app/automations for real, with good-looking nodes and a performant ta
 - [ ] build: UI and Worker runner (durable queue, webhooks, encrypted secrets)
 
 ## Decisions
+- Owner: blocks are verb sentences (Quand je reçois..., Si..., Alors créer une carte), not nouns.
 - Mockup only this round; no product file touched. Renders stay in tmp/.
 - Proposed runner: Durable Object queue with alarms (event driven, no polling).
 

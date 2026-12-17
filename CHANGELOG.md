@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - L’adresse suit maintenant la tâche, le document, la note, l’entité ou la conversation ouverte, avec un titre lisible : le lien rouvre la même chose.
+- La sous-page ouverte est surlignée dans le menu dès l’ouverture (Paramètres, Notes, Dashboard).
 - Nouvelle page Drive (bluelist.io/app) : importez un dossier Google Drive ; vos Docs, Sheets et Slides apparaissent aussi dans Notes et se synchronisent.
 - À propos > État : santé du serveur, temps de réponse et état de chaque service externe, avec bouton Actualiser.
 - Documentation : même allure que l’application (logotype, menu avec icônes, choix FR / EN).
