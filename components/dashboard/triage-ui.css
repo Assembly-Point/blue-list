@@ -435,7 +435,9 @@
   .tri { padding: 14px 16px 0; }
   .tri-decide { margin: 0 -16px; padding: 10px 16px 12px; }
   .tri-prop { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .tri-more { grid-column: 1; } /* column 2 would squeeze the label out of an expandable row */
   .tri-seg { flex-wrap: wrap; }
+  .tri-v { flex-wrap: wrap; } /* « Bloquer » goes under the progress steps instead of off screen */
   .tri-scale { display: flex; width: 100%; flex-wrap: nowrap; }
   .tri-scale .tri-opt { flex: 1 1 0; min-width: 0; }
 }
