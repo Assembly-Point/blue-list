@@ -1,0 +1,25 @@
+.drive-app { display: flex; flex-direction: column; min-height: 0; }
+.drive-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
+.drive-bar[hidden] { display: none; }
+.drive-btn { display: inline-flex; align-items: center; gap: 6px; }
+.drive-note { flex: 1; min-width: 0; color: var(--tp-text-muted); font-size: 13px; }
+.drive-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.drive-docs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.drive-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto; padding: 32px; text-align: center; }
+.drive-dialog { margin: auto; width: min(460px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--tp-border); border-radius: 12px; background: var(--tp-surface); color: var(--tp-text); }
+.drive-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.drive-crumbs { display: flex; flex-wrap: wrap; gap: 4px; }
+.drive-crumb, .drive-folder { border: 0; background: none; color: inherit; font: inherit; border-radius: 6px; cursor: pointer; }
+.drive-crumb { padding: 4px 8px; }
+.drive-crumb:not(:last-child)::after { content: ' /'; color: var(--tp-text-muted); }
+.drive-list { display: flex; flex-direction: column; height: 260px; overflow: auto; margin: 8px 0; color: var(--tp-text-muted); }
+.drive-folder { display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left; color: var(--tp-text); }
+.drive-crumb:hover, .drive-folder:hover { background: var(--tp-surface-hover); }
+.drive-link { width: 100%; box-sizing: border-box; }
+.drive-link[aria-invalid='true'] { border-color: var(--tp-danger, #c9372c); }
+.drive-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+/* New documents belong in Documents: one made here would not come from Drive. */
+.drive-docs .dc-new,
+.drive-docs [title='Nouveau dossier'],
+.drive-docs [title='Nouveau document'],
+.drive-docs .ar-line { display: none; }

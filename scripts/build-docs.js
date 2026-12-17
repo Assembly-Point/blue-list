@@ -6,14 +6,17 @@ const path = require('path');
 const source = path.join(__dirname, '..', 'docs', 'guide');
 // Order of the menu; each name is <lang>/<name>.md and its first "# " line is the menu label.
 const PAGES = ['index', 'getting-started', 'views', 'priorities', 'documents', 'assistant', 'sync', 'trello', 'self-hosting'];
-const LANGS = { en: { base: '/docs/', other: 'fr', app: 'Open the app' }, fr: { base: '/docs/fr/', other: 'en', app: 'Ouvrir l’application' } };
+// Side menu icons: the app's own (vvd-icons.generated.css), matching the view or setting each page is about.
+const ICONS = { index: 'home', 'getting-started': 'rocket', views: 'layout-kanban', priorities: 'flag', documents: 'file-text', assistant: 'sparkles', sync: 'refresh', trello: 'brand-trello', 'self-hosting': 'server' };
+const LANGS = { en: { base: '/docs/', app: 'Open the app', langLabel: 'Language' }, fr: { base: '/docs/fr/', app: 'Ouvrir l’application', langLabel: 'Langue' } };
 
 const href = (lang, page) => LANGS[lang].base + (page === 'index' ? '' : page);
 const slug = (text) => text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 function shell(lang, page, titles, body) {
   const l = LANGS[lang];
-  const nav = PAGES.map((p) => `<a href="${href(lang, p)}"${p === page ? ' aria-current="page"' : ''}>${titles[p]}</a>`).join('');
+  const nav = PAGES.map((p) => `<a href="${href(lang, p)}"${p === page ? ' aria-current="page"' : ''}><i class="ti ti-${ICONS[p]}" aria-hidden="true"></i><span>${titles[p]}</span></a>`).join('');
+  const langs = ['fr', 'en'].map((c) => `<a class="tp-lang-btn" href="${href(c, page)}" hreflang="${c}"${c === lang ? ' aria-current="true"' : ''}>${c.toUpperCase()}</a>`).join('');
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -22,17 +25,18 @@ function shell(lang, page, titles, body) {
 <title>${page === 'index' ? '' : titles[page] + ' · '}Blue List Docs</title>
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
 <script src="/components/shared/theme.js"></script>
+<link rel="stylesheet" href="/components/shared/vvd-icons.generated.css">
 <link rel="stylesheet" href="/components/docsite/docsite.css">
 </head>
 <body>
 <header class="ds-top">
-  <a class="ds-brand" href="/"><img src="/assets/icon.svg" alt="" width="28" height="28"><span><em>Blue</em> List</span></a>
-  <a class="ds-link" href="${href(l.other, page)}" hreflang="${l.other}">${l.other.toUpperCase()}</a>
+  <a class="ds-brand bl-word" href="/"><img src="/assets/icon.svg" alt="" width="26" height="26"><span><em>Blue</em> List</span></a>
+  <div class="tp-lang" role="group" aria-label="${l.langLabel}"><i class="ti ti-language" aria-hidden="true"></i>${langs}</div>
   <a class="ds-open" href="/app/">${l.app}</a>
 </header>
 <div class="ds-body">
   <nav class="ds-nav">${nav}</nav>
-  <main class="ds-doc">${body}</main>
+  <main class="ds-main"><article class="ds-doc">${body}</article></main>
 </div>
 </body>
 </html>
