@@ -56,8 +56,16 @@
     };
   }
 
+  // Each day number is a blueberry whose ripeness follows how far the day is from today.
+  function ripeness(today, day) {
+    if (day < today) return 'past';
+    if (day === today) return 'now';
+    if (day === M.addDays(today, 1)) return 'tomorrow';
+    return day === M.addDays(today, 2) ? 'unripe' : 'green';
+  }
+
   function dayNumber(ctx, day, label) {
-    var b = el('button', 'cal-num' + (day === ctx.today ? ' is-today' : ''), label);
+    var b = el('button', 'cal-num cal-berry cal-berry--' + ripeness(ctx.today, day) + (day === ctx.today ? ' is-today' : ''), label);
     b.type = 'button';
     b.setAttribute('aria-label', fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }));
     b.onclick = function (e) { e.stopPropagation(); ctx.goDay(day); };
