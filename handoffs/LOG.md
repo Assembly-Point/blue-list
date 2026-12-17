@@ -93,3 +93,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: no inner box in wrapped search inputs (components/shared/trello-polish.css)
 - 2026-12-17 claude: update notice is a small bottom-right card, Actualiser always reloads (components/shared/version.js, CHANGELOG.md)
 - 2026-12-17 claude: side panel: Console under Développeur, À propos under Paramètres (view-tabs.js, side-nav.css)
+- 2026-12-17 claude: Documents side panel: Tâches, Notes (loose docs), Documents (folders) with icons, collapsible (docs-ui-folder.js, docs-task.css, docs.html)
