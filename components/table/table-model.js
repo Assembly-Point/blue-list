@@ -494,6 +494,27 @@
     return String(v);
   }
 
+  // Columns that disappear while no row has a value for them (Catégorie and Tâche parente were empty
+  // on most boards). Objet and Statut always show. The Colonnes menu still lists them: ticking one
+  // keeps it open, and the choice is remembered (see table-ui-statut.js).
+  var AUTO_HIDE_WHEN_BLANK = ['category', 'parent', 'project', 'lieu', 'tier', 'urgency', 'desc', 'due', 'link'];
+
+  function isBlankColumn(rows, key) {
+    if (AUTO_HIDE_WHEN_BLANK.indexOf(key) < 0) return false;
+    return !(rows || []).some(function (r) { return cellText(r, key) !== ''; });
+  }
+
+  /**
+   * The chosen columns that are drawn: a blank auto-hidden column is dropped unless the user kept it
+   * (keptBlank lists those keys). Order is kept.
+   */
+  function visibleColumnKeys(columns, rows, keptBlank) {
+    var kept = keptBlank || [];
+    return (columns || []).filter(function (k) {
+      return !isBlankColumn(rows, k) || kept.indexOf(k) !== -1;
+    });
+  }
+
   /** Menu wording for a column's two sort directions ("Trier " + phrase). */
   function sortLabels(key) {
     if (key === 'urgency') return { asc: 'du moins au plus urgent', desc: 'du plus au moins urgent' };
@@ -715,6 +736,8 @@
     normalizeColumns: normalizeColumns,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
+    isBlankColumn: isBlankColumn,
+    visibleColumnKeys: visibleColumnKeys,
     formatDay: formatDay,
     dueLabel: dueLabel,
     sortRows: sortRows,

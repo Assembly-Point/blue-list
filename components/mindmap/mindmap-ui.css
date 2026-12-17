@@ -239,6 +239,8 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-node.is-cycle .mm-shape { stroke: var(--tp-danger-text); stroke-width: 2; }
 .mm-label { font-size: 13px; font-weight: 600; fill: var(--tp-text); pointer-events: none; }
 .mm-sub { font-size: 11px; fill: var(--tp-text-muted); pointer-events: none; }
+/* Zoomed far out (mindmap-ui-group.js applyView sets .is-far below 60 %): the 11 px detail lines are unreadable, so only titles stay. */
+.mm-canvas.is-far .mm-sub { display: none; }
 .mm-avatar { fill: var(--mm-accent); stroke: color-mix(in srgb, var(--mm-accent) 70%, transparent); stroke-width: 2; pointer-events: none; }
 .mm-initials { font-size: 11px; font-weight: 600; fill: #fff; pointer-events: none; }
 .mm-node foreignObject { overflow: visible; }
@@ -268,20 +270,35 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-pin:hover .mm-pin-dot { opacity: 1; fill: var(--mm-depends); transform: scale(1.5); }
 .is-wiring .mm-node--task .mm-pin-dot { opacity: 0.6; }
 
+/* Legend: readable text, and a button (pointer-events on) that folds it to its toggle only. */
 .mm-legend {
   position: absolute;
   left: 12px;
   bottom: 12px;
   display: flex;
+  align-items: center;
   gap: 12px;
   padding: 6px 10px;
   border-radius: 6px;
-  background: var(--tp-surface-subtle);
+  background: var(--tp-surface);
   box-shadow: inset 0 0 0 1px var(--tp-border);
-  font-size: 12px;
-  color: var(--tp-text-muted);
+  font-size: 13px;
+  color: var(--tp-text);
   pointer-events: none;
 }
+.mm-legend-toggle {
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.mm-legend-toggle:hover { background: var(--tp-surface-hover); }
+.mm-legend.is-folded .mm-legend-item { display: none; }
 .mm-canvas .ar-line--float { bottom: 54px; }
 .mm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .mm-swatch { width: 22px; height: 0; border-top: 2px solid var(--tp-text-muted); }

@@ -7,12 +7,12 @@
 The formatting toolbar is small, faint and unlabeled.
 
 ## Plan
-- [ ] Add titles, 28px hit areas, visible contrast.
+- [x] Add titles, 28px hit areas, visible contrast (titles were already in the markup; `.k-rtools` at full opacity, `.k-rtool` 28px in `keep-ui.css`).
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/keep/*, entities/*, statistics/*, performance/*, history/*, console/*, automations/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done (not committed)
+- **Changelog line:** fr: La barre de mise en forme des notes est plus contrastée, avec des zones de clic de 28 px. 

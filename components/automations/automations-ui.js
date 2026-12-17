@@ -117,6 +117,9 @@
       sw.checked = a.enabled;
       sw.setAttribute('role', 'switch');
       sw.setAttribute('aria-label', 'Activer ' + a.name);
+      // Concept: nothing runs yet, so the switch shows the state but cannot change it (the layout stays).
+      sw.disabled = true;
+      sw.title = 'Bientôt disponible';
       sw.addEventListener('change', function () { commit(function () { a.enabled = sw.checked; }); });
       head.appendChild(sw);
       head.appendChild(button('au-name', '', a.name, function () { open(a.id); }));
@@ -142,7 +145,8 @@
         global.ContextMenu.bind(head, function () {
           return [
             { id: 'edit', label: 'Modifier', icon: 'pencil', action: function () { open(a.id); } },
-            { id: 'toggle', label: a.enabled ? 'Mettre en pause' : 'Activer', icon: a.enabled ? 'player-pause' : 'player-play',
+            // Same concept rule as the switch: pausing or enabling changes nothing that runs yet.
+            { id: 'toggle', label: a.enabled ? 'Mettre en pause' : 'Activer', icon: a.enabled ? 'player-pause' : 'player-play', disabled: true,
               action: function () { commit(function () { a.enabled = !a.enabled; }); } },
             { id: 'duplicate', label: 'Dupliquer', icon: 'copy', action: function () { duplicate(a); } },
             { id: 'delete', label: 'Supprimer', icon: 'trash', danger: true, action: function () { remove(a); } },

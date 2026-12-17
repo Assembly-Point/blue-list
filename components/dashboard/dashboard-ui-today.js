@@ -61,8 +61,11 @@
         step: '1',
         value: String(S.DM().zoomSlider(layout.pxPerDay)),
         'aria-label': 'Zoom',
-        title: label,
+        title: 'Zoom · ' + label,
       });
+      // The day-width readout: how many pixels one day takes at this zoom (079).
+      var pxText = Math.round(layout.pxPerDay) + ' px/j';
+      var pxReadout = S.h('span', { class: 'db-zoom-px', text: pxText, title: 'Largeur d’un jour' });
       range.addEventListener('input', function () {
         M.easeZoom(S.DM().zoomFromSlider(range.value), null);
       });
@@ -116,6 +119,7 @@
           S.icon(S.SCALE_ICON[scale] || 'calendar'),
           S.h('span', { class: 'db-zoom-name', text: label }),
         ]),
+        pxReadout,
       ]);
       function dayBar(d) {
         var pct = d.capacity > 0 ? Math.min(100, Math.round((d.used / d.capacity) * 100)) : 0;

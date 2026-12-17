@@ -24,6 +24,18 @@
   html body.has-mobile-nav.tp-page.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
   /* The new-card button floats above the bar. */
   body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + 12px); }
+  /* The floating + covers the last row: the scroll area ends above it (48px button, 12px inset, 16px air). */
+  html body.has-mobile-nav.tp-page.has-mobile-nav:has(.lk-new) { padding-bottom: calc(var(--mn-h) + 76px); }
+  /* Demo visitors get a floating sign-in pill top right (work-account.js): keep the view name and history clear of it. */
+  body.has-mobile-nav:has(.wk-acct.is-floating) .vt-bar { padding-right: 60px; }
+  /* Notched phones: the top bar and the floating account pill clear the status bar (needs viewport-fit=cover). */
+  body.has-mobile-nav .vt-bar { padding-top: env(safe-area-inset-top, 0px); }
+  html body.has-mobile-nav .wk-acct.is-floating { top: calc(11px + env(safe-area-inset-top, 0px)); }
+  /* The assistant composer sits above the bottom bar (its height is reserved in the body padding). */
+  html body.has-mobile-nav.tp-page--assistant .agent-composer--dock { margin-bottom: var(--mn-h); }
+  /* Composer: one line at rest, grows when it has focus, so the chat keeps most of the screen. */
+  body.tp-page--assistant .agent-composer--dock .agent-composer-input { min-height: 0; max-height: 40px; }
+  body.tp-page--assistant .agent-composer--dock:focus-within .agent-composer-input { max-height: 40vh; }
 
   .mn-bar {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
@@ -38,10 +50,11 @@
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .mn-item .ti { font-size: 22px; padding: 2px 16px; border-radius: 14px; }
-  .mn-label { font-size: 10px; letter-spacing: -0.1px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Icon only, narrower than its neighbours so their names keep their room. */
-  .mn-search { flex: 0 0 44px; }
-  .mn-search .ti { font-size: 24px; padding: 2px 8px; }
+  /* 10.5px so "Dashboard" fits a seven-slot bar at 390px, and the idle names keep full text colour (dimmed by opacity) so they read in both themes. */
+  .mn-label { font-size: 10.5px; letter-spacing: -0.2px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-item:not(.is-on) .mn-label { color: var(--tp-text); opacity: 0.8; }
+  /* Search gets a label like its neighbours, so every slot takes the same width. */
+  .mn-search { flex: 1 1 0; }
   .mn-item.is-on { color: var(--tp-primary); font-weight: 600; }
   .mn-item.is-on .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
   .mn-item:active .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
@@ -101,11 +114,25 @@
 
 @media (prefers-reduced-motion: reduce) { .mn-card { animation: none; } }
 
-/* Phone: toolbars wrap. A sideways-scrolling row hid half the controls with nothing saying they were there. */
+/* Phone: toolbars are one swipeable row, never four wrapped rows that eat the screen (Gantt). The row scrolls
+   sideways; scrollbars are hidden (view-shell.css), so the scroll is the swipe itself. */
 @media (max-width: 600px) {
   .tb-bar, .gantt-toolbar, .kb-bar, .mm-bar, .jy-bar, .dc-toolbar {
-    flex-wrap: wrap !important; height: auto !important; max-height: none !important; overflow: visible !important; row-gap: 6px;
+    flex-wrap: nowrap !important; height: auto !important; max-height: none !important;
+    overflow-x: auto !important; overflow-y: hidden !important; row-gap: 0; scrollbar-width: none;
   }
+  .tb-bar > *, .gantt-toolbar > *, .kb-bar > *, .mm-bar > *, .jy-bar > *, .dc-toolbar > * { flex: none; }
   .mn-card { max-height: 88dvh; }
-  .pt-bar .pt-left, .pt-bar .pt-right { flex-wrap: wrap !important; min-width: 0; max-width: 100%; }
+  .pt-bar .pt-left, .pt-bar .pt-right { flex-wrap: nowrap !important; min-width: 0; max-width: none; }
+}
+
+/* Phone dashboard: the sections are a horizontal tab row with their names, not a narrow icon column. */
+@media (max-width: 760px) {
+  html body .db-side.sp { width: auto; max-width: 100%; height: auto; flex: none; }
+  html body .db-side .sp-head, html body .db-side .sp-search, html body .db-side .db-badge { display: none; }
+  html body .db-side .db-nav-label { display: inline; flex: none; white-space: nowrap; }
+  html body .db-side .db-nav-list {
+    flex-direction: row; gap: 4px; padding: 4px 8px; overflow-x: auto; scrollbar-width: none;
+  }
+  html body .db-side .db-nav { flex: none; white-space: nowrap; }
 }

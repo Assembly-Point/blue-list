@@ -7,12 +7,12 @@
 Empty group rows render a big blank band.
 
 ## Plan
-- [ ] Keep section rows the same height as task rows.
+- [x] Keep section rows the same height as task rows.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/gantt/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done (not yet committed)
+- **Changelog line:** Les groupes vides du Gantt gardent la hauteur d’une ligne de tâche.

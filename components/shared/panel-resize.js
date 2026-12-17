@@ -160,6 +160,7 @@
     b.tabIndex = -1;
     b.className = 'pr-chev';
     b.setAttribute('aria-label', 'Replier ou déplier le panneau');
+    b.title = 'Replier ou déplier';
     var i = doc.createElement('i');
     b.appendChild(i);
     g.appendChild(b);

@@ -125,6 +125,8 @@
     var b = el('button', 'mn-item mn-search');
     b.type = 'button';
     b.appendChild(icon('search'));
+    // The label keeps this slot the same width and height as its neighbours (mobile-nav.css).
+    b.appendChild(el('span', 'mn-label', 'Chercher'));
     b.setAttribute('aria-label', 'Chercher');
     b.addEventListener('click', function () {
       if (global.KeepPhone && global.KeepPhone.search) return global.KeepPhone.search();

@@ -1,5 +1,5 @@
 /**
- * Member profile — personal preferences & feature flags for a custom Blue List
+ * Member profile - personal preferences & feature flags for a custom Blue List
  * experience. Stored at member/private (same privacy lane as agentProvider).
  * Exposes window.UserProfile (no bundler).
  *
@@ -128,7 +128,7 @@
 
   /**
    * Personality seeds for the dice button.
-   * Sound like a real person you'd actually want help from — not a persona costume.
+   * Sound like a real person you'd actually want help from - not a persona costume.
    * Keep each under MAX_AGENT_PERSONALITY. FR.
    */
   var AGENT_PERSONALITIES = [
@@ -848,7 +848,7 @@
       agentFace: normalizeAgentFace(src.agentFace),
       debugLogging: src.debugLogging === true,
       developerMode: src.developerMode === true,
-      // Default ON — only an explicit false disables auto-open.
+      // Default ON - only an explicit false disables auto-open.
       autoOpenCerveau: src.autoOpenCerveau !== false,
       updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : ''
     };

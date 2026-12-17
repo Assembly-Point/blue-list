@@ -117,10 +117,13 @@ html[data-color-mode] .tp-page--kanban {
   display: flex;
   position: relative;
 }
+/* Columns shrink (down to 232px) so four fit on a 1440px screen before the board scrolls (handoff 052). */
 .kb-col {
   --kb-accent: #626f86;
-  flex: 0 0 290px;
+  position: relative;
+  flex: 0 1 290px;
   width: 290px;
+  min-width: 264px;
   max-height: 100%;
   min-height: 0;
   align-self: stretch;
@@ -176,7 +179,23 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-col-icon { color: var(--kb-accent); display: inline-flex; font-size: 16px; }
 .kb-col-emoji { width: 16px; justify-content: center; line-height: 1; }
-.kb-col-count.is-zero { opacity: 0.55; }
+.kb-col-count.is-zero { opacity: 0.75; }
+/* Count badges: stronger tint and text so the number is readable on the column background (handoff 056). */
+.kb-col-count:not(.is-over) {
+  color: color-mix(in srgb, var(--kb-accent) 80%, var(--tp-text));
+  background: color-mix(in srgb, var(--kb-accent) 24%, transparent);
+}
+/* Bottom fade: drawn above the sticky "Nouvelle carte" row while cards continue below (handoff 058). */
+.kb-col.has-more-below::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--kb-composer-h, 0px);
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--tp-surface-subtle));
+}
 /* More columns off-screen to the right: soften the edge. */
 .kb-board.has-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
 .kb-col-name {
@@ -272,7 +291,8 @@ html[data-color-mode] .tp-page--kanban {
   background: var(--tp-surface);
   color: var(--tp-text);
   box-shadow: inset 0 0 0 1px var(--tp-border);
-  cursor: pointer;
+  /* Grab cursor: the whole card can be dragged to another column (handoff 055). */
+  cursor: grab;
   user-select: none;
   outline: none;
 }
@@ -290,7 +310,8 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-blocked-done::before {
   background: repeating-linear-gradient(45deg, var(--kb-blocked, #e34935) 0 4px, var(--tp-success, #22a06b) 4px 8px);
 }
-.kb-card:hover { box-shadow: inset 0 0 0 1px var(--tp-border-strong); background: var(--tp-surface); }
+.kb-card:hover { box-shadow: inset 0 0 0 1px var(--tp-border-strong); background: var(--tp-surface-hover); }
+.kb-title.is-blocked { color: var(--tp-danger-text); }
 .kb-card:focus-visible { box-shadow: inset 0 0 0 2px var(--tp-primary); }
 .kb-card.is-selected,
 .kb-card.is-selected:hover,
@@ -434,9 +455,14 @@ html[data-color-mode] .tp-page--kanban {
   border-radius: 6px;
   background: transparent;
   color: var(--tp-text-muted);
-  opacity: 0.55;
+  opacity: 1;
   cursor: pointer;
   text-align: left;
+  /* Stays at the bottom of the column while the cards scroll above it (handoff 057). */
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--tp-surface-subtle);
 }
 .kb-add:hover { opacity: 1; background: var(--tp-surface-hover); color: var(--tp-text); }
 .kb-composer { flex: none; padding: 4px 8px 8px; }
@@ -507,7 +533,7 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-ai:focus-within .kb-ai-input:placeholder-shown ~ .kb-ai-hint { display: inline-block; }
 /* A missing value keeps its slot (nothing shifts) but is nearly invisible until the card is hovered or focused. */
-.kb-chip--empty { opacity: 0.14; background: transparent; box-shadow: none; color: var(--tp-text-muted); transition: opacity 0.12s; }
+.kb-chip--empty { opacity: 0.4; background: transparent; box-shadow: none; color: var(--tp-text-muted); transition: opacity 0.12s; }
 .kb-chip--empty:hover { background: var(--tp-surface-hover); }
 .kb-card:hover .kb-chip--empty,
 .kb-card:focus-within .kb-chip--empty,

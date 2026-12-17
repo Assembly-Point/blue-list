@@ -55,6 +55,26 @@
       timelineCol.style.width = M.state.timelineWidth + 'px';
       timelineCol.classList.add('gantt-timeline--' + M.state.viewMode);
 
+      // Weekends (week and month views, one column per day): a light band behind each Saturday
+      // and Sunday column. Rows have opaque backgrounds, so the band is a child of each row, first
+      // in order, which keeps it under the bars and above the row fill.
+      var weekendCols = [];
+      if ((M.state.viewMode === 'week' || M.state.viewMode === 'month') && r.columns) {
+        r.columns.forEach(function (col, ci) {
+          if (col.start instanceof Date && (col.start.getDay() === 0 || col.start.getDay() === 6)) {
+            weekendCols.push(ci);
+          }
+        });
+      }
+      var appendWeekendBands = function (rowEl) {
+        weekendCols.forEach(function (ci) {
+          var band = S.el('div', 'gantt-weekend-band');
+          band.style.left = ci * colW + 'px';
+          band.style.width = colW + 'px';
+          rowEl.insertBefore(band, rowEl.firstChild);
+        });
+      };
+
       // Paint morning / night on timed views via CSS (row backgrounds are opaque,
       // so absolute overlays behind them are invisible). Off-hours are time-warped
       // so they only take ~20% of each day column.
@@ -144,7 +164,9 @@
 
       var headerIcons = S.el('div', 'gantt-detail-icons gantt-detail-icons--header');
       [
-        { cls: 'is-blocked', sortable: false },
+        // Every header icon carries its name as a tooltip: the bare dot and "%" are not
+        // self-explanatory on their own.
+        { cls: 'is-blocked', sortable: false, name: 'Bloqu\u00e9' },
         {
           cls: 'is-priority',
           sortable: true,
@@ -169,12 +191,15 @@
             if (ind) slot.appendChild(ind);
           },
         },
-        { cls: 'is-due', sortable: false },
+        { cls: 'is-due', sortable: false, name: '\u00c9ch\u00e9ance' },
       ].forEach(function (spec) {
         var slot = S.el('span', 'gantt-detail-slot ' + spec.cls);
         if (spec.sortable) {
           if (typeof spec.content === 'function') spec.content(slot);
           M.bindSortableHeader(slot, spec.mode, spec.label);
+        } else if (spec.name) {
+          slot.title = spec.name;
+          slot.setAttribute('aria-label', spec.name);
         }
         headerIcons.appendChild(slot);
       });
@@ -436,6 +461,7 @@
           );
           sectionTimeRow.style.height = S.ROW_H + 'px';
           sectionTimeRow.style.width = M.state.timelineWidth + 'px';
+          appendWeekendBands(sectionTimeRow);
           sectionTimeRow.setAttribute('data-section-key', M.sectionDropKey(row));
           M.appendProjectSpan(sectionTimeRow, row);
           timelineCol.appendChild(sectionTimeRow);
@@ -668,6 +694,7 @@
         );
         timeRow.style.height = S.ROW_H + 'px';
         timeRow.style.width = M.state.timelineWidth + 'px';
+        appendWeekendBands(timeRow);
         if (labelRow.getAttribute('data-iso-card')) timeRow.setAttribute('data-iso-card', labelRow.getAttribute('data-iso-card'));
         if (labelRow.getAttribute('data-iso-sub')) timeRow.setAttribute('data-iso-sub', labelRow.getAttribute('data-iso-sub'));
 
@@ -698,10 +725,31 @@
                 ? '\nCliquer pour modifier \u00b7 glisser pour d\u00e9placer'
                 : '');
 
-            var label = S.el('span', 'gantt-bar-label', {
-              text: M.formatBarLabel(row, interval),
-            });
+            var labelText = M.formatBarLabel(row, interval);
+            var label = S.el('span', 'gantt-bar-label', { text: labelText });
+            // A short bar cannot hold its label (it would cut to "8h 30..."): the label then sits
+            // just right of the bar, in the text colour. The width is estimated (about 7px a
+            // character at 12px bold, plus the padding), which is enough to decide.
+            if (labelText && labelText.length * 7 + 28 > geo.width) {
+              label.classList.add('is-outside');
+              bar.classList.add('has-outside-label');
+            }
             bar.appendChild(label);
+
+            // A bar that starts or ends outside the visible range gets an arrow at the visible
+            // edge; its tooltip gives the real start or end date.
+            if (geo.clippedLeft || geo.clippedRight) {
+              var clip = S.el('span', 'gantt-bar-clip gantt-bar-clip--' + (geo.clippedLeft ? 'start' : 'end'));
+              clip.innerHTML = '<i class="ti ' + (geo.clippedLeft ? 'ti-chevron-left' : 'ti-chevron-right') + '" aria-hidden="true"></i>';
+              if (geo.clippedLeft) {
+                clip.style.left = Math.max(0, -geo.left) + 4 + 'px';
+                clip.title = 'Commence le ' + M.model.toIsoDate(interval.start) + ' (avant la p\u00e9riode affich\u00e9e)';
+              } else {
+                clip.style.left = M.state.timelineWidth - geo.left - 18 + 'px';
+                clip.title = 'Se termine le ' + M.model.toIsoDate(interval.end) + ' (apr\u00e8s la p\u00e9riode affich\u00e9e)';
+              }
+              bar.appendChild(clip);
+            }
 
             if (M.isDatable(row)) {
               bar.appendChild(M.makeBarEdge('start', interval));
@@ -764,6 +812,7 @@
       var addRow = M.buildAddRow();
       if (addRow) {
         labelsCol.appendChild(addRow.label);
+        appendWeekendBands(addRow.time);
         timelineCol.appendChild(addRow.time);
       }
 

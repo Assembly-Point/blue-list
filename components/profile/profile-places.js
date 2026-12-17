@@ -12,7 +12,7 @@
     var placesEditingId = null;
     var placesSaveTimer = null;
 
-    /* —— Places directory UI —— */
+    /* -- Places directory UI -- */
     function schedulePlacesSave() {
       if (!PlacesApi) return;
       clearTimeout(placesSaveTimer);

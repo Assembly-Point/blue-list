@@ -341,12 +341,20 @@
           chev = document.createElement('span');
           chev.className = 'vt-chev';
           chev.setAttribute('role', 'button');
+          // Keyboard reachable: Enter or Space folds the group like a click (the tab itself is a link).
+          chev.tabIndex = 0;
           chev.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(g.el.getAttribute('data-view')); });
+          chev.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault(); e.stopPropagation();
+            toggle(g.el.getAttribute('data-view'));
+          });
           g.el.appendChild(chev);
           chev.icon = chev.appendChild(document.createElement('i'));
         }
         chev.icon.className = 'ti ti-chevron-' + (open ? 'down' : 'right');
         chev.setAttribute('aria-label', open ? 'Replier' : 'Déplier');
+        chev.setAttribute('aria-expanded', open ? 'true' : 'false');
         g.el.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }

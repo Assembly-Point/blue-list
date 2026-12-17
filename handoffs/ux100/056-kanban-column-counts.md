@@ -7,12 +7,12 @@
 Column count badges are very faint.
 
 ## Plan
-- [ ] Raise contrast.
-- [ ] checked; committed; on `main`
+- [x] Raise contrast (stronger tint and text, zero count at 0.75 opacity).
+- [x] checked (npm run check, unit tests); commit and landing left to the coordinator
 
 ## Files owned by the batch
 `components/kanban/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done in the worktree, not committed
+- **Changelog line:** Kanban : les compteurs de colonnes sont plus lisibles. 

@@ -377,10 +377,10 @@ html[data-color-mode] .tp-page--settings {
 
 .tp-settings-summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    'icon title chevron'
-    'icon hint chevron';
+    'icon title value chevron'
+    'icon hint value chevron';
   column-gap: 12px;
   row-gap: 2px;
   align-items: center;
@@ -445,6 +445,20 @@ html[data-color-mode] .tp-page--settings {
   letter-spacing: -0.01em;
   color: var(--tp-text, #172b4d);
 }
+
+/* Current choice of a section, read-only, on the right of its title (settings-nav.js readout). Empty = no column text. */
+.tp-settings-summary-value {
+  grid-area: value;
+  justify-self: end;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--tp-text-muted, #626f86);
+  font-variant-numeric: tabular-nums;
+}
+.tp-settings-summary-value:empty { display: none; }
 
 .tp-settings-summary-hint {
   grid-area: hint;

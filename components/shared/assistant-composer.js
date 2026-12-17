@@ -131,6 +131,7 @@
         chip.appendChild(el('span', 'ad-dock-att-name', a.file.name));
         var x = el('button', 'ad-dock-att-x');
         x.type = 'button';
+        x.title = 'Retirer';
         x.setAttribute('aria-label', 'Retirer');
         x.appendChild(icon('x'));
         x.addEventListener('click', function () {

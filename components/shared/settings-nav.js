@@ -23,9 +23,15 @@
   };
   var DEFAULT = 'appearance';
 
+  // Groups listed in the side panel only in the open app (view-tabs.js). In the demo their cards stay hidden,
+  // so a link to them must fall back to a group that has something to show, not to an empty page.
+  var APP_ONLY = { saves: true, trello: true };
+
   function keyFrom(search) {
     var key = new URLSearchParams(search || '').get('section');
-    return Object.prototype.hasOwnProperty.call(GROUPS, key) ? key : DEFAULT;
+    if (!Object.prototype.hasOwnProperty.call(GROUPS, key)) return DEFAULT;
+    if (APP_ONLY[key] && !(global.__WORK__ && global.__WORK__.app === 'app')) return DEFAULT;
+    return key;
   }
 
   function groupOf(id) {
@@ -87,5 +93,15 @@
     global.setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 300);
   }
 
-  return { GROUPS: GROUPS, keyFrom: keyFrom, groupOf: groupOf, hides: hides, show: show, init: init };
+  /**
+   * Current choice of a card, shown as a small data readout on the right of its accordion header
+   * (`.tp-settings-summary-value`). Empty text clears it. Pages call it when the choice changes.
+   */
+  function readout(cardId, text) {
+    var card = global.document && global.document.getElementById(cardId);
+    var box = card && card.querySelector('.tp-settings-summary-value');
+    if (box) box.textContent = text || '';
+  }
+
+  return { GROUPS: GROUPS, keyFrom: keyFrom, groupOf: groupOf, hides: hides, show: show, init: init, readout: readout };
 });

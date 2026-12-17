@@ -7,12 +7,12 @@
 No date is shown on the Today view.
 
 ## Plan
-- [ ] Show today's date as a data readout beside the title.
+- [x] Show today's date as a data readout beside the title.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/dashboard/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done in worktree (npm run check and test:unit pass); not committed yet
+- **Changelog line:** Aujourd’hui : la date du jour s’affiche à côté du titre de la liste des tâches.

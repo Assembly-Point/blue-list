@@ -15,6 +15,10 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
   box-sizing: border-box;
 }
+/* Wide screens: the view makes room for the panel instead of sitting under it. */
+@media (min-width: 1100px) {
+  body:has(.tf-panel:not([hidden])) { padding-right: 404px; }
+}
 .tf-x {
   position: absolute;
   top: 8px;

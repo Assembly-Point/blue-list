@@ -17,7 +17,8 @@ html[data-color-mode="light"] {
   --tp-surface-active: #091e4224;
   --tp-text: #172b4d;
   --tp-text-subtle: #44546f;
-  --tp-text-muted: #626f86;
+  /* Raised from #626f86 so counts, shortcut keys and chips keep 4.5:1 on the subtle surface (WCAG). */
+  --tp-text-muted: #56637a;
   --tp-border: #091e4224;
   --tp-border-strong: #091e424f;
   --tp-primary: #0c66e4;
@@ -33,7 +34,7 @@ html[data-color-mode="light"] {
 
 html[data-color-mode="dark"] {
   color-scheme: dark;
-  /* Atlassian DN charcoal — neutral grey, no blue/purple cast */
+  /* Atlassian DN charcoal: neutral grey, no blue/purple cast */
   --tp-elev-0: #1d2125;
   --tp-elev-1: #22272b;
   --tp-elev-2: #282e33;
@@ -48,7 +49,7 @@ html[data-color-mode="dark"] {
   --tp-surface-active: rgba(255, 255, 255, 0.14);
   --tp-text: #f7f8f9;
   --tp-text-subtle: #9fadbc;
-  --tp-text-muted: #8c9bab;
+  --tp-text-muted: #a3b0bf;
   --tp-border: rgba(255, 255, 255, 0.12);
   --tp-border-strong: rgba(255, 255, 255, 0.22);
   --tp-primary: #579dff;

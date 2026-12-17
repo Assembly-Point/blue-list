@@ -196,6 +196,8 @@
       });
       items.push({
         id: 'mini-due',
+        // D is the échéance key of the card views (linear-keys.js), so the menu shows it too.
+        hint: 'D',
         label: '\u00c9ch\u00e9ance\u2026',
         action: function () {
           if (typeof opts.onMiniDue === 'function') opts.onMiniDue();

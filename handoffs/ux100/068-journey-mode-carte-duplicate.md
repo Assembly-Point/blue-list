@@ -7,12 +7,12 @@
 "Carte" appears twice in the toolbar (segmented button and label).
 
 ## Plan
-- [ ] Remove the duplicate label.
+- [x] Remove the duplicate label.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/mindmap/*, components/journey/*, components/shared/graph-canvas.*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done, not committed (the crumb home is now an icon, shown only with a focus)
+- **Changelog line:** Parcours : « Carte » n’apparaît plus deux fois dans la barre d’outils. 

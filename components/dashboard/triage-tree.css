@@ -167,7 +167,8 @@ button.tt-cell.is-empty:hover { opacity: 0.9; }
   color: var(--tp-text-muted);
   user-select: none;
 }
-.tt-th { position: relative; gap: 4px; padding: 0 4px 0 8px; cursor: pointer; }
+/* Same horizontal padding as the cells (.tt-col), so each header centres over its values (077). */
+.tt-th { position: relative; gap: 4px; padding: 0 6px; cursor: pointer; }
 .tt-th.is-sorted { color: var(--tp-text); }
 .tt-th.is-col-dragging { opacity: 0.45; }
 .tt-th.is-col-drop-before { box-shadow: inset 2px 0 0 var(--tp-primary); }

@@ -7,12 +7,12 @@
 A stray chevron sits next to the status chip on phones.
 
 ## Plan
-- [ ] Put the chevron inside the chip or remove it.
+- [x] Put the chevron inside the chip or remove it.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/table/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done in worktree, not committed. Removed the caret on phones (`.tb-caret` under the 760px rule).
+- **Changelog line:** Sur téléphone, la petite flèche à côté du statut de la Table est retirée.

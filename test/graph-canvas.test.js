@@ -92,6 +92,13 @@ describe('GraphCanvas helpers', () => {
     assert.ok(big.k < 0.4);
   });
 
+  it('a minimum zoom keeps a big box readable (the Mindmap opens its fit at 75 %)', () => {
+    const big = GC.fitView({ x0: 0, y0: 0, x1: 2000, y1: 1400 }, 800, 600, 40, 1.2, 0.75);
+    assert.equal(big.k, 0.75);
+    const small = GC.fitView({ x0: 0, y0: 0, x1: 100, y1: 100 }, 800, 600, 40, 1.2, 0.75);
+    assert.equal(small.k, 1.2);
+  });
+
   it('centers a world point', () => {
     assert.deepEqual(GC.centerOn(100, 50, 800, 600, 2), { k: 2, x: 200, y: 200 });
   });

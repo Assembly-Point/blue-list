@@ -7,12 +7,12 @@
 Node titles are unreadably small at default zoom.
 
 ## Plan
-- [ ] Set a minimum rendered font size and hide detail below a zoom level.
+- [x] Set a minimum rendered font size and hide detail below a zoom level.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/mindmap/*, components/journey/*, components/shared/graph-canvas.*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done, not committed. Rendered minimum font size is not done: below 60 % zoom the detail lines hide (.is-far) and titles stay at world size.
+- **Changelog line:** Carte mentale : à faible zoom, seuls les titres restent visibles, et les détails se masquent. 

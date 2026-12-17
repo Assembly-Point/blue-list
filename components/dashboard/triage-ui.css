@@ -225,7 +225,11 @@
 
 /* ── Properties: a label column, then the choices ────────────────────── */
 .tri-props { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--tp-border); }
-.tri-prop { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: 8px; min-height: 30px; }
+/* One height for every property row, so the choices line up down the panel (076). */
+.tri-prop { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: 8px; min-height: 34px; }
+/* Choice text is 12px at least (076). */
+.tri-v > .tri-seg .tri-opt,
+.tri-scale .tri-opt { font-size: 12px; min-height: 28px; }
 .tri-k { color: var(--tp-text-muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }
 .tri-k .ti { font-size: 14px; flex: none; }
 /* Expandable row: the label is the toggle, its chevron turns when open. Color only changes on hover. */
@@ -415,6 +419,9 @@
 }
 .tri-group { display: flex; flex-wrap: wrap; gap: 6px; }
 .tri-act--end { margin-left: auto; }
+/* The decision bar is sticky above the composer; its buttons never break their labels (075). */
+.tri-decide .tri-act { white-space: nowrap; flex: none; }
+.tri-group--do { flex-wrap: nowrap; }
 
 /* Too narrow for one row: "do it" and Annuler on the first row, "park it" under them. */
 @container (max-width: 760px) {

@@ -16,3 +16,16 @@ test('unknown or missing section falls back to appearance', () => {
   assert.equal(Nav.keyFrom('?section=nope'), 'appearance');
   assert.equal(Nav.keyFrom(''), 'appearance');
 });
+
+test('app-only groups fall back to appearance in the demo, where their cards stay hidden', () => {
+  const previous = globalThis.__WORK__;
+  try {
+    globalThis.__WORK__ = { app: 'demo' };
+    assert.equal(Nav.keyFrom('?section=saves'), 'appearance');
+    assert.equal(Nav.keyFrom('?section=trello'), 'appearance');
+    globalThis.__WORK__ = { app: 'app' };
+    assert.equal(Nav.keyFrom('?section=saves'), 'saves');
+  } finally {
+    globalThis.__WORK__ = previous;
+  }
+});

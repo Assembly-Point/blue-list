@@ -8,6 +8,9 @@
 
   var S = (global.MindmapUiParts = global.MindmapUiParts || {});
   var P = (global.MindmapUiPartsMountMount = global.MindmapUiPartsMountMount || { list: [] });
+  // Smallest zoom the "fit" view opens at (handoff 061). Below FAR_K the map drops its small details (handoff 064).
+  var FIT_MIN_K = 0.55;
+  var FAR_K = 0.5;
 
   P.list.push({
     define: function (M) {
@@ -333,7 +336,8 @@
         chip.style.setProperty('--mm-hull', hue);
         M.bindShape(chip, g);
         M.gGroups.appendChild(chip);
-        M.gTop.appendChild(M.hullLabel(g, cx, cy, g.label + (g.taskCount ? ' · ' + g.taskCount : '')));
+        // the name sits just above the chip, clear of the nodes it wraps (handoff 063): 22 px is its half height, 10 px the gap
+        M.gTop.appendChild(M.hullLabel(g, cx, cy - (22 + 10) * sc, g.label + (g.taskCount ? ' · ' + g.taskCount : '')));
       });
     };
     M.drawFacets = function drawFacets() {
@@ -609,6 +613,8 @@
       // the dot grid pans and zooms with the graph
       M.els.canvas.style.backgroundSize = (18 * v.k).toFixed(2) + 'px ' + (18 * v.k).toFixed(2) + 'px';
       M.els.canvas.style.backgroundPosition = v.x.toFixed(1) + 'px ' + v.y.toFixed(1) + 'px';
+      // zoomed far out, the small detail lines are hidden (CSS .is-far) so the titles stay the only text
+      M.els.canvas.classList.toggle('is-far', v.k < FAR_K);
       M.applyLod(false);
     };
     M.zoomBy = function zoomBy(f) {
@@ -627,7 +633,8 @@
         x0 = Math.min(x0, n.x - b.w / 2); x1 = Math.max(x1, n.x + b.w / 2);
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
-      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, 0.15);
+      // Never open below 55 %: a big map may run past the edge, but its titles stay readable (handoff 061).
+      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, FIT_MIN_K);
       function show(v) { M.state.view = v; M.applyView(); }
       if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);
       else show(to);

@@ -7,12 +7,12 @@
 Legend text is small and faint.
 
 ## Plan
-- [ ] Raise contrast and size; allow collapsing it.
+- [x] Raise contrast and size; allow collapsing it.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/mindmap/*, components/journey/*, components/shared/graph-canvas.*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done, not committed
+- **Changelog line:** Carte mentale : la légende est plus lisible et se replie d’un bouton. 

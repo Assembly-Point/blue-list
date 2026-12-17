@@ -48,6 +48,16 @@
   .sn-actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
   .sn-actions .vt-iso { margin: 0; }
   .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }
+  /* Filter chip: shown only while the shared search text is set (side-nav.js). */
+  .sn-scope {
+    display: inline-flex; align-items: center; gap: 4px; flex: none; height: 24px; padding: 0 6px;
+    border: 0; border-radius: 6px; background: color-mix(in srgb, var(--tp-primary) 16%, transparent);
+    color: var(--tp-text); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .sn-scope[hidden] { display: none; }
+  .sn-scope .ti { font-size: 14px; }
+  .sn-scope .ti-x { opacity: 0.6; }
+  .sn-scope:hover { background: var(--tp-surface-hover); }
 
 
   html body.has-side-nav .vt-bar {
@@ -95,10 +105,12 @@
   .has-side-nav .db-side .sp-search { width: 260px; margin: 0; padding: 0; }
 
   .has-side-nav .vt-tab .ti { font-size: 18px; flex: none; opacity: 0.75; }
+  /* Current view: accent bar, stronger tint and a heavier label; hover stays the neutral surface tint. */
   .has-side-nav .vt-tab.is-on,
   .has-side-nav .vt-tab.is-on:hover {
     border-left-color: var(--tp-primary);
-    background: color-mix(in srgb, var(--tp-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--tp-primary) 26%, transparent);
+    font-weight: 600;
   }
   .has-side-nav .vt-tab.is-on .ti { opacity: 1; }
   .has-side-nav .vt-tab:focus-visible { border-radius: 0 10px 10px 0; }
@@ -132,8 +144,11 @@ html.is-embed body.has-side-nav { padding: 0 !important; }
 
 /* Folding groups in the side panel (view-tabs.js collapsible) */
 .vt-collapsed { display: none !important; }
-.has-side-nav .vt-chev { margin-left: auto; display: inline-flex; align-items: center; padding: 2px 4px; border-radius: 6px; opacity: 0.55; cursor: pointer; }
+/* 24px hit area; focus ring inside the box so the panel does not clip it. */
+.has-side-nav .vt-chev { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; opacity: 0.55; cursor: pointer; }
 .has-side-nav .vt-chev:hover { opacity: 1; background: var(--tp-surface-hover); }
+.has-side-nav .vt-chev:focus { outline: none; }
+.has-side-nav .vt-chev:focus-visible { opacity: 1; box-shadow: inset 0 0 0 1px var(--tp-text-muted); }
 .has-side-nav .vt-chev .ti { font-size: 14px; opacity: 1; }
 html.sn-closed .has-side-nav .vt-chev { display: none; }
 

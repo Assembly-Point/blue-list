@@ -90,7 +90,14 @@
     if (rest.length) parts.push(rest.join(', '));
     else if (!made.length) parts.push(res.message || 'Rien à faire.');
     if (failed.length) parts.push('Échec : ' + failed.join(' ; '));
-    return { text: parts.join(' — '), kind: failed.length && !applied.length ? 'error' : 'ai', created: made };
+    return { text: parts.join(', '), kind: failed.length && !applied.length ? 'error' : 'ai', created: made };
+  }
+
+  /** Thrown before a message is sent when no model is connected; the text stays in the box for later. */
+  function notConnected() {
+    var err = new Error('Connectez un modèle IA pour écrire à l’assistant. Votre message est conservé.');
+    err.reason = 'not-connected';
+    return err;
   }
 
   function mount(opts) {
@@ -487,6 +494,8 @@
         var providerP = box.prefs() && PA && PA.getProvider ? PA.getProvider(t).catch(function () { return null; }) : Promise.resolve(null);
         return Promise.all([TT.load(t), providerP]).then(function (pair) {
           var board = pair[0];
+          // No model connected: the submit handler restores the typed text and shows the connect state.
+          if (PA && PA.isConfigured && !PA.isConfigured(pair[1])) throw notConnected();
           if (loadCtl) loadCtl.setPhase('send');
           var chosen = box.runOptions(pair[1]);
           return AI.run(t, {
@@ -525,7 +534,8 @@
       }, function (err) {
         input.value = text;
         grow();
-        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err);
+        // The connect state is expected, not a bug: no copy-for-support button on it.
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err && err.reason === 'not-connected' ? null : err);
       }).then(function () {
         stopLoad();
         busy = false;

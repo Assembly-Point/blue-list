@@ -3,6 +3,17 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-16
+- Navigation et recherche : page active plus visible, résultats groupés par type avec le texte surligné, et un message quand rien ne correspond.
+- Téléphone : barre du bas lisible avec « Chercher », barres d’outils sur une seule rangée et boutons plus faciles à toucher.
+- Assistant : sans IA connectée, le message tapé est conservé et la connexion est proposée.
+- Tableau : les colonnes vides se masquent, le titre reste visible en défilant et les icônes de rangée ne bougent plus.
+- Gantt : titres sur une ligne, ligne d’aujourd’hui et fins de semaine visibles, étiquettes des barres courtes lisibles.
+- Kanban : « Nouvelle carte » reste au bas de chaque colonne et les cartes bloquées ressortent.
+- Parcours et Mindmap : panneau latéral lisible et repliable, carte mieux cadrée et légende repliable.
+- Aujourd’hui, Triage et Orchestrateur : colonnes alignées, date du jour et boutons de décision qui ne passent plus sous l’assistant.
+- Statistiques : le délai médian et les âges ne sont plus faussés par des dates impossibles.
+- Notes : le titre n’apparaît plus deux fois sur une carte.
+- Paramètres : la section Sauvegardes n’est plus vide dans la démo, et le thème choisi est coché.
 - Page Marque : le logotype « Blue List » se télécharge maintenant en SVG, en PNG transparent et en PNG sur fond, comme l’icône.
 - Nouveau logo : un bleuet brillant avec une coche dans sa couronne, et « Blue List » en bleu et marine, partout (application, accueil, icônes et aperçus de liens).
 - La boîte de l’assistant au bas des pages n’a plus de grand panneau et ne cache plus le bas du contenu.

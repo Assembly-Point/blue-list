@@ -371,13 +371,13 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   -webkit-box-decoration-break: clone;
 }
 .k-rich-wrap { display: flex; flex-direction: column; }
-.k-rtools { display: flex; flex-wrap: wrap; gap: 0; margin: 4px -8px 0; opacity: 0.55; transition: opacity 0.15s ease; }
-.k-rich-wrap:focus-within .k-rtools { opacity: 1; }
-.k-rtool { width: 32px; height: 32px; font-size: 17px; }
+/* the formatting bar is a working tool: full contrast at rest, 28px targets (titles are set in the markup) */
+.k-rtools { display: flex; flex-wrap: wrap; gap: 0; margin: 4px -8px 0; }
+.k-rtool { width: 28px; height: 28px; font-size: 17px; color: var(--k-text); }
 .k-composer .k-rich.dc-editor { min-height: 60px; }
 
 /* progress ring: fixed spot bottom right of the card (the footer reserves the room), quiet until it means something */
-.k-ring { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--k-muted); opacity: 0.45; cursor: pointer; touch-action: none; transition: opacity 0.15s ease, background-color 0.15s ease; }
+.k-ring { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--k-muted); opacity: 0; cursor: pointer; touch-action: none; transition: opacity 0.15s ease, background-color 0.15s ease; }
 .k-ring.has-pct, .k-card:hover .k-ring, .k-card:focus-within .k-ring { opacity: 0.9; }
 .k-ring:hover, .k-ring:focus-visible, .k-ring.is-dragging { opacity: 1; background: var(--k-hover); outline: 0; }
 .k-ring .pg-ring { width: 20px; height: 20px; }

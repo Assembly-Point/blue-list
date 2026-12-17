@@ -69,7 +69,7 @@
       close.setAttribute('aria-label', 'Fermer');
       close.appendChild(S.icon('x'));
       close.addEventListener('click', M.closeInspector);
-      aside.appendChild(close);
+      M.sideHead(aside, close);
       var scroll = S.el('div', 'jy-insp-scroll');
       scroll.appendChild(M.detail(graph, full));
       var host = node.kind === 'task' ? editor(id) : null;

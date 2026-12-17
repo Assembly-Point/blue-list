@@ -465,9 +465,10 @@
 /* Score, hour, estimate, day and the arrow are columns: a missing value keeps its slot. */
 .td-props {
   flex: none;
+  width: max-content;
   margin-left: auto;
   display: grid;
-  grid-template-columns: 4.7rem 2.25rem 4.75rem 7rem 1.75rem;
+  grid-template-columns: 5.6rem 2.4rem 6rem 7rem 1.75rem;
   align-items: center;
   column-gap: 6px;
 }
@@ -507,6 +508,25 @@
 .td-empty p { margin: 0; }
 .td-group--sugg .td-task:hover { background: var(--tp-surface-hover); }
 .td-scroll .td-review { margin: 0; border-radius: 14px; }
+
+/* The task list reads as one column of at most 760px, centred in its widget (071).
+   Rows keep the same property columns at every width (see .td-props). */
+.td-widget--tasks .td-scroll,
+.td-widget--late .td-rows,
+.td-widget--sugg .td-rows {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+/* Time, estimate and the other empty values keep their words, dimmed until hover (073).
+   Hover changes colour and opacity only. */
+.td-timechip.is-empty,
+.td-prop .db-chip.is-empty { opacity: 0.55; white-space: nowrap; }
+.td-timechip.is-empty:hover,
+.td-prop .db-chip.is-empty:hover { opacity: 0.9; }
+.td-timechip { min-width: 0; max-width: 100%; white-space: nowrap; }
 
 /* Narrow panel: drop the day column, then wrap the columns under the title. */
 @container tdcol (max-width: 640px) {

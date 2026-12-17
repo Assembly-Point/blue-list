@@ -792,19 +792,24 @@
         flag.addEventListener('click', M.connectGoals);
       }
 
+      // The crumb only shows while something is focused: its home icon goes back to the "Carte" zoom,
+      // so the word "Carte" is not repeated next to the zoom control (handoff 068).
       var crumb = S.el('div', 'jy-crumb');
-      var home = S.el('button', '', 'Carte');
-      home.type = 'button';
-      home.addEventListener('click', function () {
-        M.state.zoom = 'overview';
-        M.state.focus = null;
-        M.state.selected = null;
-        M.state.fitNext = true;
-        M.paint();
-      });
-      crumb.appendChild(home);
       var trailId = M.state.focus || M.state.selected;
       if (trailId && graph.byId[trailId]) {
+        var home = S.el('button', 'jy-crumb-home');
+        home.type = 'button';
+        home.title = 'Carte';
+        home.setAttribute('aria-label', 'Carte');
+        home.appendChild(S.icon('home'));
+        home.addEventListener('click', function () {
+          M.state.zoom = 'overview';
+          M.state.focus = null;
+          M.state.selected = null;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        crumb.appendChild(home);
         S.JM().chain(graph, trailId).forEach(function (step) {
           crumb.appendChild(S.el('span', '', '/'));
           var b = S.el('button', '', step.name);
@@ -1253,6 +1258,7 @@
       selected: null,
       query: global.SearchScope ? global.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: global.HideDone ? global.HideDone.get() : true,
+      sideFolded: false, // the queue or inspector panel is folded to its rail (handoff 067)
       toast: '',
       toastToken: 0,
       undo: [],

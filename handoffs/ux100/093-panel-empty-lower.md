@@ -14,5 +14,5 @@ The panel is tall with almost all of it blank; the three clock-like icons have n
 `components/profile/*, onboarding/*, shared/task-panel.*, side-panel.js, context-menu*.*, theme*.*, tokens.css, settings-*.js, skeleton.*, settings.html, backup/saves pages`
 
 ## Retro
-- **Status:** open
+- **Status:** blocked: the fix is in components/dashboard/triage-ui.js (name the clock icons, let the panel size to content), which this batch does not own
 - **Changelog line:** 

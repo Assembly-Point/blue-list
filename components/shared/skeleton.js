@@ -20,6 +20,7 @@
   var WID = [62, 84, 48, 72, 56, 90, 44, 68];
 
   var STORE_KEY = 'tp-skeleton-counts';
+  var LOG_DELAY_MS = 3000;
 
   function readAll() {
     try {
@@ -693,6 +694,10 @@
     el.innerHTML = div('sk-task-log', '') + div('sk-task-body', taskBody(opts.noTitle));
     var log = el.firstChild;
     el.lastChild.setAttribute('aria-hidden', 'true');
+    // The skeleton alone is the loading state; the live list only appears when the read is slow (past 3 s),
+    // so a fast load never shows a floating box over the placeholder bars.
+    log.hidden = true;
+    var revealTimer = setTimeout(function () { if (open().length) log.hidden = false; }, LOG_DELAY_MS);
     var start = Date.now();
     var timer = null;
     var seen = false;
@@ -715,7 +720,7 @@
       log.appendChild(row);
     });
     function open() { return Object.keys(rows).filter(function (k) { return rows[k].open; }); }
-    function stop() { clearInterval(timer); timer = null; }
+    function stop() { clearInterval(timer); timer = null; clearTimeout(revealTimer); }
     function close(id, cls, text) {
       var r = rows[id];
       if (!r || !r.open) return;

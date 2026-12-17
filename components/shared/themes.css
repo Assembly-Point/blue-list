@@ -299,6 +299,21 @@
   height: 22px;
   border-radius: 6px;
 }
+/* Check mark on the chosen style's preview (theme-picker.js). */
+.tp-theme-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--tp-primary);
+  color: var(--tp-on-primary, #fff);
+  font-size: 13px;
+}
 .tp-theme-preview-accent {
   position: absolute;
   left: 10px;

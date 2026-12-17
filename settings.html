@@ -212,6 +212,7 @@
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brush"></i></span>
       <span class="tp-settings-summary-title">Apparence</span>
+      <span class="tp-settings-summary-value"></span>
     </summary>
     <div class="tp-settings-body">
       <div id="themePickerMount"></div>
@@ -393,6 +394,7 @@
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-language"></i></span>
       <span class="tp-settings-summary-title">Langue</span>
+      <span class="tp-settings-summary-value"></span>
     </summary>
     <div class="tp-settings-body">
       <label class="tp-profile-field">
@@ -634,6 +636,18 @@
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'settings' });
     ThemePicker.mount(document.getElementById('themePickerMount'));
+    (function () {
+      // Readout on the Apparence header: the chosen style's name, refreshed after each pick (the click
+      // reaches the picker's mount point once the style has changed).
+      var T = window.Theme;
+      if (!T || !window.SettingsNav) return;
+      function styleReadout() {
+        var style = (T.THEMES || []).filter(function (t) { return t.id === T.style(); })[0];
+        SettingsNav.readout('themeSettingsSection', style ? style.label : '');
+      }
+      styleReadout();
+      document.getElementById('themePickerMount').addEventListener('click', styleReadout);
+    })();
     (function () {
       var box = document.getElementById('showShortcutsToggle');
       if (!box || !window.SideNav) return;
@@ -968,6 +982,7 @@
           p.language
         );
         fillDialectOptions(p.language, p.dialect);
+        if (window.SettingsNav) SettingsNav.readout('languageSettingsSection', (Profile.LANGUAGE_LABELS || {})[p.language] || p.language);
       }
 
       function persistLanguageSettings() {
@@ -1248,7 +1263,7 @@
 
           var meta = document.createElement('p');
           meta.className = 'tp-capabilities-meta';
-          meta.textContent = row.label + ' — ' + row.how;
+          meta.textContent = row.label + '\u00a0: ' + row.how;
           li.appendChild(meta);
 
           listEl.appendChild(li);
@@ -1279,7 +1294,7 @@
           statusEl.hidden = false;
           statusEl.textContent = ok
             ? 'IDs à activer copiés dans le presse-papiers.'
-            : 'Copie impossible — sélectionnez la liste manuellement.';
+            : 'Copie impossible. Sélectionnez la liste manuellement.';
           resizeSettingsPopup();
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1448,7 +1463,7 @@
           var text = document.createElement('span');
           var title = Profile.EXPERIMENTAL_LABELS[key] || key;
           var hint = Profile.EXPERIMENTAL_HINTS && Profile.EXPERIMENTAL_HINTS[key];
-          text.textContent = hint ? title + ' — ' + hint : title;
+          text.textContent = hint ? title + '\u00a0: ' + hint : title;
           label.appendChild(text);
           wrap.appendChild(label);
         });
@@ -1602,7 +1617,7 @@
       selectEl.replaceChildren();
       var none = document.createElement('option');
       none.value = '';
-      none.textContent = '— Aucune —';
+      none.textContent = 'Aucune';
       selectEl.appendChild(none);
 
       var settings = statutState.settings;

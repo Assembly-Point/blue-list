@@ -799,7 +799,7 @@
     M.composer = S.el('div', 'agent-composer');
     M.input = S.el('textarea', 'agent-composer-input', {
       rows: M.standalone ? '4' : '2',
-      placeholder: 'Demandez ce que vous voulez',
+      placeholder: 'Une tâche, une idée, une image…',
       'aria-label': 'Message \u00e0 l\'assistant'
     });
     M.MODEL_MODE_OPTIONS = [

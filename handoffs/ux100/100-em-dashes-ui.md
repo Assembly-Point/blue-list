@@ -7,12 +7,12 @@
 About 386 em dashes in UI strings and pages; the house rule forbids them.
 
 ## Plan
-- [ ] Replace em dashes in user-visible strings you own (settings, onboarding, task panel, context menu) with a colon, comma or parentheses.
+- [x] Replace em dashes in user-visible strings you own (settings, onboarding, task panel, context menu) with a colon, comma or parentheses.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/profile/*, onboarding/*, shared/task-panel.*, side-panel.js, context-menu*.*, theme*.*, tokens.css, settings-*.js, skeleton.*, settings.html, backup/saves pages`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** partial: UI strings in settings.html and comments in profile files fixed; LLM prompt text in components/profile/user-profile.js still has em dashes (not UI)
+- **Changelog line:** Les tirets cadratins des textes visibles des Paramètres sont remplacés par des deux-points.

@@ -14,5 +14,5 @@ The panel resize chevron (button.pr-chev) has no tooltip on every page.
 `components/shared/side-nav.*, view-shell.*, view-tabs.*, page-toolbar.*, command-palette.js, quick-find.*, back-button.*, nav-tools.js`
 
 ## Retro
-- **Status:** open
+- **Status:** skipped: button.pr-chev is created in components/shared/panel-resize.js, which is not in this batch's file list. Needs its own batch or an OK to edit that file.
 - **Changelog line:** 

@@ -17,6 +17,9 @@
 .hs-time { text-align: right; }
 .hs-row.is-undone .hs-title { text-decoration: line-through; opacity: .6; }
 .hs-list .st-empty { padding: 24px; text-align: center; }
+/* empty history: no table frame, the message sits alone (the column header only appears with rows) */
+.hs-list.is-empty { min-height: 0; flex: 0 0 auto; border: 0; padding: 0; }
+.hs-list.is-empty .st-empty { padding: 12px 0; text-align: left; }
 @media (max-width: 640px) {
   .hs-row { grid-template-columns: 24px minmax(0, 1fr) 92px; }
   .hs-col.hs-time > .ti:first-child { display: none; }

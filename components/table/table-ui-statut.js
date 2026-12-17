@@ -9,6 +9,18 @@
   var S = (global.TableUiParts = global.TableUiParts || {});
   var P = (global.TableUiPartsMountMount = global.TableUiPartsMountMount || { list: [] });
 
+  // Blank auto-hidden columns the user chose to keep showing (table-model.js AUTO_HIDE_WHEN_BLANK).
+  var KEPT_BLANK_FLAG = 'tp-table-kept-blank';
+  function readKeptBlank() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEPT_BLANK_FLAG) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function writeKeptBlank(list) {
+    try { localStorage.setItem(KEPT_BLANK_FLAG, JSON.stringify(list)); } catch (e) { /* lasts until reload */ }
+  }
+
   P.list.push({
     define: function (M) {
     M.record = function record(e) { return M.HP ? M.HP.record(e) : e; };
@@ -295,8 +307,10 @@
       menu.appendChild(S.h('div', { class: 'tbm-title', text: 'Colonnes (aussi celles du Google Sheet)' }));
       var all = Object.keys(S.TM().COLUMNS);
       var ordered = M.state.columns.concat(all.filter(function (k) { return M.state.columns.indexOf(k) === -1; }));
+      // A ticked box means "drawn". A blank auto-hidden column is listed but unticked until it is kept.
+      var drawn = M.shownColumns();
       ordered.forEach(function (key) {
-        var on = M.state.columns.indexOf(key) !== -1;
+        var on = drawn.indexOf(key) !== -1;
         var idx = M.state.columns.indexOf(key);
         menu.appendChild(
           S.h('div', { class: 'tb-menu-row' }, [
@@ -305,11 +319,20 @@
                 type: 'checkbox',
                 checked: on,
                 onchange: function (e) {
-                  var next = M.state.columns.slice();
-                  if (e.target.checked) next.push(key);
-                  else next = next.filter(function (k) { return k !== key; });
+                  var next = M.state.columns;
+                  var kept = M.state.keptBlank.filter(function (k) { return k !== key; });
+                  if (e.target.checked) {
+                    if (next.indexOf(key) === -1) next = next.concat([key]);
+                    kept.push(key);
+                  } else {
+                    next = next.filter(function (k) { return k !== key; });
+                  }
+                  M.state.keptBlank = kept;
+                  writeKeptBlank(kept);
                   if (!next.length) return M.renderMenu();
-                  M.applyColumns(next);
+                  if (next !== M.state.columns) return M.applyColumns(next);
+                  M.renderGrid();
+                  M.renderMenu();
                 },
               }),
               S.icon(S.TM().COLUMNS[key].icon, 'tb-col-icon'),
@@ -504,7 +527,7 @@
       return !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
     };
     M.shownColumns = function shownColumns() {
-      var cols = M.state.columns;
+      var cols = S.TM().visibleColumnKeys(M.state.columns, M.state.rows, M.state.keptBlank);
       if (!M.isPhone()) return cols;
       // Phone: the title, then what a glance needs (status, progress, priority, due), then the rest in the user's order.
       var first = ['name', 'statut', 'progress', 'priority', 'due'].filter(function (k) { return cols.indexOf(k) >= 0; });
@@ -668,7 +691,7 @@
       if (!rows.length && M.state.filter) {
         body.appendChild(
           S.h('tr', { class: 'tb-empty-row' }, [
-            S.h('td', { colspan: String(M.state.columns.length + 1) }, [
+            S.h('td', { colspan: String(M.shownColumns().length + 1) }, [
               'Aucune carte ne correspond à « ' + M.state.filter + ' ». ',
               S.h('button', {
                 class: 'tb-empty-clear',
@@ -690,7 +713,7 @@
       body.appendChild(
         S.h('tr', { class: 'tb-add-row ar-row' }, [
           S.h('td', { class: 'tb-num' }, [S.icon('plus', 'ar-plus')]),
-          S.h('td', { colspan: String(M.state.columns.length) }, [addInput]),
+          S.h('td', { colspan: String(M.shownColumns().length) }, [addInput]),
         ])
       );
       if (global.InsertGap) {
@@ -705,7 +728,7 @@
             var td0 = document.createElement('td');
             td0.className = 'tb-num';
             var td1 = document.createElement('td');
-            td1.colSpan = String(M.state.columns.length);
+            td1.colSpan = String(M.shownColumns().length);
             td1.appendChild(input);
             tr.appendChild(td0);
             tr.appendChild(td1);
@@ -723,6 +746,9 @@
       table.appendChild(body);
       M.els.wrap.innerHTML = '';
       M.els.wrap.appendChild(table);
+      // Below a short list the grid keeps going to the bottom of the view, so the horizontal scrollbar
+      // sits at the foot of the table instead of floating under the last row (see .tb-fill in table-ui.css).
+      M.els.wrap.appendChild(S.h('div', { class: 'tb-fill', 'aria-hidden': 'true' }));
       M.paintSelectAll();
       M.els.wrap.scrollTop = scrollTop;
       M.els.wrap.scrollLeft = scrollLeft;
@@ -1173,13 +1199,13 @@
       return S.h('button', {
         class: 'tb-subtoggle',
         type: 'button',
-        title: open ? 'Replier les sous-tâches' : 'Déplier les sous-tâches',
+        title: (open ? 'Replier les sous-tâches' : 'Déplier les sous-tâches') + ' (' + count + ')',
         onclick: function (e) {
           e.stopPropagation(); // the click must not start renaming the card
           M.state.expanded[row.id] = !open;
           M.renderGrid();
         },
-      }, [S.icon(open ? 'chevron-down' : 'chevron-right'), S.h('span', { class: 'tb-subcount', text: String(count) })]);
+      }, [S.icon(open ? 'chevron-down' : 'chevron-right'), S.icon('list-check', 'tb-subicon'), S.h('span', { class: 'tb-subcount', text: String(count) })]);
     };
     M.renderSubRows = function renderSubRows(row, body) {
       S.TM().subtaskRows(row).forEach(function (sub) {
@@ -1201,7 +1227,7 @@
         td.classList.add('tb-cell--name');
         td.title = sub.name;
         // 36px matches the card's fold slot, then one step per nesting level.
-        td.style.paddingLeft = (8 + 58 + 16 * sub.depth) + 'px'; // selection box + fold slot
+        td.style.paddingLeft = (8 + 64 + 16 * sub.depth) + 'px'; // selection box + fold slot (= --tb-name-lead in table-ui.css)
         td.appendChild(S.icon(sub.done ? 'circle-check' : 'circle', 'tb-sub-icon'));
         td.appendChild(S.h('span', { class: 'tb-name' + (sub.done ? ' is-done' : ''), text: sub.name }));
       } else if (key === 'progress') {
@@ -1296,6 +1322,7 @@
       places: {},
       goals: { nodes: [], links: [] },
       columns: S.TM().DEFAULT_COLUMNS.slice(),
+      keptBlank: readKeptBlank(),
       widths: {},
       sheetTheme: 'light',
       sorts: [], // [{key, dir}] — first is the main sort, the rest break ties

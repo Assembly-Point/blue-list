@@ -21,7 +21,7 @@
     var peopleEditingId = null;
     var peopleSaveTimer = null;
 
-    /* —— People directory UI —— */
+    /* -- People directory UI -- */
     function schedulePeopleSave() {
       if (!PeopleApi) return;
       clearTimeout(peopleSaveTimer);

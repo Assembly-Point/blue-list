@@ -104,6 +104,25 @@
       field.spellcheck = false;
       field.setAttribute('aria-label', 'Chercher');
       find.appendChild(field);
+      // A chip while the shared search text narrows the page; its × clears the text everywhere. Hidden when empty.
+      var scope = el('button', 'sn-scope');
+      scope.type = 'button';
+      scope.appendChild(icon('filter'));
+      scope.appendChild(icon('x'));
+      scope.hidden = true;
+      scope.addEventListener('click', function () {
+        if (global.SearchScope) global.SearchScope.set('', scope);
+      });
+      if (global.SearchScope) {
+        var showScope = function (text) {
+          scope.hidden = !text;
+          scope.title = text ? 'Filtre actif : ' + text : '';
+          scope.setAttribute('aria-label', 'Effacer le filtre');
+        };
+        showScope(global.SearchScope.get());
+        global.SearchScope.subscribe(function (text) { showScope(text); });
+      }
+      find.appendChild(scope);
       var key = el('kbd', 'sn-key');
       key.textContent = 'Ctrl K';
       find.appendChild(key);

@@ -162,9 +162,15 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 24px hit area: the remove cross is the only target on a file chip. */
 .ad-dock-att-x {
   display: inline-flex;
-  padding: 2px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  flex: none;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -344,6 +350,16 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   background: var(--tp-surface-hover);
   color: var(--tp-text);
 }
+/* Keyboard focus only (never on click): a ring from the theme's primary colour. */
+.ad-dock-btn:focus-visible,
+.ad-dock-chip:focus-visible,
+.ad-dock-att-x:focus-visible,
+.ad-dock-msg-act:focus-visible,
+.ad-cfg-opt:focus-visible {
+  outline: 2px solid var(--tp-primary);
+  outline-offset: 2px;
+}
+.ad-dock-composer:has(.ad-dock-input:focus-visible) { outline: 2px solid var(--tp-primary); outline-offset: 1px; }
 /* As tall as the message box above it. */
 .ad-dock-send {
   width: 40px;
@@ -440,15 +456,18 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   pointer-events: none;
 }
 .ad-dock-fixed > :not(.ad-dock-cards) { pointer-events: auto; }
+/* Room the page keeps clear under the box so the last rows, chart bars and cards stay reachable:
+   the box's own height (published as --ad-dock-h by assistant-dock.js) plus a breathing gap. */
+html { --ad-dock-clear: calc(var(--ad-dock-h, 0px) + 16px); }
 /* !important: side-nav.css sets the body padding shorthand with it. */
-html body.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { box-sizing: border-box; padding-bottom: var(--ad-dock-h, 0px) !important; }
+html body.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { box-sizing: border-box; padding-bottom: var(--ad-dock-clear) !important; }
 /* Settings scrolls inside its column: the room goes at the end of that column, content passes beside the box. */
 html body.tp-page--settings.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { padding-bottom: 0 !important; }
-html body.ad-dock-page .tp-settings-main { padding-bottom: calc(var(--ad-dock-h, 0px) + 16px); }
+html body.ad-dock-page .tp-settings-main { padding-bottom: var(--ad-dock-clear); }
 /* Phone: the fixed box sits on top of the bottom bar, not over it (mobile-nav.css). */
 @media (max-width: 760px) {
   body.has-mobile-nav .ad-dock-fixed { bottom: var(--mn-h, 0px); }
-  html body.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-h, 0px) + var(--mn-h, 0px)); }
+  html body.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-clear) + var(--mn-h, 0px)); }
   html body.tp-page--settings.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: var(--mn-h, 0px); }
   html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
 }

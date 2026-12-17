@@ -8,9 +8,9 @@
 
   var DAY = 86400000;
 
+  // One parser for card ids, the one in StatisticsModel (it rejects ids that are not creation times).
   function createdAt(id) {
-    var s = String(id || '');
-    return /^[0-9a-f]{24}$/i.test(s) ? parseInt(s.slice(0, 8), 16) * 1000 : 0;
+    return global.StatisticsModel.createdAt(id);
   }
 
   function dayStart(ts) {
@@ -71,7 +71,8 @@
     ctx = ctx || {};
     var open = cards.filter(function (c) { return !c.done; });
     var done = cards.filter(function (c) { return c.done; });
-    var ages = open.map(function (c) { return createdAt(c.id) ? (now - createdAt(c.id)) / DAY : 0; }).filter(Boolean);
+    // An age is never negative: a card cannot be older-than-now (clock or import quirk), so it is left out.
+    var ages = open.map(function (c) { return createdAt(c.id) ? Math.max(0, (now - createdAt(c.id)) / DAY) : 0; }).filter(Boolean);
     var stale = open.filter(function (c) { return c.lastActivity && now - c.lastActivity > 30 * DAY; });
     var overdue = open.filter(function (c) { return c.due && c.due < now; });
     var soon = open.filter(function (c) { return c.due && c.due >= now && c.due < now + 7 * DAY; });

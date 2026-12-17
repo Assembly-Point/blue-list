@@ -550,7 +550,9 @@
       }, 'k-pin' + (n.pin ? ' is-on' : '')));
       if (n.title) c.appendChild(el('h3', 'k-card-title', { text: n.title }));
       var body = el('div', 'k-card-body dc-editor k-rich-view');
-      if (String(n.body || '').trim()) global.KeepRich.renderInto(body, n.body);
+      // The heading that repeats the title is not shown twice; the checklist indexes still match the stored body.
+      var shown = KM().bodyWithoutTitle(n.body, n.title);
+      if (String(shown || '').trim()) global.KeepRich.renderInto(body, shown);
       body.addEventListener('click', function (e) {
         var li = e.target && e.target.tagName === 'LI' ? e.target : null;
         if (!li || !li.parentNode.classList.contains('dc-todo')) return;

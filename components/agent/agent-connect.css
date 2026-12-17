@@ -69,15 +69,17 @@
   gap: 8px;
 }
 
+/* Readable at rest: it is the only route to the other providers, so it is not dimmed like a hint. */
 .agent-connect-other > summary {
   align-self: center;
   cursor: pointer;
-  opacity: 0.55;
+  color: var(--tp-text-subtle, inherit);
+  opacity: 1;
 }
 
 .agent-connect-other > summary:hover,
 .agent-connect-other[open] > summary {
-  opacity: 0.9;
+  color: var(--tp-text, inherit);
 }
 
 .agent-connect-more {

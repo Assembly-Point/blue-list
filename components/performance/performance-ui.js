@@ -61,13 +61,15 @@
     var heap = m.heap ? bytes(m.heap).split(' ') : ['–', ''];
     root.textContent = '';
     root.appendChild(h('div', { class: 'st-head' }, [h('h1', { text: 'Performance' })]));
-    root.appendChild(h('div', { class: 'st-kpis' }, [
-      kpi('Chargement complet', ms(m.load), 'De la navigation à la fin du chargement de la page'),
-      kpi('Page prête', ms(m.ready), 'Document analysé et scripts exécutés'),
-      kpi('Premier affichage', ms(m.fcp), 'Premier texte ou image visible'),
-      kpi('Fichiers', { value: String(m.requests), unit: bytes(m.transferred) }, 'Fichiers chargés et poids transféré (– si en cache)'),
-      kpi('Mémoire', { value: heap[0], unit: heap[1] }, 'Mémoire JavaScript utilisée (Chrome seulement)'),
-    ]));
+    // A tile whose browser timing is not there yet (paint or memory entries missing) is left out, not shown as a dash.
+    var tiles = [
+      { ok: m.load != null, el: kpi('Chargement complet', ms(m.load), 'De la navigation à la fin du chargement de la page') },
+      { ok: m.ready != null, el: kpi('Page prête', ms(m.ready), 'Document analysé et scripts exécutés') },
+      { ok: m.fcp != null, el: kpi('Premier affichage', ms(m.fcp), 'Premier texte ou image visible') },
+      { ok: true, el: kpi('Fichiers', { value: String(m.requests), unit: bytes(m.transferred) }, 'Fichiers chargés et poids transféré (– si en cache)') },
+      { ok: !!m.heap, el: kpi('Mémoire', { value: heap[0], unit: heap[1] }, 'Mémoire JavaScript utilisée (Chrome seulement)') },
+    ];
+    root.appendChild(h('div', { class: 'st-kpis' }, tiles.filter(function (t) { return t.ok; }).map(function (t) { return t.el; })));
     var rows = m.slowest.map(function (r) {
       var d = ms(r.duration);
       return h('div', { class: 'pf-row' }, [

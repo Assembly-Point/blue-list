@@ -8,10 +8,19 @@
 
   var DAY = 86400000;
 
-  /** Creation time (ms) encoded in a Trello card id, 0 when the id is not one. */
+  // Trello launched in 2011: an id that encodes an earlier time (fixtures, imports, copied ids) is no creation date.
+  var TRELLO_LAUNCH = Date.UTC(2011, 0, 1);
+
+  /**
+   * Creation time (ms) encoded in a Trello card id, 0 when the id is not one. Any 24-hex string used to be
+   * trusted, so an id whose first 8 hex digits encode a time before Trello or after now (a fixture or copied id,
+   * which gave the 8 744-day median and negative ages) skewed every median. Such ids count as unknown here.
+   */
   function createdAt(id) {
     var s = String(id || '');
-    return /^[0-9a-f]{24}$/i.test(s) ? parseInt(s.slice(0, 8), 16) * 1000 : 0;
+    if (!/^[0-9a-f]{24}$/i.test(s)) return 0;
+    var ms = parseInt(s.slice(0, 8), 16) * 1000;
+    return ms >= TRELLO_LAUNCH && ms <= Date.now() + DAY ? ms : 0;
   }
 
   /** Local midnight of the day holding `ts`. */

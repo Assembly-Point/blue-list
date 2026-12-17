@@ -7,12 +7,12 @@
 Paperclip and image buttons are icon-only.
 
 ## Plan
-- [ ] Add title and aria-label.
+- [x] Add title and aria-label.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/agent/*, components/shared/assistant-composer.js, assistant-dock*.*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done (already in `assistant-composer.js` button(); no change)
+- **Changelog line:** Les boutons joindre un fichier et ajouter une image ont une info-bulle et un nom accessible. 

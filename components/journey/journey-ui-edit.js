@@ -111,7 +111,7 @@
         btn.title = 'En attente d’une autre tâche';
         return btn;
       }
-      btn.title = closed ? 'Terminée — cliquer pour rouvrir' : 'Terminer';
+      btn.title = closed ? 'Terminée, cliquer pour rouvrir' : 'Terminer';
       btn.setAttribute('aria-label', closed ? 'Rouvrir' : 'Terminer');
       btn.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -236,7 +236,7 @@
     M.pauseButton = function pauseButton(blocked, label, onToggle, disabled) {
       var b = S.el('button', 'jy-pause gc-nodrag' + (blocked ? ' is-on' : ''));
       b.type = 'button';
-      b.title = blocked ? label + ' — cliquer pour débloquer' : 'Bloquer';
+      b.title = blocked ? label + ', cliquer pour débloquer' : 'Bloquer';
       b.setAttribute('aria-label', b.title);
       b.setAttribute('aria-pressed', blocked ? 'true' : 'false');
       b.appendChild(S.icon('player-pause'));
@@ -304,7 +304,7 @@
       var top = S.el('div', 'jy-node-top');
       var ring = S.el('button', 'jy-node-ico jy-ico-btn gc-nodrag');
       ring.type = 'button';
-      ring.title = done ? 'Faite — cliquer pour rouvrir' : 'Terminer';
+      ring.title = done ? 'Faite, cliquer pour rouvrir' : 'Terminer';
       ring.setAttribute('aria-label', done ? 'Rouvrir la sous-tâche' : 'Terminer la sous-tâche');
       ring.setAttribute('aria-pressed', done ? 'true' : 'false');
       ring.appendChild(S.icon(done ? 'circle-check' : 'circle'));
@@ -485,8 +485,33 @@
       }
       return box;
     };
+    /**
+     * Header of the right-hand panels (queue and inspector): a button folds the panel to a thin rail, which gives the
+     * map the full width (handoff 067); on phones the panel folds to its header, a sheet (handoff 070).
+     * `extra` is a button of the panel kept on the same line (the inspector's close).
+     */
+    M.sideHead = function sideHead(aside, extra) {
+      var folded = !!M.state.sideFolded;
+      if (folded) aside.classList.add('is-folded');
+      var head = S.el('div', 'jy-side-head');
+      var toggle = S.el('button', 'jy-iconbtn jy-side-toggle');
+      toggle.type = 'button';
+      toggle.title = folded ? 'Afficher le panneau' : 'Replier le panneau';
+      toggle.setAttribute('aria-label', toggle.title);
+      toggle.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      toggle.appendChild(S.icon(folded ? 'chevron-left' : 'chevron-right'));
+      toggle.addEventListener('click', function () {
+        M.state.sideFolded = !M.state.sideFolded;
+        M.paint();
+      });
+      head.appendChild(toggle);
+      if (extra) head.appendChild(extra);
+      aside.appendChild(head);
+      return folded;
+    };
     M.queue = function queue(full, here) {
       var aside = S.el('div', 'jy-queue');
+      M.sideHead(aside);
       var scroll = S.el('div', 'jy-queue-scroll');
       scroll.appendChild(S.el('h2', '', 'Maintenant'));
       if (!full.now.length) scroll.appendChild(S.el('div', 'jy-empty', 'Rien pour l’instant'));

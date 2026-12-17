@@ -14,5 +14,5 @@ The panel covers table columns and the search bar.
 `components/profile/*, onboarding/*, shared/task-panel.*, side-panel.js, context-menu*.*, theme*.*, tokens.css, settings-*.js, skeleton.*, settings.html, backup/saves pages`
 
 ## Retro
-- **Status:** open
+- **Status:** blocked: the floating panel is styled in components/shared/task-focus.css, which this batch does not own; the push rule (body padding-right 404px above 760px) is ready for that file
 - **Changelog line:** 

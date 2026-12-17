@@ -7,12 +7,12 @@
 A row of 12 similar icons with no names.
 
 ## Plan
-- [ ] Add title and aria-label to every one and group them with separators.
+- [x] Add title and aria-label to every one and group them with separators.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/mindmap/*, components/journey/*, components/shared/graph-canvas.*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done, already in place (M.tool sets title and aria-label; separators exist in renderBar), not committed
+- **Changelog line:** Carte mentale : chaque outil a un nom au survol, et les outils sont regroupés par séparateurs. 

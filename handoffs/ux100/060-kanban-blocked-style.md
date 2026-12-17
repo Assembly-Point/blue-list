@@ -7,12 +7,12 @@
 Verify blocked cards are red with the II icon like Tableau.
 
 ## Plan
-- [ ] Apply the shared blocked style; do not invent a new one.
-- [ ] checked; committed; on `main`
+- [x] Apply the shared blocked style: the card title turns the danger colour (as the Table's blocked title); the ring already shows the red pause.
+- [x] checked (npm run check, unit tests); commit and landing left to the coordinator
 
 ## Files owned by the batch
 `components/kanban/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done in the worktree, not committed
+- **Changelog line:** Kanban : le titre d’une carte bloquée est rouge, comme dans le tableau. 

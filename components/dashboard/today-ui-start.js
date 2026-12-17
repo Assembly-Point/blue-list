@@ -1183,7 +1183,8 @@
       if (geoms.tasks) {
         board.appendChild(M.widget('tasks', geoms.tasks, M.buildTasksBody(day), {
           count: day.planned.length + M.lateInList(day).length, // the rows this widget lists
-          extra: [M.hideDoneButton(s.done)],
+          // The date is a readout beside the list title, so the day is always visible (072).
+          extra: [S.h('span', { class: 'td-day-min', text: S.TM().dayTitle(M.ui.today) }), M.hideDoneButton(s.done)],
         }));
       }
       if (geoms.sugg) {

@@ -666,7 +666,8 @@
       } else if (M.interviewActive) {
         M.input.placeholder = 'R\u00e9pondez \u00e0 la question\u2026';
       } else {
-        M.input.placeholder = 'Demandez ce que vous voulez';
+        // Same short placeholder as the dock box (assistant-dock.js), so the box reads the same on every page.
+        M.input.placeholder = 'Une tâche, une idée, une image…';
       }
     };
     M.clearAwaitingFeedback = function clearAwaitingFeedback(options) {

@@ -89,9 +89,13 @@
     var svg = s('svg', { class: 'st-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
     var ih = H - PAD.t - PAD.b;
     var ticks = 4;
+    // Whole-number labels only, each shown once: on a small max, 4 even steps would round to 1,1,1,0,0.
+    var seen = {};
     for (var i = 0; i <= ticks; i++) {
       var v = Math.round((max * i) / ticks);
-      var y = PAD.t + ih - (ih * i) / ticks;
+      var y = PAD.t + ih - ih * (v / max); // the line sits at the value it labels
+      if (seen[v]) continue;
+      seen[v] = true;
       svg.appendChild(s('line', { x1: PAD.l, x2: W - PAD.r, y1: y, y2: y, class: 'st-grid' }));
       var tx = s('text', { x: PAD.l - 6, y: y + 3, class: 'st-axis', 'text-anchor': 'end' });
       tx.textContent = String(v);

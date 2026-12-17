@@ -135,7 +135,13 @@
         c.arrow.className = 'ti ti-arrow-' + (on && sortDir < 0 ? 'down' : 'up') + ' hs-arrow';
       });
       list.textContent = '';
-      list.appendChild(head);
+      // Without rows there is no table to draw: one short line instead of a header over an empty box.
+      list.classList.toggle('is-empty', !shown.length);
+      if (!shown.length) {
+        list.appendChild(h('div', { class: 'st-empty', text: q ? 'Aucun résultat.' : 'Rien à afficher.' }));
+      } else {
+        list.appendChild(head);
+      }
       var day = '';
       sortRows(shown, sortKey, sortDir).forEach(function (x) {
         // Day separators only make sense when the rows are in time order.
@@ -145,7 +151,6 @@
         }
         list.appendChild(line(x));
       });
-      if (!shown.length) list.appendChild(h('div', { class: 'st-empty', text: q ? 'Aucun résultat.' : 'Rien à afficher.' }));
       count.textContent = shown.length + (shown.length > 1 ? ' changements' : ' changement');
     }
 

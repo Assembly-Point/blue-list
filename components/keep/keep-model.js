@@ -74,6 +74,17 @@
     return serializeLines(open.concat(done, tail));
   }
 
+  /**
+   * Body shown on a card: the card already shows the title, so a first heading that repeats it
+   * (`# Titre` or `## Titre`, same text once folded) is dropped. Other headings stay.
+   */
+  function bodyWithoutTitle(body, title) {
+    var raw = String(body == null ? '' : body).replace(/\r\n?/g, '\n');
+    var m = /^#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*(\n|$)/.exec(raw);
+    if (!m || !fold(title) || fold(m[1]) !== fold(title)) return raw;
+    return raw.slice(m[0].length).replace(/^\n+/, '');
+  }
+
   /** No indented list line: moving done items below the open ones cannot break a nested list. */
   function isFlatList(body) {
     return !/^\s+(?:[-*+]|\d+\.)\s/m.test(String(body || ''));
@@ -312,6 +323,7 @@
     sinkDone: sinkDone,
     toggleItem: toggleItem,
     isFlatList: isFlatList,
+    bodyWithoutTitle: bodyWithoutTitle,
     parseFlags: parseFlags,
     flagString: flagString,
     fromDoc: fromDoc,

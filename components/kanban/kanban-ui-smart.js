@@ -174,6 +174,8 @@
       return S.h('button', {
         class: 'kb-btn' + (opts.active ? ' is-active' : '') + (label ? '' : ' kb-btn--icon') + (opts.cls ? ' ' + opts.cls : ''),
         title: opts.title || label || null,
+        // Icon-only buttons need a name for screen readers (handoff 059).
+        'aria-label': opts.title || label || null,
         onclick: opts.onclick,
       }, [S.icon(iconName), label ? S.h('span', { text: label }) : null]);
     };
@@ -439,7 +441,8 @@
       return wrap;
     };
     M.boardAsk = function boardAsk() {
-      var input = M.askInput('kb-ai-input', 'Demander à l’IA : créer une tâche…', null);
+      // No colon: the placeholder is a short action, the same wording as the per-card button (handoff 051).
+      var input = M.askInput('kb-ai-input', 'Demander à l’IA…', null);
       return S.h('label', { class: 'kb-ai kb-ai--bar', title: 'Créer ou mettre à jour des tâches en langage naturel' }, [S.icon('sparkles'), input]);
     };
     M.chip = function chip(cls, iconName, text, title, onclick) {
@@ -471,8 +474,10 @@
       var badges = [];
       // One slot per property, always in the same order and always present (an empty value is a dimmed chip that
       // sets it), so urgency, date, score and estimate line up from card to card (see M.alignChips).
-      var tone = row.urgency ? S.URGENCY_TONE[row.urgency] : null;
-      badges.push(M.chip('kb-chip--u' + (tone == null ? 0 : tone) + (row.urgency ? '' : ' kb-chip--empty'), 'flame', row.urgency || '', row.urgency ? 'Urgence · cliquer pour modifier' : 'Urgence · cliquer pour ajouter', function (e) {
+      // "Aucun" is the stored value for "no urgency": it is an empty slot, so it shows no text (handoff 053).
+      var urgencySet = !!row.urgency && row.urgency !== 'Aucun';
+      var tone = urgencySet ? S.URGENCY_TONE[row.urgency] : null;
+      badges.push(M.chip('kb-chip--u' + (tone == null ? 0 : tone) + (urgencySet ? '' : ' kb-chip--empty'), 'flame', urgencySet ? row.urgency : '', urgencySet ? 'Urgence · cliquer pour modifier' : 'Urgence · cliquer pour ajouter', function (e) {
         e.stopPropagation();
         M.openEditor(row, 'priority', e.currentTarget);
       }));
@@ -517,7 +522,8 @@
       var picked = !!M.state.multi[row.id];
       kids.push(S.h('div', { class: 'kb-head' }, [
         global.TableMenu.selectBox(picked, 'Sélectionner', function (e) { M.pickCard(row.id, e.shiftKey); }),
-        S.h('div', { class: 'kb-title', text: row.name || 'Sans titre' }),
+        // Blocked title turns red, the same as the Table's blocked title (shared .is-blocked wording, handoff 060).
+        S.h('div', { class: 'kb-title' + (row.blocked ? ' is-blocked' : ''), text: row.name || 'Sans titre' }),
       ]));
       var stepText = global.WorkOS && global.WorkOS.stepText(row);
       if (stepText) kids.push(S.h('div', { class: 'kb-step', text: stepText }));
@@ -872,6 +878,7 @@
         S.h('button', {
           class: 'kb-iconbtn',
           title: 'Nouvelle carte',
+          'aria-label': 'Nouvelle carte',
           onclick: function () { M.openComposer(list.id); },
         }, [S.icon('plus')]),
       ]);
@@ -1135,7 +1142,11 @@
         style: '--kb-accent:' + list.color,
       });
       colEl.appendChild(M.colHead(col, colEl));
-      colEl.appendChild(S.h('div', { class: 'kb-col-scroll' }, [body, M.composer(list)]));
+      var scrollEl = S.h('div', { class: 'kb-col-scroll' }, [body, M.composer(list)]);
+      colEl.appendChild(scrollEl);
+      // Fade the cards cut off at the bottom so the column reads as scrollable (handoff 058).
+      scrollEl.addEventListener('scroll', function () { M.colFade(scrollEl); }, { passive: true });
+      requestAnimationFrame(function () { M.colFade(scrollEl); });
       M.bindDropZone(colEl, body, list, null);
       if (global.InsertGap) {
         global.InsertGap.watch(body, {
@@ -1152,6 +1163,17 @@
         });
       }
       return colEl;
+    };
+    /**
+     * Sets `has-more-below` on the column while cards continue under the bottom edge. The fade is drawn by
+     * `.kb-col::after` above the sticky "Nouvelle carte" row, whose height is passed as --kb-composer-h.
+     */
+    M.colFade = function colFade(scrollEl) {
+      var col = scrollEl.parentNode;
+      if (!col) return;
+      var add = scrollEl.querySelector('.kb-add, .kb-composer');
+      col.style.setProperty('--kb-composer-h', (add ? add.offsetHeight : 0) + 'px');
+      col.classList.toggle('has-more-below', scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight > 4);
     };
     M.composer = function composer(list) {
       if (M.state.composer !== list.id) {

@@ -11,11 +11,12 @@
 .cs-tab { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 4px 10px; border-radius: 7px; font: inherit; font-size: 13px; color: var(--tp-text-muted); cursor: pointer; }
 .cs-tab:hover { color: var(--tp-text); }
 .cs-tab.is-on { background: var(--tp-surface, #fff); color: var(--tp-text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
-.cs-badge { font-size: 11px; font-variant-numeric: tabular-nums; min-width: 3ch; padding: 0 5px; border-radius: 99px; text-align: center; background: rgba(127, 127, 127, .15); }
+.cs-badge { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 3ch; padding: 1px 7px; border-radius: 99px; text-align: center; background: rgba(127, 127, 127, .18); color: var(--tp-text); }
 .cs-tab-warn .cs-badge { color: #b45309; background: rgba(217, 119, 6, .16); }
 .cs-tab-error .cs-badge { color: #dc2626; background: rgba(220, 38, 38, .14); }
 
-.cs-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--tp-border); background: transparent; color: inherit; cursor: pointer; }
+/* enabled buttons are full contrast; the disabled state is the only faded one */
+.cs-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--tp-border); background: transparent; color: var(--tp-text); cursor: pointer; }
 .cs-btn:hover:not(:disabled) { background: var(--tp-surface-hover, rgba(127, 127, 127, .12)); }
 .cs-btn:disabled { opacity: .45; cursor: default; }
 

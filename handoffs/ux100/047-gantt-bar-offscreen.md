@@ -7,12 +7,12 @@
 Long bars start and end off screen with no hint.
 
 ## Plan
-- [ ] Show a small arrow at the clipped edge with the real start or end date in a tooltip.
+- [x] Show a small arrow at the clipped edge with the real start or end date in a tooltip.
 - [ ] checked; committed; on `main`
 
 ## Files owned by the batch
 `components/gantt/*`
 
 ## Retro
-- **Status:** open
-- **Changelog line:** 
+- **Status:** done (not yet committed)
+- **Changelog line:** Dans le Gantt, une barre qui déborde de la période affichée porte une flèche au bord visible; son infobulle donne la date réelle.

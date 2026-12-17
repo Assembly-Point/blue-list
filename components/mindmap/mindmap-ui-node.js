@@ -473,7 +473,7 @@
             ring.setAttribute('height', 14);
             if (rec.blocked) {
               var ringTitle = S.s('title');
-              ringTitle.textContent = 'Bloqué — cliquer pour débloquer';
+              ringTitle.textContent = 'Bloqué, cliquer pour débloquer';
               ring.appendChild(ringTitle);
               ring.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
               ring.addEventListener('click', function (ev) {
@@ -1220,13 +1220,22 @@
       fit: function () { M.fit(true); },
     });
     M.els.canvas.appendChild(M.zoomTools.el);
-    M.els.canvas.appendChild(S.h('div', { class: 'mm-legend' }, [
+    // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).
+    var legend = S.h('div', { class: 'mm-legend' }, [
+      S.h('button', {
+        class: 'mm-legend-toggle', type: 'button', title: 'Légende', 'aria-label': 'Légende', 'aria-expanded': 'true',
+        onclick: function (ev) {
+          var folded = legend.classList.toggle('is-folded');
+          ev.currentTarget.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        },
+      }, [S.icon('info-circle')]),
       M.legendItem('serves', 'Contribue à'),
       M.legendItem('depends', 'Dépend de'),
       M.legendItem('sub', 'Sous-tâche'),
       M.legendItem('by', 'Est fait par'),
       M.legendItem('at', 'Est fait à'),
-    ]));
+    ]);
+    M.els.canvas.appendChild(legend);
     M.root.appendChild(S.h('div', { class: 'mm-root', tabindex: '-1' }, [M.els.bar, M.els.hint, M.els.canvas]));
     }
   });

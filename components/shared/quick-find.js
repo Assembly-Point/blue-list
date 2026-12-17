@@ -20,6 +20,8 @@
   var KIND_LABEL = { project: 'Projet', task: 'Tâche', doc: 'Document', entity: 'Entité' };
   var KIND_ICON = { project: 'stack-2', task: 'checkbox', doc: 'file-text', entity: 'puzzle' };
   var KIND_ORDER = { project: 0, task: 1, doc: 2, entity: 3 };
+  // Headers over the result groups (plural, unlike the per-row KIND_LABEL).
+  var GROUP_LABEL = { project: 'Projets', task: 'Tâches', doc: 'Documents', entity: 'Entités' };
 
   var bound = null;
   var ui = null;
@@ -362,6 +364,21 @@
     });
   }
 
+  /**
+   * Writes `text` into `node` with the first occurrence of the query wrapped in <mark>. Text goes in as text nodes,
+   * never as HTML, so a name with markup in it stays plain.
+   */
+  function markMatch(node, text, query) {
+    var q = String(query || '').trim();
+    var at = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (at < 0) { node.textContent = text; return; }
+    node.appendChild(document.createTextNode(text.slice(0, at)));
+    var m = el('mark', '');
+    m.textContent = text.slice(at, at + q.length);
+    node.appendChild(m);
+    node.appendChild(document.createTextNode(text.slice(at + q.length)));
+  }
+
   /** The row list under the query: what is on screen first (a few), "Voir plus", then jumps to views, then "Demander à l'IA". */
   function rowsFor(index, query, expanded) {
     var all = search(index, query, FULL, recent());
@@ -439,7 +456,22 @@
       rows = rowsFor(index, input.value, expanded);
       if (active >= rows.length) active = Math.max(0, rows.length - 1);
       list.textContent = '';
+      var query = input.value;
+      // Group headers are DOM only: they are not rows, so arrow keys skip them.
+      var group = '';
+      if (query.trim() && !rows.some(function (r) { return r.type === 'hit' || r.type === 'jump'; })) {
+        var none = el('div', 'qf-empty');
+        none.setAttribute('role', 'status');
+        none.textContent = 'Aucun résultat';
+        list.appendChild(none);
+      }
       rows.forEach(function (row, i) {
+        if (row.type === 'hit' && row.hit.kind !== group) {
+          group = row.hit.kind;
+          var head = el('div', 'qf-group');
+          head.textContent = GROUP_LABEL[group] || '';
+          list.appendChild(head);
+        }
         var cls = 'qf-hit' + (row.type === 'ask' ? ' qf-ask' : '') + (i === active ? ' is-active' : '');
         var btn = el('button', cls);
         btn.type = 'button';
@@ -468,7 +500,8 @@
           hint = row.query;
         }
         var name = el('span', 'qf-name');
-        name.textContent = label;
+        if (row.type === 'hit') markMatch(name, label, query);
+        else name.textContent = label;
         btn.title = label;
         btn.appendChild(name);
         var k = el('span', 'qf-kind');

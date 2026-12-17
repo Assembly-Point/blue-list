@@ -212,7 +212,8 @@ html.is-embed #viewTabs, html.is-embed .vt-bar { display: none !important; } /* 
 }
 .vt-hist-btn .ti { font-size: 18px; }
 .vt-hist-btn:hover:not(:disabled) { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.05)); }
-.vt-hist-btn:disabled { opacity: 0.38; cursor: default; }
+/* Unavailable (nothing to go back to, nothing to undo): dimmed, and no hover tint. */
+.vt-hist-btn:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 1500px) { .vt-hist-btn span { display: none; } }
 /* One Historique button: the strip's. */
 body:has(.vt-hist) .hp-toolbar-btn { display: none; }
