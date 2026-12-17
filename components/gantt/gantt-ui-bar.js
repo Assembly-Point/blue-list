@@ -276,8 +276,15 @@
       } else {
         M.statusBar.textContent = msg || '';
       }
+      var busy = !isError && /^(Enregistrement|Blocage|D\u00e9blocage|Effacement des)/.test(msg || '');
+      if (busy) {
+        var spin = document.createElement('i');
+        spin.className = 'ti ti-loader-2 tp-spin';
+        spin.setAttribute('aria-hidden', 'true');
+        M.statusBar.insertBefore(spin, M.statusBar.firstChild);
+      }
       M.statusBar.classList.toggle('is-error', !!isError);
-      if (msg && !isError) {
+      if (msg && !isError && !busy) {
         M.statusTimer = setTimeout(function () {
           M.statusBar.textContent = '';
         }, 4000);

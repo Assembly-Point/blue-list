@@ -59,6 +59,9 @@
     };
     try { state.tasks = global.localStorage.getItem(TASKS_KEY) !== '0'; } catch (e) { /* storage off */ }
     var seq = 0;
+    var cardSeq = 0;
+    var temp = 0;
+    var pending = global.CalendarPending.create();
     var scrolled = 0;
 
     root.textContent = '';
@@ -84,15 +87,26 @@
       notice.hidden = !state.notice;
     }
 
+    /** Created here and not yet known to the server. */
+    function isTemp(id) { return String(id).indexOf('tmp-') === 0; }
+
     function items() {
       var hide = global.HideDone ? global.HideDone.get() : true;
-      var out = state.agenda.events.map(M.fromEvent);
+      var out = pending.view('events', state.agenda.events).map(function (e) {
+        var item = M.fromEvent(e);
+        item.pending = !!e.pending;
+        if (isTemp(e.id)) item.canEdit = false;
+        return item;
+      });
       if (!state.tasks) return out;
-      state.records.forEach(function (rec) {
+      pending.view('records', state.records).forEach(function (rec) {
         var done = global.HideDone ? global.HideDone.isDone(rec) : !!rec.dueComplete;
         if (hide && done) return;
         var item = M.fromRecord(rec, done);
-        if (item) out.push(item);
+        if (!item) return;
+        item.pending = !!rec.pending;
+        if (isTemp(rec.id)) item.canEdit = false;
+        out.push(item);
       });
       return out;
     }
@@ -128,7 +142,9 @@
     }
 
     function loadCards() {
+      var mine = ++cardSeq;
       return D.loadCards(t).then(function (board) {
+        if (mine !== cardSeq) return;
         state.records = board.records;
         state.lists = board.lists;
         render();
@@ -140,25 +156,65 @@
       }, function (err) { console.error('calendar cards', err); });
     }
 
-    /** Runs a write, then reads again what it changed. */
-    function write(promise, reload) {
-      return promise.then(function () { say(''); return reload(); }, function (err) {
-        say(NOTICES.write);
-        reload();
+    /**
+     * Shows `op` at once, sends it, then reads again what it changed. A failure puts things back
+     * and offers to send the same write again.
+     */
+    function write(op, send, retry) {
+      var cards = op.coll === 'records';
+      var done = pending.run(op, send, function (ok) {
+        if (ok) {
+          // Kept as the data until the next read; reads started before the write are stale.
+          if (cards) { state.records = global.CalendarPending.apply(state.records, op, false); cardSeq++; }
+          else { state.agenda.events = global.CalendarPending.apply(state.agenda.events, op, false); seq++; }
+          say('');
+        } else say(NOTICES.write);
+        render();
+        (cards ? loadCards : loadAgenda)();
+      });
+      render();
+      return done.catch(function (err) {
+        dropUndo();
+        if (!retry || (err && err.created)) offer(NOTICES.write, null, null);
+        else offer(NOTICES.write, 'R\u00e9essayer', retry);
         throw err;
       });
     }
-    function ignore() { /* the notice already says it */ }
+    function ignore() { /* the notice and the toast already say it */ }
 
     function saveCard(card, dates) {
-      Object.assign(card, dates);
-      render();
-      return write(D.saveCardDates(t, card.id, dates), loadCards);
+      return write({ coll: 'records', type: 'patch', id: card.id, value: dates },
+        function () { return D.saveCardDates(t, card.id, dates); },
+        function () { saveCard(card, dates).catch(ignore); });
     }
     function saveEvent(e, when) {
-      Object.assign(e, { allDay: when.allDay, start: when.start, end: when.end });
-      render();
-      return write(D.writeEvent('update', e.calendarId, e.id, when), loadAgenda);
+      return write({ coll: 'events', type: 'patch', id: e.id, calendarId: e.calendarId, value: { allDay: when.allDay, start: when.start, end: when.end } },
+        function () { return D.writeEvent('update', e.calendarId, e.id, when); },
+        function () { saveEvent(e, when).catch(ignore); });
+    }
+    /** A new or edited event from the popup, shown before Google answers. */
+    function putEvent(calendarId, id, event) {
+      var cal = state.agenda.calendars.filter(function (c) { return c.id === calendarId; })[0] || {};
+      var value = { title: event.title, location: event.location, description: event.description, allDay: event.allDay, start: event.start, end: event.end };
+      if (!id) Object.assign(value, { color: cal.color, canEdit: true });
+      return write({ coll: 'events', type: id ? 'patch' : 'add', id: id || 'tmp-' + ++temp, calendarId: calendarId, value: value },
+        function () { return D.writeEvent(id ? 'update' : 'create', calendarId, id, event); },
+        function () { putEvent(calendarId, id, event).catch(ignore); });
+    }
+    function addCard(listId, name, dates, desc) {
+      return write({ coll: 'records', type: 'add', id: 'tmp-' + ++temp, value: Object.assign({ name: name, idList: listId }, dates) },
+        function () { return D.createCard(t, listId, name, dates, desc); },
+        function () { addCard(listId, name, dates, desc).catch(ignore); });
+    }
+    function archive(card) {
+      return write({ coll: 'records', type: 'remove', id: card.id },
+        function () { return D.archiveCard(t, card.id); },
+        function () { archive(card).catch(ignore); });
+    }
+    function unarchive(card) {
+      return write({ coll: 'records', type: 'add', id: card.id, value: card },
+        function () { return D.unarchiveCard(t, card.id); },
+        function () { unarchive(card).catch(ignore); });
     }
 
     /** Puts an item where `next` = { startDay, endDay, startMin, endMin } says, and remembers how to go back. */
@@ -171,6 +227,7 @@
         var old = {};
         Object.keys(dates).forEach(function (k) { old[k] = raw[k] || ''; });
         back = function () { return saveCard(raw, old); };
+        offerUndo('T\u00e2che modifi\u00e9e', back);
         done = saveCard(raw, dates);
       } else {
         var zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -178,14 +235,14 @@
         var iso = function (day, min) { var d = M.dateOf(day); d.setMinutes(min); return d.toISOString(); };
         var allDay = next.startMin === null;
         back = function () { return saveEvent(raw, was); };
+        offerUndo('\u00c9v\u00e9nement modifi\u00e9', back);
         done = saveEvent(raw, {
           allDay: allDay, timeZone: zone,
           start: allDay ? next.startDay : iso(next.startDay, next.startMin),
           end: allDay ? next.endDay : iso(next.endDay, next.endMin),
         });
       }
-      offerUndo(item.kind === 'card' ? 'Tâche modifiée' : 'Événement modifié', back);
-      done.catch(dropUndo);
+      done.catch(ignore);
     }
 
     var toast = el('div', 'cal-toast');
@@ -201,30 +258,40 @@
       dropUndo();
       if (back) back().catch(ignore);
     }
-    function offerUndo(text, back) {
-      state.undo = back;
+    function offer(text, label, action) {
       toast.textContent = '';
       toast.appendChild(el('span', null, text));
-      toast.appendChild(button('cal-link', 'Annuler', null, undo));
+      if (action) toast.appendChild(button('cal-link', label, null, function () { dropUndo(); action(); }));
       toast.hidden = false;
       global.clearTimeout(toastTimer);
       toastTimer = global.setTimeout(function () { toast.hidden = true; }, 8000);
     }
+    function offerUndo(text, back) {
+      offer(text, 'Annuler', function () { back().catch(ignore); });
+      state.undo = back;
+    }
 
     function removeEvent(item) {
-      if (!global.confirm('Supprimer « ' + item.title + ' » de Google Agenda ?')) return;
-      write(D.writeEvent('delete', item.raw.calendarId, item.raw.id), loadAgenda).catch(ignore);
+      if (!global.confirm('Supprimer \u00ab ' + item.title + ' \u00bb de Google Agenda ?')) return;
+      var e = item.raw;
+      (function send() {
+        write({ coll: 'events', type: 'remove', id: e.id, calendarId: e.calendarId },
+          function () { return D.writeEvent('delete', e.calendarId, e.id); }, send).catch(ignore);
+      })();
     }
 
     function popup(day, startMin, item, range) {
       var ok = global.CalendarPopup.open({
         day: day, startMin: startMin, item: item, endDay: range && range.endDay, endMin: range && range.endMin,
         calendars: state.agenda.calendars, lists: state.lists,
+        // The popup closes at once; the toast offers a retry if the write fails.
         onSaveEvent: function (calendarId, id, event) {
-          return write(D.writeEvent(id ? 'update' : 'create', calendarId, id, event), loadAgenda);
+          putEvent(calendarId, id, event).catch(ignore);
+          return Promise.resolve();
         },
         onSaveTask: function (listId, name, dates, desc) {
-          return write(D.createCard(t, listId, name, dates, desc), loadCards);
+          addCard(listId, name, dates, desc).catch(ignore);
+          return Promise.resolve();
         },
         onDelete: removeEvent,
       });
@@ -232,6 +299,7 @@
     }
 
     function openItem(item) {
+      if (isTemp(item.raw.id)) return;
       if (item.kind === 'card') {
         if (global.TaskFocus) global.TaskFocus.open({ t: t, cardId: item.raw.id, name: item.raw.name, onChange: loadCards });
       } else if (item.canEdit) {
@@ -242,6 +310,7 @@
     }
 
     function menu(item, point) {
+      if (isTemp(item.raw.id)) return;
       var list = [];
       list.push({ id: 'open', label: item.kind === 'card' ? 'Ouvrir la carte' : item.canEdit ? 'Modifier' : 'Ouvrir', icon: item.canEdit && item.kind === 'event' ? 'pencil' : 'external-link', action: function () { openItem(item); } });
       if (item.canEdit) {
@@ -254,9 +323,9 @@
       if (item.kind === 'card') {
         list.push({ sep: true });
         list.push({ id: 'archive', label: 'Archiver', icon: 'archive', danger: true, action: function () {
-          var id = item.raw.id;
-          offerUndo('Carte archivée', function () { return write(D.unarchiveCard(t, id), loadCards); });
-          write(D.archiveCard(t, id), loadCards).catch(dropUndo);
+          var card = item.raw;
+          offerUndo('Carte archivée', function () { return unarchive(card); });
+          archive(card).catch(ignore);
         } });
       } else {
         if (item.raw.link) list.push({ id: 'google', label: 'Ouvrir dans Google Agenda', icon: 'external-link', action: function () { global.open(item.raw.link, '_blank', 'noopener'); } });
@@ -291,6 +360,12 @@
       top.appendChild(prev);
       top.appendChild(next);
       top.appendChild(el('h1', 'cal-title', title()));
+      if (pending.count()) {
+        var busy = el('i', 'ti ti-loader-2 tp-spin cal-busy');
+        busy.setAttribute('role', 'status');
+        busy.setAttribute('aria-label', 'Enregistrement\u2026');
+        top.appendChild(busy);
+      }
       if (global.HideDone) {
         var hide = global.HideDone.get();
         var done = state.records.filter(function (r) { return r.dueDate && global.HideDone.isDone(r); }).length;
@@ -423,6 +498,9 @@
       undo();
     });
     if (global.HideDone) global.HideDone.subscribe(render);
+    global.addEventListener('beforeunload', function (e) {
+      if (pending.count()) { e.preventDefault(); e.returnValue = ''; }
+    });
     // The rows that fit depend on the stage, which shrinks when the assistant bar mounts.
     var frame = 0;
     var last = '';

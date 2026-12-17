@@ -1142,3 +1142,8 @@ body { overscroll-behavior: none; }
     width: auto; border: 0; border-radius: 16px 16px 0 0; background: var(--tp-surface);
   }
 }
+
+/* Shared "waiting for the server" spinner (put it on an icon). */
+.tp-spin { display: inline-block; animation: tp-spin 0.9s linear infinite; }
+@keyframes tp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tp-spin { animation-duration: 2.4s; } }
