@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Menu de gauche : bouton « Nouvelle tâche », plus d’espace à gauche et un contraste plus fort en mode sombre.
+- Automatisations : elles s’exécutent pour vrai dans bluelist.io/app, avec des blocs en phrases (« Quand je reçois un message Telegram », « Créer une carte »), l’historique de chaque exécution et les connexions Telegram, Discord, Slack, webhook et assistant.
 - Retirer les données de test enlève aussi les personnes, les lieux et la liste créés par la démonstration.
 - « En cours » a maintenant la même icône (le demi-cercle) dans le Gantt, le Tableau, les listes déroulantes et la carte.
 - La console du navigateur affiche maintenant une bannière 🫐 Blue List et un avertissement contre les arnaques par copier-coller.
@@ -22,6 +23,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Documents : les sections Tâches, Notes et Documents ont une icône et se replient.
 - Le menu du clic droit s’affiche correctement dans À propos, Statistiques, Historique et les autres pages avancées.
 - La page ouverte sous « À propos » est surlignée dans le menu et a sa propre adresse.
+- Supprimer votre compte déconnecte aussi vos autres appareils.
 - Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
 
 - Tous les panneaux latéraux se redimensionnent et se replient, dont la tâche et le plan dans Documents.

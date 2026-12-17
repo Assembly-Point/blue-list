@@ -174,7 +174,7 @@ export async function readSession(request, env, app = WORK_APP) {
   if (!payload || typeof payload.email !== 'string') return null;
   if (app.open) {
     if (typeof payload.sub !== 'string' || !payload.sub) return null;
-    return { email: payload.email, name: payload.name || null, picture: payload.picture || null, sub: payload.sub };
+    return { email: payload.email, name: payload.name || null, picture: payload.picture || null, sub: payload.sub, iat: payload.iat };
   }
   if (!allowedEmails(env).includes(payload.email.toLowerCase())) return null;
   return { email: payload.email, name: payload.name || null, picture: payload.picture || null };
