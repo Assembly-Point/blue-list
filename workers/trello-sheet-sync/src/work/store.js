@@ -266,38 +266,29 @@ export class WorkStore extends DurableObject {
     return c ? c.refreshToken : null;
   }
 
-  /**
-   * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
-   * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
-   */
-  async eraseAll({ keepDriveOff = false } = {}) {
-    if (this.syncing) await this.syncing;
-    const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
-    const link = this.trelloLink();
-    await this.ctx.storage.deleteAlarm();
-    this.ctx.storage.transactionSync(() => {
-      this.sql.exec('DELETE FROM kv');
-      this.sql.exec('DELETE FROM cache');
-    });
-    this.native = null;
-    if (keepDriveOff) this.declineDrive();
-    return { google, trello: link ? link.token : null };
+  /** When the data was last erased (ms) and the account last deleted (seconds, like a session's `iat`). */
+  erasedMarks() {
+    return this.getValue('meta', 'erased') || {};
   }
 
   /**
    * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
    * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
+   * `account` also ends every session opened before now.
    */
-  async eraseAll({ keepDriveOff = false } = {}) {
+  async eraseAll({ keepDriveOff = false, account = false } = {}) {
     if (this.syncing) await this.syncing;
     const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
     const link = this.trelloLink();
+    const marks = this.erasedMarks();
     await this.ctx.storage.deleteAlarm();
     this.ctx.storage.transactionSync(() => {
       this.sql.exec('DELETE FROM kv');
       this.sql.exec('DELETE FROM cache');
     });
     this.native = null;
+    const now = Date.now();
+    this.put('meta', { erased: { erasedAt: now, deletedAt: account ? Math.floor(now / 1000) : marks.deletedAt || 0 } });
     if (keepDriveOff) this.declineDrive();
     return { google, trello: link ? link.token : null };
   }

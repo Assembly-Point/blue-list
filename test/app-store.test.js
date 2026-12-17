@@ -255,3 +255,13 @@ storeTest('eraseAll empties the account and hands back the tokens to revoke', as
   assert.ok(!JSON.stringify(store.boardSnapshot(USER)).includes('secret plan'));
   assert.equal(store.wantsDrive(), false);
 });
+
+storeTest('eraseAll marks the erase, and only deleting the account ends older sessions', async () => {
+  const newStore = await loadStoreClass();
+  const { store } = newStore();
+  await store.eraseAll({ account: true });
+  const first = store.erasedMarks();
+  assert.ok(first.erasedAt > 0 && first.deletedAt > 0);
+  await store.eraseAll();
+  assert.equal(store.erasedMarks().deletedAt, first.deletedAt);
+});

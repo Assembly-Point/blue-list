@@ -12,6 +12,7 @@ import { NotAllowedError, OPEN_APP, WORK_APP, finishGoogleSignIn, isConfigured, 
 import { allData, boot, changes, jsonResponse, proxyTrello, rpc, storeOf } from './api.js';
 import { statusReport } from './status.js';
 import { handleAppApi, handleAppAuth, homeView } from './app.js';
+import { erasedMarks, liveSession } from './ended.js';
 import { identityOf } from './native.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
@@ -114,7 +115,7 @@ async function handleAuth(request, env, url, app) {
   const route = url.pathname.slice(`${app.prefix}/api/auth`.length);
   if (app.open) {
     if (request.method === 'POST' && (!sameOrigin(request) || !request.headers.get('origin'))) return jsonResponse({ error: 'bad_origin' }, 403);
-    const handled = await handleAppAuth(request, env, url, await readSession(request, env, app), route);
+    const handled = await handleAppAuth(request, env, url, await liveSession(request, env, app), route);
     return handled || jsonResponse({ error: 'not found' }, 404);
   }
   if (route === '/google') {
@@ -162,6 +163,8 @@ async function handleApi(request, env, ctx, url, worker, app) {
 
   const user = await readSession(request, env, app);
   if (!user) return jsonResponse({ error: 'unauthorized' }, 401);
+  // Signed in before the account was deleted elsewhere: the header makes that tab reload onto the sign-in page.
+  if (app.open && !(await liveSession(request, env, app))) return jsonResponse({ error: 'account_deleted' }, 409, { 'x-account-changed': '1' });
   if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOrigin(request)) return jsonResponse({ error: 'bad_origin' }, 403);
   if (app.open) {
     // A tab opened under another account (switched elsewhere) must not read or write this one.
@@ -245,7 +248,7 @@ const htmlHeaders = { 'content-type': 'text/html; charset=utf-8', 'cache-control
 async function handlePage(request, env, url, app) {
   let path = url.pathname.slice(`${app.prefix}/`.length);
   if (!path) {
-    const user = await readSession(request, env, app);
+    const user = await liveSession(request, env, app);
     if (!user) return new Response(signInPage(url.searchParams.get('signin'), app), { status: signInStatus(request, app), headers: htmlHeaders });
     return redirect(`${app.prefix}/${homeView(request)}`);
   }
@@ -264,11 +267,13 @@ async function handlePage(request, env, url, app) {
   const isHtml = path.endsWith('.html');
   let config = null;
   if (isHtml) {
-    const user = await readSession(request, env, app);
+    const user = await liveSession(request, env, app);
     if (!user) return new Response(signInPage(undefined, app), { status: signInStatus(request, app), headers: htmlHeaders });
     const info = await boot(app.open ? accountEnv(env, user) : env, user, publicOrigin(request, env));
     // The account id stays on the server: the page only needs who is signed in.
     config = { board: info.board, member: info.member, user: { email: user.email, name: user.name, picture: user.picture }, app: app.name };
+    // This browser drops whatever it kept from before the data was erased (work-saves.js).
+    if (app.open) config.erasedAt = (await erasedMarks(env, user, { fresh: true })).erasedAt || 0;
   }
   const res = await fetchAsset(env, path, request);
   // A signed-in person who follows a dead address lands on their board rather than on a bare 404.

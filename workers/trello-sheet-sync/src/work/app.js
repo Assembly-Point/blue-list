@@ -22,6 +22,7 @@ import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js'
 import { CALENDAR_SCOPES } from './calendar.js';
 import { handleCalendar } from './calendar-routes.js';
 import { IMPORT_SCOPE, handleDriveImport } from './drive-import.js';
+import { forgetMarks } from './ended.js';
 import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
@@ -221,7 +222,8 @@ export async function handleAppApi(request, env, url, user) {
 async function erase(request, env, store, user, deleteAccount) {
   const body = await request.json().catch(() => ({}));
   if (body.confirm !== 'supprimer') return jsonResponse({ error: 'not_confirmed' }, 400);
-  const tokens = await store.eraseAll({ keepDriveOff: !deleteAccount });
+  const tokens = await store.eraseAll({ keepDriveOff: !deleteAccount, account: deleteAccount });
+  forgetMarks(env, user);
   // Best effort: the data is gone either way.
   for (const token of new Set(tokens.google)) await revokeToken(token).catch(() => {});
   if (tokens.trello) await trelloClient(tokens.trello).del(`/tokens/${tokens.trello}`).catch(() => {});
