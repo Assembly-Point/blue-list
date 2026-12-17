@@ -44,7 +44,7 @@
       if (!info) return;
       if (info.version) row(grid, 'Version', info.version);
       row(grid, 'Construite', SitePage.formatBuilt(info.builtAt));
-      if (info.commit) row(grid, 'Commit', info.commit, 'https://github.com/Assembly-Point/trello-priority-powerup/commit/' + info.commit);
+      if (info.commit) row(grid, 'Commit', info.commit, 'https://github.com/Assembly-Point/blue-list/commit/' + info.commit);
       if (info.runUrl) row(grid, 'Déploiement', 'Journal CI', info.runUrl);
       row(grid, 'Interface', 'OpenAPI', './openapi.json');
     });

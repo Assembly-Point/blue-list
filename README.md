@@ -10,7 +10,7 @@ Un Power-Up Trello pour décider quoi faire en premier : priorité urgence / imp
 
 [![Site](https://img.shields.io/badge/Site-bluelist.io-4DA3FF?labelColor=161B22)](https://bluelist.io)
 [![Licence](https://img.shields.io/badge/Licence-MIT-4DA3FF?labelColor=161B22)](LICENSE)
-[![Déploiement](https://github.com/Assembly-Point/trello-priority-powerup/actions/workflows/deploy.yml/badge.svg)](https://github.com/Assembly-Point/trello-priority-powerup/actions/workflows/deploy.yml)
+[![Déploiement](https://github.com/Assembly-Point/blue-list/actions/workflows/deploy.yml/badge.svg)](https://github.com/Assembly-Point/blue-list/actions/workflows/deploy.yml)
 
 <strong>Français</strong> · <a href="README.en.md">English</a>
 

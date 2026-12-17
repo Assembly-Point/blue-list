@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
 
-  var UPSTREAM = { owner: 'AldeRoberge', repo: 'trello-priority-powerup', branch: 'main' };
+  var UPSTREAM = { owner: 'Assembly-Point', repo: 'blue-list', branch: 'main' };
   var STORAGE_KEY = 'tp.setupGuide.v1';
   var LANG_KEY = 'tp.setupGuide.lang';
   var FIELDS = ['appName', 'owner', 'repo', 'author', 'appKey'];

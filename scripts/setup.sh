@@ -7,7 +7,7 @@
 # Missing options are asked interactively.
 set -euo pipefail
 
-UPSTREAM="AldeRoberge/trello-priority-powerup"
+UPSTREAM="Assembly-Point/blue-list"
 APP_NAME=""; OWNER=""; REPO=""; AUTHOR=""; APP_KEY=""; SKIP_WAIT=0
 
 while [ $# -gt 0 ]; do
@@ -61,7 +61,7 @@ ok "Connecté à GitHub en tant que $LOGIN"
 
 step 2 "Vos choix"
 [ -n "$APP_NAME" ] || APP_NAME="$(ask "Nom de l'application" "Blue List")"
-[ -n "$REPO" ]     || REPO="$(ask "Nom du dépôt GitHub" "trello-priority-powerup")"
+[ -n "$REPO" ]     || REPO="$(ask "Nom du dépôt GitHub" "blue-list")"
 [ -n "$OWNER" ]    || OWNER="$LOGIN"
 if [ "$OWNER" != "$LOGIN" ]; then
   warn "Le dépôt sera créé sous votre compte connecté ($LOGIN), pas sous '$OWNER'."

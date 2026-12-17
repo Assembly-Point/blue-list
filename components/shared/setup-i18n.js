@@ -39,7 +39,7 @@
     tabPs: 'PowerShell',
     tabSh: 'Bash',
     s1Note:
-      'À la main : forkez <a data-href-path="" href="https://github.com/AldeRoberge/trello-priority-powerup" target="_blank" rel="noopener">le dépôt d’origine</a> et activez Pages (source : GitHub Actions).',
+      'À la main : forkez <a data-href-path="" href="https://github.com/Assembly-Point/blue-list" target="_blank" rel="noopener">le dépôt d’origine</a> et activez Pages (source : GitHub Actions).',
     s2Title: 'Créer le Power-Up',
     s2a: 'Ouvrez <a href="https://trello.com/power-ups/admin" target="_blank" rel="noopener">trello.com/power-ups/admin</a> → <strong>Create new Power-Up</strong>.',
     s2b: 'Nom : <strong data-bind="appName"></strong>. Choisissez un workspace, un courriel et un auteur.',
@@ -107,7 +107,7 @@
     tabPs: 'PowerShell',
     tabSh: 'Bash',
     s1Note:
-      'By hand: fork <a data-href-path="" href="https://github.com/AldeRoberge/trello-priority-powerup" target="_blank" rel="noopener">the original repository</a> and enable Pages (source: GitHub Actions).',
+      'By hand: fork <a data-href-path="" href="https://github.com/Assembly-Point/blue-list" target="_blank" rel="noopener">the original repository</a> and enable Pages (source: GitHub Actions).',
     s2Title: 'Create the Power-Up',
     s2a: 'Open <a href="https://trello.com/power-ups/admin" target="_blank" rel="noopener">trello.com/power-ups/admin</a> → <strong>Create new Power-Up</strong>.',
     s2b: 'Name: <strong data-bind="appName"></strong>. Pick a workspace, an email and an author.',

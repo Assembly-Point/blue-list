@@ -29,7 +29,7 @@ Après le déploiement GitHub Pages, enregistrez ou mettez à jour le Power-Up s
 
 1. **Create new Power-Up** (ou ouvrir le Power-Up existant).
 2. Onglet **Basic information** / informations principales :
-   - **Iframe connector URL** : `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/connector.html`  
+   - **Iframe connector URL** : `https://VOTRE-UTILISATEUR.github.io/blue-list/connector.html`  
      Doit pointer vers `connector.html` à la racine du site déployé (connecteur chargé par Trello dans une iframe).
 3. Onglet **Capabilities** / **Capacités**: cocher **uniquement** les six capacités utilisées (voir tableau).  
    Ne **pas** activer `card-buttons`, `list-actions`, `on-disable` ni d'autres capacités non utilisées (des stubs évitent l'erreur console si elles restent cochées).
@@ -146,7 +146,7 @@ Voir le guide détaillé : [docs/outlook-entra-setup.md](docs/outlook-entra-setu
 
 1. Portail Azure → **App registrations** → New registration (comptes personnels + organisationnels si besoin).
 2. Platform **Single-page application (SPA)**: redirect URI exacte du Power-Up, ex.  
-   `https://VOTRE-UTILISATEUR.github.io/trello-priority-powerup/outlook-auth.html`
+   `https://VOTRE-UTILISATEUR.github.io/blue-list/outlook-auth.html`
 3. API permissions (delegated) : `User.Read`, `Calendars.ReadWrite`.
 4. Copier l’**Application (client) ID** dans [`components/outlook/outlook-config.js`](components/outlook/outlook-config.js) → `clientId`.
 5. Dans le Gantt : **Connecter Outlook**, puis **Sync Outlook**. Autoriser aussi Trello (REST) pour les écritures de titre/description/dates.
