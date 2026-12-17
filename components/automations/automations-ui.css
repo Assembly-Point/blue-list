@@ -52,15 +52,26 @@
 .au-section { margin-top: 28px; }
 .au-section h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
 .au-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.au-template, .au-card { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-panel); background: var(--tp-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.au-card { grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 2px 8px; }
-.au-card > .ti { grid-row: span 2; font-size: 20px; }
-.au-card-note { font-size: 12px; color: var(--tp-text-muted); }
-.au-template:hover, .au-card:hover:enabled { background: var(--tp-surface-hover); }
-.au-card:disabled { opacity: 0.55; cursor: default; }
-.au-card.is-on { border-color: var(--tp-primary); }
-.au-connect { display: grid; gap: 10px; max-width: 460px; margin-top: 10px; padding: 14px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-panel); background: var(--tp-surface); }
-.au-connect h3 { margin: 0; font-size: 14px; }
+.au-template { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-panel); background: var(--tp-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.au-template:hover { background: var(--tp-surface-hover); }
+
+/* Tabs and Connecteurs: every property is its own column. */
+.au-tabs { display: flex; gap: 2px; margin-bottom: 16px; border-bottom: 1px solid var(--tp-border); }
+.au-tab { display: inline-flex; align-items: center; gap: 6px; margin-bottom: -1px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--tp-text-muted); font: inherit; cursor: pointer; }
+.au-tab:hover { color: var(--tp-text); }
+.au-tab.is-on { border-bottom-color: var(--tp-primary); color: var(--tp-text); }
+.au-conn + .au-conn { border-top: 1px solid var(--tp-border); }
+.au-conn-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 160px 170px 20px; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.au-conn-row > .ti { font-size: 20px; color: var(--tp-text-muted); }
+.au-conn-row:hover:enabled { background: var(--tp-surface-hover); }
+.au-conn-row:disabled { cursor: default; }
+.au-conn.is-off .au-conn-row { opacity: 0.55; }
+.au-conn-name { min-width: 0; overflow-wrap: anywhere; }
+.au-conn-used, .au-conn-state { color: var(--tp-text-muted); font-size: 13px; }
+.au-conn-state.is-ok { color: var(--tp-success); }
+.au-conn-state.is-empty { opacity: 0.55; }
+.au-conn-row:hover .au-conn-state.is-empty { opacity: 0.8; }
+.au-connect { display: grid; gap: 10px; max-width: 460px; padding: 4px 12px 14px 46px; }
 
 /* Editor: the page becomes the canvas. */
 .au-page.is-editor { display: flex; flex-direction: column; gap: 8px; max-width: none; height: calc(var(--vvh, 100vh) - 100px - var(--ad-dock-h, 0px)); min-height: 460px; box-sizing: border-box; padding: 8px 12px; }
@@ -126,6 +137,9 @@
 }
 
 @media (max-width: 640px) {
+  .au-conn-row { grid-template-columns: 22px minmax(0, 1fr) 130px 20px; }
+  .au-conn-used { display: none; }
+  .au-connect { padding-left: 12px; }
   .au-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .au-row { grid-template-columns: 30px minmax(0, 1fr) 32px; }
   .au-col-last, .au-spark { display: none; }
