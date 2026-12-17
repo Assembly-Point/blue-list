@@ -26,3 +26,4 @@ The panel's "Personnes" property expands (like "Sous-tâches") so several people
 Suggested: "Personnes : plusieurs personnes par tâche, avec des rôles (Demandeur, Contributeur...)."
 
 ## Retro
+- **Skipped (2026-12-17):** not started. Multi-person expandable row, rich-role model and assistant/`set_member_roles` changes span several files and need the open role question answered first.

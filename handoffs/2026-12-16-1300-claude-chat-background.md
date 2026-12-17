@@ -7,7 +7,7 @@ Left badges for notifications; AI answers later so several conversations run at 
 - [x] Controller: working/unread status, saveBackground
 - [x] Park a running answer on switch, finish it headless (actions still apply)
 - [x] Left badge in the list, count on the folded "Conversations"
-- [ ] Orville ports below (not done)
+- [ ] Orville ports below (not done: skipped 2026-12-17, each port is a feature in a separate repo (vvd-photo-metadata) and needs its own design; see OPEN.md)
 
 ## Decisions
 - Only plain answers are parked; lanes, queue and interview still lock switching.
