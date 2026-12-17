@@ -29,7 +29,8 @@
   }
   .sn-menu:hover { background: var(--tp-surface-hover); }
   .sn-logo { width: 26px; height: 26px; pointer-events: none; }
-  .sn-brand { font-size: 18px; margin-right: 24px; text-decoration: none; }
+  .sn-brand { font-size: 18px; margin-right: 16px; text-decoration: none; }
+  .sn-nav { display: flex; flex: none; margin-right: 8px; }
   .sn-brand:hover { color: var(--bl-blue); }
   .sn-search {
     display: flex; align-items: center; gap: 8px; flex: 1; max-width: 640px; height: 36px; margin: 0 auto;

@@ -91,8 +91,10 @@
   /** Undo, redo and history leave the tab strip for the view's toolbar (page-toolbar.js). One cached node, so redraws keep it. */
   var group = null;
   function historyGroup() {
-    if (group) return group;
     var doc = global.document;
+    // Wide screens keep all five together, top left in the app bar (side-nav.js).
+    if (doc.querySelector('.sn-top') && global.matchMedia('(min-width: 761px)').matches) return null;
+    if (group) return group;
     var moved = doc.querySelectorAll('.vt-hist [data-nav="undo"], .vt-hist [data-nav="redo"], .vt-hist [data-nav="history"]');
     if (!moved.length) return null;
     group = doc.createElement('div');
