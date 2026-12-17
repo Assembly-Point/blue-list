@@ -97,3 +97,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
 - 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
 2026-12-17 claude: calendar date circles drawn as blueberries by ripeness (calendar-grid.js, calendar-ui.css)
+2026-12-17 claude: demo removal also takes people, places and the created list, also when cards were already gone (components/shared/demo-{remove,panel,blueberry}.js, test)
