@@ -108,3 +108,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: Automatisations tab Connecteurs (?tab=connectors): components/automations/automations-connectors.js, -ui.js, -ui.css, automations.html, guide, changelog.
 - 2026-12-17 claude: add missing folder-open, stopwatch, login-2 icons (scripts/icons.map.json, generated icons, CHANGELOG.md)
 - 2026-12-17 claude: Backspace/Delete removes the selection in Table, Kanban, Gantt (TableMenu.onDeleteKey in table-menu.js, test, docs, CHANGELOG.md)
+- 2026-12-17 claude: History view names capitalized (history-page.js, test)

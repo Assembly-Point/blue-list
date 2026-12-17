@@ -7,7 +7,7 @@
   'use strict';
 
   var VIEW_LABELS = { table: 'Tableau', gantt: 'Gantt', kanban: 'Kanban', mindmap: 'Mindmap', docs: 'Documents' };
-  var PAGE_LABELS = { dashboard: 'Dashboard', journey: 'Parcours', notes: 'Notes', entities: 'Entités', assistant: 'Assistant', settings: 'Paramètres' };
+  var PAGE_LABELS = { dashboard: 'Dashboard', journey: 'Parcours', notes: 'Notes', entities: 'Entités', assistant: 'Assistant', settings: 'Paramètres', calendar: 'Calendrier', keep: 'Notes', automations: 'Automatisations', backup: 'Sauvegardes', saves: 'Sauvegardes', drive: 'Drive', performance: 'Performance', statistics: 'Statistiques', console: 'Console', profile: 'Profil', onboarding: 'Onboarding', completion: 'Progrès', popup: 'Tâche', 'card-open': 'Tâche' };
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -23,7 +23,10 @@
   function viewOf(key) {
     var m = /^tp-(auto|[a-z]+)-history(?::([^:]*))?/.exec(key);
     if (!m) return '';
-    if (m[1] === 'auto') return PAGE_LABELS[m[2]] || m[2] || '';
+    if (m[1] === 'auto') {
+      var page = m[2] || '';
+      return PAGE_LABELS[page] || page.charAt(0).toUpperCase() + page.slice(1);
+    }
     return VIEW_LABELS[m[1]] || m[1];
   }
 
@@ -42,7 +45,7 @@
     return out.sort(function (a, b) { return b.e.ts - a.e.ts; });
   }
 
-  var VIEW_ICONS = { Tableau: 'table', Gantt: 'timeline', Kanban: 'layout-kanban', Mindmap: 'hierarchy-2', Documents: 'file-text', Dashboard: 'layout-dashboard', Parcours: 'route', Notes: 'notes', 'Entités': 'stack-2', Assistant: 'message-chatbot', 'Paramètres': 'settings' };
+  var VIEW_ICONS = { Tableau: 'table', Gantt: 'timeline', Kanban: 'layout-kanban', Mindmap: 'hierarchy-2', Documents: 'file-text', Dashboard: 'layout-dashboard', Parcours: 'route', Notes: 'notes', 'Entités': 'stack-2', Assistant: 'message-chatbot', 'Paramètres': 'settings', Calendrier: 'calendar', Automatisations: 'bolt' };
   var VERBS = { archive: 'Archivé', create: 'Créé', edit: 'Modifié', progress: 'Avancé', field: 'Modifié', dates: 'Planifié', move: 'Déplacé', reorder: 'Réordonné', delete: 'Supprimé', merge: 'Fusionné' };
   // What some views wrote about an entry says more than its type.
   var SAID = [[/^renomm/i, 'Renommé'], [/^désarchiv/i, 'Désarchivé'], [/^progrès/i, 'Avancé'], [/^dépendances/i, 'Lié'], [/^déplac/i, 'Déplacé']];

@@ -50,3 +50,13 @@ describe('Historique page rows', () => {
     assert.deepEqual(sides({ type: 'edit', change: { before: { idList: '0123456789abcdef01234567', desc: 'x' }, after: { desc: 'y' } } }), ['desc : x', 'desc : y']);
   });
 });
+
+describe('Historique page view names', () => {
+  const { viewOf } = require('../components/history/history-page.js');
+
+  it('is capitalized for every page', () => {
+    assert.equal(viewOf('tp-auto-history:calendar:b'), 'Calendrier');
+    assert.equal(viewOf('tp-auto-history:keep:b'), 'Notes');
+    assert.equal(viewOf('tp-auto-history:nouvelle:b'), 'Nouvelle');
+  });
+});
