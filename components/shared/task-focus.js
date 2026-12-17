@@ -70,6 +70,7 @@
   }
 
   function close(release) {
+    if (ownedId && global.ItemUrl) global.ItemUrl.clear('task', ownedId);
     if (quick && typeof quick.destroy === 'function') quick.destroy();
     quick = null;
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
@@ -93,6 +94,7 @@
     ensureListen();
     close(false);
     isolate(step.id, name, opts.isolate);
+    if (global.ItemUrl) global.ItemUrl.set('task', step.id, name);
     var doc = global.document;
     if (!doc || typeof doc.createElement !== 'function' || !doc.body) return;
     var el = doc.createElement('aside');

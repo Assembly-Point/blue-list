@@ -491,6 +491,11 @@
       return M.section('Autres noms', S.h('div', { class: 'en-set' }, [row]), removeBtn, null, M.sectionIcon('names'));
     };
     M.paintMain = function paintMain() {
+      if (global.ItemUrl && M.state.loaded) {
+        var shown = M.state.mode === 'entity' && M.state.entities.filter(function (en) { return en.id === M.state.selId; })[0];
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl('entity', shown ? shown.id : '', shown && shown.name);
+      }
       var viewKey = M.state.mode + ':' + (M.state.selId || '');
       var same = M.els.main.dataset.view === viewKey;
       var keep = same ? M.els.main.scrollTop : 0;

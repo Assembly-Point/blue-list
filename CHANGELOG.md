@@ -4,12 +4,14 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Agenda : la date du jour affiche « Aujourd’hui », une heure à moins d’une heure devient « dans 25 min », et chaque liste a son icône.
+- L’adresse suit maintenant la tâche, le document, la note, l’entité ou la conversation ouverte, avec un titre lisible : le lien rouvre la même chose.
 - La Console est un tableau triable et plus contrasté, avec des pastilles de niveau, l’heure relative et les messages répétés regroupés.
 - La sous-page ouverte est surlignée dans le menu dès l’ouverture (Paramètres, Notes, Dashboard).
 - Nouvelle page Drive (bluelist.io/app) : importez un dossier Google Drive ; vos Docs, Sheets et Slides apparaissent aussi dans Notes et se synchronisent.
 - À propos > État : santé du serveur, temps de réponse et état de chaque service externe, avec bouton Actualiser.
 - Documentation : même allure que l’application (logotype, menu avec icônes, choix FR / EN).
 - L’avis de nouvelle version est maintenant une petite carte en bas à droite, qui se ferme ou s’agrandit et disparaît après 15 secondes ; le bouton Actualiser recharge à tout coup.
+- L’application s’ouvre beaucoup plus vite, et passer d’une page à l’autre est presque instantané.
 - Documents : les sections Tâches, Notes et Documents ont une icône et se replient.
 - Le menu du clic droit s’affiche correctement dans À propos, Statistiques, Historique et les autres pages avancées.
 - La page ouverte sous « À propos » est surlignée dans le menu et a sa propre adresse.

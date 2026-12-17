@@ -119,7 +119,8 @@
   function hrefFor(page, loc) {
     var u = new URL(page, loc.href);
     // ?section= is the Dashboard's own: another view has no use for it.
-    u.search = (loc.search || '').replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
+    var search = global.ItemUrl ? global.ItemUrl.strip(loc.search) : loc.search || '';
+    u.search = search.replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
     u.hash = loc.hash || '';
     return u.href;
   }
@@ -440,7 +441,7 @@
   /** URL of a view page that opens on (and highlights) one card. */
   function hrefForCard(page, loc, cardId) {
     var u = new URL(page, loc.href);
-    var sp = new URLSearchParams(loc.search || '');
+    var sp = new URLSearchParams(global.ItemUrl ? global.ItemUrl.strip(loc.search) : loc.search || '');
     sp.set('hl', cardId);
     u.search = '?' + sp.toString();
     u.hash = loc.hash || '';
@@ -463,7 +464,7 @@
    */
   function hrefForSubject(page, loc, kind, id, name) {
     var u = new URL(page, loc.href);
-    var sp = new URLSearchParams(loc.search || '');
+    var sp = new URLSearchParams(global.ItemUrl ? global.ItemUrl.strip(loc.search) : loc.search || '');
     sp.delete('docTask');
     sp.delete('docEntity');
     sp.delete('docProject');
@@ -526,6 +527,7 @@
     function close() {
       global.document.removeEventListener('keydown', onKey, true);
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      if (global.ItemUrl) global.ItemUrl.clear('popup', kind + '.' + id);
     }
     function onKey(e) {
       if (e.key === 'Escape') { e.stopPropagation(); close(); }
@@ -545,7 +547,20 @@
     wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
     global.document.addEventListener('keydown', onKey, true);
     global.document.body.appendChild(wrap);
+    if (global.ItemUrl) global.ItemUrl.set('popup', kind + '.' + id, name);
   }
+
+  /** A link with ?popup= reopens the document popup over the view. */
+  function restorePopup() {
+    if (!global.ItemUrl) return;
+    global.ItemUrl.restore('popup', function (value) {
+      var dot = value.indexOf('.');
+      if (dot < 0) return;
+      var named = new URLSearchParams(global.location.search).get('popup') || '';
+      openSubject(value.slice(0, dot), value.slice(dot + 1), named.split('_')[0].replace(/-/g, ' '));
+    });
+  }
+  if (global.ItemUrl && global.document && global.document.addEventListener) global.document.addEventListener('DOMContentLoaded', restorePopup);
 
   /** Leave the current view for a document by id: Documents reopens the last document it showed. */
   function openDoc(id) {
