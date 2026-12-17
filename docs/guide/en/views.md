@@ -2,6 +2,8 @@
 
 Every view shows the same tasks: a change in one shows in the others. Completed items are hidden by default, and Ctrl+Z undoes.
 
+In the left menu, hover a row: the house makes it your home page and the eye hides it. Drag rows (or Alt+arrows) to reorder them; "Masqués" brings hidden ones back.
+
 ## Dashboard
 
 Today, triage and the orchestrator: what needs you now.

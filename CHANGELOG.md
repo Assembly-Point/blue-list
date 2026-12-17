@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Paramètres > Démonstration : les données ajoutées sont marquées « Données de test », et un nouveau bouton les retire en conservant ce que vous avez modifié.
+- Menu de gauche : au survol d’une ligne, la maison en fait votre accueil et l’œil la masque ; glissez les lignes pour les réordonner.
 - Calendrier : le menu du clic droit s'ouvre maintenant à l'endroit du clic.
 - Les boutons précédent, suivant, annuler, rétablir et historique sont maintenant en haut à gauche, à côté de Blue List.
 - Nouvelle vue Calendrier, à la façon de Google Agenda (mois, semaine, jour) : vos tâches datées et, une fois connecté, vos événements Google, à créer, modifier et déplacer sur place.

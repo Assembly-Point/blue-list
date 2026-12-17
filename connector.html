@@ -288,7 +288,8 @@
       if (restoreTried) return;
       restoreTried = true;
       t.board('id').then(function (b) {
-        var saved = ViewTabs.lastView(b && b.id);
+        // A marked home (side panel) wins over the last view looked at.
+        var saved = (ViewTabs.home() || '').split(':')[0] || ViewTabs.lastView(b && b.id);
         if (Object.prototype.hasOwnProperty.call(VIEWS, saved)) return openView(t, saved, VIEWS[saved]);
       }).catch(function () {});
     }

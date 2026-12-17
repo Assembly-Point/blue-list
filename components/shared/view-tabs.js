@@ -82,6 +82,37 @@
     }).catch(function () { /* board or storage unavailable */ });
   }
 
+  /** The row marked as home in the side panel: "view" or "view:section", '' when none. */
+  var HOME_STORE = 'bluelist.home';
+
+  /** Page and section of a home id, or null when it names no page. */
+  function homeTarget(id) {
+    var parts = String(id || '').split(':');
+    var view = VIEWS.concat(UTILS).filter(function (v) { return v.key === parts[0]; })[0];
+    if (!view) return null;
+    return { page: view.page, section: parts[1] || '' };
+  }
+  function home() {
+    try { var id = global.localStorage.getItem(HOME_STORE); return homeTarget(id) ? id : ''; } catch (e) { return ''; }
+  }
+  /** Also kept in a cookie: the open app's sign-in route lands there (workers/.../work/app.js). */
+  function setHome(id) {
+    var to = homeTarget(id);
+    try {
+      if (to) global.localStorage.setItem(HOME_STORE, id);
+      else global.localStorage.removeItem(HOME_STORE);
+    } catch (e) { /* private mode */ }
+    var value = to ? to.page.slice(2, -'.html'.length) + (to.section ? '?section=' + to.section : '') : '';
+    if (global.document) global.document.cookie = 'bl_home=' + value + '; Path=/; SameSite=Lax; Max-Age=' + (to ? 31536000 : 0);
+  }
+  /** Where the brand link goes: the home, else the Dashboard. */
+  function homeHref(loc) {
+    var to = homeTarget(home()) || { page: './dashboard.html', section: '' };
+    var u = new URL(hrefFor(to.page, loc));
+    if (to.section) u.searchParams.set('section', to.section);
+    return u.href;
+  }
+
   /** URL of a sibling page carrying over the current search + hash (pure; used by tests). */
   function hrefFor(page, loc) {
     var u = new URL(page, loc.href);
@@ -539,6 +570,9 @@
 
   global.ViewTabs = {
     lastView: lastView,
+    home: home,
+    setHome: setHome,
+    homeHref: homeHref,
     rememberView: rememberView,
     mount: mount,
     onSection: onSection,

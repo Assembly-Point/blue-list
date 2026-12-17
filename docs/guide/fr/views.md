@@ -2,6 +2,8 @@
 
 Toutes les vues montrent les mêmes tâches : un changement dans l’une apparaît dans les autres. Les éléments terminés sont masqués par défaut, et Ctrl+Z annule.
 
+Dans le menu de gauche, survolez une ligne : la maison en fait votre page d’accueil et l’œil la masque. Glissez les lignes (ou Alt+flèches) pour les réordonner ; « Masqués » les fait réapparaître.
+
 ## Tableau de bord
 
 Aujourd’hui, triage et orchestrateur : ce qui demande votre attention.

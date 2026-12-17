@@ -28,6 +28,9 @@ import { accessToken, backupDocument, parseBackup, readFileText, revokeToken } f
 
 /** Where a signed-in visitor lands: phones get their notes (like Google Keep), larger screens the dashboard. */
 export function homeView(request) {
+  // The row the user marked as home in the side panel (view-tabs.js).
+  const marked = /(?:^|;\s*)bl_home=([a-z]+(?:\?section=[a-z]+)?)(?:;|$)/.exec(request.headers.get('cookie') || '');
+  if (marked) return marked[1];
   const hint = request.headers.get('sec-ch-ua-mobile');
   const phone = hint ? hint === '?1' : /iPhone|iPod|Android.+Mobile|Windows Phone/.test(request.headers.get('user-agent') || '');
   return phone ? 'notes' : 'dashboard';
