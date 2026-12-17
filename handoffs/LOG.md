@@ -92,3 +92,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: pin Paramètres to bottom of side panel (components/shared/side-nav.css, side-nav-items.js)
 2026-12-17 claude: no inner box in wrapped search inputs (components/shared/trello-polish.css)
 - 2026-12-17 claude: side panel: Console under Développeur, À propos under Paramètres (view-tabs.js, side-nav.css)
+- 2026-12-17 claude: Documents side panel: Tâches, Notes (loose docs), Documents (folders) with icons, collapsible (docs-ui-folder.js, docs-task.css, docs.html)
