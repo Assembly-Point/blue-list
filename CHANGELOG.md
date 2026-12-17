@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Tableau : la colonne des numéros de ligne s’élargit en glissant son bord (double-clic pour réinitialiser).
 - L’application s’ouvre beaucoup plus vite, et passer d’une page à l’autre est presque instantané.
 - Documents : les sections Tâches, Notes et Documents ont une icône et se replient.
 - Le menu du clic droit s’affiche correctement dans À propos, Statistiques, Historique et les autres pages avancées.

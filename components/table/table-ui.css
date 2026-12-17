@@ -687,13 +687,13 @@ body.tb-resizing {
 @media (min-width: 761px) {
   .tb-grid td.tb-cell--name {
     position: sticky;
-    left: 96px;
+    left: var(--tb-gutter, 96px);
     z-index: 3;
     background: var(--tp-surface);
     box-shadow: 1px 0 0 var(--tp-border);
   }
   .tb-grid th[data-key='name'] {
-    left: 96px;
+    left: var(--tb-gutter, 96px);
     z-index: 6; /* above the other headers, which would otherwise paint over its right half */
     box-shadow: 1px 0 0 var(--tp-border);
   }
