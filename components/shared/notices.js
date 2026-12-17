@@ -102,7 +102,10 @@
       if (!bell.menu.isConnected) doc.body.appendChild(bell.menu);
       var rect = bell.button.getBoundingClientRect();
       bell.menu.style.top = rect.bottom + 6 + 'px';
-      bell.menu.style.right = Math.max(8, doc.documentElement.clientWidth - rect.right) + 'px';
+      // Under the button, but never past the left edge (phones).
+      bell.menu.hidden = false;
+      var width = doc.documentElement.clientWidth;
+      bell.menu.style.right = Math.max(8, Math.min(width - rect.right, width - bell.menu.offsetWidth - 8)) + 'px';
     }
     bell.menu.hidden = !open;
     bell.button.setAttribute('aria-expanded', String(open));
