@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
+- Menu de gauche : Console est maintenant sous Développeur, et À propos sous Paramètres.
 - La barre de recherche n’a plus de deuxième boîte à l’intérieur.
 - Menu de gauche : Paramètres est maintenant placé tout en bas.
 - Gantt : les sections En cours, À faire et Bloqué ont chacune leur icône.
