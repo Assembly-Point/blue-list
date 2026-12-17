@@ -1,0 +1,57 @@
+/* New conversation on the Assistant page: greeting, centred message box, starting points (assistant-welcome.js). */
+.agent-welcome-title,
+.agent-welcome-list { display: none; }
+
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) {
+  justify-content: safe center;
+  overflow-y: auto;
+  background: radial-gradient(ellipse closest-side at 50% 45%, color-mix(in srgb, var(--tp-primary) 22%, transparent), transparent);
+}
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > .agent-messages { display: none; }
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > .agent-welcome-title {
+  display: block;
+  order: -1;
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.tp-page--priority.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) .agent-composer.agent-composer--dock {
+  flex: none;
+  max-width: 660px;
+  padding: 8px 10px;
+  border-radius: 28px;
+  margin-bottom: 0;
+}
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > :is(.agent-welcome-list, .agent-empty) { order: 1; }
+.tp-page--priority.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > .agent-empty { flex: none; margin-top: 16px; }
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > :is(.agent-composer-foot, .agent-chat-info) { display: none; }
+/* Without a connected AI the connect card takes the starting points' place. */
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > .agent-empty.is-hidden ~ .agent-welcome-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  max-width: 620px;
+  margin: 24px auto 0;
+}
+.agent-welcome-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.agent-welcome-item:hover,
+.agent-welcome-item:focus-visible { background: color-mix(in srgb, var(--tp-primary) 16%, transparent); }
+@media (max-width: 600px) {
+  .tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > .agent-welcome-title { font-size: 1.6rem; }
+}
