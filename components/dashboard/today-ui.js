@@ -77,8 +77,8 @@
     svg.setAttribute('class', 'td-donering');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML =
-      '<circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/>' +
-      '<circle cx="18" cy="18" r="14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" ' +
+      '<circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" opacity=".3" stroke-width="4"/>' +
+      '<circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" ' +
       'stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - pct)).toFixed(2) + '"/>';
     return svg;
   }
