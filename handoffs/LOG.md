@@ -84,3 +84,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: renamed the GitHub repo to Assembly-Point/blue-list, updated repo links (localStorage keys and local folder unchanged)
 2026-12-17 claude: Gantt rows on one line, faint off-hours, chevrons, period label on the today button (shipped 2026-12-16) | components/gantt/, test/gantt-model.test.js
 2026-12-17 claude: history and page navigation buttons moved top left (side-nav.js, side-nav.css, nav-tools.js, CHANGELOG.md)
+2026-12-17 claude: triage phone, label column of expandable rows (components/dashboard/triage-ui.css)
