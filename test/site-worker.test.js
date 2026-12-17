@@ -20,3 +20,18 @@ test('Trello’s iframe and the data Worker still get the Documents view', async
     assert.equal(await (await ask(path, dest)).text(), '/documents');
   }
 });
+
+test('a missing script chunk is never cached, a present one keeps its headers', async () => {
+  const { default: worker } = await import('../worker/index.js');
+  const year = 'public, max-age=31536000, immutable';
+  const get = (url, status) => worker.fetch(new Request('https://bluelist.io' + url), {
+    ASSETS: { fetch: async () => new Response('x', { status, headers: { 'cache-control': year } }) },
+    DATA: { fetch: async () => { throw new Error('chunk sent to the data Worker'); } },
+  });
+  for (const base of ['', '/app', '/demo']) {
+    const missing = await get(base + '/components/b/abc.js', 404);
+    assert.strictEqual(missing.status, 404);
+    assert.strictEqual(missing.headers.get('cache-control'), 'no-store');
+    assert.strictEqual((await get(base + '/components/b/abc.js', 200)).headers.get('cache-control'), year);
+  }
+});
