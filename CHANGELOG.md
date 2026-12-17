@@ -1,5 +1,8 @@
 # Journal des nouveautés
-Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
+Les plus récentes en premier. Une section par jour : `## 2026-12-17
+- Les boutons précédent, suivant, annuler, rétablir et historique sont maintenant en haut à gauche, à côté de Blue List.
+
+## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
