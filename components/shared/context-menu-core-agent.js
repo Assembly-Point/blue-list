@@ -375,7 +375,8 @@
     }
 
     function inMenus(target) {
-      if (!target) return false;
+      // A resize targets the window, which contains() rejects.
+      if (!target || target === global) return false;
       if (S.activeMenu && S.activeMenu.contains && S.activeMenu.contains(target)) return true;
       return !!(subEl && subEl.contains && subEl.contains(target));
     }
