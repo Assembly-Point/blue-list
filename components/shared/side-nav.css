@@ -84,6 +84,11 @@
   /* Children of a folding header (Avancé), and their own children one step further in. */
   .has-side-nav .vt-tab.vt-child { padding-left: 37px; }
   .has-side-nav .vt-sub--deep { padding-left: 64px; }
+  /* Paramètres' own pages line up with its sections; one filed under a section (Console) goes one step further in. */
+  .has-side-nav .vt-tab.vt-child[data-view="about"] { gap: 12px; padding-left: 44px; }
+  .has-side-nav .vt-tab.vt-child.vt-grand { gap: 12px; padding-left: 64px; }
+  html.sn-closed .has-side-nav .vt-tab.vt-child[data-view="about"],
+  html.sn-closed .has-side-nav .vt-tab.vt-child.vt-grand { gap: 0; padding-left: 0; }
   html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 0; }
   .has-side-nav .vt-sub .ti { font-size: 18px; flex: none; opacity: 0.75; }
   .has-side-nav .vt-sub:hover { background: var(--tp-surface-hover); }
