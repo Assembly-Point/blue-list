@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Triage sur téléphone : « Jour prévu » ne se fait plus recouvrir par ses choix.
 - Avancé > À propos : Nouveautés, Feuille de route et État sont dans l’application, au même style que les autres pages.
 - Page Marque : nouvelle section Éléments (le bleuet, la case cochée et l’étoile) avec téléchargements SVG, et téléchargement de la police Lexend.
 - Nouveau logo partout dans l'application : la coche est maintenant teintée de bleu (plus blanche), en SVG, PNG et WebP.

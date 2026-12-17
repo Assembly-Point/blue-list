@@ -82,3 +82,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: assistant dock without wide panel, pages keep room for it (components/shared/assistant-dock.css).
 2026-12-16 claude: brand page logotype downloads (SVG, PNG transparent, PNG on background) | brand/index.html, brand/brand-logotype.js, assets/logotype.svg, CHANGELOG.md
 2026-12-16 claude: renamed the GitHub repo to Assembly-Point/blue-list, updated repo links (localStorage keys and local folder unchanged)
+2026-12-17 claude: Gantt rows on one line, faint off-hours, chevrons, period label on the today button (shipped 2026-12-16) | components/gantt/, test/gantt-model.test.js
+2026-12-17 claude: triage phone, label column of expandable rows (components/dashboard/triage-ui.css)
