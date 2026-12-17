@@ -80,10 +80,10 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
 }
-.ad-dock.is-open .ad-dock-log { overflow-y: auto; }
+.ad-dock.is-open .ad-dock-log { overflow-y: auto; gap: 10px; }
 .ad-dock:not(.is-open) .ad-dock-log {
   max-height: 32px;
   cursor: pointer;
@@ -192,6 +192,8 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-dock-log,
 .ad-dock-load { border-radius: 12px; background: var(--tp-surface); }
 .ad-dock-log:not(:empty) { padding: 4px 10px; border: 1px solid var(--tp-border); }
+.ad-dock.is-open .ad-dock-log:not(:empty) { padding: 12px 16px; }
+.ad-dock.is-open .ad-dock-msg.is-ai .ad-dock-msg-text { padding-top: 3px; white-space: pre-wrap; }
 
 /* Message box: one card, the text on top, the controls under it. */
 .ad-dock-composer {

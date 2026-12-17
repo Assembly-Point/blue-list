@@ -17,8 +17,8 @@
 
   var live = null; // the dock on this page, so Ctrl+F can ask without opening a second chat
   var LOG_KEEP = 50; // lines kept for the session; folded, only the last one is shown
-  var LOG_MIN_H = 48;
-  var LOG_DEFAULT_H = 220;
+  var LOG_MIN_H = 160; // smaller than this, an answer is unreadable
+  var LOG_DEFAULT_H = 360;
   var LOG_MAX_H = 640;
   var COLLAPSE_UNDER = 28; // a drag below this folds the conversation
   var GRIP_KEY = 'tp.assistantDock.history';
@@ -36,7 +36,7 @@
 
   function logMax() {
     var view = global.innerHeight || 800;
-    return Math.max(LOG_MIN_H, Math.min(LOG_MAX_H, Math.round(view * 0.5) - 80));
+    return Math.max(LOG_MIN_H, Math.min(LOG_MAX_H, Math.round(view * 0.6) - 80));
   }
   var MAX_CARDS = 4; // task panels kept open above the box; the oldest closes first
   function el(tag, cls, text) {
@@ -177,7 +177,7 @@
       if (saved) {
         open = !!saved.open;
         var restored = clampLog(saved.h, LOG_MAX_H);
-        if (restored.open) logH = restored.h;
+        if (restored.open && saved.h >= LOG_MIN_H) logH = restored.h; // a saved sliver gets the default
       }
     } catch (e) { /* storage unavailable: defaults */ }
     function persist() {

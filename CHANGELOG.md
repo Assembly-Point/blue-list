@@ -3,6 +3,10 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Barre latérale : au survol (ou quand un filtre global est actif), chaque sous-section affiche son nombre, comme « Épinglées (3) »; à zéro, elle est grisée.
+- Assistant : la conversation au bas des vues est plus haute et son texte plus gros.
+- Marque : nouvelle page bluelist.io/brand/avatar, l’avatar de Blue est un bleuet; la boîte de l’assistant affiche « Demander à Blue ».
+- Rôle (accueil et Paramètres) : plusieurs étiquettes, avec des suggestions et un bouton « Effacer ».
 - Assistant : boutons ronds Arrêter et Envoyer dans la boîte de message.
 - Historique : les noms de vue sont tous en français avec une majuscule (« Calendrier », « Notes »).
 - Performance : verdict clair, tuiles avec icônes, graphiques du chargement et des fichiers, tableau triable avec recherche.

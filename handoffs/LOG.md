@@ -111,3 +111,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: History view names capitalized (history-page.js, test)
 2026-12-17 claude: round Stop and Send buttons in the assistant composer (assistant-dock, assistant-chat-composer, kanban-ai isStopped)
 - 2026-12-17 claude: performance page redesign (verdict, charts, sortable table); components/performance/*, test/performance.test.js. Dark/phone checked.
+2026-12-17 claude: role is now multiple tags with suggestions (onboarding and settings). Files: components/shared/tag-field.js/.css, onboarding-ui.js, profile-settings.js, user-profile.js, onboarding.html, settings.html.

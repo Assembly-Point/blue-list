@@ -11,6 +11,8 @@
     var current = null;
     var saveTimer = null;
 
+    var roleTags = global.TagField.attach(document.getElementById('profileRole'), { suggestions: global.TagField.ROLES, label: 'Rôle' });
+
     var statusEl = document.getElementById('profileStatus');
     function setStatus(text, isError) {
       statusEl.hidden = !text;
@@ -77,6 +79,7 @@
       current = p;
       document.getElementById('profileDisplayName').value = p.displayName;
       document.getElementById('profileRole').value = p.role;
+      roleTags.refresh();
       document.getElementById('profileNotes').value = p.notes;
       fillSelect(
         document.getElementById('profileTone'),

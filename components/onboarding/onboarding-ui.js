@@ -62,6 +62,15 @@
     return i;
   }
 
+  /** A div, not a label: a label would forward its clicks to the first tag button. */
+  function roleField(value, onChange) {
+    var store = input('text', value, onChange);
+    var row = field('briefcase', 'Rôle', global.TagField.attach(store, { suggestions: global.TagField.ROLES, label: 'Rôle' }).el);
+    var div = el('div', row.className);
+    div.append.apply(div, Array.from(row.childNodes));
+    return div;
+  }
+
   function check(name, label, on, onChange) {
     var row = el('label', 'ob-check');
     row.append(icon(name), el('span', '', label));
@@ -132,7 +141,7 @@
       profile: function () {
         if (!profile) return;
         body.appendChild(field('user', 'Nom', input('text', profile.displayName, function (v) { saveProfile({ displayName: v }); })));
-        body.appendChild(field('briefcase', 'Rôle', input('text', profile.role, function (v) { saveProfile({ role: v }); })));
+        body.appendChild(roleField(profile.role, function (v) { saveProfile({ role: v }); }));
         body.appendChild(field('mood-smile', 'Ton de l’assistant', select('profileTone', options(Profile.TONE_KEYS, Profile.TONE_LABELS), profile.tone, function (v) { saveProfile({ tone: v }); })));
         body.appendChild(field('language', 'Langue', select('settingsLanguage', options(Profile.LANGUAGE_KEYS, Profile.LANGUAGE_LABELS), profile.language, function (v) {
           saveProfile({ language: v, dialect: Profile.normalizeDialect(v) });

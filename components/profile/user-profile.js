@@ -26,7 +26,7 @@
 
   var STORAGE_KEY = 'userProfile';
   var MAX_NAME = 80;
-  var MAX_ROLE = 80;
+  var MAX_ROLE = 340; // several role tags joined by ", "
   var MAX_NOTES = 400;
   var MAX_AGENT_NAME = 40;
   var MAX_AGENT_PERSONALITY = 900;
