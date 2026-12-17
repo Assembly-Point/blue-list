@@ -1,0 +1,40 @@
+# Les vues
+
+Toutes les vues montrent les mêmes tâches : un changement dans l’une apparaît dans les autres. Les éléments terminés sont masqués par défaut, et Ctrl+Z annule.
+
+## Tableau de bord
+
+Aujourd’hui, triage et orchestrateur : ce qui demande votre attention.
+
+![Tableau de bord](../../img/dashboard.png)
+
+## Tableau
+
+Vos tâches comme dans un chiffrier, modifiables sur place.
+
+![Tableau](../../img/table.png)
+
+## Gantt
+
+Les tâches sur une ligne de temps, avec dépendances et dates.
+
+![Gantt](../../img/gantt.png)
+
+## Kanban
+
+Les listes en colonnes, avec glisser-déposer.
+
+![Kanban](../../img/kanban.png)
+
+## Mindmap
+
+Vision, objectifs et projets, reliés aux tâches qui les servent.
+
+![Mindmap](../../img/mindmap.png)
+
+## Parcours
+
+Ce qui bloque quoi, et quoi faire ensuite.
+
+![Parcours](../../img/journey.png)
+

@@ -106,7 +106,8 @@ I paste each command into a fresh PowerShell window, so every command:
 - **Check:** `cd "C:\Users\demersa\Documents\GitHub\trello-priority-powerup"; npm run check; npm run test:unit`
 - **Sync (many agents):** `npm run sync` fetches, merges `origin/main`, runs `npm run check`, pushes `main`; it stops on a dirty tree or a conflict. With other sessions' files in the tree, use `git worktree add ..\trello-priority-powerup-<slug> -b agent/<slug> origin/main`. Per-clone git config: `pull.ff only`, `merge.conflictstyle zdiff3`, `rerere.enabled true`, `fetch.prune true`, `core.hooksPath .githooks` (pre-push reminds, never blocks, when the commits have nothing in `handoffs/`).
 - **Deploy the Worker:** `cd "C:\Users\demersa\Documents\GitHub\trello-priority-powerup"; npm --prefix workers/trello-sheet-sync run deploy`
-- **Changelog:** `CHANGELOG.md`, one short line **in French only** under today's `## AAAA-MM-JJ` section. The deploy stamps it into `build-info.json`, and the assistant reads it for "quelle version ?" and "quoi de neuf ?". `README.md` is French, `README.en.md` English.
+- **Changelog:** `CHANGELOG.md`, one short line **in French only** under today's `## AAAA-MM-JJ` section. The deploy stamps it into `build-info.json`, and the assistant reads it for "quelle version ?" and "quoi de neuf ?". `README.md` is English (the default), `README.fr.md` French.
+- **Documentation:** bluelist.io/docs is built by `scripts/build-docs.js` from `docs/guide/{en,fr}/`; change both languages with the feature. Screenshots: `node scripts/build-site.js`, then `node scripts/screenshots.js`.
 - Read-only sub-agents for redesign work live in `.claude/agents/` (architecture-analyst, product-auditor, ux-researcher, implementation-reviewer, test-analyst, explorer, reviewer).
 
 ### Product rules

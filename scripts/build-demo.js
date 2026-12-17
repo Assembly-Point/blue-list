@@ -81,6 +81,7 @@ function serve(dir, port) {
 module.exports = { buildDemo };
 
 if (require.main === module) {
-  require('./build-site.js');
-  if (process.argv.includes('--serve')) serve(path.join(root, 'dist'), Number(process.env.PORT) || 4174);
+  const only = process.argv.includes('--serve-only'); // dist/ is already built
+  if (!only) require('./build-site.js');
+  if (only || process.argv.includes('--serve')) serve(path.join(root, 'dist'), Number(process.env.PORT) || 4174);
 }

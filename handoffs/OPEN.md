@@ -48,3 +48,5 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: owner: Cloudflare dashboard > Billing > Spend Management: spending limit Workers 3, Durable Objects 2 (USD), so the bill stays at about 10 with the 5 plan. Then check Analytics the next day: requests should be far down.
 2026-12-16 claude: Automations is a concept (components/automations/): build the Worker side (webhooks, encrypted secrets, runner) using the provider and action registry.
 - 2026-12-16 claude: sandbox/e2e/gantt.html crashes on load (missing page-toolbar.js, progress-ring.js/.css script tags): add them.
+2026-12-16 claude: any Trello Power-Up still registered on assembly-point.github.io/trello-priority-powerup broke with the repo rename: set its connector URL to https://bluelist.io/connector.html in trello.com/power-ups/admin.
+2026-12-16 claude: Statistics on the demo data shows impossible values (median 9482 days, a negative figure): check the dates in demo-blueberry.js / demo backend against the statistics model.
