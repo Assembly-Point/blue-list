@@ -46,6 +46,8 @@ function ico(png, size) {
     return png;
   };
   fs.writeFileSync(path.join(assets, 'icon.png'), await shot(square(144), 144));
+  // WebP copy of the same raster, for the app's own images.
+  require('child_process').execFileSync('convert', [path.join(assets, 'icon.png'), 'webp:' + path.join(assets, 'icon.webp')]);
   fs.writeFileSync(path.join(root, 'favicon.ico'), ico(await shot(square(144), 144), 144));
   // iOS paints transparency black, so the home-screen icon alone sits on white.
   fs.writeFileSync(path.join(assets, 'apple-touch-icon.png'), await shot(square(180, 0.82, '#fff'), 180));
