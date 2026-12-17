@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Retirer les données de test enlève aussi les personnes, les lieux et la liste créés par la démonstration.
+- La console du navigateur affiche maintenant une bannière 🫐 Blue List et un avertissement contre les arnaques par copier-coller.
 - Tableau : la colonne des numéros de ligne s’élargit en glissant son bord (double-clic pour réinitialiser).
 - Agenda : les dates sont de petits bleuets, dont la maturité indique si le jour est passé, aujourd’hui ou à venir.
 - Nouvelle page Langage visuel (bluelist.io/brand/design/language) : sens des icônes, philosophie, éléments réutilisés et règles de design.
