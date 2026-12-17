@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blue List · Google Sheets</title>
   <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
@@ -59,6 +60,11 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🥕
+  -->
   <div class="gs-guide">
     <h1>Google Sheets ↔ Trello</h1>
     <p class="tp-muted">
@@ -66,6 +72,7 @@
       Une seule commande installe tout (Google Sheet, Worker Cloudflare, webhook Trello).
     </p>
 
+    <!-- Shown once connected -->
     <section id="connected" hidden>
       <div class="gs-card">
         <dl>
@@ -86,6 +93,7 @@
       </div>
     </section>
 
+    <!-- Setup steps -->
     <section id="setup" hidden>
       <h2>1. Lancer le script d’installation</h2>
       <p class="tp-muted">Sur votre ordinateur, à la racine du dépôt :</p>
@@ -105,6 +113,7 @@
       </div>
     </section>
 
+    <!-- Sync status message -->
     <div class="gs-status" id="status"></div>
   </div>
 
