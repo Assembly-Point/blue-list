@@ -1,7 +1,7 @@
 /*
- * Role: the Automatisations page. The list of workflows with their recent runs, the starting templates and the
- * connections; a workflow opens in the node editor (automations-editor.js). The open one and the connection are in
- * the URL. With a server (automations-api.js) it saves and runs there; without, it saves here and only simulates.
+ * Role: the Automatisations page. The list of workflows with their recent runs and the starting templates, and the
+ * Connecteurs tab (automations-connectors.js); a workflow opens in the node editor (automations-editor.js). The open
+ * one, the tab and the connector are in the URL. With a server (automations-api.js) it saves and runs there; without, it saves here and only simulates.
  * Exposes window.AutomationsUI.
  */
 (function (global) {
@@ -47,6 +47,8 @@
     var params = new URL(global.location.href).searchParams;
     var openId = params.get('id') || '';
     var openProvider = params.get('provider') || '';
+    // Old links carry only ?provider=: they land on the connectors too.
+    var tab = params.get('tab') === 'connectors' || openProvider ? 'connectors' : '';
     var undo = [];
     var redo = [];
     // What the editor keeps between redraws (view, selection, test message) for the open workflow.
@@ -56,7 +58,7 @@
 
     function url() {
       var u = new URL(global.location.href);
-      [['id', openId], ['provider', openProvider]].forEach(function (p) {
+      [['id', openId], ['tab', tab], ['provider', openProvider]].forEach(function (p) {
         if (p[1]) u.searchParams.set(p[0], p[1]);
         else u.searchParams.delete(p[0]);
       });
@@ -124,6 +126,7 @@
     function add(template) {
       var a = M.create(template);
       openId = a.id;
+      tab = '';
       commit(function () { state.workflows.unshift(a); });
     }
 
@@ -149,10 +152,11 @@
 
     function connect(id) {
       openId = '';
+      tab = 'connectors';
       openProvider = id;
       url();
       draw();
-      var n = root.querySelector('.au-connect');
+      var n = root.querySelector('.au-conn.is-open');
       if (n) n.scrollIntoView({ block: 'nearest' });
     }
 
@@ -259,63 +263,31 @@
       return item;
     }
 
-    /* ── connections ── */
+    /* ── connectors ── */
 
-    function connectForm(p) {
-      var form = el('form', 'au-connect');
-      var values = state.connections[p.id];
-      var inputs = {};
-      form.appendChild(el('h3', '', p.name));
-      p.fields.forEach(function (f) {
-        var i = input((values || {})[f.key], f.secret && values ? 'Enregistré' : f.placeholder, f.label);
-        if (f.secret) { i.type = 'password'; i.autocomplete = 'off'; }
-        inputs[f.key] = i;
-        var box = el('label', 'au-field');
-        box.appendChild(el('span', 'au-label', f.label));
-        box.appendChild(i);
-        form.appendChild(box);
-      });
-      var foot = el('div', 'au-foot');
-      var ok = el('button', 'tp-btn tp-btn--primary', 'Enregistrer');
-      ok.type = 'submit';
-      foot.appendChild(ok);
-      if (values) {
-        foot.appendChild(button('tp-btn tp-btn--ghost au-danger', 'trash', 'Retirer', function () {
+    function connectors() {
+      return global.AutomationsConnectors.render({
+        el: el, icon: icon, button: button, input: input,
+        model: M, state: state, openId: openProvider, server: Api.on,
+        toggle: function (id) { openProvider = id; url(); draw(); },
+        save: function (id, values) {
+          send(function () {
+            return Api.connect(id, values).then(function (data) { openProvider = ''; url(); return data; });
+          });
+        },
+        remove: function (id) {
           openProvider = '';
           url();
-          send(function () { return Api.disconnect(p.id); });
-        }));
-      }
-      form.appendChild(foot);
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var next = {};
-        Object.keys(inputs).forEach(function (k) { next[k] = inputs[k].value; });
-        ok.disabled = true;
-        send(function () {
-          return Api.connect(p.id, next).then(function (data) { openProvider = ''; url(); return data; });
-        });
+          send(function () { return Api.disconnect(id); });
+        },
       });
-      return form;
     }
 
-    function channels() {
-      var sec = el('section', 'au-section au-connections');
-      sec.appendChild(el('h2', '', 'Connexions'));
-      var grid = el('div', 'au-cards');
-      M.providers.forEach(function (p) {
-        var values = state.connections[p.id];
-        var card = button('au-card' + (openProvider === p.id ? ' is-on' : ''), p.icon, p.name, function () {
-          connect(openProvider === p.id ? '' : p.id);
-        });
-        card.disabled = !!p.soon || !Api.on;
-        card.appendChild(el('span', 'au-card-note', p.soon ? 'Bientôt' : !Api.on ? 'Dans bluelist.io' : values ? 'Connecté' : 'Cliquer pour ajouter…'));
-        grid.appendChild(card);
-      });
-      sec.appendChild(grid);
-      var open = M.provider(openProvider);
-      if (open && !open.soon && Api.on) sec.appendChild(connectForm(open));
-      return sec;
+    function showTab(next) {
+      tab = next;
+      openProvider = '';
+      url();
+      draw();
     }
 
     /* ── page ── */
@@ -332,8 +304,18 @@
       head.appendChild(el('h1', '', 'Automatisations'));
       if (!Api.on) head.appendChild(el('span', 'au-badge', 'Simulation : l’exécution se fait dans bluelist.io/app'));
       var add1 = button('tp-btn tp-btn--primary au-add', 'plus', 'Automatisation', function () { add(); });
-      head.appendChild(add1);
+      if (!tab) head.appendChild(add1);
       root.appendChild(head);
+
+      var tabs = el('nav', 'au-tabs');
+      [['', 'Automatisations', 'bolt'], ['connectors', 'Connecteurs', 'plug']].forEach(function (t) {
+        var b = button('au-tab' + (tab === t[0] ? ' is-on' : ''), t[2], t[1], function () { showTab(t[0]); });
+        if (tab === t[0]) b.setAttribute('aria-current', 'page');
+        tabs.appendChild(b);
+      });
+      root.appendChild(tabs);
+      if (tab) return root.appendChild(connectors());
+
 
       if (remote.runs.length) root.appendChild(figures());
       if (state.workflows.length) {
@@ -351,7 +333,6 @@
       });
       models.appendChild(cards);
       root.appendChild(models);
-      root.appendChild(channels());
     }
 
     function editor(current) {

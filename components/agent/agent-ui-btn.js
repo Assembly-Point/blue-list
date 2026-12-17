@@ -921,6 +921,7 @@
     M.chatPanel.appendChild(M.suggestionsEl);
     M.chatPanel.appendChild(M.composer);
     if (M.options.dockComposer && global.AssistantChatComposer) global.AssistantChatComposer.mount(M);
+    if (M.dockComposer && global.AssistantWelcome) global.AssistantWelcome.mount(M);
     M.chatPanel.appendChild(M.composerFoot);
     M.interviewBar = S.el('div', 'agent-interview-bar');
     M.interviewBar.hidden = true;
