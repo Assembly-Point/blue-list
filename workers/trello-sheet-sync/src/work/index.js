@@ -14,6 +14,7 @@ import { statusReport } from './status.js';
 import { handleAppApi, handleAppAuth, homeView } from './app.js';
 import { erasedMarks, liveSession } from './ended.js';
 import { identityOf } from './native.js';
+import { handleAutomations, handleHook } from './automations/routes.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
 const DEFAULT_ASSETS = 'https://bluelist.io';
@@ -159,6 +160,7 @@ async function handleApi(request, env, ctx, url, worker, app) {
     ];
     return jsonResponse(await statusReport({ request, probes, signInConfigured: isConfigured(env, app) }));
   }
+  if (app.open && url.pathname.startsWith(`${base}/hook/`)) return handleHook(request, env, url);
   if (url.pathname.startsWith(`${base}/auth/`)) return handleAuth(request, env, url, app);
 
   const user = await readSession(request, env, app);
@@ -175,6 +177,8 @@ async function handleApi(request, env, ctx, url, worker, app) {
 
   try {
     if (app.open) {
+      const automations = await handleAutomations(request, env, url, user, url.pathname.slice(base.length), publicOrigin(request, env));
+      if (automations) return automations;
       const handled = await handleAppApi(request, env, url, user);
       if (handled) return handled;
     }

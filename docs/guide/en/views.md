@@ -40,3 +40,6 @@ A map of what blocks what, and what to do next.
 
 ![Journey](../../img/journey.png)
 
+## Automations
+
+In bluelist.io/app, an automation chains blocks: "When…" (Telegram message, time of day, webhook), "If…" (the message contains a word), then "Then…" (create or complete a card, ask the assistant, send a message, wait). Click a block in the list to add it next, connect the dots, then press "Tester". Tokens and addresses are encrypted on the server.

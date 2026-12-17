@@ -40,3 +40,6 @@ Ce qui bloque quoi, et quoi faire ensuite.
 
 ![Parcours](../../img/journey.png)
 
+## Automatisations
+
+Dans bluelist.io/app, une automatisation enchaîne des blocs : « Quand… » (message Telegram, heure, webhook), « Si… » (le message contient un mot), puis « Alors… » (créer ou terminer une carte, demander à l’assistant, envoyer un message, attendre). Cliquez un bloc dans la liste pour l’ajouter à la suite, branchez les points, puis « Tester ». Les jetons et les adresses sont chiffrés sur le serveur.

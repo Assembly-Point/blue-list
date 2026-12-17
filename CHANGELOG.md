@@ -3,6 +3,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Automatisations : elles s’exécutent pour vrai dans bluelist.io/app, avec des blocs en phrases (« Quand je reçois un message Telegram », « Créer une carte »), l’historique de chaque exécution et les connexions Telegram, Discord, Slack, webhook et assistant.
+- Retirer les données de test enlève aussi les personnes, les lieux et la liste créés par la démonstration.
+- « En cours » a maintenant la même icône (le demi-cercle) dans le Gantt, le Tableau, les listes déroulantes et la carte.
 - La console du navigateur affiche maintenant une bannière 🫐 Blue List et un avertissement contre les arnaques par copier-coller.
 - Tableau : la colonne des numéros de ligne s’élargit en glissant son bord (double-clic pour réinitialiser).
 - Agenda : les dates sont de petits bleuets, dont la maturité indique si le jour est passé, aujourd’hui ou à venir.

@@ -56,4 +56,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: open a conversation on /app/assistant with a connected AI and reload: check ?chat= restores it (not testable in the demo); same for a task opened from the Calendar.
 2026-12-17 claude: Drive page tested only with a fake Google. Owner: Google Cloud Console, add the drive.readonly scope (restricted) to the consent screen, then on bluelist.io/app/drive connect and import a folder.
 2026-12-17 claude: the hover prefetch inside Trello (components/shared/view-stack.js prefetch) and the bundled pages were not tried inside real Trello: open the board, hover Gantt, click it, and check the console.
+- 2026-12-17 claude: automations: try Telegram, Discord and the OpenRouter block with real accounts on bluelist.io/app/automations (only tested with a fake fetch and a local webhook).
+- 2026-12-17 claude: automations are not in the Drive backup or the export (hidden buckets), disconnecting Telegram does not call deleteWebhook, and "card late" / email / Slack triggers are not built.
+- 2026-12-17 claude: workers/trello-sheet-sync/src/work/store.js defines eraseAll twice (wrangler warns, the second wins): delete the dead one.
 2026-12-17 claude: "En cours" has three icons (Gantt player-play, Table circle-half-2, dropdowns half); unify in one shared statut icon map.

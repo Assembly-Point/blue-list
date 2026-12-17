@@ -98,7 +98,6 @@ window.DESIGN_LANGUAGE = {
       ['Enregistrement continu, jamais un bouton confus.', 'Continuous saving, never a confusing button.'],
       ['Chargement : icônes et pages déjà là, changement de vue instantané.', 'Loading: icons and pages preloaded, instant view switching.'],
       ['Une nouvelle version s’annonce en petit, en bas à droite, et se ferme.', 'A new version shows small, bottom right, and closes.'],
-      ['Écart connu : « En cours » montre une icône différente dans le Gantt, le Tableau et les listes. À unifier.', 'Known gap: “In progress” shows a different icon in Gantt, Table and dropdowns. To unify.'],
     ],
   },
 };

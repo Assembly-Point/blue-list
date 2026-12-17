@@ -30,7 +30,7 @@
     triage: 'circle-arrow-down',
     backlog: 'circle-dashed',
     unstarted: 'circle',
-    started: 'circle-half-2',
+    started: 'half',
     blocked: 'ban',
     completed: 'circle-check',
     canceled: 'circle-x',

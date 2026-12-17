@@ -2,6 +2,7 @@
 <html lang="fr-CA">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Automatisations</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
@@ -75,13 +76,21 @@
   <script src="./components/automations/automations-model.js"></script>
   <script src="./components/shared/graph-canvas.js"></script>
   <script src="./components/automations/automations-nodes.js"></script>
+  <script src="./components/automations/automations-api.js"></script>
+  <script src="./components/automations/automations-panels.js"></script>
   <script src="./components/automations/automations-editor.js"></script>
   <script src="./components/automations/automations-ui.js"></script>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page tp-page--automations">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🥕
+  -->
   <div id="viewTabs"></div>
+  <!-- Page content, rendered by the scripts below -->
   <div id="app">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('automations');</script>
   </div>
