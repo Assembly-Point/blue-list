@@ -1079,6 +1079,10 @@
           M.renderBulkBar();
           if (quiet) M.renderChart();
           else M.render();
+          if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+            if (!M.state.cardsById[id]) return false;
+            M.openCard(id, M.state.cardsById[id].name);
+          });
           global.Skeleton.remember('gantt', { groups: (M.state.tree || []).map(function (s) { return (s.children || []).length; }) });
           M.refreshFilterUi();
           return Promise.all([M.refreshOutlookConnected(), M.refreshRestAuthorized()]).then(function (res) {

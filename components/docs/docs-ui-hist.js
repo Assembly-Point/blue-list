@@ -335,8 +335,15 @@
       }
       M.toast(S.reasonText(err), 'error');
     };
+    M.syncDocUrl = function syncDocUrl() {
+      if (!global.ItemUrl) return;
+      var doc = M.state.current;
+      if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+      M.trackUrl('doc', doc && doc.id, doc && doc.title !== S.DM().UNTITLED ? doc.title : '');
+    };
     M.showCurrent = function showCurrent() {
       var has = !!M.state.current;
+      M.syncDocUrl();
       M.els.scroll.hidden = !has;
       M.els.toolbar.classList.toggle('is-disabled', !has);
       M.els.empty.hidden = has || !M.state.docsLoaded;
@@ -1250,6 +1257,15 @@
             M.rebuildIndex();
             M.loadDrive();
             var want = M.takeWantedSubject();
+            var linked = global.ItemUrl ? global.ItemUrl.read('doc') : '';
+            var linkedTask = global.ItemUrl && global.TaskFocus ? global.ItemUrl.read('task') : '';
+            if (linkedTask) global.ItemUrl.restore('task', function (id) {
+              var rec = M.state.tasks.filter(function (d) { return d.id === id; })[0];
+              if (!rec) return false;
+              M.openTask(id, rec.title);
+            });
+            if (!want && linked && M.state.tasks.some(function (d) { return d.id === linked; })) return M.openDoc(linked, { skipSave: true, asTask: true });
+            if (!want && linked && docs.some(function (d) { return d.id === linked; })) return M.openDoc(linked, { skipSave: true });
             if (want && want.k === 'task') return M.openTaskDoc(want.id, { skipSave: true });
             if (want) {
               var existing = S.DM().docForSubject(docs, want.k, want.id);

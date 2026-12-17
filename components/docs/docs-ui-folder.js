@@ -342,6 +342,7 @@
       return !!((opts && opts.asTask) || M.taskById(id));
     };
     M.paintList = function paintList() {
+      if (M.state.current) M.syncDocUrl(); // a rename changes the slug
       var list = M.els.sideList;
       list.textContent = '';
       if (!M.state.docsLoaded) {

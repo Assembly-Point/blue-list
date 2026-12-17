@@ -132,6 +132,11 @@
         state.records = board.records;
         state.lists = board.lists;
         render();
+        if (global.ItemUrl && global.TaskFocus) global.ItemUrl.restore('task', function (id) {
+          var rec = state.records.filter(function (r) { return r.id === id; })[0];
+          if (!rec) return false;
+          global.TaskFocus.open({ t: t, cardId: id, name: rec.name, onChange: loadCards });
+        });
       }, function (err) { console.error('calendar cards', err); });
     }
 

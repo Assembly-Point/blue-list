@@ -240,6 +240,13 @@
       M.renderGraph();
       M.renderPanel();
       if (opts.relayout || !opts.keepView) M.fit();
+      if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
+        global.ItemUrl.restore(kind, function (id) {
+          var nodeId = kind === 'task' ? 't:' + id : id;
+          if (!M.nodeById(nodeId)) return false;
+          M.select(nodeId);
+        });
+      });
     };
     M.measure = function measure(n) {
       var rec = n.rec || {};

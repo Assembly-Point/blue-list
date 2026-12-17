@@ -52,3 +52,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-16 claude: any Trello Power-Up still registered on assembly-point.github.io/trello-priority-powerup broke with the repo rename: set its connector URL to https://bluelist.io/connector.html in trello.com/power-ups/admin.
 2026-12-16 claude: Statistics on the demo data shows impossible values (median 9482 days, a negative figure): check the dates in demo-blueberry.js / demo backend against the statistics model.
 - 2026-12-17 claude: Calendrier: in Google Cloud Console, enable the Google Calendar API and add scopes calendar.events and calendar.calendarlist.readonly to the consent screen; until Google verifies them, connecting shows the "unverified app" warning.
+2026-12-17 claude: open a conversation on /app/assistant with a connected AI and reload: check ?chat= restores it (not testable in the demo); same for a task opened from the Calendar.

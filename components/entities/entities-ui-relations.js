@@ -471,13 +471,8 @@
                 M.state.loaded = true;
                 M.state.selId = M.state.entities.length ? M.state.entities[0].id : null;
                 try {
-                  var preset = new URLSearchParams(global.location.search).get('entity') || '';
-                  if (preset && M.state.entities.some(function (en) { return en.id === preset; })) {
-                    M.state.selId = preset;
-                    var addr = new URL(global.location.href);
-                    addr.searchParams.delete('entity');
-                    global.history.replaceState(null, '', addr.pathname + addr.search + addr.hash);
-                  }
+                  var preset = global.ItemUrl ? global.ItemUrl.read('entity') : '';
+                  if (preset && M.state.entities.some(function (en) { return en.id === preset; })) M.state.selId = preset;
                 } catch (eUrl) { /* keep the first entity */ }
                 M.paintList({ reveal: true });
                 M.paintMain();

@@ -842,11 +842,13 @@
       bar.appendChild(btn(n.arch ? 'archive-off' : 'archive', n.arch ? 'Désarchiver' : 'Archiver', function () {
         ui.dialog = null;
         shade.remove();
+        if (global.ItemUrl) global.ItemUrl.clear('note', original.id);
         archiveNote(Object.assign({}, ed.getNote(), { arch: !original.arch }), !!original.arch);
       }));
       bar.appendChild(btn('trash', 'Supprimer', function () {
         ui.dialog = null;
         shade.remove();
+        if (global.ItemUrl) global.ItemUrl.clear('note', original.id);
         deleteNote(original);
       }));
       var close = el('button', 'k-close', { type: 'button', text: 'Fermer' });
@@ -861,6 +863,7 @@
       shade.addEventListener('click', function (e) { if (e.target === shade && pressedShade) closeDialog(true); pressedShade = false; });
       document.body.appendChild(shade);
       ui.dialog = { shade: shade, ed: ed, original: original };
+      if (global.ItemUrl) global.ItemUrl.set('note', n.id, n.title || String(n.body || '').split('\n')[0]);
     }
 
     function closeDialog(save) {
@@ -868,6 +871,7 @@
       if (!d) return;
       ui.dialog = null;
       d.shade.remove();
+      if (global.ItemUrl) global.ItemUrl.clear('note', d.original.id);
       if (!save) return;
       var next = d.ed.getNote();
       if (KM().snapshot(next) === KM().snapshot(d.original)) return;
@@ -891,7 +895,13 @@
     if (global.ViewTabs && global.ViewTabs.onSection) global.ViewTabs.onSection(setSection);
     setSection(new URLSearchParams((global.location && global.location.search) || '').get('section') || '', true);
     renderComposer();
-    reload().then(runSync);
+    reload().then(function () {
+      if (global.ItemUrl) global.ItemUrl.restore('note', function (id) {
+        var note = ui.notes.filter(function (n) { return n.id === id; })[0];
+        if (!note) return false;
+        openDialog(note);
+      });
+    }).then(runSync);
     return { reload: reload, sync: runSync };
   }
 
