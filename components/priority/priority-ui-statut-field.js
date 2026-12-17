@@ -296,7 +296,7 @@
   var STATUT_ICON = {
     check: 'check',
     ban: 'ban',
-    play: 'player-play-filled',
+    half: 'half',
     inbox: 'inbox',
     layers: 'stack-2',
     hourglass: 'hourglass',
