@@ -14,6 +14,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Statistiques : le délai médian et les âges ne sont plus faussés par des dates impossibles.
 - Notes : le titre n’apparaît plus deux fois sur une carte.
 - Paramètres : la section Sauvegardes n’est plus vide dans la démo, et le thème choisi est coché.
+- Documentation : le guide de l’application est maintenant à bluelist.io/docs, en français et en anglais.
+- Un faux message d’erreur (« ResizeObserver ») n’apparaît plus dans Documents.
 - Page Marque : le logotype « Blue List » se télécharge maintenant en SVG, en PNG transparent et en PNG sur fond, comme l’icône.
 - Nouveau logo : un bleuet brillant avec une coche dans sa couronne, et « Blue List » en bleu et marine, partout (application, accueil, icônes et aperçus de liens).
 - La boîte de l’assistant au bas des pages n’a plus de grand panneau et ne cache plus le bas du contenu.

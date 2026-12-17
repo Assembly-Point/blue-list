@@ -171,6 +171,8 @@
 
   /** Report an error: console always, toast or fatal panel when a page exists. */
   function report(err, ctx) {
+    // Browser notice, not a failure: an observer callback changed sizes and the rest is delivered next frame.
+    if (/^ResizeObserver loop/.test(messageOf(err))) return '';
     ctx = ctx || {};
     var details = buildDetails(err, ctx);
     var key = messageOf(err) + '|' + (ctx.fatal ? 'f' : 'n');

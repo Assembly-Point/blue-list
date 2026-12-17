@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildDemo } = require('./build-demo.js');
+const { buildDocs } = require('./build-docs.js');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist');
@@ -78,6 +79,9 @@ const HEADERS = `/*.html
 fs.rmSync(out, { recursive: true, force: true });
 copy(root, out);
 buildDemo(out);
+// bluelist.io/docs is the documentation; the Documents view moves aside and worker/index.js picks between them.
+fs.renameSync(path.join(out, 'docs.html'), path.join(out, 'documents.html'));
+buildDocs(out);
 if (!process.env.NO_MINIFY) minify(out);
 // The open app asks for these under /app/: a second copy lets Cloudflare answer without running a Worker.
 for (const name of ['components', 'assets', 'build-info.json']) {
