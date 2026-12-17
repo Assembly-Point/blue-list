@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Tableau de bord sur téléphone : la page occupe de nouveau toute la largeur.
 - Calendrier : le panneau de tâche à droite reste toujours ouvert et peut être redimensionné.
 - Trello : les boutons du tableau et des cartes s’affichent de nouveau.
 - Assistant sur téléphone : ouvrir une conversation ne fait plus planter la page.

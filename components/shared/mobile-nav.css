@@ -128,6 +128,8 @@
 
 /* Phone dashboard: the sections are a horizontal tab row with their names, not a narrow icon column. */
 @media (max-width: 760px) {
+  /* The section strip sits above the page; in a row it would squeeze the page to a sliver. */
+  html body .db-root { flex-direction: column; }
   html body .db-side.sp { width: auto; max-width: 100%; height: auto; flex: none; }
   html body .db-side .sp-head, html body .db-side .sp-search, html body .db-side .db-badge { display: none; }
   html body .db-side .db-nav-label { display: inline; flex: none; white-space: nowrap; }

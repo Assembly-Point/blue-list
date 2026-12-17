@@ -18,8 +18,8 @@ weather-ui.css, today-ui.css, today-ui.js (done ring uses currentColor), CHANGEL
 Aujourd'hui : en mode clair, la météo et l'accueil ont un ciel pâle au texte foncé; icônes et texte des prévisions plus gros.
 
 ## Retro
-- Verified how: demo build in a scratch copy, Edge screenshots at 1440 px light and dark; npm run check, test:unit (0 fail). Phone width not verified.
+- Verified how: demo build in a scratch copy, Edge screenshots at 1440 px light and dark; npm run check, test:unit (0 fail). Phone (390 px) checked after fixing the squeezed dashboard and crammed hours (mobile-nav.css).
 - Wasted time on: `build-demo.js` failed in the repo folder (dist files vanished mid-build, probably another session); building from a copy worked.
 - Faster next time: build the demo from a copy when another dev server runs.
-- Perfect? no (phone width)
+- Perfect? yes
 - Follow-up: none. Also fixed: the sky painted over the greeting card's text.
