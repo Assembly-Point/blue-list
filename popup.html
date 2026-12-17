@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blue List · Tâche</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
@@ -179,6 +180,11 @@
   <link rel="stylesheet" href="./components/shared/card-fields.css" />
 </head>
 <body class="tp-page tp-page--priority tp-page--has-tabs is-booting">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🥕
+  -->
   <div id="viewTabs"></div>
   <script>
     // Same tab strip as every view: the other tabs open on this card (id resolved once the page has booted).
@@ -198,6 +204,7 @@
     aria-live="polite"
     aria-busy="true"
   >
+    <!-- Loading placeholder -->
     <div class="tp-popup-boot-skeleton" aria-hidden="true">
       <div class="tp-popup-boot-skel-shell">
         <div class="tp-popup-boot-skel-main">
@@ -251,6 +258,7 @@
         </aside>
       </div>
     </div>
+    <!-- Loading spinner and message -->
     <div class="tp-popup-boot-inner">
       <span class="tp-popup-boot-spinner" aria-hidden="true">
         <i class="ti ti-loader-2"></i>
@@ -270,7 +278,9 @@
       <ul class="tp-popup-boot-steps" id="popupBootSteps"></ul>
     </div>
   </div>
+  <!-- Priority editor -->
   <div class="compare-page" id="popupMain">
+    <!-- Brain (Cerveau) shell -->
     <div class="cerveau-shell" id="cerveauShell">
       <div class="cerveau-main">
         <div class="compare-grid" id="priorityMount"></div>
@@ -287,6 +297,7 @@
       <aside class="cerveau-assistant" id="assistantRail" hidden></aside>
     </div>
   </div>
+  <!-- Version and build date -->
   <div class="tp-build-info tp-popup-build-info" id="buildInfo" hidden></div>
 
   <script>
