@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Trello : les boutons du tableau et des cartes s’affichent de nouveau.
+- Assistant sur téléphone : ouvrir une conversation ne fait plus planter la page.
 - Historique : les noms de vue sont tous en français avec une majuscule (« Calendrier », « Notes »).
 - Performance : verdict clair, tuiles avec icônes, graphiques du chargement et des fichiers, tableau triable avec recherche.
 - Historique : un clic sur une ligne compare « Avant » et « Après » côte à côte; le temps est relatif (la date exacte au survol) et chaque action est un verbe.

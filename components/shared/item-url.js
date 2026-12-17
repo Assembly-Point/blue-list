@@ -78,7 +78,8 @@
   function restore(kind, open) {
     if (restored[kind]) return;
     var id = read(kind);
-    if (!id || open(id) !== false) restored[kind] = true;
+    restored[kind] = true; // before open(): opening an item can call restore() again
+    if (id && open(id) === false) restored[kind] = false;
   }
 
   /** A query string without any item: a link to another view must not reopen this one's. */

@@ -260,15 +260,16 @@
       });
     }
 
+    // Served by the app itself (assets/trello, written by `npm run icons`).
+    var buttonIcon = function (name) { return PriorityTrello.pageUrl('./assets/trello/' + name + '.svg'); };
+
     // "Blue List · mis à jour il y a …" for a title bar; the plain name when the build time is unknown.
     function appTitleWithAge(t, appName) {
       if (!window.BuildVersion || typeof BuildVersion.titleWithAge !== 'function') {
         return Promise.resolve(appName);
       }
       var sign = function (url) { return typeof t.signUrl === 'function' ? t.signUrl(url) : url; };
-      // Served by the app itself (assets/trello, written by `npm run icons`).
-      var buttonIcon = function (name) { return PriorityTrello.pageUrl('./assets/trello/' + name + '.svg'); };
-      return BuildVersion.titleWithAge(appName, sign('./build-info.json'), sign('./index.html'));
+return BuildVersion.titleWithAge(appName, sign('./build-info.json'), sign('./index.html'));
     }
 
     async function openCompletionPopup(t) {
