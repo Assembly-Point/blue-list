@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-17
+- Calendrier : le panneau de tâche à droite reste toujours ouvert et peut être redimensionné.
 - Barre latérale : au survol (ou quand un filtre global est actif), chaque sous-section affiche son nombre, comme « Épinglées (3) »; à zéro, elle est grisée.
 - Marque : nouvelle page bluelist.io/brand/avatar, l’avatar de Blue est un bleuet; la boîte de l’assistant affiche « Demander à Blue ».
 - Barre latérale : au survol (ou quand un filtre global est actif), chaque sous-section affiche son nombre, comme « Épinglées (3) »; à zéro, elle est grisée.

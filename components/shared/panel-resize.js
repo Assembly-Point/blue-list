@@ -28,6 +28,7 @@
     { sel: '.cp-aside', key: 'cp-aside', edge: 'left', min: 220, max: 560, rail: 28, compactAt: 0, cssVar: '--cp-aside-w' },
     { sel: '.cp-rail', key: 'cp-rail', edge: 'right', min: 120, max: 320, rail: 28, compactAt: 0, cssVar: '--cp-rail-w' },
     { sel: '.cal-side', key: 'cal-side', edge: 'right', min: 200, max: 480, rail: 28, compactAt: 0 },
+    { sel: '.tf-panel', key: 'tf-panel', edge: 'left', min: 280, max: 720, rail: 28, compactAt: 0, cssVar: '--tf-w', noFold: true },
     { sel: '.k-drawer', key: 'k-drawer', edge: 'right', min: 200, max: 480, rail: 28, compactAt: 0, cssVar: '--k-drawer-w' },
     { sel: '.agent-chats-layout > .agent-chats', key: 'agent-chats', edge: 'right', min: 180, max: 480, rail: 28, compactAt: 0 },
     { sel: '.jy-detail', key: 'jy-detail', edge: 'top', min: 56, max: 640, rail: 16, compactAt: 90 },
@@ -40,7 +41,7 @@
     var n = Number(size);
     if (!isFinite(n)) n = spec.min;
     var hi = Math.max(spec.min, Math.min(spec.max, limit || spec.max));
-    if (n < spec.min * 0.6) return { size: spec.rail, collapsed: true };
+    if (!spec.noFold && n < spec.min * 0.6) return { size: spec.rail, collapsed: true };
     return { size: Math.round(Math.max(spec.min, Math.min(hi, n))), collapsed: false };
   }
 
@@ -122,6 +123,7 @@
   }
 
   function toggle(it) {
+    if (it.spec.noFold) return;
     if (it.st && it.st.collapsed) {
       var back = it.st.last;
       if (back) commit(it, back, false, true);
@@ -182,7 +184,7 @@
     b.title = 'Replier ou déplier';
     var i = doc.createElement('i');
     b.appendChild(i);
-    g.appendChild(b);
+    if (!it.spec.noFold) g.appendChild(b);
     it.grip = g;
     it.chev = i;
 
