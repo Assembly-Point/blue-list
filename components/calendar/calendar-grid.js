@@ -38,7 +38,7 @@
     c.appendChild(el('span', 'cal-name', item.title));
     c.title = item.title;
     c.onclick = function (e) { e.stopPropagation(); ctx.open(item); };
-    c.oncontextmenu = function (e) { e.preventDefault(); e.stopPropagation(); ctx.menu(item, { x: e.clientX, y: e.clientY }); };
+    c.oncontextmenu = function (e) { e.preventDefault(); e.stopPropagation(); ctx.menu(item, e); };
     if (item.canEdit) {
       c.draggable = true;
       c.ondragstart = function (e) { e.dataTransfer.setData(DRAG_TYPE, item.key); e.dataTransfer.effectAllowed = 'move'; };
