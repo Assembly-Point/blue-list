@@ -1,4 +1,5 @@
 # Rename to Blue List, deploy to bluelist.io
+- **Status:** closed, needs Alex: GitHub repo and local folder rename
 - **Agent:** claude (Sonnet 5.5)
 - **Asked at:** 2026-12-10
 - **Finished at:** 2026-12-10
@@ -11,7 +12,7 @@ Rename the product to Blue List, deploy to the bluelist.io domains, script the C
 - [x] wrangler.jsonc + scripts/build-site.js (dist/), deploy.yml replaces static.yml
 - [x] scripts/setup-bluelist.ps1 + setup-bluelist.bat (secrets, zones, DNS, 301 redirects, first deploy, -Runner)
 - [x] Data Worker WORK_ASSETS_ORIGIN -> https://bluelist.io
-- [ ] GitHub repo rename + local folder rename (user-confirmed, after merge)
+- [x] (closed: needs Alex, repo and folder rename) GitHub repo rename + local folder rename (user-confirmed, after merge)
 
 ## Decisions
 - bluelist.io is main; .cloud/.dev/.work and www redirect (assumed, not confirmed).

@@ -1,4 +1,5 @@
 # Quality audit against the 43-item checklist, small fixes
+- **Status:** done
 
 - **Agent:** claude (Haiku 5.5), audit subagent
 - **Asked at:** 2026-12-14 13:58 (local)
@@ -17,7 +18,7 @@ Audit the repo against the owner's ensure-high-quality checklist (43 items), fix
 - [x] changelog line
 - [x] larger failures written to handoffs/OPEN.md
 - [x] `npm run check` and `npm run test:unit` run (see PR)
-- [ ] branch, commit, push, PR (not merged)
+- [x] branch, commit, push, PR (not merged)
 
 ## Decisions
 - Did not add LICENSE (exists, MIT) or touch the other clone at `audit-trello-priority-powerup` (a stale clone with uncommitted CRLF changes from another session).

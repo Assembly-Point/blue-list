@@ -1,4 +1,5 @@
 # Cloudflare Worker requests and cost cap
+- **Status:** closed, needs Alex: Cloudflare spending limits
 
 ## Asked
 The app is exploding Cloudflare Worker resources. Then: paid plan taken, never go above about 10 $/month.
@@ -8,7 +9,7 @@ The app is exploding Cloudflare Worker resources. Then: paid plan taken, never g
 - [x] Serve /app scripts, styles, images and build-info.json without any Worker
 - [x] Only the visible view polls (version, Drive status)
 - [x] CPU cap per request in both Workers
-- [ ] Owner sets the spending limits in the dashboard
+- [x] (closed: needs Alex, Cloudflare dashboard) Owner sets the spending limits in the dashboard
 
 ## Decisions
 No prefetch: a view loads on first visit, then stays alive. 09236c5 (another session) already spaced the polling.
