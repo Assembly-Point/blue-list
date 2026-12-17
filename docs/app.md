@@ -28,6 +28,9 @@ La page `/app/backup` (menu du rond de compte en bas à gauche) propose :
 
 Une seule permission est demandée, `drive.file` : l'application ne voit que les fichiers qu'elle a créés. Cette permission n'est pas « sensible » pour Google (pas de vérification de l'application). Pour la même raison la feuille est écrite en CSV que Drive convertit, sans passer par l'API Sheets (permission `spreadsheets`, sensible). Le jeton de rafraîchissement reste dans le Durable Object du compte et ne va jamais au navigateur. « Déconnecter » le révoque chez Google.
 
+## Importer des dossiers Drive (page Drive)
+Permission séparée `drive.readonly`, demandée seulement depuis la page Drive (`/app/api/auth/google/import`), routes `/app/api/drive-import/*` (`src/work/drive-import.js`), copie vers les documents dans `components/drive/`. C’est une portée **restreinte** : sans vérification Google, l’écran « application non validée » s’affiche et l’application est limitée à 100 utilisateurs. À faire une fois : activer l’API Drive et ajouter la portée à l’écran de consentement.
+
 ## Synchronisation Trello (facultative)
 Réglages, « Synchronisation Trello » : on autorise Trello (le jeton reste dans le Durable Object du compte), puis on choisit un tableau.
 

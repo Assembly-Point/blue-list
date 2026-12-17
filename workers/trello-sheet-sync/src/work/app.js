@@ -21,6 +21,7 @@
 import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js';
 import { CALENDAR_SCOPES } from './calendar.js';
 import { handleCalendar } from './calendar-routes.js';
+import { IMPORT_SCOPE, handleDriveImport } from './drive-import.js';
 import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
@@ -69,6 +70,11 @@ export async function handleAppAuth(request, env, url, user, route) {
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/calendar?error=unconfigured`);
     return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'calendar', scope: CALENDAR_SCOPES.join(' ') }));
   }
+  if (route === '/google/import') {
+    if (!user) return redirect(`${app.prefix}/`);
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/drive?error=unconfigured`);
+    return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'import', scope: IMPORT_SCOPE }));
+  }
   if (route === '/google/callback') {
     // The person closed or refused the Google page: back to where they started, nothing was changed.
     let state;
@@ -77,6 +83,7 @@ export async function handleAppAuth(request, env, url, user, route) {
     } catch {
       return redirect(`${app.prefix}/?signin=failed`);
     }
+    if (state.purpose === 'import') return finishImport(request, env, user, state);
     if (state.purpose === 'calendar') return finishCalendar(request, env, user, state);
     if (state.purpose === 'connect') return finishConnect(request, env, user, state);
     if (url.searchParams.get('error')) return redirect(`${app.prefix}/?signin=failed`);
@@ -124,6 +131,22 @@ async function finishConnect(request, env, user, state) {
     return back('connected=1');
   } catch (err) {
     console.error('drive connect failed', err);
+    return back('error=connect');
+  }
+}
+
+/** Ends an import connect: back to the Drive view, which shows what happened. */
+async function finishImport(request, env, user, state) {
+  const back = (outcome) => redirect(`${OPEN_APP.prefix}/drive?${outcome}`);
+  if (!user || !state.sub || user.sub !== state.sub) return back('error=connect');
+  if (new URL(request.url).searchParams.get('error')) return back('error=declined');
+  try {
+    const granted = await finishGoogleConnect(env, request.url, OPEN_APP, state);
+    if (!granted.scope.split(' ').includes(IMPORT_SCOPE)) return back('error=declined');
+    await storeOf({ ...env, APP_USER: user }).connectImport({ refreshToken: granted.refreshToken, email: granted.email });
+    return back('connected=1');
+  } catch (err) {
+    console.error('drive import connect failed', err);
     return back('error=connect');
   }
 }
@@ -181,11 +204,13 @@ export async function handleAppApi(request, env, url, user) {
   if (route === '/google/disconnect' && request.method === 'POST') {
     const refreshToken = await store.disconnectGoogle();
     // Revoking withdraws the calendar too: keep the grant while the calendar uses it.
-    if (refreshToken && !(await store.calendarConnection())) await revokeToken(refreshToken);
+    if (refreshToken && !(await store.calendarConnection()) && !(await store.importConnection())) await revokeToken(refreshToken);
     return jsonResponse({ connected: false });
   }
   const calendar = await handleCalendar(request, env, url, store, route, isConfigured(env, OPEN_APP));
   if (calendar) return calendar;
+  const imported = await handleDriveImport(request, env, url, store, route, isConfigured(env, OPEN_APP));
+  if (imported) return imported;
   return handleTrelloLink(request, env, store, route);
 }
 

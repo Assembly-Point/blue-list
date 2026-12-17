@@ -24,6 +24,8 @@
     { key: 'mindmap', label: 'Mindmap', icon: 'hierarchy-2', page: './mindmap.html' },
     { key: 'journey', label: 'Parcours', icon: 'route', page: './journey.html' },
     { key: 'docs', label: 'Documents', icon: 'file-text', page: './docs.html' },
+    // Only the open app can read the person's Drive.
+    ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'drive', label: 'Drive', icon: 'brand-google-drive', page: './drive.html' }] : []),
     // A child of Documents in the wide side panel, with its own children.
     { key: 'notes', label: 'Notes', icon: 'post-it', page: './notes.html', sections: [
       { key: 'pinned', label: 'Épinglées', icon: 'pin' },
