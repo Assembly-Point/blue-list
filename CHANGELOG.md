@@ -4,6 +4,10 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - L’avis de nouvelle version est maintenant une petite carte en bas à droite, qui se ferme ou s’agrandit et disparaît après 15 secondes ; le bouton Actualiser recharge à tout coup.
+- Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
+
+- Tous les panneaux latéraux se redimensionnent et se replient, dont la tâche et le plan dans Documents.
+- Menu de gauche : Console est maintenant sous Développeur, et À propos sous Paramètres.
 - La barre de recherche n’a plus de deuxième boîte à l’intérieur.
 - Menu de gauche : Paramètres est maintenant placé tout en bas.
 - Gantt : les sections En cours, À faire et Bloqué ont chacune leur icône.

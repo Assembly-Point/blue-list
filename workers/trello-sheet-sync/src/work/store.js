@@ -266,6 +266,42 @@ export class WorkStore extends DurableObject {
     return c ? c.refreshToken : null;
   }
 
+  /**
+   * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
+   * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
+   */
+  async eraseAll({ keepDriveOff = false } = {}) {
+    if (this.syncing) await this.syncing;
+    const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
+    const link = this.trelloLink();
+    await this.ctx.storage.deleteAlarm();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM kv');
+      this.sql.exec('DELETE FROM cache');
+    });
+    this.native = null;
+    if (keepDriveOff) this.declineDrive();
+    return { google, trello: link ? link.token : null };
+  }
+
+  /**
+   * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
+   * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
+   */
+  async eraseAll({ keepDriveOff = false } = {}) {
+    if (this.syncing) await this.syncing;
+    const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
+    const link = this.trelloLink();
+    await this.ctx.storage.deleteAlarm();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM kv');
+      this.sql.exec('DELETE FROM cache');
+    });
+    this.native = null;
+    if (keepDriveOff) this.declineDrive();
+    return { google, trello: link ? link.token : null };
+  }
+
   /** The alarm rings at the earliest time anyone asked for. */
   async wake(ms) {
     const at = Date.now() + ms;

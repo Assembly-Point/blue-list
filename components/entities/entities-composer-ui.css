@@ -91,7 +91,7 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 280px;
+  grid-template-columns: var(--cp-rail-w, 150px) minmax(0, 1fr) var(--cp-aside-w, 280px);
 }
 .cp-rail {
   display: flex;
@@ -700,7 +700,7 @@
 
 /* ── Single page: name, archetypes, components, links ────────────── */
 .cp-body {
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) var(--cp-aside-w, 300px);
 }
 .cp-main {
   gap: 22px;

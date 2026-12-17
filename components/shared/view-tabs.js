@@ -29,16 +29,16 @@
       { key: 'pinned', label: 'Épinglées', icon: 'pin' },
       { key: 'archive', label: 'Archive', icon: 'archive' },
     ] },
-    // Children of the "Avancé" group (ADVANCED) in the wide side panel.
+    // Children of the "Avancé" group (ADVANCED) in the wide side panel; Console and À propos sit under Paramètres.
     { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
-    { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'advanced' },
+    { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'settings', under: 'developer' },
     { key: 'history', label: 'Historique', icon: 'history', page: './history.html', parent: 'advanced' },
     { key: 'onboarding', label: 'Onboarding', icon: 'sparkles', page: './onboarding.html', parent: 'advanced' },
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
     { key: 'automations', label: 'Automatisations', icon: 'bolt', page: './automations.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
     // One page, three sections (?section=): the changelog, the roadmap and the deployed build.
-    { key: 'about', label: 'À propos', icon: 'info-circle', page: './about.html', parent: 'advanced', sections: [
+    { key: 'about', label: 'À propos', icon: 'info-circle', page: './about.html', parent: 'settings', sections: [
       { key: 'changelog', label: 'Nouveautés', icon: 'sparkles' },
       { key: 'roadmap', label: 'Feuille de route', icon: 'map' },
       { key: 'status', label: 'État', icon: 'activity' },
@@ -59,7 +59,7 @@
       { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
       { key: 'developer', label: 'Développeur', icon: 'code' },
       // Only the open app (bluelist.io/app) saves to Google Drive.
-      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }, { key: 'trello', label: 'Trello', icon: 'brand-trello' }] : []),
+      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'security', label: 'Sécurité', icon: 'shield' }, { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }, { key: 'trello', label: 'Trello', icon: 'brand-trello' }] : []),
     ] },
   ];
 
@@ -307,6 +307,7 @@
     var collapse = null;
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
+      if (v.parent === 'settings') return; // listed under Settings below
       if (v.parent === ADVANCED.key && !nav.querySelector('[data-view="advanced"]')) nav.appendChild(groupLink(ADVANCED));
       nav.appendChild(link(v, v.parent ? 'vt-tab vt-child' : 'vt-tab', true));
       (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
@@ -319,7 +320,17 @@
     // Settings is a labelled tab after the views, like Kanban and Documents.
     UTILS.slice(1).forEach(function (v) {
       nav.appendChild(link(v, 'vt-tab', true));
-      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
+      // Settings' children: right under the section they name (`under`), else after all of its sections.
+      var children = VIEWS.filter(function (c) { return c.parent === v.key; });
+      (v.sections || []).forEach(function (s) {
+        nav.appendChild(sectionLink(v, s, active));
+        children.forEach(function (c) { if (c.under === s.key) nav.appendChild(link(c, 'vt-tab vt-child vt-grand', true)); });
+      });
+      children.forEach(function (c) {
+        if (c.under) return;
+        nav.appendChild(link(c, 'vt-tab vt-child', true));
+        (c.sections || []).forEach(function (s) { nav.appendChild(sectionLink(c, s, active)); });
+      });
     });
     if (global.Isolation && typeof global.Isolation.mountChip === 'function') global.Isolation.mountChip(utils);
     if (global.Isolation && typeof global.Isolation.observe === 'function' && global.document && global.document.body) {
