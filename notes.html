@@ -117,6 +117,8 @@
   <script src="./components/keep/keep-rich.js"></script>
   <script src="./components/keep/keep-phone.js"></script>
   <script src="./components/keep/keep-ui.js"></script>
+  <script src="./components/drive/drive-model.js"></script>
+  <script src="./components/drive/drive-sync.js"></script>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="stylesheet" href="./components/shared/page-toolbar.css" />
@@ -132,6 +134,8 @@
       var store = KeepStore.create();
       var sync = KeepSync.create({ store: store, api: KeepSync.trelloApi(t) });
       KeepUI.mount(document.getElementById('app'), { sync: sync, store: store, t: t });
+      // Imported Google Docs that changed are refreshed, then the notes are read again.
+      DriveSync.run(t).then(function (r) { if (r.changed) document.dispatchEvent(new Event('visibilitychange')); }, function () {});
     });
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>
