@@ -170,6 +170,7 @@
         (row.querySelector('.agent-turn-status') || row).appendChild(bar);
         row._turnBar = bar;
         row._turnBarTimer = timer;
+        if (M.syncStop) M.syncStop();
       };
     },
     run: function () {}

@@ -856,6 +856,8 @@
         });
       });
     }).then(function (reply) {
+      // The person pressed Stop while the model was answering: nothing gets written.
+      if (o.isStopped && o.isStopped()) return { message: 'Arrêté.', applied: [], failed: [], touched: {}, stopped: true };
       tell('read');
       var obj = parseReply(reply && reply.content);
       if (!obj) {
