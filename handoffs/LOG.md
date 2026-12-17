@@ -89,3 +89,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: calendar right-click menu opens at cursor (components/calendar/calendar-grid.js)
 2026-12-17 claude: side panel: Notes is top level with a post-it icon (view-tabs.js, icons.custom.json)
 2026-12-17 claude: icons on Gantt En cours / À faire / Bloqué headers (gantt-ui-chart.js, gantt-ui.css)
+2026-12-17 claude: no inner box in wrapped search inputs (components/shared/trello-polish.css)
