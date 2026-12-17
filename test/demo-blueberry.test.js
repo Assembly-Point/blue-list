@@ -89,3 +89,20 @@ test('removing the test data keeps what was changed since', async () => {
   assert.equal((await global.EntitiesTrello.load(t, { force: true })).entities.length, 0);
   assert.equal((await global.DocsTrello.listDocs(t)).length, 0);
 });
+
+test('people, places and the list made by the demo go even after its cards were removed by hand', async () => {
+  const { board, t } = await world();
+  await global.DemoBlueberry.create(t);
+  await global.DemoRemove.apply(t, await global.DemoRemove.plan(t));
+  assert.equal(board.state.lists.find((l) => l.name === 'Bloqué').closed, true);
+
+  await global.DemoBlueberry.create(t);
+  board.state.cards.forEach((c) => { if (c.name !== 'Bienvenue dans Blue List') c.closed = true; });
+  (await global.DocsTrello.listDocs(t)).forEach((d) => { d.body += ' '; });
+  const found = await global.DemoRemove.plan(t);
+  assert.equal(found.cards.remove.length, 0);
+  assert.ok(found.leftovers > 0);
+  await global.DemoRemove.apply(t, found);
+  assert.deepEqual(await t.get('board', 'shared', 'customAssigneeCatalog'), []);
+  assert.equal((await global.DemoRemove.plan(t)).leftovers, 0);
+});

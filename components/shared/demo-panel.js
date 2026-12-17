@@ -188,18 +188,19 @@
       var done = job
         ? opts.apply(job).then(function (made) {
           found = null;
-          say('Retiré : ' + made.cards + ' cartes, ' + made.entities + ' entités, ' + made.docs + ' documents.', made.kept);
+          say('Retiré : ' + made.cards + ' cartes, ' + made.entities + ' entités, ' + made.docs + ' documents, '
+            + made.people + ' personnes, ' + made.places + ' lieux, ' + made.lists + (made.lists > 1 ? ' listes.' : ' liste.'), made.kept);
           setButton('trash', REMOVE_LABEL);
         })
         : opts.plan().then(function (next) {
-          if (!next.removed) {
+          if (!next.removed && !next.leftovers) {
             say('Aucune donnée de test à retirer.', next.kept);
             setButton('trash', REMOVE_LABEL);
             return;
           }
           found = next;
           say(next.cards.remove.length + ' cartes seront archivées ; ' + next.entities.remove.length + ' entités et ' +
-            next.docs.remove.length + ' documents seront supprimés.', next.kept);
+            next.docs.remove.length + ' documents seront supprimés, avec les personnes et les lieux de test inutilisés.', next.kept);
           setButton('check', 'Confirmer le retrait');
         });
       done
