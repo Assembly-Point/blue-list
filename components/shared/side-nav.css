@@ -79,7 +79,7 @@
     border-left: 3px solid transparent; border-radius: 0 10px 10px 0; font-size: 14px; font-weight: 500; text-decoration: none;
     color: var(--tp-text); white-space: nowrap;
   }
-  /* Notes under Documents, and its own children one step further in. */
+  /* Children of a folding header (Avancé), and their own children one step further in. */
   .has-side-nav .vt-tab.vt-child { padding-left: 37px; }
   .has-side-nav .vt-sub--deep { padding-left: 64px; }
   html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 0; }
