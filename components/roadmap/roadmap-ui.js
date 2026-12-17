@@ -137,7 +137,7 @@
       b.disabled = idea.status === 'done';
       b.setAttribute('aria-pressed', String(!!idea.voted));
       b.setAttribute('aria-label', idea.status === 'done' ? T.closed : idea.voted ? T.unvote : T.vote);
-      b.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.appendChild(el('i', 'ti ti-chevron-up'));
       b.appendChild(el('span', 'rm-vote-n', String(idea.votes)));
       b.addEventListener('click', function () { vote(idea); });
       return b;

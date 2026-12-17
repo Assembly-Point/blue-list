@@ -92,6 +92,8 @@
     brand.appendChild(global.document.createElement('em')).textContent = 'Blue';
     brand.appendChild(document.createTextNode(' List'));
     bar.appendChild(brand);
+    // Back, forward, undo, redo and history sit top left, by the brand (placeActions fills it).
+    bar.appendChild(el('div', 'sn-nav'));
 
     // Only on pages that load Quick Find (Réglages has its own search).
     if (global.QuickFind || global.CommandPalette) {
@@ -173,20 +175,26 @@
   }
 
   /*
-   * History buttons, isolation chip and the account circle (work-sdk) sit top right: in the top bar on wide
-   * screens, else in the tab strip.
+   * On wide screens the history buttons go top left, the isolation chip and the account circle (work-sdk)
+   * top right; else all three stay in the tab strip.
    */
   function placeActions(container) {
     var doc = global.document;
     var utils = container.querySelector('.vt-utils');
     var bar = doc.querySelector('.sn-top');
     if (!utils || !bar || !global.matchMedia) return;
-    var items = [utils.querySelector('.vt-hist'), utils.querySelector('.vt-iso'), doc.getElementById('wk-acct')].filter(Boolean);
+    var hist = utils.querySelector('.vt-hist');
+    var items = [utils.querySelector('.vt-iso'), doc.getElementById('wk-acct')].filter(Boolean);
+    var nav = bar.querySelector('.sn-nav');
     var actions = el('div', 'sn-actions');
     bar.appendChild(actions);
     var wide = global.matchMedia('(min-width: 761px)');
     var place = function () {
       var host = wide.matches ? actions : utils;
+      if (hist) {
+        if (wide.matches) nav.appendChild(hist);
+        else utils.insertBefore(hist, utils.firstChild);
+      }
       items.forEach(function (item) { host.appendChild(item); });
     };
     wide.addEventListener('change', place);
