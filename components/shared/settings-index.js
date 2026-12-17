@@ -27,6 +27,7 @@
     ['peopleSection', 'people', 'Personnes', 'users', 'people équipe contacts'],
     ['placesSection', 'people', 'Lieux', 'map-pin', 'places adresses locations'],
     ['assistantPrefSection', 'assistant', 'Assistant', 'message-chatbot', 'ia ai clavardage chat modèle'],
+    ['securitySettingsSection', 'security', 'Sécurité', 'shield', 'security supprimer mon compte toutes les données effacer delete account data privacy'],
     ['sauvegardes', 'saves', 'Sauvegardes', 'device-floppy', 'google drive cet appareil local backup backups restaurer export'],
     ['debugSettingsSection', 'developer', 'Débogage', 'bug', 'debug logs journal'],
     ['experimentalSettingsSection', 'developer', 'Expérimental', 'flask', 'experimental beta labs'],

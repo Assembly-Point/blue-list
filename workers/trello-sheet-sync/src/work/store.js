@@ -10,7 +10,7 @@ import { applyRoadmap, emptyState } from '../roadmap.js';
 import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
-const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar'];
+const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport'];
 const GOOGLE_KEY = 'connection';
 /** A save waits this long after a change, so a burst of edits is one write to Drive. */
 const AUTOSAVE_DELAY_MS = 10 * 1000;
@@ -187,7 +187,7 @@ export class WorkStore extends DurableObject {
     if (state.board.id !== current.board.id) throw new Error('backup_other_account');
     if (state.cards.length > LIMITS.cards || state.lists.length > LIMITS.lists) throw new Error('backup_too_large');
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar')");
+      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport')");
       this.writeBoard(state);
       // A restored board is older than Trello: forget the links, so nothing gets archived there for being absent here.
       const link = this.trelloLink();
@@ -266,6 +266,42 @@ export class WorkStore extends DurableObject {
     return c ? c.refreshToken : null;
   }
 
+  /**
+   * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
+   * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
+   */
+  async eraseAll({ keepDriveOff = false } = {}) {
+    if (this.syncing) await this.syncing;
+    const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
+    const link = this.trelloLink();
+    await this.ctx.storage.deleteAlarm();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM kv');
+      this.sql.exec('DELETE FROM cache');
+    });
+    this.native = null;
+    if (keepDriveOff) this.declineDrive();
+    return { google, trello: link ? link.token : null };
+  }
+
+  /**
+   * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
+   * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
+   */
+  async eraseAll({ keepDriveOff = false } = {}) {
+    if (this.syncing) await this.syncing;
+    const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
+    const link = this.trelloLink();
+    await this.ctx.storage.deleteAlarm();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM kv');
+      this.sql.exec('DELETE FROM cache');
+    });
+    this.native = null;
+    if (keepDriveOff) this.declineDrive();
+    return { google, trello: link ? link.token : null };
+  }
+
   /** The alarm rings at the earliest time anyone asked for. */
   async wake(ms) {
     const at = Date.now() + ms;
@@ -329,6 +365,29 @@ export class WorkStore extends DurableObject {
 
   disconnectCalendar() {
     this.sql.exec("DELETE FROM kv WHERE bucket = 'calendar'");
+  }
+
+  /* ── optional read-only import of Drive folders (drive view and notes) ──── */
+
+  importConnection() {
+    return this.getValue('driveimport', 'connection');
+  }
+
+  connectImport({ refreshToken, email }) {
+    this.put('driveimport', { connection: { refreshToken, email, connectedAt: new Date().toISOString() } });
+  }
+
+  /** The permission is forgotten; what was imported stays, and so does the list of it. */
+  disconnectImport() {
+    this.sql.exec("DELETE FROM kv WHERE bucket = 'driveimport' AND key = 'connection'");
+  }
+
+  importRegistry() {
+    return this.getValue('driveimport', 'registry');
+  }
+
+  saveImportRegistry(registry) {
+    this.put('driveimport', { registry });
   }
 
   /* ── optional two-way sync with a Trello board ─────────────────────────── */

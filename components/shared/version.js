@@ -162,6 +162,7 @@
   // Every request counts against the Cloudflare daily quota: ask rarely, and never from a hidden tab.
   const POLL_MS = 300000;
   const MIN_GAP_MS = 60000;
+  const NOTICE_MS = 15000;
 
   // Inline SVG: some pages that show the notice do not load the icon font.
   const icon = (name) => (global.VvdIcons ? global.VvdIcons.svg(name, 'cu-svg', 16) : '');
@@ -178,14 +179,15 @@
     if (!running) return;
 
     function reloadTo(remote) {
-      const next = urlWithBuild(global.location.href, remote);
-      if (!next) return;
       try {
         if (global.sessionStorage) global.sessionStorage.setItem(RELOAD_KEY, remote);
       } catch (e2) {
         /* private mode */
       }
-      global.location.replace(next);
+      const next = urlWithBuild(global.location.href, remote);
+      // An address already carrying this build still has to load again, or the button does nothing.
+      if (next) global.location.replace(next);
+      else global.location.reload();
     }
 
     let notified = '';
@@ -201,83 +203,103 @@
         style.id = 'cerveau-update-css';
         // App theme tokens first; the fallbacks follow data-color-mode on pages without them.
         style.textContent = ':root[data-color-mode=dark] #cerveau-update{--cu-bg:#22272b;--cu-tx:#dee4ea;--cu-sub:#9fadbc;--cu-line:rgba(166,197,226,.2);--cu-go:#579dff;--cu-go-tx:#1d2125}'
-          + '#cerveau-update{position:fixed;inset:0;z-index:2147483000;display:flex;box-sizing:border-box;padding:24px;overflow:hidden;'
-          + 'background:rgba(9,30,66,.55);color:var(--tp-text,var(--cu-tx,#172b4d));'
-          + 'font:17px/1.45 var(--tp-font,Lexend,system-ui,-apple-system,"Segoe UI",sans-serif);animation:cerveau-up .25s ease-out}'
-          + '#cerveau-update .cu-card{display:flex;flex-direction:column;gap:20px;box-sizing:border-box;margin:auto;'
-          + 'width:min(760px,100%);min-height:min(560px,100%);max-height:100%;overflow:auto;padding:40px;'
-          + 'border-radius:var(--tp-r-panel,12px);background:var(--tp-surface,var(--cu-bg,#fff));'
-          + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 24px 64px rgba(0,0,0,.3)}'
-          + '#cerveau-update .cu-card>*{flex-shrink:0}'
-          + '#cerveau-update .cu-ic{display:flex;justify-content:center;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
-          + '#cerveau-update .cu-ic .cu-svg{font-size:56px}'
-          + '#cerveau-update .cu-tx{text-align:center;font-size:28px;font-weight:600;line-height:1.3}'
-          + '#cerveau-update .cu-ver{display:block;margin-top:8px;color:var(--tp-text-muted,var(--cu-sub,#626f86));font:13px ui-monospace,Consolas,monospace}'
-          + '#cerveau-update .cu-card>.cu-new{flex:1 1 auto;min-height:64px;overscroll-behavior:contain;margin:0;padding:20px 0 0 22px;overflow:auto;'
-          + 'border-top:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));color:var(--tp-text-subtle,var(--cu-sub,#44546f))}'
-          + '#cerveau-update .cu-new li{margin:0 0 10px}'
-          + '#cerveau-update .cu-row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:auto}'
-          + '#cerveau-update button{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;border:0;'
-          + 'border-radius:var(--tp-r-ctl,8px);padding:14px 28px;cursor:pointer}'
-          + '#cerveau-update button .cu-svg{font-size:20px;flex-shrink:0}'
-          + '#cerveau-update .cu-go{min-width:240px;font-weight:600;background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
+          + '#cerveau-update{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;flex-direction:column;gap:10px;'
+          + 'box-sizing:border-box;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:12px;'
+          + 'border-radius:var(--tp-r-panel,12px);background:var(--tp-surface,var(--cu-bg,#fff));color:var(--tp-text,var(--cu-tx,#172b4d));'
+          + 'border:1px solid var(--tp-border,var(--cu-line,rgba(9,30,66,.14)));box-shadow:0 8px 28px rgba(0,0,0,.3);'
+          + 'font:14px/1.45 var(--tp-font,Lexend,system-ui,-apple-system,"Segoe UI",sans-serif);animation:cerveau-up .25s ease-out}'
+          + '#cerveau-update .cu-head{display:flex;align-items:center;gap:8px}'
+          + '#cerveau-update .cu-ic{display:flex;flex-shrink:0;color:var(--tp-primary,var(--cu-go,#0c66e4))}'
+          + '#cerveau-update .cu-ic .cu-svg{width:28px;height:28px}'
+          + '#cerveau-update .cu-tx{flex:1;font-weight:600}'
+          + '#cerveau-update .cu-more{min-height:0;overflow:auto;overscroll-behavior:contain;color:var(--tp-text-subtle,var(--cu-sub,#44546f))}'
+          + '#cerveau-update .cu-more[hidden]{display:none}'
+          + '#cerveau-update .cu-ver{color:var(--tp-text-muted,var(--cu-sub,#626f86));font:12px ui-monospace,Consolas,monospace}'
+          + '#cerveau-update .cu-new{margin:8px 0 0;padding-left:18px}'
+          + '#cerveau-update .cu-new li{margin:0 0 6px}'
+          + '#cerveau-update button{display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:8px;font:inherit;border:0;'
+          + 'border-radius:var(--tp-r-ctl,8px);cursor:pointer}'
+          + '#cerveau-update button .cu-svg{width:18px;height:18px;flex-shrink:0}'
+          + '#cerveau-update .cu-btn{width:32px;height:32px;padding:0;background:transparent;color:var(--tp-text-muted,var(--cu-sub,#626f86))}'
+          + '#cerveau-update .cu-btn:hover{color:var(--tp-text,var(--cu-tx,#172b4d));background:var(--tp-border,var(--cu-line,rgba(9,30,66,.14)))}'
+          + '#cerveau-update .cu-go{padding:8px 16px;font-weight:600;background:var(--tp-primary,var(--cu-go,#0c66e4));color:var(--tp-primary-text,var(--cu-go-tx,#fff))}'
           + '#cerveau-update .cu-go:hover{filter:brightness(1.1)}'
-          + '#cerveau-update .cu-x{background:transparent;color:var(--tp-text-muted,var(--cu-sub,#626f86))}'
-          + '#cerveau-update .cu-x:hover{color:var(--tp-text,var(--cu-tx,#172b4d))}'
-          + '@media (max-width:600px){#cerveau-update{padding:8px 8px max(8px,env(safe-area-inset-bottom))}#cerveau-update .cu-card{min-height:100%;'
-          + 'padding:24px 20px;gap:16px}#cerveau-update .cu-tx{font-size:22px}'
-          + '#cerveau-update .cu-row button{width:100%}}'
-          + '@media (max-height:600px){#cerveau-update{padding:8px}#cerveau-update .cu-card{min-height:100%;gap:8px;padding:12px 16px}'
-          + '#cerveau-update .cu-ic{display:none}#cerveau-update .cu-tx{font-size:20px}#cerveau-update button{padding:8px 20px}'
-          + '#cerveau-update .cu-row button{width:auto;min-width:0}}'
+          // Above the bottom bar of narrow screens.
+          + '@media (max-width:600px){#cerveau-update{right:8px;bottom:calc(72px + env(safe-area-inset-bottom));width:calc(100vw - 16px);max-height:calc(100vh - 96px)}}'
           + '@keyframes cerveau-up{from{opacity:0}to{opacity:1}}';
         doc.head.appendChild(style);
       }
-      const box = doc.createElement('div');
+      const el = (tag, cls, html) => {
+        const n = doc.createElement(tag);
+        n.className = cls;
+        if (html) n.innerHTML = html;
+        return n;
+      };
+      const button = (cls, label, html) => {
+        const n = el('button', cls, html);
+        n.type = 'button';
+        n.setAttribute('aria-label', label);
+        n.title = label;
+        return n;
+      };
+      const box = el('div', '');
       box.id = 'cerveau-update';
-      box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-modal', 'true');
-      box.setAttribute('aria-label', 'Nouvelle version disponible');
-      const ic = doc.createElement('span');
-      ic.className = 'cu-ic';
-      ic.innerHTML = icon('sparkles');
-      const tx = doc.createElement('span');
-      tx.className = 'cu-tx';
-      tx.textContent = 'Une nouvelle version est disponible, veuillez actualiser.';
-      const ver = doc.createElement('span');
-      ver.className = 'cu-ver';
-      ver.textContent = 'Version ' + remote + (running ? ' (actuelle : ' + running + ')' : '');
-      tx.appendChild(ver);
-      const go = doc.createElement('button');
-      go.type = 'button';
-      go.className = 'cu-go';
-      go.innerHTML = icon('refresh') + '<span>Actualiser</span>';
-      go.addEventListener('click', () => reloadTo(remote));
-      const x = doc.createElement('button');
-      x.type = 'button';
-      x.className = 'cu-x';
-      x.innerHTML = icon('clock') + '<span>Plus tard</span>';
-      x.addEventListener('click', () => box.remove());
-      const card = doc.createElement('div');
-      card.className = 'cu-card';
-      card.append(ic, tx);
+      box.setAttribute('role', 'status');
+
+      const head = el('div', 'cu-head');
+      const tx = el('span', 'cu-tx');
+      tx.textContent = 'Nouvelle version disponible';
+      const toggle = button('cu-btn', 'Voir les nouveautés', icon('chevron-up'));
+      const close = button('cu-btn', 'Fermer', icon('x'));
+      head.append(el('span', 'cu-ic', icon('sparkles')), tx, toggle, close);
+
+      const more = el('div', 'cu-more');
+      more.hidden = true;
+      const ver = el('div', 'cu-ver');
+      ver.textContent = 'Version ' + remote + ' (actuelle : ' + running + ')';
+      more.appendChild(ver);
       const latest = info && Array.isArray(info.releases) && info.releases[0];
       if (latest && Array.isArray(latest.items) && latest.items.length) {
-        const list = doc.createElement('ul');
-        list.className = 'cu-new';
+        const list = el('ul', 'cu-new');
         latest.items.slice(0, 8).forEach((text) => {
           const li = doc.createElement('li');
           li.textContent = String(text).replace(/[`*_]/g, '');
           list.appendChild(li);
         });
-        card.appendChild(list);
+        more.appendChild(list);
       }
-      const row = doc.createElement('div');
-      row.className = 'cu-row';
-      row.append(go, x);
-      card.appendChild(row);
-      box.appendChild(card);
+
+      const go = button('cu-go', 'Actualiser', icon('refresh') + '<span>Actualiser</span>');
+      go.addEventListener('click', () => {
+        go.disabled = true;
+        go.innerHTML = icon('refresh') + '<span>Actualisation…</span>';
+        reloadTo(remote);
+      });
+
+      // Leaves by itself, unless it is being read (expanded or under the pointer).
+      let timer = null;
+      let over = false;
+      const hold = () => global.clearTimeout(timer);
+      const arm = () => {
+        hold();
+        if (more.hidden && !over) timer = global.setTimeout(() => box.remove(), NOTICE_MS);
+      };
+      box.addEventListener('pointerenter', () => { over = true; hold(); });
+      box.addEventListener('pointerleave', () => { over = false; arm(); });
+      close.addEventListener('click', () => { hold(); box.remove(); });
+      toggle.addEventListener('click', () => {
+        more.hidden = !more.hidden;
+        const label = more.hidden ? 'Voir les nouveautés' : 'Réduire';
+        toggle.title = label;
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('aria-expanded', String(!more.hidden));
+        toggle.innerHTML = icon(more.hidden ? 'chevron-up' : 'chevron-down');
+        arm();
+      });
+
+      box.append(head, more, go);
       doc.body.appendChild(box);
+      arm();
     }
 
     let asked = 0;

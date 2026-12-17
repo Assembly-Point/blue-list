@@ -17,6 +17,7 @@
       'capacitySettingsSection', 'ganttSettingsSection', 'featuresSection'],
     people: ['profileSettingsSection', 'peopleSection', 'placesSection'],
     assistant: ['assistantPrefSection'],
+    security: ['securitySettingsSection'],
     saves: ['sauvegardes'],
     trello: ['trello-sync'],
     developer: ['debugSettingsSection', 'experimentalSettingsSection', 'devModeSection', 'demoSettingsSection'],
@@ -25,7 +26,7 @@
 
   // Groups listed in the side panel only in the open app (view-tabs.js). In the demo their cards stay hidden,
   // so a link to them must fall back to a group that has something to show, not to an empty page.
-  var APP_ONLY = { saves: true, trello: true };
+  var APP_ONLY = { security: true, saves: true, trello: true };
 
   function keyFrom(search) {
     var key = new URLSearchParams(search || '').get('section');

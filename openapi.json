@@ -5,6 +5,7 @@
   "security": [{ "syncSecret": [] }],
   "paths": {
     "/health": { "get": { "summary": "Liveness check", "security": [], "responses": { "200": { "description": "{ ok: true }" } } } },
+    "/app/api/status": { "get": { "summary": "Server parts and third-party service status", "security": [], "responses": { "200": { "description": "{ checkedAt, region, server[], services[] }" } } } },
     "/info": { "get": { "summary": "Sync configuration and status", "responses": { "200": { "description": "Sheet URL, columns, last sync, alerts" } } } },
     "/config": { "put": { "summary": "Update sync configuration", "responses": { "200": { "description": "Saved" } } } },
     "/sync": { "post": { "summary": "Run a full sync (cards, documents, Keep)", "responses": { "200": { "description": "Sync report" } } } },
