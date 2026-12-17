@@ -73,6 +73,8 @@
     gap: 14px; height: 36px; margin: 0; padding: 0 12px 0 17px; box-sizing: border-box; font-size: 14px;
     border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; color: var(--tp-text);
   }
+  /* Settings sits at the bottom of the panel; its sections follow it (side-nav-items.js keeps them last). */
+  .has-side-nav .vt-tabs > [data-view="settings"] { margin-top: auto; }
   /* Children of the Dashboard tab. */
   .has-side-nav .vt-sub {
     display: flex; align-items: center; flex: none; gap: 12px; height: 32px; padding: 0 12px 0 44px; box-sizing: border-box;

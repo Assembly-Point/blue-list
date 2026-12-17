@@ -4,6 +4,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-17
 - Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
+- La barre de recherche n’a plus de deuxième boîte à l’intérieur.
+- Menu de gauche : Paramètres est maintenant placé tout en bas.
+- Gantt : les sections En cours, À faire et Bloqué ont chacune leur icône.
 - Notes n’est plus rangé sous Documents dans le menu et a maintenant une icône de papillon adhésif.
 - Paramètres > Démonstration : les données ajoutées sont marquées « Données de test », et un nouveau bouton les retire en conservant ce que vous avez modifié.
 - Menu de gauche : au survol d’une ligne, la maison en fait votre accueil et l’œil la masque ; glissez les lignes pour les réordonner.

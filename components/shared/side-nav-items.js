@@ -68,7 +68,10 @@
     var byId = {};
     mine.forEach(function (r) { byId[r.id] = r; });
     var out = [];
-    sortIds(mine.map(function (r) { return r.id; }), order).forEach(function (id) {
+    var ids = sortIds(mine.map(function (r) { return r.id; }), order);
+    // Settings always closes the list (pinned to the bottom of the panel, side-nav.css).
+    ids.sort(function (a, b) { return (a === 'settings') - (b === 'settings'); });
+    ids.forEach(function (id) {
       out.push(byId[id].el);
       out = out.concat(tree(list, order, id));
     });

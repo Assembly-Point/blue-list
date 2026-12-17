@@ -710,10 +710,13 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
   opacity: 0.92;
 }
 
+.gantt-section-icon { flex: 0 0 auto; width: 16px; text-align: center; font-size: 15px; }
+.gantt-row--section.is-started .gantt-section-icon,
 .gantt-row--section.is-started .gantt-section-title {
   color: var(--tp-primary, #0c66e4);
 }
 
+.gantt-row--section.is-blocked .gantt-section-icon,
 .gantt-row--section.is-blocked .gantt-section-title {
   color: var(--tp-danger-text, #e34935);
 }

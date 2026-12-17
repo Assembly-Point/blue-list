@@ -254,6 +254,14 @@ html[data-color-mode='light'] {
   outline: none;
 }
 
+/* A search box whose wrapper is the field: the inner input draws no second box. */
+.tp-page--priority input:is(.sn-search-input, .sp-search-input, .en-search-input, .tbm-search-input, .tp-context-menu-search-input) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .tp-page--priority .info-desc-preview,
 .tp-page--priority .info-desc-input {
   padding: 10px 12px;
