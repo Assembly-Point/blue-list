@@ -61,4 +61,3 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-17 claude: workers/trello-sheet-sync/src/work/store.js defines eraseAll twice (wrangler warns, the second wins): delete the dead one.
 2026-12-17 claude: "En cours" has three icons (Gantt player-play, Table circle-half-2, dropdowns half); unify in one shared statut icon map.
 - 2026-12-17 claude: Gantt ignores a second drag while a save is running (M.state.saving in gantt-ui-*.js): replace the lock with a per-card write queue like components/calendar/calendar-pending.js.
-- 2026-12-17 claude: look at the notification bell on bluelist.io/app at 390px and in light mode (components/shared/notices.js).
