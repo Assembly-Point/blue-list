@@ -99,3 +99,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: calendar date circles drawn as blueberries by ripeness (calendar-grid.js, calendar-ui.css)
 2026-12-17 claude: demo removal also takes people, places and the created list, also when cards were already gone (components/shared/demo-{remove,panel,blueberry}.js, test)
 - 2026-12-17 claude: sidebar New task button, left padding, dark contrast (side-nav.js/css, linear-keys.js)
+2026-12-17 claude: Blue List DevTools console banner (components/shared/brand.js, CHANGELOG.md)
+2026-12-17 claude: console banner also on the landing page (index.html)
