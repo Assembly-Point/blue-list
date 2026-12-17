@@ -60,6 +60,7 @@
             <h2><svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l7 12-3 6H5l-3-6z"/><path d="m9 3 7 12M15 3 5 21M2 15h20"/></svg><span>Google Drive (facultatif)</span></h2>
             <ul>
               <li>Pour Drive, Blue List demande seulement la permission <code>drive.file</code>&nbsp;: l’application voit uniquement les fichiers qu’elle a créés.</li>
+<li>Si vous utilisez la page Drive, Blue List demande en plus <code>drive.readonly</code> (lecture seule) et copie dans votre tableau les fichiers des dossiers que vous choisissez.</li>
               <li>Si vous connectez Google Agenda, l’application lit la liste de vos agendas et lit, crée, modifie et supprime des événements à votre demande. Les événements ne sont pas conservés par Blue List.</li>
               <li>Elle y écrit la copie de votre tableau (et la feuille Google Sheets si vous l’activez) après vos changements, et la relit si vous restaurez.</li>
               <li>Le jeton d’accès reste sur le serveur. «&nbsp;Déconnecter&nbsp;» le révoque et l’efface.</li>
@@ -105,6 +106,7 @@
             <h2><svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l7 12-3 6H5l-3-6z"/><path d="m9 3 7 12M15 3 5 21M2 15h20"/></svg><span>Google Drive (optional)</span></h2>
             <ul>
               <li>For Drive, Blue List only asks for the <code>drive.file</code> permission: it sees only the files it created.</li>
+<li>If you use the Drive page, Blue List also asks for <code>drive.readonly</code> (read only) and copies the files of the folders you choose into your board.</li>
               <li>If you connect Google Calendar, the app reads your calendar list and reads, creates, changes and deletes events when you ask. Blue List does not keep the events.</li>
               <li>It writes the copy of your board there (and the Google Sheet if you switch it on) after your changes, and reads it back when you restore.</li>
               <li>The access token stays on the server. “Disconnect” revokes and deletes it.</li>
