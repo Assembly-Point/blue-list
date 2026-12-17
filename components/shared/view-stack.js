@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
 
-  var PAGES = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'statistics', 'automations', 'entities', 'assistant', 'settings'];
+  var PAGES = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'statistics', 'automations', 'entities', 'about', 'assistant', 'settings'];
   var FRAME_NAME = 'work-view';
 
   function pageOf(url) {

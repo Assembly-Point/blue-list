@@ -36,6 +36,12 @@
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
     { key: 'automations', label: 'Automatisations', icon: 'bolt', page: './automations.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
+    // One page, three sections (?section=): the changelog, the roadmap and the deployed build.
+    { key: 'about', label: 'À propos', icon: 'info-circle', page: './about.html', parent: 'advanced', sections: [
+      { key: 'changelog', label: 'Nouveautés', icon: 'sparkles' },
+      { key: 'roadmap', label: 'Feuille de route', icon: 'map' },
+      { key: 'status', label: 'État', icon: 'activity' },
+    ] },
   ];
 
   /** A folding header in the side panel with no page of its own: a click only folds or unfolds its children. */

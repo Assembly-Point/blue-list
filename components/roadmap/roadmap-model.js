@@ -81,6 +81,16 @@
     return s ? '?' + s : '';
   }
 
+  /** The roadmap's own keys replaced in an address that may hold other keys (the app's ?section=, Trello's handshake). */
+  function writeSearch(search, state) {
+    var q = new URLSearchParams(search || '');
+    ['tab', 'status', 'sort'].forEach(function (k) { q.delete(k); });
+    var own = new URLSearchParams(writeState(state).replace(/^\?/, ''));
+    own.forEach(function (v, k) { q.set(k, v); });
+    var s = q.toString();
+    return s ? '?' + s : '';
+  }
+
   global.RoadmapModel = {
     STATUS_LABELS: STATUS_LABELS,
     STATUS_ORDER: STATUS_ORDER,
@@ -91,6 +101,7 @@
     splitProjects: splitProjects,
     readState: readState,
     writeState: writeState,
+    writeSearch: writeSearch,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.RoadmapModel;
 })(typeof window !== 'undefined' ? window : globalThis);

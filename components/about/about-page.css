@@ -1,0 +1,25 @@
+/* About page (Avancé > À propos): the app's page shell, with three plain sections. Colour changes only on hover. */
+.ab-page { max-width: 760px; }
+.ab-title { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; font-size: 18px; font-weight: 500; }
+.ab-title .ti { opacity: .7; }
+.ab-meta { margin: 0 0 8px; font-size: 13px; color: var(--tp-text-muted); }
+.ab-note { padding: 16px 0; color: var(--tp-text-muted); }
+
+/* Changelog: the date keeps its own column, so the items start at the same place in every release. */
+.ab-release { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--tp-border); }
+.ab-release:first-of-type { border-top: 0; }
+.ab-date { font-size: 13px; color: var(--tp-text-muted); font-variant-numeric: tabular-nums; }
+.ab-items { margin: 0; padding-left: 18px; font-size: 14px; }
+.ab-items li { margin: 4px 0; overflow-wrap: anywhere; }
+
+/* État: label column, then the value. */
+.ab-status { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
+.ab-status dt { color: var(--tp-text-muted); }
+.ab-status dd { margin: 0; overflow-wrap: anywhere; }
+.ab-status a { color: var(--tp-link); }
+
+@media (max-width: 640px) {
+  .ab-release { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ab-status { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ab-status dd { margin-bottom: 8px; }
+}
