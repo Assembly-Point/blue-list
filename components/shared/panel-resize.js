@@ -102,7 +102,7 @@
       el.style.flex = '0 0 ' + sz + 'px';
     }
     el.setAttribute('data-pr-size', sz == null ? 'regular' : density(sz, spec, st.collapsed));
-    var dir = { left: ['right', 'left'], top: ['down', 'up'], bottom: ['up', 'down'] }[spec.edge];
+    var dir = { left: ['right', 'left'], right: ['left', 'right'], top: ['down', 'up'], bottom: ['up', 'down'] }[spec.edge];
     it.chev.className = 'ti ti-chevron-' + dir[st && st.collapsed ? 1 : 0];
     it.grip.setAttribute('aria-expanded', st && st.collapsed ? 'false' : 'true');
   }
