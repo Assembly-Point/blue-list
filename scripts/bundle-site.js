@@ -82,6 +82,12 @@ function write(out, urls, kind) {
     : `<link rel="stylesheet" href="./components/b/${hash}.css" ${files} />`;
 }
 
+// A deploy removes the previous chunks: a page older than it (open tab, hidden view, deploy under way) gets a
+// 404 and then fails on every missing global. Stop there and load the page again, at most once a minute.
+const STALE_GUARD = '<script>addEventListener("error",function(e){var t=e.target,u=t&&(t.src||t.href),k="tp-stale";'
+  + 'if(!/\\/components\\/b\\//.test(u||""))return;try{if(Date.now()-sessionStorage.getItem(k)<6e4)return;'
+  + 'sessionStorage.setItem(k,Date.now())}catch(x){return}stop();location.reload()},true)</script>';
+
 /** `out` is dist/ before the demo and /app copies are made. */
 function bundleSite(out) {
   const pages = fs.readdirSync(out).filter((n) => n.endsWith('.html'));
@@ -95,11 +101,13 @@ function bundleSite(out) {
   for (const page of pages) {
     const file = path.join(out, page);
     let html = fs.readFileSync(file, 'utf8');
-    for (const s of segments(html).reverse()) {
+    const found = segments(html);
+    for (const s of found.reverse()) {
       const tags = (s.css.length ? chunks(out, s.css, signature).map((c) => write(out, c, 'css')) : [])
         .concat(s.js.length ? chunks(out, s.js, signature).map((c) => write(out, c, 'js')) : []);
       html = html.slice(0, s.start) + tags.join('\n  ') + html.slice(s.end);
     }
+    if (found.length) html = html.replace(/<head(\s[^>]*)?>/i, (head) => `${head}\n  ${STALE_GUARD}`);
     fs.writeFileSync(file, html);
   }
 }
