@@ -104,3 +104,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: HTML rabbit now eats a blueberry (all *.html).
 2026-12-17 claude: « Bloqué » uses the II pause icon in Table and card statut field (table-model.js, statut-match.js, priority-ui-statut-field.js).
 2026-12-17 claude: a missing /components/ chunk is served no-store by the site Worker (worker/index.js, wrangler.jsonc, bundle-site.js new chunk names).
+2026-12-17 claude: Automatisations tab Connecteurs (?tab=connectors): components/automations/automations-connectors.js, -ui.js, -ui.css, automations.html, guide, changelog.
