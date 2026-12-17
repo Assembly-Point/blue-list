@@ -150,6 +150,7 @@ function startServer(opts) {
     // Static: the repo itself.
     let rel = p;
     if (rel.endsWith('/')) rel += 'index.html';
+    if (!path.extname(rel) && fs.existsSync(path.join(ROOT, rel + '.html'))) rel += '.html'; // clean URLs, as Cloudflare serves them
     const file = path.normalize(path.join(ROOT, rel));
     if (!file.startsWith(ROOT) || /[\\/](\.git|\.dev-cert|node_modules|e2e)[\\/]/.test(file + path.sep)) {
       return send(res, 403, 'Forbidden');

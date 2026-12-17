@@ -19,6 +19,10 @@ test('a small drag stops at the minimum, a very small one folds the panel', () =
   assert.deepStrictEqual(resolve(90, spec, 900), { size: 28, collapsed: true });
 });
 
+test('a panel that cannot fold stops at its minimum', () => {
+  assert.deepStrictEqual(resolve(10, { ...spec, noFold: true }, 900), { size: 200, collapsed: false });
+});
+
 test('density says what the panel can show', () => {
   assert.strictEqual(density(220, spec, false), 'compact');
   assert.strictEqual(density(320, spec, false), 'regular');
