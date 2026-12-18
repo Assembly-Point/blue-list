@@ -7,7 +7,6 @@ Prototypes et vérifications pour l'UI de scoring (curseurs, barre de chaleur, p
 | Fichier | Statut | Usage |
 |---------|--------|--------|
 | `priority-variants.html` | **Actif** | UI compacte 3 curseurs (urgence, impact, facilité), formule baseline. Point d'entrée principal du bac à sable. |
-| `priority-prototype.html` | **Prototype obsolète** | Première maquette autonome (styles inline). Conservé pour référence ; préférer `priority-variants.html`. |
 
 Ouvrir les fichiers directement dans le navigateur — pas de build ni de serveur requis.
 

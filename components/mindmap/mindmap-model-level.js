@@ -241,13 +241,26 @@ var EDGE_LABELS = {
     var links = [];
     var seen = Object.create(null);
     (Array.isArray(src.links) ? src.links : []).forEach(function (l) {
-      if (!l || typeof l.from !== 'string' || typeof l.to !== 'string' || l.from === l.to) return;
-      var key = l.from + '>' + l.to;
+      if (!l || typeof l.from !== 'string' || typeof l.to !== 'string') return;
+      var from = linkEnd(l.from);
+      var to = linkEnd(l.to);
+      if (from === to) return;
+      var key = from + '>' + to;
       if (seen[key]) return;
       seen[key] = true;
-      links.push({ from: l.from, to: l.to });
+      links.push({ from: from, to: to });
     });
     return { nodes: nodes, links: links };
+  }
+
+  /**
+   * The id a goal link stores for one end. This graph draws a task as t:<cardId>, but Tableau, Kanban and Gantt
+   * store the bare card id (work-os places and withTaskProject match on it), so a link drawn here is stored bare.
+   * Goal ids start with g:, so only the t: prefix is dropped.
+   */
+  function linkEnd(id) {
+    var s = String(id);
+    return s.indexOf('t:') === 0 && s.length > 2 ? s.slice(2) : s;
   }
 
   /**
@@ -851,6 +864,7 @@ var EDGE_LABELS = {
   S.makeGroup = makeGroup;
   S.neighbours = neighbours;
   S.normalizeGoals = normalizeGoals;
+  S.linkEnd = linkEnd;
   S.normalizeManual = normalizeManual;
   S.placeRefs = placeRefs;
   S.rankOf = rankOf;
