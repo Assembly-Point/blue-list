@@ -173,7 +173,7 @@
       if (M.state.status) {
         var statusKids = M.state.statusKind === 'busy' ? [S.h('i', { class: 'ti ti-loader-2 mm-spin', 'aria-hidden': 'true' }), M.state.status] : [M.state.status];
         if (M.state.statusOpen) statusKids = [S.h('button', { class: 'hp-status-link', title: 'Ouvrir l’historique', onclick: M.state.statusOpen }, [M.state.status])];
-        right.push(S.h('span', { class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
+        right.push(S.h('span', { role: 'status', 'aria-live': 'polite', class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
       }
       right.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
       var doneCount = M.state.records.filter(function (r) { return S.MM().isClosed(r); }).length;

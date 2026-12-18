@@ -353,7 +353,7 @@
         title: M.HD.title(M.state.hideDone),
         onclick: function () { M.HD.set(!M.state.hideDone); },
       });
-      var right = [S.h('span', { class: 'kb-status' }), S.h('span', { class: 'kb-count', 'aria-live': 'polite' })]
+      var right = [S.h('span', { class: 'kb-status', role: 'status', 'aria-live': 'polite' }), S.h('span', { class: 'kb-count', 'aria-live': 'polite' })]
         .concat(facets, [M.HD.decorate ? M.HD.decorate(hide, M.state.hideDone, done) : hide, '|',
           M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history']);
       window.PageToolbar.arrange(M.els.bar, left, right);

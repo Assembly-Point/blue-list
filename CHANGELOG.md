@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Tableau : le titre d’une tâche se renomme enfin sur téléphone, le nom des groupes reste visible quand on défile à droite, le coin de la grille ne laisse plus passer les en-têtes, les colonnes Urgence, Échéance et Carte ne coupent plus leur contenu, et le bouton + ne cache plus la dernière carte.
+- Les messages d’état (carte déplacée, enregistré, annulé) s’affichent en bas à gauche, au-dessus du contenu, dans le Tableau, le Kanban et la Mindmap comme dans le Gantt : la barre et le tableau ne bougent plus, et le texte long est abrégé.
 - Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
 - Statistiques : les cartes sans date de création exacte ne produisent plus de faux chiffres (« – » avec l’explication), et les cartes de la démo et des tableaux Blue List ont maintenant une vraie date de création, donc des graphiques crédibles.
 - Documents : le panneau de gauche s’organise à votre façon. Un `+` sur chaque dossier, document et section crée un document, une liste à cocher, un tableau ou un dossier sur place, on glisse un élément au-dessus ou au-dessous d’un autre pour le placer (ordre manuel gardé pour tout le tableau), et les sections se renomment et se déplacent.
