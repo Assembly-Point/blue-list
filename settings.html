@@ -202,6 +202,7 @@
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
   <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
   <link rel="stylesheet" href="./components/work/backup.css" />
+  <link rel="stylesheet" href="./components/work/notify.css" />
 </head>
 <body class="tp-page tp-page--settings">
   <!--
@@ -251,6 +252,18 @@
     <div class="tp-settings-body">
       <p id="trelloNotice" class="bk-notice" role="status" hidden></p>
       <div id="trelloPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: notifications -->
+  <details class="tp-settings-section" id="notificationsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bell"></i></span>
+      <span class="tp-settings-summary-title">Notifications</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="notifyNotice" class="bk-notice" role="status" hidden></p>
+      <div id="notifyPanel" class="bk-panel" aria-live="polite"></div>
     </div>
   </details>
 
@@ -2287,6 +2300,7 @@
   <script src="./components/work/backup-local.js"></script>
   <script src="./components/work/trello-link-ui.js"></script>
 <script src="./components/work/security-ui.js"></script>
+  <script src="./components/work/notify-ui.js"></script>
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>

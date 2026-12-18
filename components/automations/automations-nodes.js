@@ -86,6 +86,10 @@
       inputs: TEXT_IN, config: template('Message'), run: function () { return {}; } });
   });
 
+  // Goes out on the person's own channels (Settings > Notifications): nothing to connect here.
+  M.registerNode({ id: 'notify.send', name: 'Me notifier', icon: 'bell', category: 'Envois', live: true,
+    inputs: TEXT_IN, config: template('Message'), run: function () { return {}; } });
+
   M.fill = fill;
 
   M.TEMPLATES = [
