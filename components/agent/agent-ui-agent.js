@@ -982,7 +982,8 @@
       // Empty CTA only for unset providers; chat history or a configured provider hide it.
       // (.tp-link { display:inline-block } would otherwise override the hidden attribute.)
       var configured = M.Agent.isConfigured(M.provider);
-      M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || configured);
+      M.chatPanel.classList.toggle('is-provider-pending', !!M.providerPending);
+      if (!M.providerPending) M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || configured);
       M.emptyConfigBtn.hidden = configured;
       M.settingsBtn.title = configured ? 'Param\u00e8tres' : 'Configurer l\'assistant';
       M.settingsBtn.setAttribute(
