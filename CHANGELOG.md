@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Barre de progression : aussi sur téléphone, dans l’en-tête de chaque vue, avec l’étoile des points.
+- Documents : la recherche n’affiche plus qu’un message, et quand des tâches terminées correspondent mais sont masquées, une seule ligne propose de les afficher ; annuler l’archivage du document ouvert le rouvre, modifiable. Notes : Ctrl+Z après avoir épinglé ou désépinglé rend aussi la place de la note, et le message d’annulation reste visible. Les valeurs vides des cartes disent ce qu’elles ajoutent (« Ajouter une personne », « Choisir un type »), et le sélecteur de couverture a la taille de ses pastilles.
 - Tableau : déplacer une carte vers un autre projet s’annule en une fois (projet et place), avec Ctrl+Z ou depuis l’historique.
 - Gantt : une barre terminée est grisée et sans gras, une barre bloquée est rouge ; quand un enregistrement de dates échoue, le message est une phrase claire (« X » n’a pas pu être enregistrée) et les dates ne restent plus à moitié enregistrées au rechargement.
 - Kanban : Ctrl+C copie les cartes choisies (ou la carte active) en tableau pour Excel, Ctrl+V crée une carte par ligne collée dans la colonne de la carte active, avec un seul Annuler. Dans le Tableau, le message « Création… » disparaît quand c’est fini.

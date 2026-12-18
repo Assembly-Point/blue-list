@@ -261,7 +261,7 @@
       var task = M.taskById(docId);
       S.DT().archiveTask(M.t, docId).then(function () {
         M.state.tasks = (M.state.tasks || []).filter(function (x) { return x.id !== docId; });
-        M.record({ type: 'archive', key: 'task', targetId: docId, title: S.DM().cleanTitle(task.title) || S.DM().UNTITLED });
+        M.record({ type: 'archive', key: 'task', wasOpen: !!wasCurrent, targetId: docId, title: S.DM().cleanTitle(task.title) || S.DM().UNTITLED });
         if (wasCurrent) {
           M.state.current = null;
           S.remember(S.LAST_KEY, null);
@@ -278,7 +278,7 @@
       var d = M.state.docs.filter(function (x) { return x.id === docId; })[0];
       if (!d) return;
       var wasCurrent = M.state.current && M.state.current.id === docId;
-      var meta = { type: 'archive', targetId: docId, title: S.DM().cleanTitle(d.title) || S.DM().UNTITLED };
+      var meta = { type: 'archive', targetId: docId, title: S.DM().cleanTitle(d.title) || S.DM().UNTITLED, wasOpen: !!wasCurrent };
       M.editFolders(function (idx) { S.DM().archiveDocIn(idx, docId); }, 'Document archivé.', meta).then(function (ok) {
         if (ok && wasCurrent && !M.state.showArchived) M.leaveArchivedDoc();
       });
@@ -831,6 +831,7 @@
           M.state.tasks = tasks || [];
           M.paintList();
           M.rebuildIndex();
+          if (back && e.wasOpen) return M.openDoc(id, { asTask: true });
         });
       }
       if (e.key === 'index') {
@@ -838,6 +839,8 @@
           M.state.idx = idx;
           M.paintList();
           if (M.state.current && idx.archived && idx.archived[M.state.current.id] && !M.state.showArchived) M.leaveArchivedDoc();
+          // The document that was open when it was archived comes back open and editable.
+          else if (back && e.wasOpen && !(idx.archived || {})[id]) return M.openDoc(id);
         });
       }
       if (e.type === 'create' || e.type === 'delete') {
