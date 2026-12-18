@@ -78,3 +78,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - Tableau: a drop that changes the project (group by project) records no undo entry; add a record in components/table/table-ui-section.js dropRow. Ctrl+C/V in Tableau only checked with synthetic clipboard events; try real keys in a headed browser.
 
 - 2026-12-18 claude: Gantt toolbar is cut off on a phone (sort, filters, completed toggle hidden, no hint it scrolls): belongs to the shared toolbar in components/shared/page-toolbar.css, left to the shell work; wrap or fade the `.pt-bar` overflow there.
+- Phone header: breadcrumb (.vt-iso-label) overlaps the "Se connecter" pill at 390 px when a task is open (kanban); shell header fix, not the task sheet.
