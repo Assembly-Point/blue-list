@@ -468,7 +468,7 @@
         M.head.insertBefore(M.chatsToggleBtn, M.heading);
         M.head.appendChild(M.chatsNewBtn);
       }
-      M.head.appendChild(M.settingsBtn);
+      // No gear on the full-page Assistant: its settings live in Réglages. The button stays detached so the handlers still bind.
       M.field.appendChild(M.head);
       M.chrome = {
         head: M.head,
