@@ -785,7 +785,7 @@
         })
         .catch(function (err) {
           M.els.wrap.innerHTML = '';
-          M.els.wrap.appendChild(S.h('div', { class: 'tb-loading', text: 'Impossible de charger le tableau : ' + (err && err.message) }));
+          M.els.wrap.appendChild(global.TpErrors.block('Impossible de charger le tableau', err, M.reload));
         });
     };
     M.afterCreate = function afterCreate(cardId) {

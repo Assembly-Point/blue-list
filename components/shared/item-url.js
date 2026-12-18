@@ -10,6 +10,7 @@
   var KINDS = ['task', 'doc', 'note', 'entity', 'goal', 'chat', 'popup'];
   var SLUG_MAX = 60;
   var restored = {};
+  var listeners = [];
 
   function slug(name) {
     return String(name || '')
@@ -43,7 +44,13 @@
     try { global.history.replaceState(global.history.state, '', u.href); } catch (e) { /* the address just stays */ }
   }
 
+  /** fn(kind, id, name) on every open, even of the item the address already names (the focus bar follows it). */
+  function listen(fn) {
+    if (typeof fn === 'function') listeners.push(fn);
+  }
+
   function set(kind, id, name) {
+    if (id) listeners.forEach(function (fn) { try { fn(kind, String(id), name || ''); } catch (e) { /* a listener never breaks the address */ } });
     var u = here();
     if (!u || !id) return;
     var value = slug(name) + '_' + id;
@@ -90,5 +97,5 @@
     return q ? '?' + q : '';
   }
 
-  global.ItemUrl = { slug: slug, idOf: idOf, read: read, set: set, clear: clear, tracker: tracker, restore: restore, strip: strip };
+  global.ItemUrl = { slug: slug, idOf: idOf, read: read, set: set, clear: clear, tracker: tracker, restore: restore, strip: strip, listen: listen };
 })(typeof window !== 'undefined' ? window : globalThis);

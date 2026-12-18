@@ -41,7 +41,7 @@
         return;
       }
       if (M.state.error) {
-        M.body.appendChild(S.el('div', 'gantt-empty is-error', { text: M.state.error }));
+        M.body.appendChild(global.TpErrors.block('Impossible de charger le Gantt', M.state.loadError || M.state.error, M.reload));
         return;
       }
 
@@ -1113,6 +1113,7 @@
         })
         .catch(function (err) {
           M.state.loading = false;
+          M.state.loadError = err;
           M.state.error =
             'Impossible de charger le Gantt\u00a0: ' +
             (err && err.message ? err.message : String(err));

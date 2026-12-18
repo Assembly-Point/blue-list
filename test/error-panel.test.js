@@ -50,7 +50,7 @@ describe('TpErrors', () => {
 
   it('names the cause of an assistant error and the action that fixes it', () => {
     const { explain } = loadComponent('shared/error-panel.js').TpErrors;
-    const kindAndFix = (t) => { const e = explain(t); return [e.kind, e.action]; };
+    const kindAndFix = (t) => { const e = explain(t, 'assistant'); return [e.kind, e.action]; };
     assert.deepEqual(kindAndFix('Crédits épuisés chez le fournisseur d’IA.'), ['credits', 'provider']);
     assert.deepEqual(kindAndFix('Insufficient credits'), ['credits', 'provider']);
     assert.deepEqual(kindAndFix('User not found.'), ['auth', 'provider']);
@@ -62,8 +62,8 @@ describe('TpErrors', () => {
 
   it('keeps the provider wording only where it adds to the explanation', () => {
     const { explain } = loadComponent('shared/error-panel.js').TpErrors;
-    assert.equal(explain('User not found.').raw, 'User not found.');
-    assert.equal(explain('Crédits épuisés chez le fournisseur d’IA.').raw, '');
+    assert.equal(explain('User not found.', 'assistant').raw, 'User not found.');
+    assert.equal(explain('Crédits épuisés chez le fournisseur d’IA.', 'assistant').raw, '');
     assert.equal(explain('Réponse illisible').why, 'Réponse illisible');
   });
 });
