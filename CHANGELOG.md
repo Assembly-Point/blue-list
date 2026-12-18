@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Gantt, échelle Jour : les heures de nuit, très serrées, ne se chevauchent plus (« 0.1.2.3… »), seules celles qui ont la place s’affichent.
+- Entités : créer une entité ne dit plus « archivée », et supprimer une entité se défait (bouton Annuler ou Ctrl+Z) avec ses liens et ses valeurs. Réglages : « Langue » devient « Langue de l’assistant ». Automatisations : une nouvelle automatisation reste en pause tant qu’elle n’a pas un déclencheur et une action.
 - Assistant : un bouton Réessayer à côté du crayon et de Copier sur vos messages (aussi au clic droit) renvoie le message tel quel et remplace la réponse.
 - Historique : s’ouvre maintenant dans une fenêtre au centre de l’écran plutôt qu’en bas de la page, dans toutes les vues. Échap ou un clic à côté la ferme.
 - Tri : ajouter plusieurs sous-tâches de suite garde le curseur dans le champ, et les lettres du clavier ne déclenchent plus de décision juste après une saisie.
@@ -1502,6 +1503,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Tableau : Ctrl+A sélectionne toutes les lignes visibles, Ctrl+C les copie en tableau qui se colle proprement dans Excel, et Ctrl+V crée une carte par ligne collée (un seul Annuler, avec confirmation au-delà de 20 lignes).
 - Clavier : les vues gardées en arrière-plan ne volent plus le focus (Ctrl+K et la touche Tab marchent tout de suite), et le passage clair/sombre change toutes les vues à la fois.
 - Gantt : plusieurs glissements ou redimensionnements d’affilée sont tous gardés, dans l’ordre, avec une annulation par geste, et une barre qui n’a pas pu être enregistrée retrouve seule ses dates. Chaque nouveau glissement part de la position actuelle de la barre.
 - Gantt : la liste ne remonte plus en haut après une modification, et la colonne des titres cède la place au calendrier quand la page se rétrécit (par exemple avec le panneau d’une tâche ouvert), puis reprend sa largeur choisie.

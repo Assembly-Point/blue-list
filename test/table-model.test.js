@@ -360,3 +360,25 @@ describe('TableModel.normalizeSorts', () => {
     assert.deepEqual(n('garbage'), []);
   });
 });
+
+describe('TableModel clipboard', () => {
+  const TM = () => { loadComponent('table/table-model.js'); return global.TableModel; };
+  const rows = [
+    { id: 'a', name: 'Écrire', statut: 'À faire', priority: 7.86, progress: 50, desc: 'ligne 1\nligne 2\tfin' },
+    { id: 'b', name: 'Livrer <vite> & bien', statut: 'Terminé', priority: null, progress: 100, desc: '' },
+  ];
+  it('copies picked rows as clean tab-separated lines and an html table', () => {
+    const c = TM().clipTable(rows, ['name', 'statut', 'priority', 'progress', 'desc', 'nope']);
+    assert.equal(c.text, 'Écrire\tÀ faire\t7.9\t50%\tligne 1 ligne 2 fin\nLivrer <vite> & bien\tTerminé\t\t100%\t');
+    assert.match(c.html, /<th>Objet<\/th>/);
+    assert.match(c.html, /<td>Livrer &lt;vite&gt; &amp; bien<\/td>/);
+    assert.equal((c.html.match(/<tr>/g) || []).length, 3);
+  });
+  it('turns pasted lines into card titles, one per non-empty line', () => {
+    const p = TM().parsePaste;
+    assert.deepEqual(p('Acheter du lait\r\n\n- Appeler Marie\n[ ] Payer la facture\n3. Réserver'), ['Acheter du lait', 'Appeler Marie', 'Payer la facture', 'Réserver']);
+    assert.deepEqual(p('x\tÉcrire\tÀ faire\ny\tLivrer\tTerminé', ['category', 'name', 'statut']), ['Écrire', 'Livrer']);
+    assert.deepEqual(p('\tseul\tautre'), ['seul']);
+    assert.deepEqual(p('   '), []);
+  });
+});
