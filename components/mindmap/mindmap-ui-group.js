@@ -622,6 +622,23 @@
       M.state.view = global.GraphCanvas.zoomAt(M.state.view, cx, cy, f, 0.1, 3);
       M.applyView();
     };
+    // Pixels of the canvas that overlays cover: the card panel on the right, the legend and add bar at the bottom.
+    M.freeInsets = function freeInsets() {
+      var c = M.els.canvas.getBoundingClientRect();
+      var ins = { l: 0, t: 0, r: 0, b: 0 };
+
+      var panel = M.els.panel;
+      if (panel && !panel.hidden) {
+        var pr = panel.getBoundingClientRect();
+        if (pr.width) ins.r = Math.max(0, Math.round(c.right - pr.left + 8));
+      }
+      ['.mm-legend', '.ar-line--float'].forEach(function (sel) {
+        var el = M.els.canvas.querySelector(sel);
+        var r = el && el.getBoundingClientRect();
+        if (r && r.height) ins.b = Math.max(ins.b, Math.round(c.bottom - r.top + 8));
+      });
+      return ins;
+    };
     M.fit = function fit(smooth) {
       var nodes = M.state.graph.nodes;
       var w = M.els.canvas.clientWidth || 800;
@@ -633,8 +650,15 @@
         x0 = Math.min(x0, n.x - b.w / 2); x1 = Math.max(x1, n.x + b.w / 2);
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
-      // Never open below 55 %: a big map may run past the edge, but its titles stay readable (handoff 061).
-      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, FIT_MIN_K);
+      // Fit into the free area: the legend, the add bar and the card panel are overlays (handoff mindmap-journey).
+      // Never open below 55 % (35 % on a narrow canvas): a big map may run past the edge, but its titles stay readable
+      // and the view anchors on where the cards are, not on the empty middle of a radial hull (handoff 061).
+      var xs = nodes.map(function (n) { return n.x; }).sort(function (a, b) { return a - b; });
+      var ys = nodes.map(function (n) { return n.y; }).sort(function (a, b) { return a - b; });
+      var focus = { x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
+      var to = global.GraphCanvas.fitViewIn({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, {
+        pad: 24, maxFit: 1.2, minK: w < 600 ? 0.35 : FIT_MIN_K, insets: M.freeInsets(), focus: focus,
+      });
       function show(v) { M.state.view = v; M.applyView(); }
       if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);
       else show(to);
@@ -732,6 +756,28 @@
         }
       });
     };
+    // Arrow keys: the selection moves to the nearest card in that direction; with Alt the selected cards are nudged.
+    M.arrowKey = function arrowKey(dx, dy, nudge) {
+      var picked = M.pickedNodes();
+      if (!picked.length) return false;
+      if (nudge) {
+        var step = S.GRID || 18;
+        M.moveNodes(picked, function () { picked.forEach(function (n) { n.x += dx * step; n.y += dy * step; }); });
+        return true;
+      }
+      var cur = M.nodeById(M.state.selected) || picked[0];
+      var best = null, bestScore = Infinity;
+      M.state.graph.nodes.forEach(function (n) {
+        if (n === cur || (n.kind !== 'task' && n.kind !== 'goal')) return;
+        var along = (n.x - cur.x) * dx + (n.y - cur.y) * dy;
+        var across = Math.abs((n.x - cur.x) * dy) + Math.abs((n.y - cur.y) * dx);
+        if (along <= 1) return;
+        var score = along + across * 2;
+        if (score < bestScore) { bestScore = score; best = n; }
+      });
+      if (best) M.select(best.id);
+      return true;
+    };
     M.openMenu = function openMenu(ev) {
       ev.preventDefault();
       M.closeMenu();
@@ -820,11 +866,16 @@
       }
       items.push(['Coller', 'Ctrl+V', M.pasteClip, !M.state.clip, 'paste']);
       if (count) items.push(['Supprimer', 'Suppr', function () { M.deleteSelection({ force: true }); }, false, 'trash']);
-      items.push(null);
-      items.push(['Aligner horizontalement', '', function () { M.alignNodes('y'); }, count < 2, 'alignH']);
-      items.push(['Aligner verticalement', '', function () { M.alignNodes('x'); }, count < 2, 'alignV']);
-      items.push(['Répartir horizontalement', '', function () { M.distributeNodes('x'); }, count < 3, 'distH']);
-      items.push(['Répartir verticalement', '', function () { M.distributeNodes('y'); }, count < 3, 'distV']);
+      // align and distribute only appear when there is something to align (2) or spread (3)
+      if (count >= 2) {
+        items.push(null);
+        items.push(['Aligner horizontalement', '', function () { M.alignNodes('y'); }, false, 'alignH']);
+        items.push(['Aligner verticalement', '', function () { M.alignNodes('x'); }, false, 'alignV']);
+        if (count >= 3) {
+          items.push(['Répartir horizontalement', '', function () { M.distributeNodes('x'); }, false, 'distH']);
+          items.push(['Répartir verticalement', '', function () { M.distributeNodes('y'); }, false, 'distV']);
+        }
+      }
       items.push(null);
       var picked = M.pickedNodes();
       if (picked.length) {
@@ -1065,6 +1116,10 @@
       else if (mod && k === 'c') { if (M.copySelection()) ev.preventDefault(); }
       else if (mod && k === 'x') { if (M.copySelection()) { ev.preventDefault(); M.deleteSelection({ force: true }); } }
       else if (mod && k === 'v') { ev.preventDefault(); M.pasteClip(); }
+      else if (!mod && !ev.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(ev.key) && !(ev.target && ev.target.closest && ev.target.closest('.mm-bar, .mm-menu, .mm-panel, select, button')) && M.root.isConnected) {
+        var dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+        if (M.arrowKey(dir[0], dir[1], ev.altKey)) ev.preventDefault();
+      }
       else if ((ev.key === 'Delete' || ev.key === 'Backspace') && !M.state.selectedEdge && M.pickedNodes().length) { ev.preventDefault(); M.deleteSelection(); }
     });
     M.menuEl = null;

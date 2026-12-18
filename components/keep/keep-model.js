@@ -182,6 +182,17 @@
     return !String(note.title || '').trim() && !String(note.body || '').trim();
   }
 
+  /** A composed note worth keeping: a title, or items. A body that is only an empty "- [ ]" is nothing. */
+  function hasContent(note) {
+    var items = serializeLines(parseLines(note.body)).trim();
+    return !!(String(note.title || '').trim() || (items && items !== '- [ ]'));
+  }
+
+  /** Whether an autosave of a draft is due: something worth keeping that differs from the last saved snapshot. */
+  function draftDue(note, lastSnapshot) {
+    return hasContent(note) && snapshot(note) !== lastSnapshot;
+  }
+
   /** Pinned first; then notes with no position yet (new ones, most recent first); then the dragged order (ord). */
   /** When a note was created: a Trello id starts with its creation time (hex seconds), a local id carries it in base 36. */
   function createdMs(note) {
@@ -331,6 +342,8 @@
     propsFor: propsFor,
     blank: blank,
     isEmpty: isEmpty,
+    hasContent: hasContent,
+    draftDue: draftDue,
     sortNotes: sortNotes,
     agoLabel: agoLabel,
     dateStamp: dateStamp,
