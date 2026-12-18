@@ -384,7 +384,22 @@
     M.isTaskId = function isTaskId(id, opts) {
       return !!((opts && opts.asTask) || M.taskById(id));
     };
-    M.paintList = function paintList() {
+    // Rows that moved glide to their new line (a move, a new sort, a folder opening); opts.enter also fades in the rows
+    // that appear. Every repaint goes through here, so all the ways of moving a document share the same motion.
+    M.FLIP_LIST = {
+      selector: '.sp-row[data-id], .sp-row[data-folder]',
+      key: function (el) { return el.getAttribute('data-folder') ? 'f:' + el.getAttribute('data-folder') : 'd:' + el.getAttribute('data-id'); },
+    };
+    M.paintList = function paintList(opts) {
+      var list = M.els.sideList;
+      var flip = M.state.docsLoaded && global.Flip ? global.Flip.capture(list, M.FLIP_LIST) : null;
+      var scrolled = list.scrollTop;
+      M.paintListNow();
+      if (!flip) return;
+      list.scrollTop = scrolled; // a rebuild empties the list first, which would reset it and skew the glide
+      global.Flip.play(list, M.FLIP_LIST, flip, { enter: !!(opts && opts.enter) });
+    };
+    M.paintListNow = function paintListNow() {
       if (M.state.current) M.syncDocUrl(); // a rename changes the slug
       var list = M.els.sideList;
       list.textContent = '';
@@ -572,7 +587,7 @@
       chev.addEventListener('click', function (e) {
         e.stopPropagation();
         M.setFolderOpen('doc:' + r.doc.id, !M.state.openFolders['doc:' + r.doc.id]);
-        M.paintList();
+        M.paintList({ enter: true });
       });
       return chev;
     };
@@ -763,7 +778,7 @@
         chev.addEventListener('click', function (e) {
           e.stopPropagation();
           M.setFolderOpen(f.id, !M.state.openFolders[f.id]);
-          M.paintList();
+          M.paintList({ enter: true });
         });
       }
       var when = r.doc
@@ -1048,7 +1063,7 @@
         if (idx.parents) delete idx.parents[docId];
       }).then(function (ok) {
         if (ok && folderId) M.setFolderOpen(folderId, true);
-        if (ok) M.paintList();
+        if (ok) M.paintList({ enter: true });
       });
     };
     M.docTitle = function docTitle(id) {
@@ -1085,7 +1100,7 @@
         if (!ok) return;
         var holder = S.DM().folderByDoc(M.state.idx, parentId);
         M.setFolderOpen(holder ? holder.id : 'doc:' + parentId, true);
-        M.paintList();
+        M.paintList({ enter: true });
         if (M.state.current && (M.state.current.id === docId || M.state.current.id === parentId)) M.paintProps();
       });
     };
