@@ -51,6 +51,9 @@
         M.remember(label, async function () {
           for (var j = 0; j < touched.length; j++) await pt.saveCardInputsById(M.t, touched[j], cardPrev[touched[j]]);
           if (goalsNext) await gg.save(M.t, goalsPrev);
+        }, async function () {
+          for (var i2 = 0; i2 < touched.length; i2++) await pt.saveCardInputsById(M.t, touched[i2], cardNext[touched[i2]]);
+          if (goalsNext) await gg.save(M.t, goalsNext);
         });
         M.toast(label);
         await M.reload();

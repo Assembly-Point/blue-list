@@ -30,10 +30,10 @@
         );
         restoreLeft = Math.max(0, pf.off + fx - pf.vx);
       }
-      if (restoreLeft == null) {
-        var prevScroll = M.body.querySelector('.gantt-timeline-scroll');
-        if (prevScroll) restoreLeft = prevScroll.scrollLeft;
-      }
+      var prevScroll = M.body.querySelector('.gantt-timeline-scroll');
+      if (restoreLeft == null && prevScroll) restoreLeft = prevScroll.scrollLeft;
+      // Editing a row redraws the chart: the list stays where it was instead of jumping back to the top.
+      var restoreTop = prevScroll ? prevScroll.scrollTop : 0;
 
       M.body.innerHTML = '';
       if (M.state.loading) {
@@ -849,12 +849,15 @@
       M.body.appendChild(chart);
       // Apply the restored scroll now (not only next frame) so a zoom does not flash.
       if (restoreLeft != null && isFinite(restoreLeft)) scroll.scrollLeft = restoreLeft;
+      if (restoreTop > 0) {
+        scroll.scrollTop = restoreTop;
+        labelsCol.scrollTop = scroll.scrollTop;
+      }
       M.bindHourScale(scroll, timelineCol, headerTimeline, r, mapOpts);
       M.bindWeekScale(scroll, timelineCol, headerTimeline, r);
       if (nowMarker) M.bindNowLineTip(scroll, timelineCol, nowMarker, r, mapOpts);
 
       labelsCol.style.width = S.clampLabelsWidth(M.state.labelsWidth, chart) + 'px';
-      M.state.labelsWidth = S.clampLabelsWidth(M.state.labelsWidth, chart);
       M.bindLabelsSplitter(splitter, labelsCol, chart, scroll);
       if (flip) global.Flip.play(M.body, M.FLIP_ROWS, flip, { enter: true });
 
@@ -973,6 +976,10 @@
         if (!scroll.isConnected) return; // superseded by a newer render, which has its own frame
         if (restoreLeft != null && isFinite(restoreLeft)) {
           scroll.scrollLeft = restoreLeft;
+        }
+        if (restoreTop > 0 && scroll.scrollTop !== restoreTop) {
+          scroll.scrollTop = restoreTop;
+          labelsCol.scrollTop = scroll.scrollTop;
         }
         var avail = M.availableTimelineWidth(scroll);
         var nextW = M.chartTimelineWidth(avail);

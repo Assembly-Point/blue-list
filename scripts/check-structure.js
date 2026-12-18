@@ -45,6 +45,11 @@ for (const page of files.filter((f) => f.endsWith('.html'))) {
     if (!fs.existsSync(abs)) problems.push(`${rel(page)}: missing file ${url}`);
     srcs.push(abs);
   }
+  // A page that opens the task panel must load its field scripts, or people, places and labels vanish from the panel.
+  const has = (name) => srcs.some((s) => s.endsWith(path.join('components', 'shared', name)));
+  for (const ext of ['js', 'css']) {
+    if (has(`card-quick.${ext}`) && !has(`card-entities.${ext}`)) problems.push(`${rel(page)}: loads card-quick.${ext} without card-entities.${ext}`);
+  }
   for (const mf of manifests) {
     const want = mf.data.parts.map((p) => path.join(mf.dir, p));
     const at = want.map((w) => srcs.indexOf(w));

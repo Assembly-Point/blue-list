@@ -355,6 +355,7 @@
           reopen: function (row) { M.exitComplete(row, false); },
           unblock: M.exitBlocked,
           openCard: M.openCard,
+          rename: M.renameCard,
           setStatus: M.setStatus,
           createHere: M.createHere,
           review: M.reviewBlock,
@@ -477,8 +478,12 @@
       // a click must never feel like a reload.
       var kept = {};
       M.els.main.querySelectorAll('[data-keep]').forEach(function (n) { kept[n.getAttribute('data-keep')] = n.scrollTop; });
+      // A new card in the pane starts at its title: only the same card keeps its scroll.
+      var sameCard = M.state.keptCard === M.state.selected;
+      M.state.keptCard = M.state.selected;
       var had = document.activeElement;
       var focusKey = had && had !== document.body && M.els.main.contains(had) ? had.getAttribute('data-fk') : null;
+      var wasTyping = !!(had && (had.tagName === 'INPUT' || had.tagName === 'TEXTAREA' || had.isContentEditable));
       if (M.docUI) M.docUI.park();
       M.els.main.textContent = '';
       M.renderSide();
@@ -489,7 +494,7 @@
       M.els.main.scrollTop = keepScroll;
       M.els.main.querySelectorAll('[data-keep]').forEach(function (n) {
         var top = kept[n.getAttribute('data-keep')];
-        if (top != null) n.scrollTop = top;
+        if (top != null && (sameCard || n.getAttribute('data-keep') !== 'pane')) n.scrollTop = top;
       });
       // Keep the selected card of the list in view, inside the list only (on a phone the list is under the pane).
       var sel = M.state.section === 'triage' ? M.els.main.querySelector('.db-triage-list .is-sel') : null;
@@ -513,7 +518,11 @@
       var back = focusKey && focusKey.indexOf('exit:') !== 0 ? M.els.main.querySelector('[data-fk="' + focusKey + '"]') : null;
       var now = document.activeElement;
       if (back) back.focus({ preventScroll: true });
-      else if (!now || now === document.body) M.shell.focus({ preventScroll: true });
+      else if (!now || now === document.body) {
+        M.shell.focus({ preventScroll: true });
+        // A redraw took the focus from a text field: the next keystrokes are still typing, not triage keys.
+        if (wasTyping) M.state.typedAt = Date.now();
+      }
       if (M.docUI) M.docUI.unpark();
     };
     M.loadChain = function loadChain() {
@@ -581,6 +590,8 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (typing) return;
       var k = e.key.toLowerCase();
+      // Single letters are triage keys only on a calm page: never right after a redraw ate a text field's focus.
+      if (k.length === 1 && M.state.typedAt && Date.now() - M.state.typedAt < 2500) return;
       var idx = '123'.indexOf(k);
       if (idx >= 0 && k.length === 1) { e.preventDefault(); return M.go(S.SECTIONS[idx].key); }
       if (M.state.section !== 'triage') return;
