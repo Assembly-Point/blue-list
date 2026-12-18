@@ -9,8 +9,10 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Notifications : la cloche en haut à droite se cache quand il n’y a aucune notification.
 - Changement de page : le mode sombre ne s’affiche plus un instant avant le bon mode.
 - Bouton « Nouvelle tâche » : plus petit, plus doux et plus arrondi, aux couleurs du fond.
+- Panneau de la carte : sur grand écran, la page se décale et se resserre au lieu de passer sous le panneau.
 
 ## 2026-12-17
+- Nouveautés : l’heure de chaque changement s’affiche à côté de la ligne.
 - Étiquettes : un bouton + à côté des étiquettes déjà choisies pour en ajouter une.
 - Champs vides : « Ajouter une personne », « Ajouter un lieu », « Choisir un projet »… remplacent « Cliquer pour ajouter… », avec une icône.
 - Tableau de bord sur téléphone : la page occupe de nouveau toute la largeur.
