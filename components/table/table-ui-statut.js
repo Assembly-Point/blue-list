@@ -646,9 +646,10 @@
           var moved = M.findRow(M.state.dragId);
           if (!moved || moved.id === row.id) return;
           var otherProject = M.groupMode() === 'project' && (moved.projectId || '') !== (row.projectId || '');
-          if (!M.canReorder() && !otherProject) return;
+          var inList = M.canReorder() && moved.listId === row.listId; // order only exists inside one status
+          if (!inList && !otherProject) return;
           e.preventDefault();
-          if (M.canReorder()) {
+          if (inList) {
             tr.classList.remove('is-drop-on');
             tr.classList.toggle('is-drop-before', e.offsetY < tr.offsetHeight / 2);
             tr.classList.toggle('is-drop-after', e.offsetY >= tr.offsetHeight / 2);
