@@ -7,7 +7,8 @@
   <script>
     (function () {
       try {
-        var m = localStorage.getItem('trello-priority-powerup/color-mode');
+        var m = localStorage.getItem('trello-priority-powerup/theme-mode');
+        if (m !== 'dark' && m !== 'light') m = localStorage.getItem('trello-priority-powerup/color-mode');
         if (m !== 'dark' && m !== 'light') return;
         var root = document.documentElement;
         root.setAttribute('data-color-mode', m);

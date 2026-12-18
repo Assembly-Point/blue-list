@@ -216,6 +216,65 @@
     return b;
   }
 
+  /** Light / dark switch, top right of every page. It forces the mode (Theme.setMode); the picker in Réglages still holds Auto. */
+  function themeButton() {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vt-util vt-theme';
+    var i = document.createElement('i');
+    i.setAttribute('aria-hidden', 'true');
+    b.appendChild(i);
+    function isDark() {
+      return document.documentElement.getAttribute('data-color-mode') === 'dark';
+    }
+    // The icon names the mode a click gives: the moon goes dark, the sun goes light.
+    function draw() {
+      var label = isDark() ? 'Mode clair' : 'Mode sombre';
+      i.className = 'ti ti-' + (isDark() ? 'sun' : 'moon');
+      b.title = label;
+      b.setAttribute('aria-label', label);
+    }
+    b.addEventListener('click', function () {
+      global.Theme.setMode(isDark() ? 'light' : 'dark');
+      draw();
+    });
+    // Trello or another page can change the mode while this strip stays on screen.
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-mode'] });
+    draw();
+    return b;
+  }
+
+  /** Dark Reader (browser extension) darkens the page whatever the app's mode: it marks <html> or adds its own style. */
+  function darkReaderOn() {
+    var root = document.documentElement;
+    return !!(
+      root.getAttribute('data-darkreader-mode') ||
+      root.getAttribute('data-darkreader-scheme') ||
+      document.querySelector('meta[name="darkreader"], style.darkreader')
+    );
+  }
+
+  /** A small notice beside the switch while Dark Reader is on. Checked again after load, as the extension injects late. */
+  function darkReaderNotice() {
+    var n = document.createElement('span');
+    n.className = 'vt-dr';
+    n.setAttribute('role', 'status');
+    var i = document.createElement('i');
+    i.className = 'ti ti-moon';
+    i.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.textContent = 'Dark Reader actif';
+    n.title = 'Dark Reader assombrit toute la page, même en mode clair. Désactivez-le pour voir les couleurs de l’application.';
+    n.appendChild(i);
+    n.appendChild(text);
+    function sync() { n.hidden = !darkReaderOn(); }
+    sync();
+    global.addEventListener('load', sync);
+    global.setTimeout(sync, 1500);
+    global.setTimeout(sync, 4000);
+    return n;
+  }
+
   /** Keep the current light / dark mode for the page we are about to open. */
   function keepColorMode() {
     try {
@@ -370,6 +429,10 @@
       global.Isolation.observe(global.document.body);
     }
     if (global.NavTools) global.NavTools.mount(utils);
+    if (global.Theme && typeof global.Theme.setMode === 'function') {
+      utils.appendChild(darkReaderNotice());
+      utils.appendChild(themeButton());
+    }
     // Open app only: the account chip closes the strip, top right.
     if (global.WorkAccount) global.WorkAccount.mount(utils);
     container.appendChild(nav);
