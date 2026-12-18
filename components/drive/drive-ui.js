@@ -143,14 +143,21 @@
       if (opts.force || opts.add) say('Synchronisation…');
       return global.DriveSync.run(t, opts).then(function (r) {
         return reload().then(function () {
-          if (r.errors) say(r.errors + ' fichier(s) non importé(s). Réessayer avec Synchroniser.');
+          if (r.errors) fail(r.errors + ' fichier(s) non importé(s).', opts);
           else if (r.truncated) say('Dossier trop grand : 150 fichiers au plus.');
           else say(opts.force || opts.add ? 'À jour' : '');
           if (r.changed) global.dispatchEvent(new Event('focus'));
         });
       }).catch(function (e) {
-        say(reason(e.message));
+        fail(reason(e.message), opts, e);
       });
+    }
+
+    /** A failed sync: the shared error panel, with the same sync as its retry. */
+    function fail(text, opts, err) {
+      if (!global.TpErrors) return say(text);
+      say('');
+      global.TpErrors.notify(text, { title: 'Synchronisation impossible', err: err, onRetry: function () { sync(opts); } });
     }
 
     function reason(code) {

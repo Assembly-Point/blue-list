@@ -29,6 +29,11 @@
       // An error shows a plain sentence; the raw text stays in the tooltip for whoever needs it.
       M.state.statusRaw = kind === 'error' && msg ? String(msg) : '';
       if (M.state.statusRaw) msg = S.TM().friendlyError(String(msg).replace(/^(Sheet|Échec)\s*:\s*/, ''));
+      if (M.state.statusRaw && global.TpErrors) {
+        // The shared error panel says the plain sentence; the raw text goes in its copied details.
+        global.TpErrors.notify(msg, { err: { message: M.state.statusRaw } });
+        M.state.statusRaw = ''; msg = ''; kind = '';
+      }
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.state.statusAction = action || null;

@@ -107,6 +107,7 @@
         var label = S.h('span', { text: 'Choisir une image' });
         var drop = S.h('button', { class: 'dc-cover-drop', type: 'button', onclick: function () { file.click(); } }, [S.icon('upload'), label]);
         function showErr(msg) {
+          if (msg && global.TpErrors) { global.TpErrors.notify(msg, { title: 'Envoi impossible' }); msg = ''; }
           err.hidden = !msg;
           err.textContent = msg || '';
         }
