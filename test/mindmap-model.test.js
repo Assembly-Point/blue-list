@@ -341,6 +341,14 @@ describe('MindmapModel', () => {
       assert.ok(!forced.hidden['t:a']);
     });
 
+    it('never folds a lone group: tasks without a project stay visible', () => {
+      const g = graph();
+      const bare = Object.assign({}, g, { nodes: g.nodes.filter((n) => n.kind === 'task'), edges: [] });
+      const scene = MM.scene(bare, { lens: 'hierarchy', zoom: 0.6 });
+      assert.equal(scene.groups.length, 1);
+      assert.ok(bare.nodes.every((n) => !scene.hidden[n.id]));
+    });
+
     it('breaks a focused task into facet nodes only when zoomed in', () => {
       const detail = MM.scene(graph(), { zoom: 2, focusId: 't:a' });
       const kinds = detail.facets.map((f) => f.facet).sort();

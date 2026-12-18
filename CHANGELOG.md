@@ -5,8 +5,25 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 ## 2026-12-18
 - Dark Reader : une mention « Dark Reader actif » apparaît à côté de l'interrupteur quand l'extension assombrit la page, même en mode clair.
 - Mode clair ou sombre : un interrupteur en haut à droite de chaque page, qui change le mode sans passer par les réglages.
+- Calendrier : en vue mois, un clic sur un jour affiche ses heures à droite, et un clic sur une tâche l’ouvre dans ce panneau.
+- Gantt : boutons − et + pour zoomer et dézoomer, à côté des échelles Jour, Semaine, Mois et Année.
+- Gantt : en vue Semaine, le nom du jour est au-dessus de la date, et la colonne d'aujourd'hui est pleine.
+- Boutons de la barre d’outils : icônes plus grandes (20 px dans des boutons de 32 px), dans toutes les vues.
+- Kanban : les cartes et les colonnes glissent doucement à leur nouvelle place quand on les déplace.
+- Tableau : les lignes et les colonnes glissent doucement à leur nouvelle place quand on les déplace, qu'on trie ou qu'on masque une colonne.
+- Calendrier : en glissant une tâche, elle suit le curseur et sa destination est contournée. Au relâchement elle glisse jusqu'à sa place; Échap la ramène doucement à sa place d'origine.
+- Paramètres : le bas de page est plus clair: liens discrets, puis version, heure de mise à jour (date exacte au survol), changement et déploiement.
+- Menu de gauche : les sous-pages sont aussi arrondies que les pages principales et moins décalées vers la droite.
+- Assistant : les suggestions « Par où commencer ? » ont la même largeur que le champ de saisie.
+- Assistant : l’icône des réglages en haut à droite de la page est retirée.
+- Notifications : la cloche en haut à droite se cache quand il n’y a aucune notification.
+- Changement de page : le mode sombre ne s’affiche plus un instant avant le bon mode.
+- Bouton « Nouvelle tâche » : plus petit, plus doux et plus arrondi, aux couleurs du fond.
+- Barre de recherche du haut : elle s’aligne sur les cartes du tableau de bord (même largeur) et occupe toute la largeur des autres pages.
+- Panneau de la carte : sur grand écran, la page se décale et se resserre au lieu de passer sous le panneau.
 
 ## 2026-12-17
+- Nouveautés : l’heure de chaque changement s’affiche à côté de la ligne.
 - Étiquettes : un bouton + à côté des étiquettes déjà choisies pour en ajouter une.
 - Champs vides : « Ajouter une personne », « Ajouter un lieu », « Choisir un projet »… remplacent « Cliquer pour ajouter… », avec une icône.
 - Tableau de bord sur téléphone : la page occupe de nouveau toute la largeur.

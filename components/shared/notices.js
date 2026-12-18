@@ -23,7 +23,7 @@
     '.tp-bell{display:inline-flex;position:relative;margin-right:4px}' +
     '.tp-bell-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--vt-btn,32px);height:var(--vt-btn,32px);padding:0;border:0;border-radius:50%;background:#e4e6eb;color:#050505;font-size:18px;line-height:1;cursor:pointer}' +
     '.tp-bell-btn:hover{background:#d8dadf}.tp-bell-btn[aria-expanded="true"]{background:#e7f3ff;color:#0866ff}' +
-    '.tp-bell.is-empty .tp-bell-btn:not([aria-expanded="true"]){opacity:.45}' +
+    '.tp-bell.is-empty{display:none}' +
     '.tp-bell-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e41e3f;color:#fff;font:700 11px/17px system-ui,sans-serif;text-align:center;pointer-events:none}' +
     '.tp-bell-count[hidden],.tp-bell-menu[hidden]{display:none}' +
     '.tp-bell-menu{position:fixed;z-index:2147482500;box-sizing:border-box;width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;padding:8px;border-radius:8px;background:#fff;color:#050505;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);font:13px/1.4 var(--tp-font,Lexend,system-ui,sans-serif);text-align:left}' +
@@ -82,6 +82,7 @@
   function draw(bell) {
     var doc = bell.doc;
     bell.box.classList.toggle('is-empty', !list.length);
+    if (!list.length) setOpen(bell, false);
     bell.count.hidden = !list.length;
     bell.count.textContent = list.length > 9 ? '9+' : String(list.length);
     bell.button.setAttribute('aria-label', list.length ? 'Notifications (' + list.length + ')' : 'Notifications');

@@ -5,7 +5,9 @@
  *   TaskFocus.open({ t, cardId, name, onChange, onToast, onGone, isolate, mentions })
  *   TaskFocus.refresh()   // reload the open card (e.g. once mentions are known)
  *   TaskFocus.close()
- *   TaskFocus.dock(hint)  // the panel stays on wide screens; closing a task only empties it
+ *   TaskFocus.dock(hint, fill)  // the panel stays on wide screens; closing a task only empties it.
+ *                               // fill() returns the node to show while no task is open (or null for the hint)
+ *   TaskFocus.refreshDock()     // rebuilds that empty panel so it shows the latest fill()
  *   TaskFocus.currentId() -> string
  *   TaskFocus.next(currentId, cardId) -> { action: 'noop'|'close'|'open', id }
  *
@@ -23,6 +25,7 @@
   var isolated = true;
   var listening = false;
   var dockHint = '';
+  var dockFill = null;
 
   function wideDock() {
     return !!dockHint && (!global.matchMedia || global.matchMedia('(min-width: 900px)').matches);
@@ -95,16 +98,31 @@
     panel = doc.createElement('aside');
     panel.className = 'tf-panel is-docked is-empty';
     panel.setAttribute('aria-label', 'Tâche');
-    var hint = doc.createElement('div');
-    hint.className = 'tf-hint';
-    hint.textContent = dockHint;
-    panel.appendChild(hint);
+    var content = dockFill ? dockFill() : null;
+    if (content) {
+      panel.appendChild(content);
+    } else {
+      var hint = doc.createElement('div');
+      hint.className = 'tf-hint';
+      hint.textContent = dockHint;
+      panel.appendChild(hint);
+    }
     doc.body.appendChild(panel);
   }
 
-  function dock(hint) {
+  function dock(hint, fill) {
     dockHint = String(hint || '');
+    dockFill = typeof fill === 'function' ? fill : null;
     ensureListen();
+    refreshDock();
+    showEmpty();
+  }
+
+  /** Rebuilds the empty docked panel so it follows the view; a task that is open stays. */
+  function refreshDock() {
+    if (!dockHint || (panel && !panel.classList.contains('is-empty'))) return;
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
     showEmpty();
   }
 
@@ -172,6 +190,7 @@
   global.TaskFocus = {
     open: open,
     dock: dock,
+    refreshDock: refreshDock,
     close: function () { close(true); },
     refresh: function () { if (quick && typeof quick.refresh === 'function') quick.refresh(); },
     currentId: function () { return panel ? ownedId : ''; },

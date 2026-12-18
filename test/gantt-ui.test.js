@@ -210,4 +210,12 @@ describe('GanttUI helpers', () => {
     assert.equal(GanttUI.computeTimelineWidth(400, 'week', 7, 2), 2 * 7 * 88);
     assert.equal(GanttUI.computeTimelineWidth(1000, 'week', 7, 0.5), 1000);
   });
+
+  it('zoomButtonTarget scales px-per-day one step in or out and round-trips', () => {
+    const zoomIn = GanttUI.zoomButtonTarget(40, 1);
+    const zoomOut = GanttUI.zoomButtonTarget(40, -1);
+    assert.ok(zoomIn > 40);
+    assert.ok(zoomOut < 40);
+    assert.ok(Math.abs(GanttUI.zoomButtonTarget(zoomIn, -1) - 40) < 1e-9);
+  });
 });

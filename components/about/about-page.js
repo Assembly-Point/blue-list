@@ -17,7 +17,7 @@
       if (k === 'text') el.textContent = attrs[k];
       else el.setAttribute(k, attrs[k]);
     });
-    (kids || []).forEach(function (c) { if (c) el.appendChild(c); });
+    (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return el;
   }
 
@@ -46,7 +46,10 @@
     info.releases.forEach(function (r) {
       box.appendChild(h('div', { class: 'ab-release' }, [
         h('div', { class: 'ab-date', text: r.date }),
-        h('ul', { class: 'ab-items' }, (r.items || []).map(function (i) { return h('li', { text: i }); })),
+        h('ul', { class: 'ab-items' }, (r.items || []).map(function (i, n) {
+          var time = r.times && r.times[n];
+          return h('li', {}, time ? [h('span', { class: 'ab-time', text: time }), i] : [i]);
+        })),
       ]));
     });
   }

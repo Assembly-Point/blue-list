@@ -215,6 +215,8 @@
       headerTimeline.style.width = M.state.timelineWidth + 'px';
       r.columns.forEach(function (col) {
         var headClass = 'gantt-col-head';
+        // Week columns read as a stack: the day name over its date.
+        if (M.state.viewMode === 'week') headClass += ' gantt-col-head--stacked';
         if (col.relative === 'today') headClass += ' is-today';
         else if (col.relative === 'tomorrow') headClass += ' is-tomorrow';
         else if (col.relative === 'yesterday') headClass += ' is-yesterday';
