@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Mindmap : quand on réorganise la carte ou change la disposition, les cartes glissent à leur nouvelle place avec leurs liens, et les nouvelles cartes apparaissent en fondu.
 - Assistant : nouvel avatar, un bleuet dodu avec seulement des yeux, dans des teintes de bleuet (givre, bleuet, indigo, nuit, violet, prune, mauve), qui porte parfois un béret.
 - Google Sheet synchronisé : police Lexend, première ligne figée, en-tête plus net, lignes alternées et colonnes mieux alignées, aussi pour les feuilles existantes.
 - Assistant : une erreur s’affiche dans un seul panneau qui dit ce qui s’est passé, comment corriger avec un bouton, puis Réessayer, Copier les détails et Ignorer.
