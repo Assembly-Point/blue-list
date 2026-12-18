@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Panneau de tâche : dans Tableau et Gantt, il montre enfin les personnes, les lieux et les étiquettes comme ailleurs, Échap ferme d’abord le menu ouvert puis le panneau, et le focus revient sur le bouton qui l’a ouvert.
+- Parcours : un clic sélectionne la carte tout de suite (le double-clic renomme toujours), Ctrl+Y ou Ctrl+Maj+Z rétablit ce qu’on vient d’annuler, et le menu d’une carte a ses icônes (Priorité, Échéance, Effort, Progrès, Blocage, Ouvrir dans).
 - Mindmap : Suppr archive tout de suite (Ctrl+Z annule), les flèches du clavier passent à la carte voisine (Alt+flèche la déplace), et le menu d’une seule carte n’affiche plus Aligner ni Répartir.
 - Mindmap et Parcours : « Tout voir » et l’ouverture cadrent la carte dans la zone vraiment libre (hors légende, barre d’ajout et panneau), la légende démarre repliée, et la vue Hiérarchie n’étale plus quelques cartes sur des anneaux vides.
 - Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
