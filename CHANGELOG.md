@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Gantt : boutons − et + pour zoomer et dézoomer, à côté des échelles Jour, Semaine, Mois et Année.
+- Gantt : en vue Semaine, le nom du jour est au-dessus de la date, et la colonne d'aujourd'hui est pleine.
 - Boutons de la barre d’outils : icônes plus grandes (20 px dans des boutons de 32 px), dans toutes les vues.
 - Kanban : les cartes et les colonnes glissent doucement à leur nouvelle place quand on les déplace.
 - Tableau : les lignes et les colonnes glissent doucement à leur nouvelle place quand on les déplace, qu'on trie ou qu'on masque une colonne.

@@ -692,6 +692,18 @@
       M.zoomAnim.clientX = ev.clientX;
       if (!M.zoomAnim.raf) M.zoomAnim.raf = requestAnimationFrame(M.zoomTick);
     };
+    // The − / + buttons zoom around the middle of the visible chart, through the same animation as the wheel.
+    M.zoomStep = function zoomStep(dir) {
+      var scroll = M.body.querySelector('.gantt-timeline-scroll');
+      if (!scroll) return;
+      if (!M.zoomAnim.raf) {
+        M.zoomAnim.curP = M.currentPxPerDay();
+        M.zoomAnim.targetP = M.zoomAnim.curP;
+      }
+      M.zoomAnim.targetP = S.zoomButtonTarget(M.zoomAnim.targetP, dir);
+      M.zoomAnim.clientX = scroll.getBoundingClientRect().left + scroll.clientWidth / 2;
+      if (!M.zoomAnim.raf) M.zoomAnim.raf = requestAnimationFrame(M.zoomTick);
+    };
     M.zoomTick = function zoomTick() {
       M.zoomAnim.raf = 0;
       var ratio = M.zoomAnim.targetP / M.zoomAnim.curP;
