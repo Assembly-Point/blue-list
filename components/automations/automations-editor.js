@@ -47,6 +47,7 @@
     sw.checked = w.enabled;
     sw.setAttribute('role', 'switch');
     sw.setAttribute('aria-label', 'Activer');
+    if (!w.enabled && M.blocker(w)) { sw.disabled = true; sw.title = M.blocker(w); }
     sw.addEventListener('change', ctx.toggle);
     bar.appendChild(sw);
     var need = ctx.server ? M.missing(ctx.state, w) : [];

@@ -215,7 +215,10 @@
       return flow;
     }
 
-    function toggle(a) { commit(function () { a.enabled = !a.enabled; }); }
+    function toggle(a) {
+      if (!a.enabled && M.blocker(a)) { draw(); return; } // a draft cannot be switched on
+      commit(function () { a.enabled = !a.enabled; });
+    }
 
     function row(a) {
       var runs = runsOf(a.id);
@@ -225,6 +228,7 @@
       sw.checked = a.enabled;
       sw.setAttribute('role', 'switch');
       sw.setAttribute('aria-label', 'Activer ' + a.name);
+      if (!a.enabled && M.blocker(a)) { sw.disabled = true; sw.title = M.blocker(a); }
       sw.addEventListener('change', function () { toggle(a); });
       item.appendChild(sw);
       item.appendChild(button('au-name', '', a.name, function () { open(a.id); }));
@@ -248,7 +252,7 @@
       function actions() {
         return [
           { id: 'edit', label: 'Modifier', icon: 'pencil', action: function () { open(a.id); } },
-          { id: 'toggle', label: a.enabled ? 'Mettre en pause' : 'Activer', icon: a.enabled ? 'player-pause' : 'player-play', action: function () { toggle(a); } },
+          { id: 'toggle', label: a.enabled ? 'Mettre en pause' : 'Activer', icon: a.enabled ? 'player-pause' : 'player-play', disabled: !a.enabled && !!M.blocker(a), action: function () { toggle(a); } },
           { id: 'duplicate', label: 'Dupliquer', icon: 'copy', action: function () { duplicate(a); } },
           { id: 'delete', label: 'Supprimer', icon: 'trash', danger: true, action: function () { remove(a); } },
         ];

@@ -40,6 +40,7 @@
 .au-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
 .au-switch:checked { background: var(--tp-primary); }
 .au-switch:checked::after { left: 14px; }
+.au-switch:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .au-field { display: grid; gap: 4px; min-width: 0; }
 .au-page .au-input { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
