@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
+@font-face { font-family: Montserrat; font-weight: 100 900; font-display: swap; src: url('../../assets/fonts/Montserrat-Variable.ttf') format('truetype'); }
 /* The wordmark beside the blueberry: "Blue" in the brand blue, "List" in navy (near white when dark).
    The only place these two colours are written; imported by side-nav.css, landing-page.css and legal.css. */
 :root { --bl-blue: #2563EB; --bl-ink: #0F172A; }

@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Marque : la police Montserrat est maintenant incluse dans l’application et téléchargeable depuis la page Marque.
 - Logo : le bleuet retrouve sa coche blanche sur la tige et un reflet net, et le nom est écrit en Montserrat.
 - Maj+F : sur chaque page, appuyez sur Maj+F, cliquez sur la partie à corriger, écrivez la demande, puis copiez-la pour Claude Code.
 - Notifications : nouveau dans Paramètres. Recevez vos échéances, minuteurs, automatisations et un résumé du matin sur cet appareil (notification push), par courriel, Gmail, Telegram ou Signal, et choisissez quoi va où. La cloche garde les dernières.
