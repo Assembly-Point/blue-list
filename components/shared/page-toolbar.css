@@ -30,14 +30,15 @@
 .pt-bar .tb-btn:not(.tb-btn--primary), .pt-bar .kb-btn, .pt-bar .gantt-btn { border-color: transparent; box-shadow: none; }
 .pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active), .pt-bar .kb-btn:not(.is-active), .pt-bar .gantt-btn:not(.is-active) { background: transparent; }
 .pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active):hover, .pt-bar .kb-btn:not(.is-active):hover, .pt-bar .gantt-btn:not(.is-active):hover { background: var(--tp-surface, #fff); }
-@media (max-width: 640px) {
+/* Landscape phone too: two or three wrapped rows would leave no height for the view's own rows. */
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
   .pt-bar.pt-bar { flex-wrap: nowrap; justify-content: flex-start; margin: 4px 6px; overflow: visible !important; position: relative; }
   .pt-bar .pt-left, .pt-bar .pt-right { flex: none; flex-wrap: nowrap; }
   .pt-bar .tp-search { flex: 0 0 140px; }
 }
-/* Phone: what does not fit sits in the "more" panel (page-toolbar.js); nothing is cut off or scrolled away. */
+/* Phone, upright or sideways (page-toolbar.js PHONE): what does not fit sits in the "more" panel; nothing is cut off or scrolled away. */
 .pt-more-wrap { display: none; position: static; margin-left: auto; flex: none; }
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
   .pt-more-wrap { display: block; }
   .pt-more-wrap:has(> .pt-more[hidden]) { display: none; }
 }

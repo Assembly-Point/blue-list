@@ -59,11 +59,10 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-17 claude: assistant welcome suggestions not clicked with a real AI: open bluelist.io/app/assistant, new conversation, click one.
 - 2026-12-17 claude: roadmap vote identity is a client header (x-voter), spoofable. See handoffs/2026-12-17-1447-claude-roadmap-vote-identity.md
 - 2026-12-17 claude: Settings > Security has no account info or session list. See handoffs/2026-12-17-1447-claude-security-account-sessions.md
-2026-12-18 claude: still jump on reorder: Kanban project shells (moveProject). Use Flip.capture/play from components/shared/flip.js around the rebuild and add flip.js to the page.
 2026-12-18 claude: calendar day panel (calendar-ui.js dayPanel) opens scrolled to about 01:00, not 07:00. The `dockScroll || 7 * HOUR_PX` default is set before layout; check the scroll after layout (requestAnimationFrame) in the dock, then look at phone width (<900px sends a selected day to the day view).
 - 2026-12-17 claude: boot-perf deferred loading was lost (only its test reached main in 654ddfd4): card-open.html still loads priority-ui parts in <head>, popup.html loads ~50 agent scripts in <head>. Defer them after first paint, then add markup tests on the split file names.
 - 2026-12-18 claude: "Renommer" (F2) exists only in the Dashboard card menu (`menuEntries` in components/dashboard/dashboard-ui.js). Add the same entry to the card menus of Table, Gantt, Kanban and Mindmap through a shared builder in components/shared/context-menu-builders.js, and rename subtask lines of the triage tree by double-click (`subEl` in components/dashboard/triage-tree.js).
-2026-12-18 claude: focus bar points are per browser (localStorage `bl-points:<board>`), so phone and computer count apart. Decide: sync them to member private pluginData. Scripts have no version in their URL (cached 1 h), so a deploy can stay invisible for an hour: add `?v=<build>` at deploy.
+2026-12-18 claude: focus bar points are per browser (localStorage `bl-points:<board>`), so phone and computer count apart. Decide: sync them to member private pluginData.
 2026-12-18 claude: assistant face CSS still has about 300 lines for mouths, brows and cheeks that the eyes-only blob no longer draws (components/agent/agent-ui.css, .agent-face-mouth/.agent-face-brow/.agent-face-cheek) and FACE_STYLE_FEATURES still carries their data in agent-ui-play.js: delete both, then run node scripts/check-structure.js --update-baseline.
 2026-12-18 claude: the dock avatar (components/shared/assistant-dock.js avatar()) always draws the "blue" shade, not the member's agentColor, and the chat face was checked on a render sheet only (app pages need Trello to draw it): open the assistant on a board once.
 2026-12-18 claude: assistant error panel not seen with a real provider failure; on bluelist.io send a message with an out-of-credit or wrong key and check the panel in the Assistant page and in the open dock.
@@ -77,6 +76,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 
 - 2026-12-18 claude: Gantt toolbar is cut off on a phone (sort, filters, completed toggle hidden, no hint it scrolls): belongs to the shared toolbar in components/shared/page-toolbar.css, left to the shell work; wrap or fade the `.pt-bar` overflow there.
 - Phone header: breadcrumb (.vt-iso-label) overlaps the "Se connecter" pill at 390 px when a task is open (kanban); shell header fix, not the task sheet.
+- iPhone landscape layout (2026-12-18) only seen in Playwright touch emulation: open bluelist.io/app on the iPhone in landscape (Gantt, Kanban, Dashboard) and check the safe areas and the one-line composer.
 
 - Mindmap still says "Cliquer pour ajouter…" for empty property rows (components/mindmap/mindmap-ui-edge.js:1002, class mm-empty): reword with + or pencil per AGENTS.md once the mindmap agent is done.
 - Tableau: Ctrl+C / Ctrl+V only checked with synthetic clipboard events (headless Edge fires none for real keys); try the real keys in a headed browser, Tableau and Kanban.

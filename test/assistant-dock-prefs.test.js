@@ -49,6 +49,14 @@ describe('AssistantDockPrefs', () => {
 
   it('lists the connected model even when it is not in the curated list', () => {
     const list = P.modelChoices({ preset: 'custom', model: 'my-local-model' });
-    assert.deepEqual(list, [{ id: 'my-local-model', label: 'my-local-model' }]);
+    assert.deepEqual(list, [{ id: 'my-local-model', label: 'My local model' }]);
+  });
+
+  it('names a model the way people read it, never as a raw provider path', () => {
+    assert.equal(P.modelLabel('openai/gpt-5-mini'), 'GPT-5 mini');
+    assert.equal(P.modelLabel('gpt-5.4-nano'), 'GPT-5.4 nano');
+    assert.equal(P.modelLabel('anthropic/claude-sonnet'), 'Claude sonnet');
+    assert.equal(P.modelLabel(''), '');
+    assert.deepEqual(P.modelChoices({ preset: 'custom', model: 'openai/gpt-5-mini' }), [{ id: 'openai/gpt-5-mini', label: 'GPT-5 mini' }]);
   });
 });
