@@ -5,7 +5,7 @@
 - **Finished at:** 2026-12-18 06:05
 
 ## Asked
-Allow renaming right in the UI: a "Renommer" entry in the right-click menu and a double-click on the name in the triage. Reading taken: the Dashboard card menu (shared by Tri, Aujourd'hui and the plan), plus subtask lines of the triage tree.
+Allow renaming right in the UI: a "Renommer" entry in the right-click menu and a double-click on the name in the triage. Reading taken: the Dashboard card menu (shared by Tri, Aujourd'hui and the plan). Subtask lines are left for later.
 
 ## Plan
 - [x] "Renommer" (F2) in the Dashboard card menu, under Modifier
@@ -20,7 +20,7 @@ Allow renaming right in the UI: a "Renommer" entry in the right-click menu and a
 - One inline editor (`M.editRowTitle`) for every Dashboard surface: it restores the name element itself, so it no longer depends on the triage list being there.
 - The browser sends no `dblclick` on a triage row: the first click redraws the list, so the two clicks hit different nodes. The row's click handler counts two clicks within 450 ms instead.
 - Subtask and project lines are not renamed from the list (the pane does it).
-- The card menu of Table, Gantt, Kanban and Mindmap was not touched: they already rename by double-click on the title (see Follow-up).
+- The card menu of Table, Gantt, Kanban and Mindmap was not touched (see Follow-up).
 
 ## Files touched
 - `components/dashboard/dashboard-ui.js`
