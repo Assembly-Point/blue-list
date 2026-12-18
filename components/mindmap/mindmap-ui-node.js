@@ -193,8 +193,62 @@
         if (f) { f.focus(); var l = f.value.length; f.setSelectionRange(l, l); }
       }
     };
+    /**
+     * A re-layout moves nodes: ease them from where they were to where they now are, redrawing the links every frame.
+     * Nodes are SVG groups placed by their own transform, so this tweens the coordinates instead of using Flip.
+     * A press on the canvas snaps to the end so a drag never fights the animation.
+     * Returns null (nothing to animate) or a function that starts it; call that after M.fit, which must measure the final positions.
+     */
+    M.glideNodes = function glideNodes(prev) {
+      M.endGlide();
+      if (!prev || !global.Flip || global.Flip.still()) return null; // no helper or reduced motion: no animation
+      var moved = [];
+      M.state.graph.nodes.forEach(function (n) {
+        var p = prev[n.id];
+        if (p && (Math.abs(p.x - n.x) > 0.5 || Math.abs(p.y - n.y) > 0.5)) moved.push({ n: n, x0: p.x, y0: p.y, x1: n.x, y1: n.y });
+      });
+      if (!moved.length || moved.length > 150) return null;
+      var start = null;
+      var done = false;
+      function put(t) {
+        var e = 1 - Math.pow(1 - t, 3);
+        moved.forEach(function (m) { m.n.x = m.x0 + (m.x1 - m.x0) * e; m.n.y = m.y0 + (m.y1 - m.y0) * e; });
+        M.positionAll();
+      }
+      function finish() {
+        if (done) return;
+        done = true;
+        M.svg.removeEventListener('pointerdown', finish, true);
+        M.glide = null;
+        put(1);
+      }
+      function frame(now) {
+        if (done) return;
+        if (start === null) start = now;
+        var t = Math.min(1, (now - start) / 320);
+        if (t >= 1) return finish();
+        put(t);
+        global.requestAnimationFrame(frame);
+      }
+      return function begin() {
+        M.glide = finish;
+        M.svg.addEventListener('pointerdown', finish, true);
+        put(0);
+        global.requestAnimationFrame(frame);
+      };
+    };
+    M.endGlide = function endGlide() { if (M.glide) M.glide(); };
+    /** Nodes that were not on the map before fade in, so a new card does not just appear. */
+    M.fadeInNew = function fadeInNew(prev) {
+      if (!prev || !Object.keys(prev).length || !global.Flip || global.Flip.still()) return;
+      M.state.graph.nodes.forEach(function (n) {
+        var g = M.nodeEls[n.id];
+        if (!prev[n.id] && g && g.animate) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      });
+    };
     M.rebuild = function rebuild(opts) {
       opts = opts || {};
+      M.endGlide();
       M.parkOrbit();
       var prev = Object.create(null);
       M.state.graph.nodes.forEach(function (n) { if (isFinite(n.x)) prev[n.id] = { x: n.x, y: n.y }; });
@@ -239,7 +293,10 @@
       M.renderBar();
       M.renderGraph();
       M.renderPanel();
-      if (opts.relayout || !opts.keepView) M.fit();
+      var begin = opts.relayout ? M.glideNodes(prev) : null;
+      M.fadeInNew(prev);
+      if (opts.relayout || !opts.keepView) M.fit(begin ? true : undefined); // the view glides along with the nodes
+      if (begin) begin();
       if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
         global.ItemUrl.restore(kind, function (id) {
           var nodeId = kind === 'task' ? 't:' + id : id;

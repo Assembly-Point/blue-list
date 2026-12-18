@@ -563,17 +563,25 @@ function dbg() {
   var POINT_FIELDS = ['empressement', 'impact', 'ease'];
 
   var AGENT_COLOR_KEYS = [
-    'orange',
-    'yellow',
-    'green',
-    'purple',
+    'sky',
     'blue',
-    'pink',
-    'red',
-    'teal',
-    'coral',
-    'sky'
+    'indigo',
+    'navy',
+    'purple',
+    'plum',
+    'mauve'
   ];
+
+  // Same words as UserProfile (AGENT_COLOR_LEGACY and AGENT_COLOR_ALIASES), for pages without the profile script.
+  var AGENT_COLOR_WORDS = {
+    orange: 'blue', yellow: 'sky', green: 'sky', teal: 'sky', pink: 'mauve', coral: 'mauve', red: 'plum',
+    bleu: 'blue', bleuet: 'blue', blueberry: 'blue', ciel: 'sky', givre: 'sky', frost: 'sky',
+    nuit: 'navy', marine: 'navy', midnight: 'navy', violet: 'purple', lavender: 'purple', lavande: 'purple',
+    prune: 'plum', rose: 'mauve', lilas: 'mauve', lilac: 'mauve',
+    jaune: '#f5d76e', gold: '#f5d76e', amber: '#f5d76e', dore: '#f5d76e', peach: '#f5b58a', warm: '#f5b58a',
+    vert: '#8fd86a', lime: '#8fd86a', mint: '#5ecfb8', turquoise: '#5ecfb8', cyan: '#5ecfb8',
+    rouge: '#f08070', corail: '#f0a078'
+  };
 
   function normalizeAgentColorArg(raw) {
     if (
@@ -589,17 +597,7 @@ function dbg() {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
     if (AGENT_COLOR_KEYS.indexOf(c) !== -1) return c;
-    if (c === 'jaune' || c === 'gold' || c === 'amber' || c === 'dore') return 'yellow';
-    if (c === 'peach' || c === 'warm') return 'orange';
-    if (c === 'vert' || c === 'lime') return 'green';
-    if (c === 'mint') return 'teal';
-    if (c === 'violet' || c === 'lavender') return 'purple';
-    if (c === 'bleu') return 'blue';
-    if (c === 'rose') return 'pink';
-    if (c === 'rouge') return 'red';
-    if (c === 'turquoise' || c === 'cyan') return 'teal';
-    if (c === 'corail') return 'coral';
-    if (c === 'ciel') return 'sky';
+    if (Object.prototype.hasOwnProperty.call(AGENT_COLOR_WORDS, c)) return AGENT_COLOR_WORDS[c];
     var hex = String(raw || '')
       .trim()
       .toLowerCase();

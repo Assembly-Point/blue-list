@@ -632,9 +632,9 @@
     };
     M.getAgentColorValue = function getAgentColorValue() {
       if (M.agentColorPicker && typeof M.agentColorPicker.getValue === 'function') {
-        return M.agentColorPicker.getValue() || M.agentIdentity.agentColor || 'orange';
+        return M.agentColorPicker.getValue() || M.agentIdentity.agentColor || 'blue';
       }
-      return M.agentIdentity.agentColor || 'orange';
+      return M.agentIdentity.agentColor || 'blue';
     };
     M.setAgentColorValue = function setAgentColorValue(color) {
       if (M.agentColorPicker && typeof M.agentColorPicker.setValue === 'function') {
@@ -663,7 +663,7 @@
       });
     };
     M.ensureAgentColorPicker = function ensureAgentColorPicker(selected) {
-      var initial = selected || M.agentIdentity.agentColor || 'orange';
+      var initial = selected || M.agentIdentity.agentColor || 'blue';
       if (
         M.agentColorPicker &&
         typeof M.agentColorPicker.setValue === 'function'
@@ -688,10 +688,10 @@
       M.agentColorPickerHost.textContent = initial;
       M.agentColorPicker = {
         getValue: function () {
-          return M.agentIdentity.agentColor || 'orange';
+          return M.agentIdentity.agentColor || 'blue';
         },
         setValue: function (color) {
-          M.agentColorPickerHost.textContent = color || 'orange';
+          M.agentColorPickerHost.textContent = color || 'blue';
         }
       };
       return M.agentColorPicker;
@@ -713,7 +713,7 @@
         (global.UserProfile && global.UserProfile.AGENT_FACE_LABELS) || {};
       var current = M.normalizeAgentFace(selected || M.agentIdentity.agentFace);
       var color = M.getAgentColorValue();
-      var aura = M.normalizeFaceAura(color) || 'orange';
+      var aura = M.normalizeFaceAura(color) || 'blue';
       M.agentFacePicker.replaceChildren();
       keys.forEach(function (key) {
         var label = labels[key] || key;
@@ -754,7 +754,7 @@
     M.syncAgentAvatarPreview = function syncAgentAvatarPreview() {
       if (!M.agentAvatarPreviewFaceHost) return;
       var color = M.getAgentColorValue();
-      var aura = M.normalizeFaceAura(color) || 'orange';
+      var aura = M.normalizeFaceAura(color) || 'blue';
       var style = M.normalizeAgentFace(M.agentIdentity.agentFace);
       var name =
         (M.agentNameInput && String(M.agentNameInput.value || '').trim()) ||
@@ -815,7 +815,7 @@
       M.agentIdentity = {
         agentName: p.agentName || '',
         agentPersonality: p.agentPersonality || '',
-        agentColor: p.agentColor || 'orange',
+        agentColor: p.agentColor || 'blue',
         agentFace: M.normalizeAgentFace(p.agentFace)
       };
       M.agentNameInput.value = M.agentIdentity.agentName;
@@ -869,7 +869,7 @@
       M.agentIdentity = {
         agentName: next.agentName || '',
         agentPersonality: next.agentPersonality || '',
-        agentColor: next.agentColor || 'orange',
+        agentColor: next.agentColor || 'blue',
         agentFace: M.normalizeAgentFace(next.agentFace)
       };
       M.agentNameInput.value = M.agentIdentity.agentName;

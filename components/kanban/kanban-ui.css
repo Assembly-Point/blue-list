@@ -335,6 +335,8 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-picked { background: color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface)); }
 .kb-card.is-complete.is-picked { opacity: 1; filter: none; }
 .kb-title { font-size: 13.5px; line-height: 1.35; word-break: break-word; }
+/* Inline rename: same box as the title, only an underline says it is a field. */
+.kb-title-edit { display: block; font-family: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--tp-primary); padding: 0; margin: 0; outline: none; resize: none; overflow: hidden; width: 100%; }
 .kb-badges { display: flex; flex-wrap: wrap; gap: 4px; }
 .kb-timer {
   display: inline-flex;

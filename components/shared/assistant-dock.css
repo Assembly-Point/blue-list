@@ -119,9 +119,6 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   width: 28px;
   height: 28px;
   margin-top: 1px;
-  border-radius: 50%;
-  background: #f5b58a;
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, #fff 70%, transparent);
 }
 .ad-dock-avatar svg {
   display: block;

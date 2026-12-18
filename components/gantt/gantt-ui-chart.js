@@ -651,6 +651,10 @@
               onOpen: function () {
                 if (row.cardId) M.openCard(row.cardId, row.name);
               },
+              onRename: function () {
+                // After the menu closes, so focus stays in the field.
+                setTimeout(function () { M.startInlineRename(row, nameBtn); }, 0);
+              },
               onToggleSelect: function () {
                 M.toggleSelected(row.id, !M.state.selected[row.id]);
               },
