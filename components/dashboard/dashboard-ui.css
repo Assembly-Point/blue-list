@@ -452,6 +452,9 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
 .db-tl-block b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .db-tl-block span { flex: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--tp-text-muted); font-size: 11px; white-space: nowrap; }
 
+/* The card pager only exists on phones. */
+.db-pager { display: none; }
+
 @media (max-width: 760px) {
   .db-side.sp { width: 56px; }
   .db-side .sp-head, .db-side .sp-search, .db-nav-label, .db-brand span, .db-badge { display: none; }
@@ -479,6 +482,8 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
   .db-page--split { height: auto; }
   .db-split-l { flex: none; border-right: 0; border-top: 1px solid var(--tp-border); overflow: visible; }
   .db-split-r { order: -1; overflow: visible; }
+  .db-pager { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0; }
+  .db-pager-n { min-width: 4.5em; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--tp-text-muted); }
 }
 
 /* ── Rich capture ────────────────────────────────────────────────────── */

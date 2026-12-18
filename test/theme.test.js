@@ -17,7 +17,9 @@ function load(saved) {
     getAttribute: (k) => (k in attrs ? attrs[k] : null),
     removeAttribute: (k) => { delete attrs[k]; },
   };
+  const listeners = {};
   const win = {
+    addEventListener: (n, f) => { listeners[n] = f; },
     document: { documentElement: root },
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
   };
@@ -25,7 +27,7 @@ function load(saved) {
     fs.readFileSync(path.join(__dirname, '..', 'components', 'shared', 'theme.js'), 'utf8'),
     vm.createContext({ window: win })
   );
-  return { Theme: win.Theme, attrs, root, store };
+  return { Theme: win.Theme, attrs, root, store, listeners };
 }
 
 const STYLE = 'trello-priority-powerup/theme-style';
@@ -76,4 +78,15 @@ test('a saved green style goes back to blue once, and can be picked again', () =
 test('a page Trello does not drive gets a colour mode, so the chosen style applies', () => {
   const { attrs } = load();
   assert.equal(attrs['data-color-mode'], 'light');
+});
+
+test('a mode saved by another frame is applied here at once', () => {
+  const { attrs, store, listeners } = load();
+  assert.equal(attrs['data-color-mode'] === 'dark', false);
+  store[MODE] = 'dark';
+  listeners.storage({ key: MODE });
+  assert.equal(attrs['data-color-mode'], 'dark');
+  store[STYLE] = 'cristal';
+  listeners.storage({ key: STYLE });
+  assert.ok(attrs['data-theme']);
 });

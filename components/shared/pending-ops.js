@@ -1,12 +1,13 @@
 /*
- * Role: client-side prediction for the calendar. A write shows at once as a patch laid over what
- * was last read, so a reload that lands mid-save cannot pull the item back. Success folds the
- * patch into the data, failure drops it. Writes to one item are sent in order. No DOM.
+ * Role: client-side prediction for the calendar and the per-item write queue of the Gantt.
+ * A write shows at once as a patch laid over what was last read, so a reload that lands
+ * mid-save cannot pull the item back. Success folds the patch into the data, failure drops it.
+ * Writes to one item are sent in order. No DOM.
  */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.CalendarPending = api;
+  else root.PendingOps = root.CalendarPending = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
@@ -30,7 +31,13 @@
   function create() {
     var ops = [];
     var tails = {};
+    function keyOf(op) { return op.coll + ':' + (op.calendarId || '') + ':' + op.id; }
     return {
+      /** How many writes of the same item are still queued, this one included while it runs. */
+      waiting: function (op) {
+        var key = keyOf(op);
+        return ops.filter(function (o) { return keyOf(o) === key; }).length;
+      },
       count: function () { return ops.length; },
       /** What to show for one collection ('records' or 'events'). */
       view: function (coll, rows) {
@@ -42,7 +49,7 @@
        */
       run: function (op, send, settle) {
         ops.push(op);
-        var key = op.coll + ':' + (op.calendarId || '') + ':' + op.id;
+        var key = keyOf(op);
         var sent = (tails[key] || Promise.resolve()).then(send);
         tails[key] = sent.catch(function () {});
         function leave() { ops.splice(ops.indexOf(op), 1); }

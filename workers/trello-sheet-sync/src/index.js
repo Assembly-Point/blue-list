@@ -44,6 +44,7 @@ import { keepEnabled, syncAllKeep, keepSyncStatus } from './keep.js';
 import { driveEnabled, syncDocumentCard, syncAllDocuments, docSyncStatus } from './drive.js';
 import { handleWork } from './work/index.js';
 import { handleRoadmap } from './roadmap.js';
+import { healthReport } from './health.js';
 import { dropSnapshot } from './work/api.js';
 
 export { WorkStore } from './work/store.js';
@@ -112,7 +113,7 @@ const worker = {
     if (url.pathname === '/roadmap/api' || url.pathname.startsWith('/roadmap/api/')) return handleRoadmap(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
-    if (url.pathname === '/health') return json(request, env, { ok: true });
+    if (url.pathname === '/health') return json(request, env, await healthReport(env));
     if (url.pathname === `/webhook/${env.SYNC_SECRET}`) return handleWebhook(request, env, ctx);
 
     if (request.headers.get('x-sync-secret') !== env.SYNC_SECRET) return json(request, env, { error: 'unauthorized' }, 401);

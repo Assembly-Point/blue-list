@@ -925,12 +925,25 @@
         M.dropInto(e, dropFolder);
       });
     };
-    M.editFolders = function editFolders(mutate, okMsg) {
-      return S.DT().updateFolderIndex(M.t, mutate).then(
+    /**
+     * Edits the folder index. With `meta` ({ type, title, targetId, verb }) the change is recorded in the history, as the
+     * entries it touched only, so Ctrl+Z reverts exactly this edit; an archive offers its undo in a toast of its own.
+     */
+    M.editFolders = function editFolders(mutate, okMsg, meta) {
+      var before = null;
+      var after = null;
+      var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+      return S.DT().updateFolderIndex(M.t, function (idx) {
+        before = clone(idx);
+        mutate(idx);
+        after = clone(idx);
+      }).then(
         function (idx) {
           M.state.idx = idx;
           M.paintList();
-          if (okMsg) M.toast(okMsg, 'ok');
+          var diff = meta && before && after ? S.DM().diffIndex(before, after) : [];
+          var entry = diff.length ? M.record(Object.assign({ key: 'index', diff: diff }, meta)) : null;
+          if (okMsg && !(entry && entry.type === 'archive')) M.toast(okMsg, 'ok');
           return true;
         },
         function (err) {
@@ -1038,7 +1051,7 @@
           M.editFolders(function (idx) {
             var x = S.DM().folderById(idx, id);
             if (x) x.name = S.DM().cleanFolderName(title) || name;
-          });
+          }, '', { type: 'edit', targetId: id, title: name, verb: 'renommé' });
         }, M.failure);
       });
     };
@@ -1068,24 +1081,29 @@
         ],
       }).then(function (answer) {
         if (!answer) return;
-        M.editFolders(function (idx) { S.DM().archiveFolderIn(idx, id, answer === true); }, 'Dossier archivé.').then(function () {
+        M.editFolders(function (idx) { S.DM().archiveFolderIn(idx, id, answer === true); }, 'Dossier archivé.', { type: 'archive', targetId: id, title: M.folderLabel(f) }).then(function () {
           if (M.state.current && M.state.idx.archived && M.state.idx.archived[M.state.current.id] && !M.state.showArchived) M.leaveArchivedDoc();
         });
       });
     };
+    M.restoreFolder = function restoreFolder(id) {
+      var f = S.DM().folderById(M.state.idx, id);
+      M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, id); }, 'Dossier restauré.', { type: 'edit', targetId: id, title: f ? M.folderLabel(f) : 'Dossier', verb: 'restauré' });
+    };
     M.moveFolder = function moveFolder(id, parentId) {
+      var moved = S.DM().folderById(M.state.idx, id);
       M.editFolders(function (idx) {
         var x = S.DM().folderById(idx, id);
         if (!x || (parentId && !S.DM().folderById(idx, parentId)) || S.DM().isInsideFolder(idx, id, parentId)) return;
         x.parent = parentId || null;
-      });
+      }, '', { type: 'move', targetId: id, title: moved ? M.folderLabel(moved) : 'Dossier', verb: 'déplacé' });
     };
     M.moveDocToFolder = function moveDocToFolder(docId, folderId) {
       M.editFolders(function (idx) {
         if (folderId && S.DM().folderById(idx, folderId)) idx.docs[docId] = folderId;
         else delete idx.docs[docId];
         if (idx.parents) delete idx.parents[docId];
-      }).then(function (ok) {
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (ok && folderId) M.setFolderOpen(folderId, true);
         if (ok) M.paintList({ enter: true });
       });
@@ -1103,7 +1121,7 @@
         idx.parents = idx.parents || {};
         idx.parents[docId] = parentId;
         delete idx.docs[docId];
-      }).then(function (ok) {
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (!ok) return;
         var holder = S.DM().folderByDoc(M.state.idx, parentId);
         M.setFolderOpen(holder ? holder.id : 'doc:' + parentId, true);
@@ -1122,7 +1140,7 @@
         var holder = S.DM().folderByDoc(idx, cur);
         if (idx.docs[cur]) idx.docs[docId] = idx.docs[cur];
         else if (holder) idx.docs[docId] = holder.id;
-      });
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' });
     };
     M.openFolderPicker = function openFolderPicker(anchor, title, current, excludeId, onPick) {
       M.closePop();
@@ -1176,7 +1194,7 @@
         }),
         S.h('div', { class: 'dc-menu-sep' }),
         f.archived
-          ? item('archive-off', 'Restaurer', function () { M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, folderId); }, 'Dossier restauré.'); })
+          ? item('archive-off', 'Restaurer', function () { M.restoreFolder(folderId); })
           : item('archive', 'Archiver…', function () { M.deleteFolder(folderId); }, true),
       ]);
       M.placePop(M.pop, anchor.getBoundingClientRect());
