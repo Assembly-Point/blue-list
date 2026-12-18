@@ -195,7 +195,9 @@
       var nodes = (opts && opts.nodes) || M.pickedNodes();
       if (!nodes.length) return Promise.resolve();
       var key = nodes.map(function (n) { return n.id; }).sort().join('|');
-      if (!(opts && opts.force) && !(M.state.confirmDeleteKey === key && Date.now() - M.state.confirmDeleteAt < 4000)) {
+      // tasks archive at once (Ctrl+Z restores them); a goal cannot be undone, so only that keeps the second press
+      var hasGoal = nodes.some(function (n) { return n.kind === 'goal'; });
+      if (hasGoal && !(opts && opts.force) && !(M.state.confirmDeleteKey === key && Date.now() - M.state.confirmDeleteAt < 4000)) {
         M.state.confirmDeleteKey = key;
         M.state.confirmDeleteAt = Date.now();
         M.setStatus('Appuyez encore sur Suppr pour supprimer ' + nodes.length + (nodes.length > 1 ? ' éléments' : ' élément'), 'ok');

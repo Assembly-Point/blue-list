@@ -62,16 +62,25 @@
       var val = back ? e.beforeVal : e.afterVal;
       if (e.type === 'archive') return back ? S.TT().unarchiveCard(M.t, e.targetId) : S.TT().archiveCard(M.t, e.targetId);
       if (e.type === 'create') return back ? S.TT().archiveCard(M.t, e.targetId) : S.TT().unarchiveCard(M.t, e.targetId);
-      if (e.type === 'move') return S.TT().moveCard(M.t, e.targetId, val, back ? e.beforePos : e.afterPos);
+      if (e.type === 'move') {
+        var move = function () { return S.TT().moveCard(M.t, e.targetId, val, back ? e.beforePos : e.afterPos); };
+        // Completing through the ring is one entry (progress + move): undo and redo restore both.
+        if (typeof e.progressTo === 'number') return M.writeProgress(e.targetId, back ? e.progressFrom : e.progressTo).then(move);
+        return move();
+      }
       if (e.type === 'reorder') return S.TT().reorderCard(M.t, e.targetId, val);
       if (e.type === 'progress') return M.writeProgress(e.targetId, val);
       if (e.type === 'name') return S.TT().saveName(M.t, e.targetId, val);
+      if (e.type === 'listname') return S.TT().renameList(M.t, e.targetId, val);
+      if (e.type === 'listcreate') return S.TT().setListClosed(M.t, e.targetId, back);
       return Promise.reject(new Error('Cette modification ne peut pas être annulée'));
     };
     M.histVerb = function histVerb(e) {
       if (e.type === 'archive') return 'archivée';
       if (e.type === 'create') return 'créée' + (e.after ? ' dans « ' + e.after + ' »' : '');
       if (e.type === 'move') return 'déplacée';
+      if (e.type === 'listname') return 'renommée';
+      if (e.type === 'listcreate') return 'créée';
       if (e.type === 'reorder') return 'réordonnée' + (e.after ? ' dans « ' + e.after + ' »' : '');
       return (e.label || 'Champ') + ' modifié';
     };
@@ -85,6 +94,7 @@
       return {
         filter: M.state.filter,
         hideDone: M.state.hideDone,
+        reveal: M.state.reveal,
         blocked: M.state.facets.blocked,
         overdue: M.state.facets.overdue,
         today: S.todayIso(),
@@ -353,7 +363,7 @@
         title: M.HD.title(M.state.hideDone),
         onclick: function () { M.HD.set(!M.state.hideDone); },
       });
-      var right = [S.h('span', { class: 'kb-status' }), S.h('span', { class: 'kb-count', 'aria-live': 'polite' })]
+      var right = [S.h('span', { class: 'kb-status', role: 'status', 'aria-live': 'polite' }), S.h('span', { class: 'kb-count', 'aria-live': 'polite' })]
         .concat(facets, [M.HD.decorate ? M.HD.decorate(hide, M.state.hideDone, done) : hide, '|',
           M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history']);
       window.PageToolbar.arrange(M.els.bar, left, right);
@@ -553,7 +563,7 @@
       var SLOTS = ['u', 'due', 'prio', 'est'];
       var slots = global.ChipSlots.slots(badges.map(function (chip, i) { return [SLOTS[i], chip]; }));
       // The estimate sits at the end of the progress row (time next to %) so the four chips never need a second line.
-      var estSlot = typeof row.progress === 'number' ? slots.pop() : null;
+      var estSlot = slots.pop();
       kids.push(S.h('div', { class: 'kb-badges' }, slots));
       var cardTimer = global.Timers && global.Timers.running(row.id);
       if (cardTimer) {
@@ -568,8 +578,9 @@
         }, [S.icon('alarm'), S.h('span', { text: global.Timers.endLabel(cardTimer) })]));
       }
       var prog = null;
-      if (typeof row.progress === 'number') {
-        var p = Math.max(0, Math.min(100, row.progress));
+      // Every tile has the same property rows: a card with no completion data yet shows its ring at 0 %.
+      {
+        var p = Math.max(0, Math.min(100, typeof row.progress === 'number' ? row.progress : 0));
         var ring = global.ProgressRing ? global.ProgressRing.create(p, row.blocked) : null;
         // Ring: one click marks the card complete (100 %) or reopens it (0 %); on a blocked card it unblocks.
         var ringBtn = S.h('button', {
@@ -579,7 +590,7 @@
           onclick: function (e) {
             e.stopPropagation();
             if (row.blocked) return M.unblockRow(row);
-            M.saveProgress(row, row.progress >= 100 ? 0 : 100);
+            M.saveProgress(row, p >= 100 ? 0 : 100);
           },
         }, [ring]);
         prog = S.h('div', {
@@ -665,7 +676,7 @@
         e.preventDefault();
         e.stopPropagation();
         if (global.CardFields) global.CardFields.close();
-        var pct = row.progress;
+        var pct = typeof row.progress === 'number' ? row.progress : 0;
         function pctAt(x) {
           var r = bar.getBoundingClientRect();
           return r.width ? Math.max(0, Math.min(100, Math.round(((x - r.left) / r.width) * 100))) : pct;
@@ -685,7 +696,7 @@
           prog.classList.remove('is-dragging');
           M.state.swallowClick = true;
           setTimeout(function () { M.state.swallowClick = false; }, 0);
-          if (pct !== row.progress) M.saveProgress(row, pct);
+          if (pct !== (typeof row.progress === 'number' ? row.progress : 0)) M.saveProgress(row, pct);
         }
         card.draggable = false;
         prog.classList.add('is-dragging');
@@ -861,7 +872,7 @@
         parts.emoji
           ? S.h('span', { class: 'kb-col-icon kb-col-emoji', 'aria-hidden': 'true', text: parts.emoji })
           : S.h('span', { class: 'kb-col-icon' }, [S.icon(list.icon)]),
-        S.h('span', { class: 'kb-col-name', text: parts.name, title: list.name }),
+        S.h('span', { class: 'kb-col-name', text: parts.name, title: list.name, ondblclick: function (e) { e.stopPropagation(); M.renameList(list, e.currentTarget); } }),
         (function () {
           var over = list.category === 'started' && global.WorkOS && global.WorkOS.wip(M.state.rows, global.WorkOS.DEFAULT_WIP);
           if (over && over.over) {
@@ -1278,6 +1289,7 @@
     run: function (M) {
     M.HD = global.HideDone;
     M.state = {
+      reveal: {},
       lists: [],
       rows: [],
       places: {},

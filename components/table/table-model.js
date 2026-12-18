@@ -15,13 +15,13 @@
     lieu: { header: 'Lieu', icon: 'map-pin', kind: 'text', editable: false, width: 180 },
     parent: { header: 'Tâche parente', icon: 'corner-left-up', kind: 'text', editable: false, width: 200 },
     statut: { header: 'Statut', icon: 'progress-check', kind: 'list', editable: true, width: 140 },
-    urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 110 },
+    urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 125 },
     priority: { header: 'Priorité', icon: 'flag', kind: 'number', editable: false, width: 105, heat: 10 },
     tier: { header: 'Palier', icon: 'stack-2', kind: 'text', editable: false, width: 110 },
     progress: { header: 'Progrès', icon: 'chart-donut', kind: 'number', editable: false, width: 110, heat: 100 },
     desc: { header: 'Description', icon: 'align-left', kind: 'longtext', editable: true, width: 380 },
-    due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 110 },
-    link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 90 },
+    due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 140 },
+    link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 100 },
   };
 
   // Tabler icons (webfont, "ti-" prefix) per Statut category; colors come from StatutMatch.
@@ -65,6 +65,16 @@
       }
     }
     return out.length ? out : DEFAULT_COLUMNS.slice();
+  }
+
+  /** A saved sort list back to a safe one: known columns only, a valid direction, no repeated column. */
+  function normalizeSorts(input, visibleKeys) {
+    var seen = {};
+    return (Array.isArray(input) ? input : []).filter(function (s) {
+      var ok = s && COLUMNS[s.key] && (s.dir === 'asc' || s.dir === 'desc') && !seen[s.key] && (!visibleKeys || visibleKeys.indexOf(s.key) !== -1);
+      if (ok) seen[s.key] = true;
+      return ok;
+    }).map(function (s) { return { key: s.key, dir: s.dir }; });
   }
 
   /** Markdown → one readable line for a read-only cell (the editor still shows the raw text). */
@@ -734,6 +744,7 @@
     statutIcon: statutIcon,
     enrichLists: enrichLists,
     normalizeColumns: normalizeColumns,
+    normalizeSorts: normalizeSorts,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
     isBlankColumn: isBlankColumn,
