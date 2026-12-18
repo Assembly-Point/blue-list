@@ -222,6 +222,26 @@
       });
     };
     M.bindLabelsSplitter = function bindLabelsSplitter(splitter, labelsCol, chartEl, scrollEl) {
+      // Keyboard: Left/Right resize the labels column by 24 px, Home puts it back to its default width.
+      splitter.tabIndex = 0;
+      splitter.setAttribute('aria-valuenow', String(Math.round(labelsCol.getBoundingClientRect().width || M.state.labelsWidth)));
+      splitter.addEventListener('keydown', function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        var now = labelsCol.getBoundingClientRect().width || M.state.labelsWidth;
+        var next = null;
+        if (ev.key === 'ArrowLeft') next = now - 24;
+        else if (ev.key === 'ArrowRight') next = now + 24;
+        else if (ev.key === 'Home') next = S.LABELS_W_DEFAULT;
+        if (next == null) return;
+        ev.preventDefault();
+        M.state.labelsWidth = S.clampLabelsWidth(next, chartEl);
+        S.storeLabelsWidth(M.state.labelsWidth);
+        labelsCol.style.width = M.state.labelsWidth + 'px';
+        splitter.setAttribute('aria-valuenow', String(M.state.labelsWidth));
+        M.remeasureTimeline(true);
+        var again = M.body.querySelector('.gantt-splitter');
+        if (again) again.focus();
+      });
       splitter.addEventListener('pointerdown', function (ev) {
         if (ev.button != null && ev.button !== 0) return;
         if (M.state.splitDrag || M.state.drag || M.state.paint) return;

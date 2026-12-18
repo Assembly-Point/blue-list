@@ -6,6 +6,10 @@
 .drive-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .drive-docs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .drive-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto; padding: 32px; text-align: center; }
+.drive-empty-icon { font-size: 40px; color: var(--tp-text-muted); }
+.drive-empty-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--tp-text); }
+.drive-empty-text { margin: 0; max-width: 340px; color: var(--tp-text-muted); }
+.drive-empty a.drive-btn { text-decoration: none; }
 .drive-dialog { margin: auto; width: min(460px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--tp-border); border-radius: 12px; background: var(--tp-surface); color: var(--tp-text); }
 .drive-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .drive-crumbs { display: flex; flex-wrap: wrap; gap: 4px; }
