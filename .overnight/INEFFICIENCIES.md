@@ -1,0 +1,1 @@
+- 2026-12-18T06:39 gh api POST pulls is refused for this repo even after add_repo push; open PRs from the pushed branch instead

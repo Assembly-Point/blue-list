@@ -17,6 +17,7 @@ import { erasedMarks, liveSession } from './ended.js';
 import { identityOf } from './native.js';
 import { handleAutomations, handleHook } from './automations/routes.js';
 import { handleV1 } from './api-v1.js';
+import { handleNotifications, handleTelegramBot } from './notify/routes.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
 const DEFAULT_ASSETS = 'https://bluelist.io';
@@ -163,6 +164,7 @@ async function handleApi(request, env, ctx, url, worker, app) {
     return jsonResponse(await statusReport({ request, probes, signInConfigured: isConfigured(env, app) }));
   }
   if (app.open && url.pathname.startsWith(`${base}/hook/`)) return handleHook(request, env, url);
+  if (app.open && url.pathname === `${base}/notify/telegram`) return handleTelegramBot(request, env);
   if (url.pathname.startsWith(`${base}/auth/`)) return handleAuth(request, env, url, app);
   // The public API (ChatGPT Actions...): a bearer key instead of the cookie, except for the page that makes the key.
   if (url.pathname === `${base}/v1` || url.pathname.startsWith(`${base}/v1/`)) {
@@ -190,6 +192,8 @@ async function handleApi(request, env, ctx, url, worker, app) {
     if (app.open) {
       const automations = await handleAutomations(request, env, url, user, url.pathname.slice(base.length), publicOrigin(request, env));
       if (automations) return automations;
+      const notifications = await handleNotifications(request, env, url, user, url.pathname.slice(base.length), publicOrigin(request, env));
+      if (notifications) return notifications;
       const handled = await handleAppApi(request, env, url, user);
       if (handled) return handled;
     }

@@ -141,6 +141,17 @@
       if (global.SearchScope) global.SearchScope.bind(field);
       if (global.QuickFind && global.QuickFind.attachField) global.QuickFind.attachField(field, find);
       bar.appendChild(find);
+    } else if (!global.__snFindKey) {
+      // A page with its own main search bar (Notes, Réglages) gets no second field: Ctrl+K goes to that bar.
+      global.__snFindKey = true;
+      global.document.addEventListener('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'k' || e.defaultPrevented) return;
+        var own = global.document.querySelector('.k-search, #settingsSearch');
+        if (!own || !own.offsetParent) return;
+        e.preventDefault();
+        own.focus();
+        if (own.select) own.select();
+      });
     }
     return bar;
   }
@@ -308,15 +319,21 @@
   }
 
   /** Right, bottom and top panels get the same resize and fold handles (panel-resize.js, loaded once). */
+  /** A file loaded from here carries the deploy's version (?v=), like the page's own tags: no stale copy after a deploy. */
+  function built(url) {
+    var B = global.PriorityBrand;
+    return B && typeof B.withBuild === 'function' ? B.withBuild(url) : url;
+  }
+
   function loadPanelResize(doc) {
     if (global.PanelResize || doc.getElementById('pr-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/panel-resize.css';
+    css.href = built('./components/shared/panel-resize.css');
     doc.head.appendChild(css);
     var js = doc.createElement('script');
     js.id = 'pr-script';
-    js.src = './components/shared/panel-resize.js';
+    js.src = built('./components/shared/panel-resize.js');
     doc.body.appendChild(js);
   }
 
@@ -341,14 +358,14 @@
     if (doc.getElementById('fb-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/focus-bar.css';
+    css.href = built('./components/shared/focus-bar.css');
     doc.head.appendChild(css);
     var model = doc.createElement('script');
-    model.src = './components/shared/focus-bar-model.js';
+    model.src = built('./components/shared/focus-bar-model.js');
     model.onload = function () {
       var js = doc.createElement('script');
       js.id = 'fb-script';
-      js.src = './components/shared/focus-bar.js';
+      js.src = built('./components/shared/focus-bar.js');
       js.onload = function () { if (global.FocusBar) mount(); };
       doc.body.appendChild(js);
     };

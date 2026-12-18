@@ -40,10 +40,11 @@ function chip() {
   style.textContent =
     '.demo-chip{position:fixed;right:56px;top:12px;z-index:2147482000;display:flex;gap:10px;align-items:center;white-space:nowrap;padding:3px 3px 3px 12px;border-radius:999px;background:#172b4d;color:#fff;font:500 13px var(--tp-font,Lexend,system-ui,sans-serif);box-shadow:0 2px 8px rgba(9,30,66,.25)}' +
     '.demo-chip.is-away{visibility:hidden}.demo-chip a{color:#172b4d;background:#fff;border-radius:999px;padding:4px 10px;text-decoration:none}.demo-chip a:hover{background:#dbeafe}' +
-    '@media (max-width:760px){.demo-chip{padding:3px;background:transparent;box-shadow:none}.demo-chip span{display:none}.demo-chip a{background:#2563eb;color:#fff}}';
+    '@media (max-width:760px){.demo-chip{padding:3px;background:transparent;box-shadow:none}.demo-chip span{display:none}.demo-chip a{background:#2563eb;color:#fff}}' +
+    '@media (max-width:400px){.demo-chip a{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:0}.demo-chip a::before{content:"\\2192";font-size:16px;line-height:1}}';
   const box = document.createElement('div');
   box.className = 'demo-chip';
-  box.innerHTML = '<span>Démo</span><a href="/app/api/auth/google">Se connecter</a>';
+  box.innerHTML = '<span>Démo</span><a href="/app/api/auth/google" title="Se connecter" aria-label="Se connecter">Se connecter</a>';
   document.head.appendChild(style);
   document.body.appendChild(box);
   function place() {
@@ -65,7 +66,7 @@ function chip() {
         const top = Math.min(...rs.map((r) => r.top));
         const bottom = Math.max(...rs.map((r) => r.bottom));
         box.style.top = Math.round(top + (bottom - top - box.offsetHeight) / 2) + 'px';
-        box.style.right = Math.round(window.innerWidth - left + 8) + 'px';
+        box.style.right = Math.round(window.innerWidth - left + (window.innerWidth < 400 ? 2 : 8)) + 'px';
       }
       const busy = doc && Array.from(doc.querySelectorAll('.qf-scrim, [role="menu"], [role="dialog"]')).some(seen);
       box.classList.toggle('is-away', !!busy);

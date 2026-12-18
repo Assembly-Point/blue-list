@@ -174,11 +174,13 @@
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
   <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
   <script src="./components/shared/flip.js"></script>
   <script src="./components/shared/side-nav-items.js"></script>
   <script src="./components/shared/settings-nav.js"></script>
@@ -193,7 +195,7 @@
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-2" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-3" />
   <link rel="stylesheet" href="./components/planner/planner.css" />
   <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-3" />
@@ -202,6 +204,7 @@
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
   <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
   <link rel="stylesheet" href="./components/work/backup.css" />
+  <link rel="stylesheet" href="./components/work/notify.css" />
 </head>
 <body class="tp-page tp-page--settings">
   <!--
@@ -251,6 +254,18 @@
     <div class="tp-settings-body">
       <p id="trelloNotice" class="bk-notice" role="status" hidden></p>
       <div id="trelloPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: notifications -->
+  <details class="tp-settings-section" id="notificationsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bell"></i></span>
+      <span class="tp-settings-summary-title">Notifications</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="notifyNotice" class="bk-notice" role="status" hidden></p>
+      <div id="notifyPanel" class="bk-panel" aria-live="polite"></div>
     </div>
   </details>
 
@@ -1142,7 +1157,8 @@
             })
             .catch(function (err) {
               console.error('Gantt settings save failed', err);
-              setStatus('Échec enregistrement');
+              setStatus('');
+              window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             });
         }, 300);
       }
@@ -2085,7 +2101,8 @@
           .catch(function (err) {
             busy = false;
             console.error('Member role catalog save failed', err);
-            setStatus('Échec de l’enregistrement');
+            setStatus('');
+            window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             renderCatalog();
           });
       }
@@ -2285,6 +2302,7 @@
   <script src="./components/work/backup-local.js"></script>
   <script src="./components/work/trello-link-ui.js"></script>
 <script src="./components/work/security-ui.js"></script>
+  <script src="./components/work/notify-ui.js"></script>
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>

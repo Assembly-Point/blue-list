@@ -290,6 +290,8 @@
       });
     };
     M.setStatus = function setStatus(msg, isError, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && isError && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; isError = false; }
       clearTimeout(M.statusTimer);
       M.statusBar.textContent = '';
       if (openHistory && msg) {
