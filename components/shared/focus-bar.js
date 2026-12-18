@@ -197,6 +197,7 @@
       return;
     }
     setFocus(String(id), name || (state.names && state.names[id]) || '', null);
+    dropIfDone(String(id));
   }
 
   function setData(data, animate) {
@@ -270,6 +271,7 @@
     if (!ui) return;
     var has = !!state.id;
     ui.root.classList.toggle('is-empty', !has);
+    if (!has) ui.root.classList.remove('is-done');
     ui.name.tabIndex = has ? -1 : 0;
     ui.name.textContent = has ? state.name || 'Tâche' : 'Choisir une tâche';
     ui.name.title = has ? state.name : 'Chercher une tâche (Ctrl K)';
@@ -415,18 +417,22 @@
 
   /* ── wiring ──────────────────────────────────────────────────────────── */
 
+  function clearFocus(save) {
+    state.id = '';
+    state.name = '';
+    state.data = null;
+    state.shownPct = null;
+    if (save) writeJson(FOCUS_KEY, { board: state.board, id: '', name: '' });
+    render(false);
+  }
+
   /** A remembered task that was finished since is not "the task in hand": the bar goes back to its empty state. */
   function dropIfDone(id) {
     client().then(function (t) {
       if (!t || state.id !== id) return null;
       return loadCard(t, id).then(function (d) {
         if (state.id !== id || !d || percentOf(d) < 100) return;
-        state.id = '';
-        state.name = '';
-        state.data = null;
-        state.shownPct = null;
-        writeJson(FOCUS_KEY, { board: state.board, id: '', name: '' });
-        render(false);
+        clearFocus(true);
       });
     }).catch(function () { /* keep the remembered task */ });
   }
@@ -458,9 +464,9 @@
       if (!ui || !e.key) return;
       if (e.key === FOCUS_KEY) {
         var f = readJson(FOCUS_KEY, null);
-        if (!f || !f.id) return;
+        if (!f || !f.id) { if (state.id) clearFocus(false); return; }
         delete state.cards[f.id]; // read it fresh: the other view just saved it
-        if (f.id !== state.id) setFocus(f.id, f.name || '', null);
+        if (f.id !== state.id) { setFocus(f.id, f.name || '', null); dropIfDone(f.id); }
         else client().then(function (t) {
           if (t && state.id === f.id) return loadCard(t, f.id).then(function (d) { if (state.id === f.id) setData(d, true); });
         }).catch(function () {});
