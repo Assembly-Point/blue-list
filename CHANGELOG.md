@@ -4,6 +4,11 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Documents : un document glissé dans la section Documents, ou créé avec son `+`, y reste au lieu de passer dans Notes.
+- Site : le choix de l'anglais reste sur les pages Confidentialité et Conditions, le titre de l'onglet suit la langue, et la feuille « Plus » du téléphone prend le focus et le rend à la fermeture.
+- Application sur téléphone : le crochet vert et le x rouge de l'icône d'enregistrement deviennent un instant un bleuet, comme dans le logo, chaque fois que l'état change.
+- Raccourcis (touche ?) : une vraie fenêtre qui garde le focus et le rend à la fermeture, avec Cartes et Navigation (G puis T, G, K, M, D, O, Ctrl+K, Ctrl+Z, Ctrl+Maj+Z). La barre de progression ne prend plus une tâche à cause d'une synchronisation au chargement.
+- Kanban : en vue par projet, un projet glisse doucement vers sa nouvelle colonne, et les blocs glissent quand on en replie un.
+- Mises à jour : la barre de progression et les poignées des panneaux arrivent dès le déploiement, sans attendre une heure ni forcer le rechargement.
 - Téléphone à l’horizontale : toutes les vues retrouvent leurs lignes. La zone de saisie de l’assistant tient sur une ligne jusqu’au toucher, le bouton + se place à côté d’elle au lieu de couvrir l’en-tête, la barre du bas ne garde que ses icônes, les barres d’outils tiennent sur une ligne qu’on fait glisser, et sur les grands téléphones le menu de gauche devient une colonne d’icônes. Gantt : l’en-tête « Tâches » n’est plus coupé. Assistant : le modèle s’affiche par son nom (« GPT-5 mini ») au lieu de « openai/gpt-5-mini ».
 - Barre de progression : une tâche terminée ne reste plus affichée comme tâche en cours (la barre revient à « Choisir une tâche »), et le bouton « Se connecter » de la démo ne recouvre plus les icônes de Notes sur téléphone.
 - Assistant : la page ne saute plus au chargement (le menu de gauche, la boîte de recherche et le message d’accueil restent en place) et le titre « Assistant » en double disparaît : il ne reste que « Par où commencer ? ».
