@@ -564,7 +564,7 @@
         });
       }).catch(function (err) {
         M.root.innerHTML = '';
-        M.root.appendChild(S.h('div', { class: 'db-loading', text: 'Impossible de charger le Dashboard : ' + (err && err.message) }));
+        M.root.appendChild(global.TpErrors.block('Impossible de charger le Dashboard', err, M.reload));
       });
     };
     },

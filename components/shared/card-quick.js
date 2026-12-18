@@ -265,7 +265,10 @@
         paint();
       }, function (err) {
         if (!state.alive) return;
-        paintMessage('Aperçu indisponible : ' + msg(err));
+        root.textContent = '';
+        var head = bareHead();
+        if (head) root.appendChild(head);
+        root.appendChild(global.TpErrors.block('Aperçu indisponible', err, refresh));
       });
     }
 

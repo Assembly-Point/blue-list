@@ -148,6 +148,7 @@
         M.notifyLayout();
       }
       var card = global.TpErrors.card(message, {
+        scope: 'assistant',
         ctx: { source: 'assistant' },
         onProvider: function () {
           M.setSettingsOpen(true);

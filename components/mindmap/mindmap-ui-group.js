@@ -965,7 +965,11 @@
         M.gNodes.textContent = '';
         M.gEdges.textContent = '';
         M.els.hint.hidden = false;
-        M.els.hint.textContent = 'Impossible de charger le tableau : ' + ((err && err.message) || err);
+        M.els.hint.textContent = '';
+        M.els.hint.appendChild(global.TpErrors.block('Impossible de charger le tableau', err, function () {
+          M.els.hint.hidden = true;
+          M.reload();
+        }));
       });
     };
     M.taskRec = function taskRec(cardId) {

@@ -212,8 +212,8 @@
       draw(rangeFromUrl());
     }).catch(function (err) {
       root.classList.remove('is-loading');
-      root.textContent = 'Impossible de charger les cartes. ' + (err && err.message ? err.message : '');
-      root.classList.add('is-error');
+      root.textContent = '';
+      root.appendChild(global.TpErrors.block('Impossible de charger les cartes', err, function () { global.location.reload(); }));
     });
   }
 
