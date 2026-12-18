@@ -46,20 +46,11 @@
     return n;
   }
 
-  /** Same peach face as the assistant chat, still (no blink, no glow). */
+  /** The assistant's blob, still (no blink, no glow). */
   function avatar() {
     var face = el('span', 'ad-dock-avatar');
     face.setAttribute('aria-hidden', 'true');
-    face.innerHTML =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="28" height="28" focusable="false">' +
-      '<ellipse cx="20" cy="20" rx="19.2" ry="19.2" fill="#f5b58a"/>' +
-      '<ellipse cx="20" cy="20" rx="19.2" ry="19.2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>' +
-      '<ellipse cx="14.2" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-      '<ellipse cx="25.8" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-      '<circle cx="15" cy="16.7" r="0.7" fill="#fff"/>' +
-      '<circle cx="26.6" cy="16.7" r="0.7" fill="#fff"/>' +
-      '<path d="M14.4 24.4c1.8 2.4 4.2 3.5 5.6 3.5s3.8-1.1 5.6-3.5" fill="none" stroke="#6b3f2a" stroke-width="1.55" stroke-linecap="round"/>' +
-      '</svg>';
+    face.innerHTML = global.UserProfile.berryAvatarSvg('blue', { size: 28 });
     return face;
   }
 
@@ -288,6 +279,20 @@
       shown.forEach(function (m) {
         var row = el('div', 'ad-dock-msg is-' + m.who);
         if (m.who !== 'me') row.appendChild(avatar());
+        if (open && m.who === 'error' && m.err && global.TpErrors && global.TpErrors.card) {
+          // Open: the shared error panel (cause, fix, copy, ignore). The draft is back in the box to send again.
+          row.appendChild(global.TpErrors.card(m.text, {
+            err: { message: m.text, reply: m.err.reply },
+            scope: 'assistant',
+            ctx: { source: 'assistant' },
+            onIgnore: function () {
+              log = log.filter(function (x) { return x !== m; });
+              renderLog();
+            }
+          }));
+          logEl.appendChild(row);
+          return;
+        }
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
         if (m.who === 'error' && global.TpErrors) {
           // The message, the AI's unreadable reply and recent console lines, ready to paste.

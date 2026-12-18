@@ -352,7 +352,48 @@
   }
 
   function emptyIndex() {
-    return { v: 1, folders: [], docs: {}, parents: {}, archived: {} };
+    return { v: 1, folders: [], docs: {}, parents: {}, archived: {}, order: {}, layout: cleanLayout(null) };
+  }
+
+  /* The sidebar sections, their order and the names people gave them (board-wide, in the folder index). */
+  var SECTION_KEYS = ['tasks', 'notes', 'docs'];
+  var MAX_SECTION_NAME = 40;
+
+  function cleanLayout(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var out = { order: [], names: {} };
+    (Array.isArray(src.order) ? src.order : []).forEach(function (k) {
+      if (SECTION_KEYS.indexOf(k) >= 0 && out.order.indexOf(k) < 0) out.order.push(k);
+    });
+    SECTION_KEYS.forEach(function (k) { if (out.order.indexOf(k) < 0) out.order.push(k); });
+    var names = src.names && typeof src.names === 'object' ? src.names : {};
+    SECTION_KEYS.forEach(function (k) {
+      var n = cleanFolderName(names[k]).slice(0, MAX_SECTION_NAME);
+      if (n) out.names[k] = n;
+    });
+    return out;
+  }
+
+  /** Moves section `key` one step up (`step` -1) or down (+1); returns the index. */
+  function moveSectionIn(idx, key, step) {
+    var lay = cleanLayout(idx.layout);
+    var i = lay.order.indexOf(key);
+    var j = i + step;
+    if (i < 0 || j < 0 || j >= lay.order.length) return idx;
+    lay.order.splice(i, 1);
+    lay.order.splice(j, 0, key);
+    idx.layout = lay;
+    return idx;
+  }
+
+  /** Renames section `key`; an empty name gives back the default one. */
+  function renameSectionIn(idx, key, name) {
+    var lay = cleanLayout(idx.layout);
+    var n = cleanFolderName(name).slice(0, MAX_SECTION_NAME);
+    if (n) lay.names[key] = n;
+    else delete lay.names[key];
+    idx.layout = lay;
+    return idx;
   }
 
   /** Tolerant parse: anything unreadable gives an empty index; dangling parents / cycles are healed. */
@@ -410,11 +451,20 @@
     });
     var arch = raw.archived && typeof raw.archived === 'object' ? raw.archived : {};
     Object.keys(arch).forEach(function (k) { if (arch[k] === true) idx.archived[k] = true; });
+    var order = raw.order && typeof raw.order === 'object' ? raw.order : {};
+    Object.keys(order).forEach(function (k) {
+      if (k && typeof order[k] === 'number' && isFinite(order[k])) idx.order[k] = order[k];
+    });
+    idx.layout = cleanLayout(raw.layout);
     return idx;
   }
 
   function packFolderIndex(idx) {
-    return JSON.stringify({ v: 1, folders: idx.folders, docs: idx.docs, parents: idx.parents || {}, archived: idx.archived || {} });
+    var out = { v: 1, folders: idx.folders, docs: idx.docs, parents: idx.parents || {}, archived: idx.archived || {} };
+    if (idx.order && Object.keys(idx.order).length) out.order = idx.order;
+    var lay = cleanLayout(idx.layout);
+    if (lay.order.join() !== SECTION_KEYS.join() || Object.keys(lay.names).length) out.layout = lay;
+    return JSON.stringify(out);
   }
 
   function newFolderId() {
@@ -483,7 +533,7 @@
     });
   }
 
-  var SORTS = ['date', 'date-asc', 'name', 'name-desc', 'size', 'size-asc'];
+  var SORTS = ['manual', 'date', 'date-asc', 'name', 'name-desc', 'size', 'size-asc'];
 
   function docComparator(sort) {
     function byName(a, b) {
@@ -515,6 +565,44 @@
    * @param {string} [sort] one of SORTS (default 'date'); folders follow the name order, A→Z unless 'name-desc'
    * @returns {{type:'folder'|'doc', depth:number, folder?:object, doc?:object, count?:number, open?:boolean}[]}
    */
+  /**
+   * Ids of the items directly inside `container` ('' = root, a folder id, or 'doc:<id>'), in the order `sort` shows them.
+   * Archived items count only with `showArchived`.
+   */
+  function childKeys(docs, idx, container, sort, showArchived) {
+    var rows = folderRows(docs, idx, { has: function () { return true; } }, '', sort, showArchived);
+    var depth = 0;
+    var start = 0;
+    var end = rows.length;
+    if (container) {
+      var at = -1;
+      rows.forEach(function (r, i) {
+        if (at >= 0) return;
+        if (container.indexOf('doc:') === 0 ? r.type === 'doc' && r.doc.id === container.slice(4) : r.type === 'folder' && r.folder.id === container) at = i;
+      });
+      if (at < 0) return [];
+      depth = rows[at].depth + 1;
+      start = at + 1;
+      for (end = start; end < rows.length && rows[end].depth >= depth; end++);
+    }
+    var out = [];
+    for (var i = start; i < end; i++) {
+      if (rows[i].depth === depth) out.push(rows[i].type === 'folder' ? rows[i].folder.id : rows[i].doc.id);
+    }
+    return out;
+  }
+
+  /** Ranks `keys` (one container's items, in shown order) with `moved` put just before or after `target`. */
+  function placeInOrder(idx, keys, moved, target, after) {
+    var list = (keys || []).filter(function (k) { return k !== moved; });
+    var i = list.indexOf(target);
+    if (i < 0) i = after ? list.length - 1 : 0;
+    list.splice(after ? i + 1 : i, 0, moved);
+    idx.order = idx.order || {};
+    list.forEach(function (k, n) { idx.order[k] = n; });
+    return idx;
+  }
+
   /** True when `target` is `docId` itself or sits somewhere below it (nesting `docId` there would loop). */
   function isDocInside(idx, docId, target) {
     var cur = target;
@@ -686,34 +774,60 @@
       });
       return n;
     }
-    var cmp = docComparator(sort);
+    var manual = sort === 'manual';
+    var cmp = docComparator(manual ? 'date' : sort);
     var dir = sort === 'name-desc' ? -1 : 1;
+    var byName = function (a, b) {
+      var x = fold(titleOf(a));
+      var y = fold(titleOf(b));
+      return dir * (x < y ? -1 : x > y ? 1 : 0);
+    };
+    // Manual order: ranked items by rank; unranked ones (new) first, folders before documents, so they show at once.
+    var ranks = idx.order || {};
+    function byRank(a, b) {
+      var ra = Object.prototype.hasOwnProperty.call(ranks, a.id) ? ranks[a.id] : null;
+      var rb = Object.prototype.hasOwnProperty.call(ranks, b.id) ? ranks[b.id] : null;
+      if (ra === null && rb === null) return 0;
+      if (ra === null) return -1;
+      if (rb === null) return 1;
+      return ra - rb;
+    }
     var rows = [];
     function pushDoc(d, depth) {
       var ch = kids[d.id] || [];
       var o = ch.length > 0 && isOpen('doc:' + d.id);
       rows.push({ type: 'doc', depth: depth, doc: d, childCount: ch.length, open: o, archived: !!arch[d.id] });
-      if (o) ch.slice().sort(cmp).forEach(function (k) { if (!q || docMatches(k)) pushDoc(k, depth + 1); });
+      if (o) {
+        ch.slice().sort(function (a, b) { return (manual && byRank(a, b)) || cmp(a, b); })
+          .forEach(function (k) { if (!q || docMatches(k)) pushDoc(k, depth + 1); });
+      }
+    }
+    function pushFolder(f, depth) {
+      if (q && !nameHit(f) && !matchesIn(f.id)) return;
+      var kidsN = directKids(f.id);
+      var o = kidsN > 0 && isOpen(f.id);
+      var linked = f.doc && byId[f.doc] ? byId[f.doc] : null;
+      rows.push({ type: 'folder', depth: depth, folder: f, doc: linked, count: countIn(f.id), childCount: kidsN, open: o, archived: !!f.archived });
+      if (o) walk(f.id, depth + 1);
     }
     function walk(fid, depth) {
-      idx.folders
+      var folders = idx.folders
         .filter(function (f) { return (f.parent || '') === fid && (showArchived || !f.archived); })
-        .sort(function (a, b) {
-          var x = fold(titleOf(a));
-          var y = fold(titleOf(b));
-          return dir * (x < y ? -1 : x > y ? 1 : 0);
-        })
-        .forEach(function (f) {
-          if (q && !nameHit(f) && !matchesIn(f.id)) return;
-          var kidsN = directKids(f.id);
-          var o = kidsN > 0 && isOpen(f.id);
-          var linked = f.doc && byId[f.doc] ? byId[f.doc] : null;
-          rows.push({ type: 'folder', depth: depth, folder: f, doc: linked, count: countIn(f.id), childCount: kidsN, open: o, archived: !!f.archived });
-          if (o) walk(f.id, depth + 1);
-        });
-      (byFolder[fid] || []).slice().sort(cmp).forEach(function (d) {
-        if (q && !docMatches(d)) return;
-        pushDoc(d, depth);
+        .sort(byName)
+        .map(function (f) { return { id: f.id, folder: f }; });
+      var files = (byFolder[fid] || []).slice().sort(cmp)
+        .filter(function (d) { return !q || docMatches(d); })
+        .map(function (d) { return { id: d.id, doc: d }; });
+      var all = folders.concat(files);
+      if (manual) {
+        // a stable sort on rank keeps the folders-then-documents order among unranked items
+        all = all.map(function (x, i) { return { x: x, i: i }; })
+          .sort(function (a, b) { return byRank(a.x, b.x) || a.i - b.i; })
+          .map(function (w) { return w.x; });
+      }
+      all.forEach(function (x) {
+        if (x.folder) pushFolder(x.folder, depth);
+        else pushDoc(x.doc, depth);
       });
     }
     walk('', 0);
@@ -752,6 +866,12 @@
     folderPath: folderPath,
     removeFolderFrom: removeFolderFrom,
     folderRows: folderRows,
+    childKeys: childKeys,
+    placeInOrder: placeInOrder,
+    SECTION_KEYS: SECTION_KEYS,
+    cleanLayout: cleanLayout,
+    moveSectionIn: moveSectionIn,
+    renameSectionIn: renameSectionIn,
     archiveDocIn: archiveDocIn,
     restoreDocIn: restoreDocIn,
     archiveFolderIn: archiveFolderIn,

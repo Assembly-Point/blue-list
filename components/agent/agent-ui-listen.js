@@ -865,9 +865,8 @@
         ) {
           M.attachFeedbackControls(row);
         }
-        if (meta && meta.error && global.TpErrors) {
-          // Errors get a visible "copy details" button (message + recent console) to paste to an AI.
-          row.appendChild(global.TpErrors.copyButton({ message: text }, { source: 'assistant' }));
+        if (meta && meta.error) {
+          // appendChatError turns the bubble into the error panel, which carries its own buttons.
         } else if (!(meta && meta.offer)) {
           M.attachMessageCopyControl(row);
         }

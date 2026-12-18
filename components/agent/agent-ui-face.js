@@ -83,53 +83,18 @@
       var gradId = 'agentFaceSkin' + ++M.faceGradientSeq;
       face.innerHTML =
         '<svg class="agent-face-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" focusable="false">' +
-        '<defs>' +
-        '<radialGradient id="' +
-        gradId +
-        '" cx="35%" cy="30%" r="70%">' +
-        '<stop class="agent-face-skin-stop" offset="0%" stop-color="' +
-        palette.hi +
-        '"/>' +
-        '<stop class="agent-face-skin-stop" offset="55%" stop-color="' +
-        palette.mid +
-        '"/>' +
-        '<stop class="agent-face-skin-stop" offset="100%" stop-color="' +
-        palette.lo +
-        '"/>' +
-        '</radialGradient>' +
-        '</defs>' +
-        '<ellipse class="agent-face-bg" cx="20" cy="20" rx="19.2" ry="19.2" fill="url(#' +
-        gradId +
-        ')"/>' +
-        '<ellipse class="agent-face-ring" cx="20" cy="20" rx="19.2" ry="19.2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>' +
+        global.UserProfile.berryBodySvg(gradId, palette) +
+        // Eyes only: the mood shows in how they look, blink and squint.
         '<g class="agent-face-features">' +
-        '<g class="agent-face-brows">' +
-        '<path class="agent-face-brow agent-face-brow--l" d="M11.5 14.2c1.4-.9 3.2-.9 4.6 0" fill="none" stroke="#6b3f2a" stroke-width="1.35" stroke-linecap="round"/>' +
-        '<path class="agent-face-brow agent-face-brow--r" d="M23.9 14.2c1.4-.9 3.2-.9 4.6 0" fill="none" stroke="#6b3f2a" stroke-width="1.35" stroke-linecap="round"/>' +
-        '</g>' +
         '<g class="agent-face-eyes">' +
-        '<ellipse class="agent-face-eye agent-face-eye--l" cx="14.2" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-        '<ellipse class="agent-face-eye agent-face-eye--r" cx="25.8" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-        '<circle class="agent-face-shine agent-face-shine--l" cx="15" cy="16.7" r="0.7" fill="#fff"/>' +
-        '<circle class="agent-face-shine agent-face-shine--r" cx="26.6" cy="16.7" r="0.7" fill="#fff"/>' +
-        '</g>' +
-        '<g class="agent-face-cheeks">' +
-        '<ellipse class="agent-face-cheek agent-face-cheek--l" cx="11.2" cy="22.4" rx="2.4" ry="1.4" fill="#f07a7a" opacity="0.35"/>' +
-        '<ellipse class="agent-face-cheek agent-face-cheek--r" cx="28.8" cy="22.4" rx="2.4" ry="1.4" fill="#f07a7a" opacity="0.35"/>' +
-        '</g>' +
-        '<g class="agent-face-mouths">' +
-        '<path class="agent-face-mouth agent-face-mouth--neutral" d="M15.6 25.2c1.4.9 3.2 1.3 4.4 1.3s3-.4 4.4-1.3" fill="none" stroke="#6b3f2a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--happy" d="M14.4 24.4c1.8 2.4 4.2 3.5 5.6 3.5s3.8-1.1 5.6-3.5" fill="none" stroke="#6b3f2a" stroke-width="1.55" stroke-linecap="round"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--sad" d="M15.4 26.8c1.5-1.2 3.3-1.7 4.6-1.7s3.1.5 4.6 1.7" fill="none" stroke="#6b3f2a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<ellipse class="agent-face-mouth agent-face-mouth--surprised" cx="20" cy="25.6" rx="2.1" ry="2.5" fill="#6b3f2a"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--curious" d="M16.2 25c1.2 1.35 2.8 2 3.8 2s2.6-.65 3.8-2" fill="none" stroke="#6b3f2a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--thinking" d="M17.5 25.4c1.1.35 2.4.5 3.4.35" fill="none" stroke="#6b3f2a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--tongue" d="M14.6 24.6c1.7 2.2 3.9 3.2 5.4 3.2s3.7-1 5.4-3.2" fill="none" stroke="#6b3f2a" stroke-width="1.55" stroke-linecap="round"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--wink" d="M15.8 25.2c1.2 1.1 2.8 1.6 4.2 1.5 1.2-.1 2.4-.5 3.4-1.2" fill="none" stroke="#6b3f2a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<path class="agent-face-mouth agent-face-mouth--excited" d="M14 24.2c2 2.8 4.4 4 6 4s4-1.2 6-4" fill="none" stroke="#6b3f2a" stroke-width="1.65" stroke-linecap="round"/>' +
+        '<ellipse class="agent-face-eye agent-face-eye--l" cx="14.4" cy="19.6" rx="1.8" ry="2.6" fill="#1b2350"/>' +
+        '<ellipse class="agent-face-eye agent-face-eye--r" cx="25.6" cy="19.6" rx="1.8" ry="2.6" fill="#1b2350"/>' +
+        '<circle class="agent-face-shine agent-face-shine--l" cx="15" cy="18.7" r="0.55" fill="#fff"/>' +
+        '<circle class="agent-face-shine agent-face-shine--r" cx="26.2" cy="18.7" r="0.55" fill="#fff"/>' +
         '</g>' +
         '</g>' +
-        ((global.UserProfile && global.UserProfile.BERRY_CROWN) || '') +
+        // A beret now and then.
+        (Math.random() < M.FACE_HAT_CHANCE ? global.UserProfile.BERRY_HAT : '') +
         '</svg>';
       M.applyFaceStyle(face, style);
       face.addEventListener('click', function (e) {
@@ -248,7 +213,7 @@
       M.swapFaceEmotionClass(face, 'surprised');
       face.classList.add('is-sick');
       face.setAttribute('data-emotion', 'surprised');
-      M.applyFacePalette(face, 'yellow', M.FACE_SICK_PALETTE);
+      M.applyFacePalette(face, M.FACE_SICK_PALETTE.mid, M.FACE_SICK_PALETTE);
       face.removeAttribute('data-think');
       face.removeAttribute('data-listen');
       face.setAttribute('title', 'Beurk\u2026');
@@ -257,7 +222,7 @@
       var row = face.closest('.agent-msg--assistant');
       if (row) {
         row.setAttribute('data-emotion', 'surprised');
-        M.applyAuraCssVars(row, 'yellow', M.paletteForAura('yellow'));
+        M.applyAuraCssVars(row, M.FACE_SICK_PALETTE.mid, M.FACE_SICK_PALETTE);
       }
       M.playBarfSound();
       M.pukeAllOverScreen(face);
@@ -1107,7 +1072,8 @@
     M.FACE_SICK_RECOVER_MS = 5000;
     M.FACE_SLEEP_IDLE_MS = 60000;
     M.faceSleepTimer = null;
-    M.FACE_SICK_PALETTE = { hi: '#f2f6a8', mid: '#c9d83a', lo: '#9aa820' };
+    M.FACE_SICK_PALETTE = { hi: '#f2f6a8', mid: '#c9d83a', lo: '#9aa820', glow: '#9aa820' };
+    M.FACE_HAT_CHANCE = 0.2;
     M.FACE_PUKE_COLORS = [
       '#d4e040',
       '#c5d63a',
