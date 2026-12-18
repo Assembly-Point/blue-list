@@ -210,8 +210,9 @@
         value,
       ]);
     };
-    M.emptyBtn = function emptyBtn(text, run) {
-      return S.h('button', { class: 'dc-prop-empty', type: 'button', onclick: run }, [text]);
+    /** A quiet empty value that says what it adds or sets; `ico` is "plus" only when it creates something, else "pencil". */
+    M.emptyBtn = function emptyBtn(text, run, ico) {
+      return S.h('button', { class: 'dc-prop-empty', type: 'button', onclick: run }, ico ? [S.icon(ico), ' ' + text] : [text]);
     };
     M.plusBtn = function plusBtn(label, run) {
       return S.h('button', {
@@ -222,7 +223,7 @@
     M.endList = function endList(value, key, add) {
       var bits = S.h('div', { class: 'dc-prop-bits' });
       while (value.firstChild) bits.appendChild(value.firstChild);
-      // An empty row already says "Cliquer pour ajouter…": no second "+" next to it.
+      // An empty row already says what it adds: no second "+" next to it.
       var empty = bits.querySelector('.dc-prop-empty, .dc-tag-input.is-empty');
       if (add && !empty) bits.appendChild(add);
       value.appendChild(bits);
@@ -720,7 +721,7 @@
     };
     M.paintLabelBag = function paintLabelBag(labels) {
       M.els.props.appendChild(M.propRow('tags', 'Étiquettes', function (v) {
-        if (!labels.length) v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openLabelPicker(e.currentTarget); }));
+        if (!labels.length) v.appendChild(M.emptyBtn('Ajouter une étiquette', function (e) { M.openLabelPicker(e.currentTarget); }, 'plus'));
         labels.forEach(function (l) {
           v.appendChild(M.chip(l.name || 'Étiquette', {
             color: l.color,
@@ -747,7 +748,7 @@
           var text = raw ? fc.pretty(raw) : '';
           var fromLabel = !M.nativeText(field) && fc.valueOn(field, M.state.face.labels || []);
           if (!text) {
-            v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openField(field, e.currentTarget); }));
+            v.appendChild(M.emptyBtn('Choisir une valeur', function (e) { M.openField(field, e.currentTarget); }, 'pencil'));
           } else {
             v.appendChild(M.chip(text, {
               onClick: function (e) { M.openField(field, e.currentTarget); },
@@ -914,7 +915,7 @@
       var sub = cur.kind === 'task' ? null : cur.subject;
       if (cur.kind !== 'task' && !sub) {
         M.els.props.appendChild(M.propRow('link', 'Lié à', function (v) {
-          v.appendChild(M.emptyBtn('Cliquer pour lier…', function (e) { M.openLinkPicker(e.currentTarget); }));
+          v.appendChild(M.emptyBtn('Choisir un élément', function (e) { M.openLinkPicker(e.currentTarget); }, 'pencil'));
         }));
       } else if (sub && sub.k !== 'project' && sub.k !== 'day') {
         var face = M.state.face;
@@ -938,7 +939,7 @@
           var people = (M.state.face.members || []).map(function (m) {
             return { id: m.id, name: m.name || M.memberName(m.id) };
           }).concat(M.customAssignees());
-          if (!people.length) v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openPeoplePicker(e.currentTarget); }));
+          if (!people.length) v.appendChild(M.emptyBtn('Ajouter une personne', function (e) { M.openPeoplePicker(e.currentTarget); }, 'plus'));
           people.forEach(function (m) {
             v.appendChild(M.chip(m.name || M.memberName(m.id), {
               onClick: function (e) { M.openPeoplePicker(e.currentTarget); },
@@ -952,7 +953,7 @@
           var due = M.dueLabel(M.state.face.due);
           v.appendChild(due
             ? S.h('button', { class: 'dc-prop-text', type: 'button', onclick: function (e) { M.editDue(e.currentTarget); } }, [due])
-            : M.emptyBtn('Cliquer pour ajouter…', function (e) { M.editDue(e.currentTarget); }));
+            : M.emptyBtn('Choisir une échéance', function (e) { M.editDue(e.currentTarget); }, 'pencil'));
         }));
       } else if (cur.kind !== 'task' && (!sub || sub.k === 'entity')) {
         if (sub && M.state.face && M.state.face.aliases && M.state.face.aliases.length) {
@@ -963,7 +964,7 @@
         }
         M.els.props.appendChild(M.propRow('users', 'Personnes', function (v) {
           var people = M.pageProps().people;
-          if (!people.length) v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openPeoplePicker(e.currentTarget); }));
+          if (!people.length) v.appendChild(M.emptyBtn('Ajouter une personne', function (e) { M.openPeoplePicker(e.currentTarget); }, 'plus'));
           people.forEach(function (id) {
             v.appendChild(M.chip(M.memberName(id), {
               onClick: function (e) { M.openPeoplePicker(e.currentTarget); },
@@ -988,7 +989,7 @@
         var input = S.h('input', {
           class: 'dc-tag-input' + (tags.length ? '' : ' is-empty'),
           type: 'text',
-          placeholder: tags.length ? '' : 'Cliquer pour ajouter…',
+          placeholder: tags.length ? '' : 'Ajouter un mot-clé',
           'aria-label': 'Mot-clé',
           maxlength: '20',
           onkeydown: function (e) {
@@ -1029,7 +1030,7 @@
           ]));
         });
         if (!M.childFolders().length && !M.childDocs().length) {
-          v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function () { M.newDoc(null, null, null, cur.id); }));
+          v.appendChild(M.emptyBtn('Ajouter un document', function () { M.newDoc(null, null, null, cur.id); }, 'plus'));
         }
         M.endList(v, 'docs', M.plusBtn('Nouveau sous-document', function () { M.newDoc(null, null, null, cur.id); }));
       }));
