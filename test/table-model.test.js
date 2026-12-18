@@ -349,3 +349,14 @@ describe('TableModel.friendlyError', () => {
     assert.equal(f(''), 'Une erreur est survenue. Réessayez.');
   });
 });
+
+describe('TableModel.normalizeSorts', () => {
+  it('keeps valid saved sorts and drops unknown, hidden, repeated or malformed ones', () => {
+    loadComponent('table/table-model.js');
+    const n = global.TableModel.normalizeSorts;
+    const saved = [{ key: 'priority', dir: 'desc' }, { key: 'nope', dir: 'asc' }, { key: 'due', dir: 'sideways' }, { key: 'priority', dir: 'asc' }, { key: 'due', dir: 'asc' }, null];
+    assert.deepEqual(n(saved), [{ key: 'priority', dir: 'desc' }, { key: 'due', dir: 'asc' }]);
+    assert.deepEqual(n(saved, ['name', 'priority']), [{ key: 'priority', dir: 'desc' }]);
+    assert.deepEqual(n('garbage'), []);
+  });
+});
