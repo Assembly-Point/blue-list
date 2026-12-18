@@ -20,6 +20,8 @@ Fix scout 2 findings (Tableau) one at a time and land each on main.
 - 4/11: dim pencil, label on hover; empty urgency stays a pencil, not Aucun.
 - 10: sort kept in localStorage like grouping.
 
+- Round 2: shared `components/shared/clip-cards.js` used by Tableau and Kanban (Kanban pastes into the picked or focused card's column, else first open column). Paste clears the busy status so only the undo toast remains. Project drop records one `project` history entry (project + position), applied by `M.applyProjectEntry`. Double-click, F2 and Enter rename checked at 1280 and 390 (a tap on the checkbox corner is not a cell selection).
+
 ## Files touched
 components/table/*, table.html, sandbox/e2e/table.html, test/table-model.test.js, CHANGELOG.md
 

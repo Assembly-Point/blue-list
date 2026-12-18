@@ -178,7 +178,10 @@
       if (chartEl && chartEl.clientWidth > 0) {
         // Measure from the chart shell so a horizontal scrollbar inside the
         // scrollport cannot shrink avail and fight the content width.
-        return Math.max(0, chartEl.clientWidth - S.clampLabelsWidth(M.state.labelsWidth, chartEl) - 5);
+        // The column as drawn (a phone stylesheet may set its own width), else the width it will get.
+        var labelsEl = chartEl.querySelector('.gantt-labels');
+        var labelsW = (labelsEl && labelsEl.getBoundingClientRect().width) || S.clampLabelsWidth(M.state.labelsWidth, chartEl);
+        return Math.max(0, chartEl.clientWidth - labelsW - 5);
       }
       return (scrollEl && scrollEl.clientWidth) || 0;
     };

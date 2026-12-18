@@ -57,7 +57,7 @@
       head.appendChild(el('span', 'au-conn-name', p.name));
       head.appendChild(el('span', 'au-conn-used', usedBy(p.id)));
       head.appendChild(el('span', 'au-conn-state' + (values ? ' is-ok' : can ? ' is-empty' : ''),
-        p.soon ? 'Bientôt' : !ui.server ? 'Dans bluelist.io' : values ? 'Connecté' : 'Cliquer pour ajouter…'));
+        p.soon ? 'Bientôt' : !ui.server ? 'Dans bluelist.io' : values ? 'Connecté' : 'Configurer'));
       head.appendChild(can ? ui.icon(open ? 'chevron-down' : 'chevron-right') : el('span'));
       item.appendChild(head);
       if (open) item.appendChild(form(p));

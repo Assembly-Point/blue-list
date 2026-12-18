@@ -735,7 +735,7 @@
         trigger = S.h(
           'button',
           { class: 'en-ctl en-ref-btn is-empty', type: 'button', 'aria-label': aria, 'aria-haspopup': 'dialog', onclick: openPicker },
-          [S.h('span', { text: 'Cliquer pour ajouter…' }), S.icon('search')]
+          [S.h('span', { text: 'Choisir une entité' }), S.icon('search')]
         );
         return trigger;
       }

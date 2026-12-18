@@ -612,7 +612,7 @@
       var c = el('article', 'k-card' + (done ? ' is-done' : '') + (n.hide ? ' is-hidden' : ''), { 'data-color': n.color || '', tabindex: '0', 'data-id': n.id });
       if (canDrag) bindReorder(c, n);
       c.appendChild(btn(n.pin ? 'pin-filled' : 'pin', n.pin ? 'Désépingler' : 'Épingler', function () {
-        saveNote(Object.assign({}, n, { pin: !n.pin }));
+        togglePin(n);
       }, 'k-pin' + (n.pin ? ' is-on' : '')));
       if (n.title) c.appendChild(el('h3', 'k-card-title', { text: n.title }));
       var body = el('div', 'k-card-body dc-editor k-rich-view');
@@ -786,6 +786,22 @@
       });
     }
 
+    /** Pins or unpins at once; the toast (Ctrl+Z) takes it back as one step, flag and place in the manual order together. */
+    function togglePin(n) {
+      var was = !!n.pin;
+      var at = groupOf(n).map(function (x) { return x.id; }).indexOf(n.id);
+      saveNote(Object.assign({}, n, { pin: !was }));
+      showToast(was ? 'Note désépinglée' : 'Note épinglée', function () {
+        store.get(n.id).then(function (rec) { return rec && saveNote(Object.assign({}, rec, { pin: was })); }).then(function () {
+          var plan = at >= 0 ? KM().reorderPlan(groupOf(Object.assign({}, n, { pin: was })), n.id, at) : [];
+          if (!plan.length) return;
+          return Promise.all(plan.map(function (ch) {
+            return store.get(ch.id).then(function (rec) { return sync.save(Object.assign({}, rec, { ord: ch.ord })); });
+          })).then(reload).then(queueSync);
+        });
+      });
+    }
+
     /** Hides a note from the grid (or shows it again) at once; the toast takes it back. */
     function hideNote(n) {
       var was = !!n.hide;
@@ -837,7 +853,7 @@
           action: function () { setProgress(n, done ? 0 : 100); },
         },
         { sep: true },
-        { id: 'pin', label: n.pin ? 'Désépingler' : 'Épingler', icon: n.pin ? 'pin-filled' : 'pin', action: function () { saveNote(Object.assign({}, n, { pin: !n.pin })); } },
+        { id: 'pin', label: n.pin ? 'Désépingler' : 'Épingler', icon: n.pin ? 'pin-filled' : 'pin', action: function () { togglePin(n); } },
         {
           id: 'color',
           label: 'Couleur',

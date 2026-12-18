@@ -220,13 +220,13 @@
         else if (plain) summary.textContent = plain;
         else {
           var plus = document.createElement('i');
-          var promptText = M.ROW_EMPTY_PROMPTS[key] || 'Cliquer pour ajouter';
+          var promptText = M.ROW_EMPTY_PROMPTS[key] || 'Ajouter';
           // + means "create a new item"; choosing or setting a value gets a pencil.
           plus.className = (/ajouter/.test(promptText) ? 'ti ti-plus' : 'ti ti-pencil') + ' info-row-summary-plus';
           plus.setAttribute('aria-hidden', 'true');
           var hint = document.createElement('span');
           hint.className = 'info-row-summary-main';
-          hint.textContent = M.ROW_EMPTY_PROMPTS[key] || 'Cliquer pour ajouter';
+          hint.textContent = M.ROW_EMPTY_PROMPTS[key] || 'Ajouter';
           summary.replaceChildren(plus, hint);
         }
         summary.classList.toggle('is-empty', !plain);
@@ -682,17 +682,17 @@
         : function () {};
     M.rowSummaries = Object.create(null);
     M.ROW_EMPTY_PROMPTS = {
-      title: 'Cliquer pour nommer la carte',
-      desc: 'Cliquer pour ajouter une description',
-      members: 'Cliquer pour assigner quelqu’un',
-      places: 'Cliquer pour ajouter un lieu',
-      labels: 'Cliquer pour ajouter une étiquette',
-      'task-types': 'Cliquer pour choisir un type',
-      parent: 'Cliquer pour ajouter une tâche parente',
-      objectif: 'Cliquer pour choisir un objectif',
-      priority: 'Cliquer pour évaluer la priorité',
-      progress: 'Cliquer pour définir le progrès',
-      due: 'Cliquer pour définir une échéance'
+      title: 'Nommer la carte',
+      desc: 'Ajouter une description',
+      members: 'Ajouter une personne',
+      places: 'Ajouter un lieu',
+      labels: 'Ajouter une étiquette',
+      'task-types': 'Choisir un type',
+      parent: 'Choisir une tâche parente',
+      objectif: 'Choisir un objectif',
+      priority: 'Évaluer la priorité',
+      progress: 'Définir le progrès',
+      due: 'Choisir une échéance'
     };
     M.rowOrderSeq = 0;
     M.sortingRows = false;

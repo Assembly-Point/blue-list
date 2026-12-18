@@ -80,8 +80,11 @@
     }
     global.addEventListener('popstate', function () { show(keyFrom(global.location.search), false); });
     if (global.matchMedia) global.matchMedia('(min-width: 761px)').addEventListener('change', function () { changed(); });
-    show(keyFrom(global.location.search), false);
-    reveal(new URLSearchParams(global.location.search).get('open'));
+    // A link to one card opens the group that holds it, whatever ?section= says.
+    var wanted = new URLSearchParams(global.location.search).get('open');
+    var home = wanted && groupOf(wanted);
+    show(home && !(APP_ONLY[home] && keyFrom('?section=' + home) !== home) ? home : keyFrom(global.location.search), false);
+    reveal(wanted);
   }
 
   /** ?open=<card id> (global search): that card opened and on screen. */
