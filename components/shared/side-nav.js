@@ -202,7 +202,8 @@
     var bar = doc.querySelector('.sn-top');
     if (!utils || !bar || !global.matchMedia) return;
     var hist = utils.querySelector('.vt-hist');
-    var items = [utils.querySelector('.vt-iso'), doc.getElementById('wk-acct')].filter(Boolean);
+    // The light / dark switch and its Dark Reader notice follow the account circle, top right on wide screens.
+    var items = [utils.querySelector('.vt-iso'), utils.querySelector('.vt-dr'), utils.querySelector('.vt-theme'), doc.getElementById('wk-acct')].filter(Boolean);
     var nav = bar.querySelector('.sn-nav');
     var actions = el('div', 'sn-actions');
     bar.appendChild(actions);
