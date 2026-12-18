@@ -220,7 +220,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -261,7 +262,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -315,7 +317,8 @@
         });
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -342,7 +345,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 

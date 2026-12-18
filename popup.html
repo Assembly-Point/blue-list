@@ -6311,7 +6311,7 @@
           })
           .catch(function (err) {
             console.error('objectif create failed', err);
-            window.alert((err && err.message) || 'Création impossible');
+            window.TpErrors.notify((err && err.message) || 'Création impossible', { title: 'Création impossible', err: err });
           })
           .then(function () {
             btn.disabled = false;
@@ -6424,7 +6424,7 @@
               })
               .catch(function (err) {
                 console.error('setCardProjectId failed', err);
-                window.alert((err && err.message) || 'Liaison impossible');
+                window.TpErrors.notify((err && err.message) || 'Liaison impossible', { title: 'Liaison impossible', err: err });
                 return refreshObjectifData();
               });
             return;
@@ -6438,7 +6438,7 @@
             })
             .catch(function (err) {
               console.error('setCardProjectId failed', err);
-              window.alert((err && err.message) || 'Liaison impossible');
+              window.TpErrors.notify((err && err.message) || 'Liaison impossible', { title: 'Liaison impossible', err: err });
               return refreshObjectifData();
             });
         });

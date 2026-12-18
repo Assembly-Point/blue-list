@@ -98,6 +98,7 @@
     return DM().SORTS.indexOf(v) >= 0 ? v : 'date';
   }
   var SORT_LABELS = [
+    ['manual', 'Ordre manuel'],
     ['date', 'Modifié récemment'],
     ['date-asc', 'Modifié il y a longtemps'],
     ['name', 'Nom A → Z'],

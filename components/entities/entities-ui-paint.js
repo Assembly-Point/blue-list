@@ -12,6 +12,12 @@
   P.list.push({
     define: function (M) {
     M.toast = function toast(msg, kind) {
+      if (msg && kind === 'error' && global.TpErrors) {
+        // A failure gets the shared error panel (cause, fix, copy, ignore), not a line of text.
+        M.els.toast.hidden = true;
+        global.TpErrors.notify(msg);
+        return;
+      }
       M.els.toast.textContent = msg;
       M.els.toast.className = 'en-toast' + (kind ? ' en-toast--' + kind : '');
       M.els.toast.hidden = false;

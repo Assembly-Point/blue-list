@@ -4,6 +4,10 @@ Every view shows the same tasks: a change in one shows in the others. Completed 
 
 In the left menu, hover a row: the house makes it your home page and the eye hides it. Drag rows (or Alt+arrows) to reorder them; "Masqués" brings hidden ones back.
 
+## Progress bar and points
+
+At the top centre, the bar shows the open task and how far it is. Finish a step in any view: the bar moves, and the star on the right adds the points earned. Points are computed for you from the estimate, the difficulty (ease), the reach (impact) and the urgency; a whole task is worth more than its steps. Undoing a completion takes its points back. Click the star to see the latest gains. Opening another task shows it in the bar.
+
 ## Dashboard
 
 Today, triage and the orchestrator: what needs you now.

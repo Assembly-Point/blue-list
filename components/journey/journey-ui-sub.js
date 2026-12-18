@@ -37,6 +37,7 @@
         M.state.board = data || M.state.board;
         if (global.Isolation) global.Isolation.adopt(M.t, (M.state.board && M.state.board.cards) || [], M.state.board && M.state.board.goals);
         M.state.status = '';
+        M.state.loadError = null;
         if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
           global.ItemUrl.restore(kind, function (id) {
             var goals = (M.state.board.goals && M.state.board.goals.nodes) || [];
@@ -59,6 +60,7 @@
       } catch (e) {
         if (mine !== M.state.gen) return;
         M.state.status = 'Impossible de charger';
+        M.state.loadError = e;
       }
       if (mine === M.state.gen) {
         M.state.loading = false;
@@ -677,7 +679,9 @@
         return;
       }
       if (M.state.status && empty) {
-        M.container.appendChild(S.el('div', 'jy-status', M.state.status));
+        M.container.appendChild(M.state.loadError
+          ? global.TpErrors.block('Impossible de charger le parcours', M.state.loadError, M.reload)
+          : S.el('div', 'jy-status', M.state.status));
         return;
       }
 

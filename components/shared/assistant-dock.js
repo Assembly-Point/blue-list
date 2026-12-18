@@ -283,6 +283,7 @@
           // Open: the shared error panel (cause, fix, copy, ignore). The draft is back in the box to send again.
           row.appendChild(global.TpErrors.card(m.text, {
             err: { message: m.text, reply: m.err.reply },
+            scope: 'assistant',
             ctx: { source: 'assistant' },
             onIgnore: function () {
               log = log.filter(function (x) { return x !== m; });

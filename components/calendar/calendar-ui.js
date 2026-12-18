@@ -187,8 +187,9 @@
       render();
       return done.catch(function (err) {
         dropUndo();
-        if (!retry || (err && err.created)) offer(NOTICES.write, null, null);
-        else offer(NOTICES.write, 'R\u00e9essayer', retry);
+        var again = !retry || (err && err.created) ? null : function () { dropUndo(); retry(); };
+        if (global.TpErrors) global.TpErrors.notify(NOTICES.write, { err: err, onRetry: again });
+        else offer(NOTICES.write, again ? 'R\u00e9essayer' : null, again);
         throw err;
       });
     }
