@@ -742,7 +742,7 @@
         S.h('div', { class: 'dc-menu-sep' }),
         asFolder
           ? (asFolder.archived
-            ? item('archive-off', 'Restaurer', function () { M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, asFolder.id); }, 'Dossier restauré.'); })
+            ? item('archive-off', 'Restaurer', function () { M.restoreFolder(asFolder.id); })
             : item('archive', 'Archiver…', function () { M.deleteFolder(asFolder.id); }, true))
           : (M.state.idx.archived && M.state.idx.archived[docId]
             ? item('archive-off', 'Restaurer', function () { M.restoreDoc(docId); })

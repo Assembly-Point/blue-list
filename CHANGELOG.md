@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Documents : archiver, restaurer, déplacer et renommer un document ou un dossier passe par l’historique (Ctrl+Z annule exactement cette action, et la tâche archivée se reprend aussi) ; l’archivage propose « Annuler » dans un message.
 - Mindmap et Parcours : « Tout voir » et l’ouverture cadrent la carte dans la zone vraiment libre (hors légende, barre d’ajout et panneau), la légende démarre repliée, et la vue Hiérarchie n’étale plus quelques cartes sur des anneaux vides.
 - Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
 - Documents : le panneau de gauche s’organise à votre façon. Un `+` sur chaque dossier, document et section crée un document, une liste à cocher, un tableau ou un dossier sur place, on glisse un élément au-dessus ou au-dessous d’un autre pour le placer (ordre manuel gardé pour tout le tableau), et les sections se renomment et se déplacent.
