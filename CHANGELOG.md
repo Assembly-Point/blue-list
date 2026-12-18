@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Google Sheet synchronisé : police Lexend, première ligne figée, en-tête plus net, lignes alternées et colonnes mieux alignées, aussi pour les feuilles existantes.
 - Tri : « Renommer » dans le menu du clic droit (F2), et le double-clic sur le nom d’une carte le modifie sur place.
 - Application : pendant l'enregistrement dans Google Drive, l'icône en haut à droite est le logo Google Drive avec un sablier, au lieu d'une étiquette.
 - Notes : les cartes glissent doucement à leur nouvelle place quand on les déplace, les épingle, change le tri ou redimensionne la fenêtre.
