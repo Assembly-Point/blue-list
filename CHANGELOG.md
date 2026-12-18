@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Assistant sans IA connectée : la page Assistant n’affiche plus une boîte de saisie inutilisable, et dans la zone de saisie en bas des pages, un message clair avec un bouton Connecter remplace l’erreur rouge.
 - Panneau de tâche : dans Tableau et Gantt, il montre enfin les personnes, les lieux et les étiquettes comme ailleurs, Échap ferme d’abord le menu ouvert puis le panneau, et le focus revient sur le bouton qui l’a ouvert.
 - Parcours : un clic sélectionne la carte tout de suite (le double-clic renomme toujours), Ctrl+Y ou Ctrl+Maj+Z rétablit ce qu’on vient d’annuler, et le menu d’une carte a ses icônes (Priorité, Échéance, Effort, Progrès, Blocage, Ouvrir dans).
 - Mindmap : Suppr archive tout de suite (Ctrl+Z annule), les flèches du clavier passent à la carte voisine (Alt+flèche la déplace), et le menu d’une seule carte n’affiche plus Aligner ni Répartir.

@@ -103,6 +103,7 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   color: var(--tp-text);
 }
 .ad-dock-msg.is-ai,
+.ad-dock-msg.is-notice,
 .ad-dock-msg.is-error {
   display: flex;
   align-items: flex-start;
@@ -129,6 +130,11 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   min-width: 0;
   flex: 1 1 auto;
 }
+
+/* Not connected: a neutral line that wraps (never cropped) with the button that fixes it. */
+.ad-dock:not(.is-open) .ad-dock-log:has(.is-notice) { max-height: 64px; }
+.ad-dock:not(.is-open) .ad-dock-msg.is-notice .ad-dock-msg-text { white-space: normal; overflow: visible; }
+.ad-dock-msg.is-notice .ad-dock-msg-act { align-self: center; border: 1px solid var(--tp-border); color: var(--tp-text); padding: 2px 10px; }
 
 /* Attached files */
 .ad-dock-atts {
