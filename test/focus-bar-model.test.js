@@ -74,3 +74,9 @@ test('recent gains come newest first', () => {
   assert.deepStrictEqual(M.recent(ledger).map((g) => g.key), ['b', 'c', 'a']);
   assert.strictEqual(M.total(ledger), 9);
 });
+
+test('finishing a card that had no saved progress still earns at least 1 point', () => {
+  const g = M.diff('c2', { items: [] }, { items: [], progress: 100 }, {}, { entries: {} }).gains;
+  assert.strictEqual(g.length, 1);
+  assert.ok(g[0].points >= 1);
+});

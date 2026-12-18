@@ -122,7 +122,8 @@
     if (!id) return Promise.resolve(null);
     if (state.cards[id]) return Promise.resolve({ id: id, data: state.cards[id] });
     return Promise.resolve(t.get(scope, 'shared', KEY)).then(
-      function (d) { return { id: id, data: d ? normalize(d) : null }; },
+      // A card that never had progress saved starts at 0, so finishing it in one go still earns its points.
+      function (d) { return { id: id, data: normalize(d) }; },
       function () { return { id: id, data: null }; }
     );
   }
