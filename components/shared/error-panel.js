@@ -109,6 +109,18 @@
       '.tp-err-inline-copy{margin:4px 0 0 40px;font-size:12px;padding:4px 10px;align-self:flex-start}' +
       '.tp-err-toast{position:fixed;right:16px;bottom:16px;z-index:2147483645;max-width:min(380px,calc(100vw - 32px));display:flex;gap:10px;align-items:center;background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font:13px/1.4 system-ui,sans-serif}' +
       '.tp-err-toast span{overflow-wrap:anywhere;flex:1}' +
+      '.tp-err-card{box-sizing:border-box;flex:1 1 0;min-width:0;max-width:660px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;color:var(--tp-text,#172b4d);background:color-mix(in srgb,var(--tp-danger-text,#ae2e24) 8%,var(--tp-surface,#fff));border:1px solid color-mix(in srgb,var(--tp-danger-text,#ae2e24) 30%,transparent)}' +
+      '.tp-err-card-head{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--tp-danger-text,#ae2e24)}' +
+      '.tp-err-card-head svg{flex:none}' +
+      '.tp-err-card p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}' +
+      '.tp-err-card-raw{font-size:12px;opacity:.6}' +
+      '.tp-err-card-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}' +
+      '.tp-err-act{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;margin:0;border-radius:8px;border:1px solid color-mix(in srgb,var(--tp-text,#172b4d) 20%,transparent);background:transparent;color:var(--tp-text,#172b4d);font:inherit;font-size:13px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}' +
+      '.tp-err-act svg{flex:none}' +
+      '.tp-err-act:hover{background:color-mix(in srgb,var(--tp-text,#172b4d) 10%,transparent)}' +
+      '.tp-err-act.primary{background:var(--tp-primary,#0c66e4);border-color:var(--tp-primary,#0c66e4);color:#fff}' +
+      '.tp-err-act.primary:hover{background:color-mix(in srgb,var(--tp-primary,#0c66e4) 86%,#000)}' +
+      '.tp-err-act:focus-visible{outline:2px solid var(--tp-primary,#0c66e4);outline-offset:2px}' +
       '@media (prefers-color-scheme:dark){.tp-err-panel{background:#1f2937;color:#f3f4f6}.tp-err-panel h2{color:#fca5a5}.tp-err-panel pre{background:#111827}.tp-err-btn{background:#374151;border-color:#4b5563;color:#f3f4f6}.tp-err-btn:hover{background:#4b5563}}';
     (doc.head || doc.documentElement).appendChild(s);
   }
@@ -235,5 +247,89 @@
     return b;
   }
 
-  global.TpErrors = { report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton, isCriticalScript: isCriticalScript, isDismissed: isDismissed };
+  var KINDS = [
+    { kind: 'credits', re: /cr[ée]dit|quota|insufficient|payment required|\b402\b/i,
+      title: 'Crédits épuisés',
+      why: 'Le fournisseur d’IA n’a plus de crédits pour répondre.',
+      fix: 'Ajoutez des crédits chez le fournisseur, ou passez à un autre.',
+      action: 'provider', actionLabel: 'Changer de fournisseur' },
+    { kind: 'auth', re: /api.?key|unauthorized|user not found|invalid.{0,12}(key|token)|\b40[13]\b/i,
+      title: 'Clé refusée',
+      why: 'Le fournisseur d’IA a refusé la clé enregistrée.',
+      fix: 'Vérifiez la clé, ou connectez un autre fournisseur.',
+      action: 'provider', actionLabel: 'Vérifier le fournisseur', raw: true },
+    { kind: 'network', re: /impossible de joindre|failed to fetch|networkerror|load failed|\bcors\b|hors ligne|offline/i,
+      title: 'Fournisseur injoignable',
+      why: 'Je n’ai pas réussi à joindre le fournisseur d’IA.',
+      fix: 'Vérifiez la connexion ou un bloqueur de publicité, puis réessayez.',
+      action: 'retry', actionLabel: 'Réessayer' },
+    { kind: 'busy', re: /rate.?limit|too many|overloaded|surcharg|\b(429|503|529)\b/i,
+      title: 'Fournisseur surchargé',
+      why: 'Le fournisseur d’IA reçoit trop de demandes en ce moment.',
+      fix: 'Attendez quelques secondes, puis réessayez.',
+      action: 'retry', actionLabel: 'Réessayer', raw: true }
+  ];
+
+  /** What went wrong and how to fix it, from an assistant error message. `raw` is the provider's
+   *  own wording, kept only where it adds something to the explanation. */
+  function explain(text) {
+    var msg = String(text || '').trim();
+    for (var i = 0; i < KINDS.length; i++) {
+      var k = KINDS[i];
+      if (k.re.test(msg)) {
+        return { kind: k.kind, title: k.title, why: k.why, fix: k.fix, action: k.action, actionLabel: k.actionLabel, raw: k.raw ? msg : '' };
+      }
+    }
+    return {
+      kind: 'unknown', title: 'Je n’ai pas pu répondre',
+      why: msg || 'Une erreur inconnue est survenue.',
+      fix: 'Réessayez. Si l’erreur revient, copiez les détails pour les transmettre.',
+      action: 'retry', actionLabel: 'Réessayer', raw: ''
+    };
+  }
+
+  function act(icon, label, primary, onClick) {
+    var b = mk('button', 'tp-err-act' + (primary ? ' primary' : ''));
+    b.type = 'button';
+    if (global.VvdIcons && global.VvdIcons.svg) b.innerHTML = global.VvdIcons.svg(icon, '', 16) || '';
+    var span = mk('span', '', label);
+    span.setAttribute('data-label', label);
+    b.appendChild(span);
+    b.addEventListener('click', function () { onClick(span); });
+    return b;
+  }
+
+  /**
+   * One panel for an inline error: what went wrong, how to fix it with a single primary button,
+   * then retry, copy details and ignore, all the same size.
+   * opts: { err, ctx, onProvider, onRetry, onIgnore }; a missing handler hides its button.
+   */
+  function card(text, opts) {
+    opts = opts || {};
+    ensureStyle();
+    var info = explain(text);
+    var details = buildDetails(opts.err || { message: String(text || '') }, opts.ctx);
+    var el = mk('div', 'tp-err-card');
+    el.setAttribute('role', 'alert');
+    el.setAttribute('data-kind', info.kind);
+    var head = mk('div', 'tp-err-card-head');
+    if (global.VvdIcons && global.VvdIcons.svg) head.innerHTML = global.VvdIcons.svg('alert-triangle', '', 18) || '';
+    head.appendChild(mk('span', '', info.title));
+    el.appendChild(head);
+    el.appendChild(mk('p', 'tp-err-card-why', info.why));
+    if (info.raw) el.appendChild(mk('p', 'tp-err-card-raw', info.raw));
+    // Never tell someone to retry where there is no retry button.
+    var canFix = info.action !== 'retry' || !!opts.onRetry;
+    el.appendChild(mk('p', 'tp-err-card-fix', canFix ? info.fix : 'Si l’erreur revient, copiez les détails pour les transmettre.'));
+    var row = mk('div', 'tp-err-card-acts');
+    var fixIsRetry = info.action === 'retry';
+    if (info.action === 'provider' && opts.onProvider) row.appendChild(act('pencil', info.actionLabel, true, opts.onProvider));
+    if (opts.onRetry) row.appendChild(act('refresh', 'Réessayer', fixIsRetry, opts.onRetry));
+    row.appendChild(act('copy', 'Copier les détails', false, function (span) { copy(details, span); }));
+    if (opts.onIgnore) row.appendChild(act('x', 'Ignorer', false, opts.onIgnore));
+    el.appendChild(row);
+    return el;
+  }
+
+  global.TpErrors = { explain: explain, card: card, report: report, fatal: fatal, buildDetails: buildDetails, messageOf: messageOf, copyButton: copyButton, isCriticalScript: isCriticalScript, isDismissed: isDismissed };
 })(typeof window !== 'undefined' ? window : this);
