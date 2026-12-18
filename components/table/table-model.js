@@ -67,6 +67,16 @@
     return out.length ? out : DEFAULT_COLUMNS.slice();
   }
 
+  /** A saved sort list back to a safe one: known columns only, a valid direction, no repeated column. */
+  function normalizeSorts(input, visibleKeys) {
+    var seen = {};
+    return (Array.isArray(input) ? input : []).filter(function (s) {
+      var ok = s && COLUMNS[s.key] && (s.dir === 'asc' || s.dir === 'desc') && !seen[s.key] && (!visibleKeys || visibleKeys.indexOf(s.key) !== -1);
+      if (ok) seen[s.key] = true;
+      return ok;
+    }).map(function (s) { return { key: s.key, dir: s.dir }; });
+  }
+
   /** Markdown → one readable line for a read-only cell (the editor still shows the raw text). */
   function plainMarkdown(text) {
     return String(text || '')
@@ -734,6 +744,7 @@
     statutIcon: statutIcon,
     enrichLists: enrichLists,
     normalizeColumns: normalizeColumns,
+    normalizeSorts: normalizeSorts,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
     isBlankColumn: isBlankColumn,

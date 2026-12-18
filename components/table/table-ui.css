@@ -505,13 +505,26 @@ html[data-color-mode="dark"] .tb-alert-icon { color: var(--tp-danger-text); }
   background-color: var(--tp-surface-hover);
 }
 .tb-empty-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--tp-text-muted);
-  opacity: 0;
+  opacity: 0.55;
   font-size: 12px;
+  font-weight: 400;
 }
-.tb-cell--pop:hover .tb-empty-hint {
-  opacity: 1;
+.tb-empty-label { display: none; }
+.tb-cell--pop:hover .tb-empty-hint,
+.tb-cell--pop.is-selected .tb-empty-hint {
+  opacity: 0.9;
 }
+.tb-cell--pop:hover .tb-empty-label,
+.tb-cell--pop.is-selected .tb-empty-label { display: inline; }
+/* Completed: grayed and not bold, the heat fades; blocked ones keep their red. */
+.tb-grid tbody tr.is-done td:not(.tb-cell--priority):not(.tb-num) { color: var(--tp-text-muted); }
+.tb-grid tbody tr.is-done .tb-name,
+.tb-grid tbody tr.is-done .tb-num-strong { font-weight: 400; }
+.tb-grid tbody tr.is-done td.tb-cell--priority { color: var(--tp-text-muted); opacity: 0.6; }
 .tb-prog {
   display: inline-flex;
   align-items: center;

@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Tableau : les tâches terminées sont grisées, les valeurs vides montrent un crayon discret (les mots apparaissent au survol) et le tri choisi est gardé après un rechargement, comme les colonnes et le regroupement.
 - Tableau : le titre d’une tâche se renomme enfin sur téléphone, le nom des groupes reste visible quand on défile à droite, le coin de la grille ne laisse plus passer les en-têtes, les colonnes Urgence, Échéance et Carte ne coupent plus leur contenu, et le bouton + ne cache plus la dernière carte.
 - Les messages d’état (carte déplacée, enregistré, annulé) s’affichent en bas à gauche, au-dessus du contenu, dans le Tableau, le Kanban et la Mindmap comme dans le Gantt : la barre et le tableau ne bougent plus, et le texte long est abrégé.
 - Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
