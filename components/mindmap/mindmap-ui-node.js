@@ -832,6 +832,8 @@
         });
       }
       M.poseGen++;
+      // the cards being dragged are drawn above all the others, so one never slides under a neighbour
+      nodes.forEach(function (m) { var el = M.nodeEls[m.id]; if (el && el.parentNode) el.parentNode.appendChild(el); });
       if (M.orbitFrame) clearInterval(M.orbitFrame);
       var hold = null;
       if (M.state.rest) {
@@ -1281,7 +1283,7 @@
     M.zoomTools = global.GraphCanvas.zoomTools({
       zoomBy: function (f) { M.zoomBy(f); },
       reset: function () { M.zoomBy(1 / M.state.view.k); },
-      fit: function () { M.fit(true); },
+      fit: function () { M.fit(true, true); },
     });
     M.els.canvas.appendChild(M.zoomTools.el);
     // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).
