@@ -14,6 +14,12 @@ function freshData() {
   return { board, buckets: {}, seeded: false };
 }
 
+/** Creation time of the n-th seeded card: the first is about six weeks old, the last about a day. */
+export function demoCreatedAt(n, now = Date.now()) {
+  const days = Math.max(1, 45 - n);
+  return now - days * 86400000 - ((n * 37) % 20) * 3600000;
+}
+
 /** `storage` is read on every call, so the page and the modals it opens (iframes) always agree. */
 export function createDemoStore(storage) {
   const save = (data) => storage.setItem(KEY, JSON.stringify(data));
@@ -55,6 +61,8 @@ export function createDemoStore(storage) {
     boardRest(user, method, pathname, params) {
       const data = load();
       const native = new NativeBoard(data.board);
+      // The seed makes every card in one go: date them over the last weeks so Statistics has a history to show.
+      if (method === 'POST' && pathname === '/cards' && !data.seeded) params = { _createdAt: demoCreatedAt(native.state.cards.length), ...params };
       const out = native.rest(method, pathname, params);
       if (out.status < 400 && method !== 'GET') save({ ...data, board: native.state });
       return out;

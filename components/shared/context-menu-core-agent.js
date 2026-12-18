@@ -342,6 +342,8 @@
       });
     }
 
+    // Escape hands focus back to the control that opened the menu.
+    var opener = d.activeElement && d.activeElement !== d.body ? d.activeElement : null;
     (d.body || d.documentElement).appendChild(menu);
     S.activeMenu = menu;
     positionMenu(menu, clientX, clientY);
@@ -391,6 +393,7 @@
           return;
         }
         hide();
+        if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
       } else if (k === 'ArrowDown' || k === 'ArrowUp') {
         e.preventDefault();
         move(k === 'ArrowDown' ? 1 : -1);

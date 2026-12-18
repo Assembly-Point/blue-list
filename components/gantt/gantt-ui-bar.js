@@ -1049,6 +1049,8 @@
     M.bulkBar = S.el('div', 'gantt-bulk');
     M.body = S.el('div', 'gantt-body');
     M.statusBar = S.el('div', 'gantt-status');
+    M.statusBar.setAttribute('role', 'status');
+    M.statusBar.setAttribute('aria-live', 'polite');
     M.dragTip = S.el('div', 'gantt-drag-tip');
     M.dragTip.hidden = true;
     M.root.appendChild(M.toolbar);
