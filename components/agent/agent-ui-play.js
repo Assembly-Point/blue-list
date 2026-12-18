@@ -710,15 +710,15 @@
       if (global.UserProfile && typeof global.UserProfile.agentColorPalette === 'function') {
         return global.UserProfile.agentColorPalette(aura);
       }
-      var tone = M.normalizeFaceAura(aura) || 'orange';
+      var tone = M.normalizeFaceAura(aura) || 'blue';
       if (tone.charAt(0) === '#') {
-        return M.FACE_AURAS.orange;
+        return M.FACE_AURAS.blue;
       }
-      return M.FACE_AURAS[tone] || M.FACE_AURAS.orange;
+      return M.FACE_AURAS[tone] || M.FACE_AURAS.blue;
     };
     M.auraToken = function auraToken(tone) {
       var t = String(tone || '');
-      return t.charAt(0) === '#' ? 'custom' : t || 'orange';
+      return t.charAt(0) === '#' ? 'custom' : t || 'blue';
     };
     M.applyAuraCssVars = function applyAuraCssVars(el, tone, palette) {
       if (!el) return;
@@ -747,20 +747,11 @@
         if (fromProfile) return fromProfile;
       }
       if (M.FACE_AURAS[raw]) return raw;
-      if (raw === 'jaune' || raw === 'gold' || raw === 'amber' || raw === 'dore') return 'yellow';
-      if (raw === 'peach' || raw === 'warm') return 'orange';
-      if (raw === 'vert' || raw === 'lime') return 'green';
-      if (raw === 'violet' || raw === 'lavender') return 'purple';
-      if (raw === 'bleu') return 'blue';
-      if (raw === 'rose') return 'pink';
-      if (raw === 'rouge') return 'red';
-      if (raw === 'turquoise' || raw === 'cyan' || raw === 'mint') return 'teal';
-      if (raw === 'ciel') return 'sky';
       if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(raw)) return raw;
       return null;
     };
     M.identityAura = function identityAura() {
-      return M.normalizeFaceAura(M.agentIdentity.agentColor) || 'orange';
+      return M.normalizeFaceAura(M.agentIdentity.agentColor) || 'blue';
     };
     M.normalizeAgentFace = function normalizeAgentFace(value) {
       if (global.UserProfile && typeof global.UserProfile.normalizeAgentFace === 'function') {
@@ -815,7 +806,7 @@
       M.setEllipseAttrs(face.querySelector('.agent-face-cheek--l'), feats.cheekL);
       M.setEllipseAttrs(face.querySelector('.agent-face-cheek--r'), feats.cheekR);
 
-      var eyeFill = feats.eyeFill || '#2a211c';
+      var eyeFill = feats.eyeFill || '#1b2350';
       var eyeL = face.querySelector('.agent-face-eye--l');
       var eyeR = face.querySelector('.agent-face-eye--r');
       if (eyeL) eyeL.setAttribute('fill', eyeFill);
@@ -884,17 +875,6 @@
       var identity = M.identityAura();
       var forced = M.normalizeFaceAura(explicit);
       if (forced && forced === identity) return forced;
-      // Brief mood accents for happy faces on warm-identity agents only.
-      var mood = emotion || 'neutral';
-      if (
-        (mood === 'happy' ||
-          mood === 'excited' ||
-          mood === 'tongue' ||
-          mood === 'wink') &&
-        (identity === 'orange' || identity === 'yellow' || identity === 'coral')
-      ) {
-        return 'yellow';
-      }
       return identity;
     };
     M.applyFacePalette = function applyFacePalette(face, tone, palette) {
@@ -1019,31 +999,23 @@
       excited: true,
       wink: true
     };
-    M.FACE_AURAS = {
-      orange: { hi: '#ffe0c2', mid: '#f5b58a', lo: '#e8956a', glow: '#c4794a' },
-      yellow: { hi: '#fff6c8', mid: '#f5d76e', lo: '#e0b83a', glow: '#d4a017' },
-      green: { hi: '#d8f5c8', mid: '#8fd86a', lo: '#5aa843', glow: '#4a8f38' },
-      purple: { hi: '#e8d4ff', mid: '#b48ae0', lo: '#8a5cbf', glow: '#6f3fa8' },
-      blue: { hi: '#cfe4ff', mid: '#7eb2f0', lo: '#4a86d4', glow: '#3a6fb3' },
-      pink: { hi: '#ffd6e8', mid: '#f095b8', lo: '#d96a94', glow: '#c24f7c' },
-      red: { hi: '#ffd0c8', mid: '#f08070', lo: '#d14a3a', glow: '#b9382a' },
-      teal: { hi: '#c8f5ee', mid: '#5ecfb8', lo: '#2fa892', glow: '#1f8a78' },
-      coral: { hi: '#ffd8c8', mid: '#f0a078', lo: '#e07850', glow: '#c45f38' },
-      sky: { hi: '#dff4ff', mid: '#8ec8e8', lo: '#5aa8d0', glow: '#3f8ab3' }
+    // Fallback only: UserProfile.AGENT_COLOR_PALETTES is the source when the profile script is loaded.
+    M.FACE_AURAS = (global.UserProfile && global.UserProfile.AGENT_COLOR_PALETTES) || {
+      blue: { hi: '#b9cbff', mid: '#7391f2', lo: '#4f6bdc', glow: '#3f57bf' }
     };
     M.FACE_STYLE_FEATURES = {
       classic: {
         head: { rx: 19.2, ry: 19.2 },
         featuresTransform: '',
-        eyeFill: '#2a211c',
+        eyeFill: '#1b2350',
         browStroke: '#6b3f2a',
         cheekFill: '#f07a7a',
         mouthStroke: '#6b3f2a',
         mouthWidth: '1.5',
-        eyeL: { cx: 14.2, cy: 17.6, rx: 2.35, ry: 2.7 },
-        eyeR: { cx: 25.8, cy: 17.6, rx: 2.35, ry: 2.7 },
-        shineL: { cx: 15, cy: 16.7, r: 0.7 },
-        shineR: { cx: 26.6, cy: 16.7, r: 0.7 },
+        eyeL: { cx: 14.4, cy: 19.6, rx: 1.8, ry: 2.6 },
+        eyeR: { cx: 25.6, cy: 19.6, rx: 1.8, ry: 2.6 },
+        shineL: { cx: 15, cy: 18.7, r: 0.55 },
+        shineR: { cx: 26.2, cy: 18.7, r: 0.55 },
         browL: 'M11.5 14.2c1.4-.9 3.2-.9 4.6 0',
         browR: 'M23.9 14.2c1.4-.9 3.2-.9 4.6 0',
         browWidth: '1.35',
@@ -1065,7 +1037,7 @@
       soft: {
         head: { rx: 19.5, ry: 18.4 },
         featuresTransform: 'translate(0 -0.4)',
-        eyeFill: '#3a2a24',
+        eyeFill: '#1b2350',
         browStroke: '#a07058',
         cheekFill: '#ff8aa0',
         mouthStroke: '#8a5540',
@@ -1095,7 +1067,7 @@
       bold: {
         head: { rx: 18.6, ry: 19.6 },
         featuresTransform: 'translate(0 0.6)',
-        eyeFill: '#1a120e',
+        eyeFill: '#1b2350',
         browStroke: '#2a1810',
         cheekFill: '#d06050',
         mouthStroke: '#3a2218',
@@ -1125,7 +1097,7 @@
       sly: {
         head: { rx: 19.0, ry: 18.8 },
         featuresTransform: 'rotate(-3 20 20)',
-        eyeFill: '#241810',
+        eyeFill: '#1b2350',
         browStroke: '#4a2e1c',
         cheekFill: '#e87868',
         mouthStroke: '#5a3824',
@@ -1156,7 +1128,7 @@
         head: { rx: 18.2, ry: 19.8 },
         featuresTransform:
           'translate(20 20) scale(0.94) translate(-20 -20) translate(0 0.4)',
-        eyeFill: '#3a342e',
+        eyeFill: '#1b2350',
         browStroke: '#8a7a6a',
         cheekFill: '#d0a090',
         mouthStroke: '#7a6a5a',
@@ -1186,7 +1158,7 @@
       spark: {
         head: { rx: 19.6, ry: 18.6 },
         featuresTransform: 'translate(0 -0.8)',
-        eyeFill: '#1e1410',
+        eyeFill: '#1b2350',
         browStroke: '#5a3018',
         cheekFill: '#ff6a88',
         mouthStroke: '#5a3018',
