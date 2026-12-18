@@ -504,6 +504,7 @@ html[data-color-mode] .tp-page--mindmap {
 }
 .mm-node--facet { cursor: pointer; }
 .mm-node--facet .mm-shape { filter: none; }
+.mm-hull-label, .mm-facet-label { paint-order: stroke; stroke: var(--tp-surface); stroke-width: 4px; stroke-linejoin: round; }
 .mm-facet-label { font-size: 12px; font-weight: 600; fill: var(--tp-text); pointer-events: none; }
 .mm-menu-item.is-active { color: var(--tp-primary); }
 
@@ -529,4 +530,9 @@ html[data-color-mode] .tp-page--mindmap {
   .mm-legend { right: 84px; flex-wrap: wrap; gap: 4px 12px; }
   .mm-canvas .ar-line--float { left: 12px; bottom: 80px; width: min(280px, calc(100% - 24px)); }
   .mm-legend:not(.is-folded) { bottom: 12px; }
+}
+
+/* The zoom control steps aside when the card panel is open, instead of sitting on it. */
+@media (min-width: 601px) {
+  .mm-panel:not([hidden]) ~ .gc-zoomtools { right: 324px; }
 }
