@@ -120,3 +120,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: changelog on the About page shows the time of each change (from git blame at deploy; deploy checkout now full history). Files: scripts/stamp-build.js, components/about/about-page.js/.css, .github/workflows/deploy.yml, test/changelog-build.test.js.
 2026-12-18 claude: nicer Settings footer (link pills, build row with icons, exact time on hover). Files: settings.html, components/shared/trello-theme.css.
 2026-12-18 claude: empty description placeholder says "Ajouter une description…" (components/dashboard/triage-ui.css, components/shared/card-quick.js)
+2026-12-18 claude: removed unused leftovers from the repo audit (nested duplicate folder, old icons and docs, runner bat, gym, landing-lab, completion, setup/). See handoffs/2026-12-18-0935-claude-repo-audit.md.
