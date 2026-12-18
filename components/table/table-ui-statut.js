@@ -1098,6 +1098,7 @@
       if (key === 'due' && global.WorkOS && global.WorkOS.dateKind(row) === 'hard') td.classList.add('is-hard');
 
       if (isEditing) {
+        if (key === 'name') td.classList.add('tb-cell--name');
         td.classList.add('is-editing');
         td.appendChild(M.editor(row, key, spec));
         return td;
