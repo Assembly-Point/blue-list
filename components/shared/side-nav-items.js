@@ -107,11 +107,15 @@
       b.setAttribute('aria-label', label);
     }
 
+    // Rows glide to their new line when reordered, hidden or shown (they are moved, not rebuilt, so ids stay on the element).
+    var GLIDE = { selector: ':scope > *', key: function (el) { return el.snId; } };
     function change(fn) {
+      var flip = global.Flip ? global.Flip.capture(nav, GLIDE) : null;
       var p = load();
       fn(p);
       save(p);
       apply();
+      if (flip) global.Flip.play(nav, GLIDE, flip);
     }
     function reorder(id, target, after) {
       var list = rows(nav);
@@ -201,6 +205,7 @@
       var count = 0;
       rows(nav).forEach(function (r) {
         wire(r.el);
+        r.el.snId = r.id;
         var own = hidden.indexOf(r.id) >= 0;
         if (own) count += 1;
         gone[r.id] = own || !!gone[r.parent];
