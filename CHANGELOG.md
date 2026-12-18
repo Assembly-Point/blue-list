@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Paramètres : l’ancien lien /profile ouvre « Profil et annuaires » et un lien vers une carte ouvre son groupe ; l’entrée « Langue de l’IA » n’est plus coupée. Historique : le champ de recherche a maintenant une bordure comme les autres. Automatisations : les blocs vides disent quoi ajouter, au lieu de « Cliquer pour ajouter… ».
+- Panneau de tâche : on écrit la description directement dans le panneau, sans fenêtre ni attente (Ctrl+Entrée ou un clic ailleurs enregistre, Échap annule), et une icône ouvre toujours le document complet.
 - Documents : le titre d’un document s’adapte à la largeur de la page au lieu de couper un mot en deux.
 - Téléphone : la zone de saisie de l'assistant touche enfin la barre du bas dans le Dashboard, le Tableau, le Gantt, le Kanban et la Mindmap (plus de bande vide), et le bouton + flotte au-dessus d'elle.
 - Gantt au clavier : les barres se parcourent avec Tab puis les flèches haut et bas, Maj + flèches gauche ou droite déplace, Ctrl + flèches ajuste la fin (Ctrl + Maj le début), Entrée ouvre les dates ; chaque barre est lue avec son titre, ses dates et son avancement, et Ctrl+Z annule. Le séparateur des colonnes se règle aussi aux flèches.

@@ -81,3 +81,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - Documents search with completed tasks hidden shows two flat lines ("Tâches terminées masquées." then "Aucun document ne correspond."); merge into "N terminées masquées" with the eye link in docs-ui-folder.js paintList (scout finding 6.4).
 - Notes: pin then Ctrl+Z restores the flag but not the manual-order position; include ord in the undo inverse in components/keep/keep-ui.js pin handler (scout finding 6.6).
 - Remaining "Cliquer pour ajouter…" empty values outside docs: components/priority/priority-ui-info-field-desc.js (ROW_EMPTY_PROMPTS), entities-ui-paint.js:738, entities-level-ui.js, mindmap-ui-edge.js:1002, automations-*.js; reword with + or pencil per AGENTS.md.
+- Phone header: breadcrumb (.vt-iso-label) overlaps the "Se connecter" pill at 390 px when a task is open (kanban); shell header fix, not the task sheet.
