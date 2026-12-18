@@ -1502,6 +1502,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Clavier : les vues gardées en arrière-plan ne volent plus le focus (Ctrl+K et la touche Tab marchent tout de suite), et le passage clair/sombre change toutes les vues à la fois.
 - Gantt : plusieurs glissements ou redimensionnements d’affilée sont tous gardés, dans l’ordre, avec une annulation par geste, et une barre qui n’a pas pu être enregistrée retrouve seule ses dates. Chaque nouveau glissement part de la position actuelle de la barre.
 - Gantt : la liste ne remonte plus en haut après une modification, et la colonne des titres cède la place au calendrier quand la page se rétrécit (par exemple avec le panneau d’une tâche ouvert), puis reprend sa largeur choisie.
 - Tableau : glisser une carte vers un autre statut ne change plus son statut en silence (l’ordre ne se règle qu’entre cartes du même statut), et choisir des lignes ne fait plus sauter la barre d’outils.

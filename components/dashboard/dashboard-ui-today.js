@@ -518,7 +518,7 @@
       var back = focusKey && focusKey.indexOf('exit:') !== 0 ? M.els.main.querySelector('[data-fk="' + focusKey + '"]') : null;
       var now = document.activeElement;
       if (back) back.focus({ preventScroll: true });
-      else if (!now || now === document.body) {
+      else if ((!now || now === document.body) && (!global.ViewStack || !global.ViewStack.isShown || global.ViewStack.isShown(global))) {
         M.shell.focus({ preventScroll: true });
         // A redraw took the focus from a text field: the next keystrokes are still typing, not triage keys.
         if (wasTyping) M.state.typedAt = Date.now();

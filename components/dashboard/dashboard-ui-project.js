@@ -1246,6 +1246,8 @@
       status: S.h('div', { class: 'db-status' }),
     };
     M.shell = S.h('div', { class: 'db-root', tabindex: '-1' }, [M.els.side, S.h('div', { class: 'db-col' }, [M.els.main, M.els.status])]);
+    // A view kept hidden never took focus (its frame is inert); it takes it when shown.
+    global.addEventListener('viewstack:shown', function () { var a = document.activeElement; if (!a || a === document.body) M.shell.focus({ preventScroll: true }); });
     M.root.appendChild(M.shell);
     M.queues = {};
     M.buildSide();
