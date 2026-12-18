@@ -17,7 +17,8 @@
 }
 /* Wide screens: the view makes room for the panel instead of sitting under it. */
 @media (min-width: 1100px) {
-  body:has(.tf-panel:not([hidden])) { padding-right: calc(var(--tf-w, 380px) + 24px); }
+  /* !important: the shell's own `padding: ... !important` (side-nav.css) would otherwise win and the panel would cover the view. */
+  html body:has(.tf-panel:not([hidden])) { padding-right: calc(var(--tf-w, 380px) + 24px) !important; }
 }
 @media (min-width: 900px) {
   /* !important: the shell's own `padding: ... !important` (side-nav.css) would otherwise win. */
