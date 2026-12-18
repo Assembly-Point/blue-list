@@ -259,7 +259,7 @@
         }));
       }
       left.push(M.bulkNode());
-      var right = [S.h('span', { class: 'tb-status' }), S.h('span', { class: 'tb-count', 'aria-live': 'polite' })];
+      var right = [S.h('span', { class: 'tb-status', role: 'status', 'aria-live': 'polite' }), S.h('span', { class: 'tb-count', 'aria-live': 'polite' })];
       var doneCount = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var hideBtn = S.btn(M.HD.icon(M.state.hideDone), null, {
         active: M.state.hideDone,

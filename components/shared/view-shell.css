@@ -350,8 +350,6 @@ html:has(body.tp-page--journey) body {
   .tb-count,
   .kb-count,
   .mm-count,
-  .tb-status:not(.is-error),
-  .kb-status:not(.is-error),
   .ad-dock-hint {
     display: none;
   }
