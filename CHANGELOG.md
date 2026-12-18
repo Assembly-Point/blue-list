@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Site : le choix de l'anglais reste sur les pages Confidentialité et Conditions, le titre de l'onglet suit la langue, et la feuille « Plus » du téléphone prend le focus et le rend à la fermeture.
 - Raccourcis (touche ?) : une vraie fenêtre qui garde le focus et le rend à la fermeture, avec Cartes et Navigation (G puis T, G, K, M, D, O, Ctrl+K, Ctrl+Z, Ctrl+Maj+Z). La barre de progression ne prend plus une tâche à cause d'une synchronisation au chargement.
 - Kanban : en vue par projet, un projet glisse doucement vers sa nouvelle colonne, et les blocs glissent quand on en replie un.
 - Mises à jour : la barre de progression et les poignées des panneaux arrivent dès le déploiement, sans attendre une heure ni forcer le rechargement.
