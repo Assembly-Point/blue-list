@@ -88,3 +88,5 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - Journey search re-renders with a stale value; found by `DEMO=http://localhost:4190/demo node e2e/focus-preload.js table journey`. Not focus theft.
 - Ctrl+K does nothing on Notes, Performance, Console, Historique, Statistiques, Automatisations (no palette attached); attach CommandPalette or fall back to focusing `.sn-search-input`.
 - Demo chip still overlaps the title of Dashboard at 320 px wide (icon-only chip would fix it).
+2026-12-18 claude: Parcours on a phone has no way to add a card (no bar, no round +): show the shared + there (components/journey, components/shared/add-row.js).
+2026-12-18 claude: demo only, around 1000px wide the Démo pill covers the points star (scripts/demo/backend.mjs).
