@@ -68,11 +68,8 @@
     }
     M.deleteEntityNow = function deleteEntityNow(e) {
       // What the delete changes: the entity itself and every entity that pointed at it (links and values come back with it).
-      var before = M.state.entities.slice();
+      var touched = S.EM().deleteEntityUndoable(M.state.schema, M.state.entities, e.id).before;
       removeEntity(e.id);
-      var kept = {};
-      M.state.entities.forEach(function (x) { kept[x.id] = JSON.stringify(x); });
-      var touched = before.filter(function (x) { return x.id === e.id || kept[x.id] !== JSON.stringify(x); });
       registerReplay();
       var AH = global.AutoHistory;
       if (AH && AH.record) {
@@ -85,9 +82,7 @@
       global.AutoHistory.handlers.entities = function replay(change, back) {
         if (!back) removeEntity(change.id);
         else {
-          var ids = {};
-          change.before.forEach(function (x) { ids[x.id] = true; });
-          M.state.entities = M.state.entities.filter(function (x) { return !ids[x.id]; }).concat(change.before);
+          M.state.entities = S.EM().restoreDeleted(M.state.entities, change.before);
           M.paintList();
           M.paintMain();
           M.scheduleSave();

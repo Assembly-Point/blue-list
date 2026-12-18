@@ -153,6 +153,21 @@ describe('Entity archetypes (inheritance with overrides)', () => {
     assert.equal(M.effectiveValue(after, M.findById(after, v.id), 'location.place'), undefined);
   });
 
+  it('undoing a delete brings the entity back with the links and values of the others; redo deletes again', () => {
+    const original = JSON.parse(JSON.stringify(entities));
+    assert.equal(M.getValue(M.findById(entities, ficus.id), 'location.place'), mairie.id);
+    const del = M.deleteEntityUndoable(schema, entities, mairie.id);
+    assert.equal(M.findById(del.entities, mairie.id), null);
+    assert.equal(M.getValue(M.findById(del.entities, ficus.id), 'location.place'), undefined);
+    // the snapshot holds the deleted entity and the one it changed, and nothing else
+    assert.deepEqual(del.before.map((x) => x.id).sort(), [mairie.id, ficus.id].sort());
+    const undone = M.restoreDeleted(del.entities, del.before);
+    assert.deepEqual(undone.slice().sort((a, b) => (a.id < b.id ? -1 : 1)), original.slice().sort((a, b) => (a.id < b.id ? -1 : 1)));
+    const redone = M.deleteEntityUndoable(schema, undone, mairie.id);
+    assert.equal(M.findById(redone.entities, mairie.id), null);
+    assert.equal(M.getValue(M.findById(redone.entities, ficus.id), 'location.place'), undefined);
+  });
+
   it('base survives normalization (saving / loading) and unknown bases are ignored safely', () => {
     const v = M.cloneEntity(schema, entities, ficus.id);
     const back = M.normalizeEntity(JSON.parse(JSON.stringify(v)), schema);

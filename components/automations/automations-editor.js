@@ -303,7 +303,7 @@
       head.appendChild(el('strong', '', def.name));
       card.appendChild(head);
       var said = def.config.map(function (f) { return n.config[f.key]; }).filter(Boolean)[0];
-      if (def.config.length) card.appendChild(el('div', 'au-node-body' + (said ? '' : ' is-empty'), said || 'Cliquer pour ajouter…'));
+      if (def.config.length) card.appendChild(el('div', 'au-node-body' + (said ? '' : ' is-empty'), said || 'Ajouter : ' + String(def.config[0].label || 'valeur').toLowerCase()));
       var foot = el('div', 'au-node-foot');
       if (step) {
         foot.appendChild(ctx.icon(P.STATUS[step.status][0]));

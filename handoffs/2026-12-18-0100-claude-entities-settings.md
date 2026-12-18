@@ -20,6 +20,12 @@ Fix scout 8 findings: entity creation no longer says archived, entity delete is 
 - Changelog: no per-entry version (build-info releases carry none).
 - Entity cards are internal closed Trello cards: their raw writes are described as create/edit, the closed flip is skipped, and they are not undoable from the raw entry.
 
+## Second round (coordinator follow-up)
+- Settings links checked in a loop (URL, reload, side nav, search, ?open=): all open their group; only /profile was wrong (now people + profile card); ?open= now picks the card's own group. Side nav entry shortened to "Langue de l'IA".
+- Finding 3: block hint "Ajouter : <champ>", connectors "Configurer", entity ref "Choisir une entité". Finding 7: history search wrapped in cs-search-box.
+- Entity delete snapshot/restore is pure (EntitiesModel.deleteEntityUndoable / restoreDeleted), tested; browser: deleting Bluecrop (linked from others) then Ctrl+Z, after reload the entity list is identical.
+- Looked at entities, automations, settings language, changelog, history in light and dark at 1280.
+
 ## Files touched
 `components/shared/auto-history.js`, `history-panel.js`, `entities-ui-section.js`, `automations-*`, `settings.html`, `view-tabs.js`, `settings-index.js`, `workers/trello-sheet-sync/src/health.js`, `src/index.js`, `components/about/about-changelog.js`, tests
 
