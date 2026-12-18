@@ -2,6 +2,10 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-18
+- Changement de page : le mode sombre ne s’affiche plus un instant avant le bon mode.
+- Bouton « Nouvelle tâche » : plus petit, plus doux et plus arrondi, aux couleurs du fond.
+
 ## 2026-12-17
 - Étiquettes : un bouton + à côté des étiquettes déjà choisies pour en ajouter une.
 - Champs vides : « Ajouter une personne », « Ajouter un lieu », « Choisir un projet »… remplacent « Cliquer pour ajouter… », avec une icône.

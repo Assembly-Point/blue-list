@@ -108,6 +108,12 @@
 
   function setMode(m) {
     write(MODE_KEY, m === 'light' || m === 'dark' ? m : 'auto');
+    // Back to auto: drop the remembered forced look so the next page does not paint it first.
+    if (m !== 'light' && m !== 'dark') {
+      try { if (global.localStorage) global.localStorage.removeItem(COLOR_MODE_KEY); } catch (e) { /* storage unavailable */ }
+      var r = global.document && global.document.documentElement;
+      if (r) { r.removeAttribute('data-color-mode'); r.style.backgroundColor = ''; }
+    }
     apply();
   }
 
