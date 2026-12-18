@@ -71,3 +71,11 @@ test('samePerson matches a contact linked to a Trello member', () => {
   assert.equal(CE.samePerson({ id: 'c1', trelloId: 'm1' }, { id: 'm1' }), true);
   assert.equal(CE.samePerson({ id: 'c1' }, { id: 'c2' }), false);
 });
+
+test('createAction offers a new item, then adds an unknown name', () => {
+  const shown = [{ name: 'Bureau' }];
+  assert.strictEqual(CE.createAction('', shown, 'Nouveau lieu').kind, 'new');
+  assert.strictEqual(CE.createAction('', shown, undefined), null);
+  assert.strictEqual(CE.createAction('Chalet', [], 'Nouveau lieu').label, 'Ajouter « Chalet »');
+  assert.strictEqual(CE.createAction('bureau', shown, 'Nouveau lieu'), null);
+});

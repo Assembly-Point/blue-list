@@ -23,7 +23,7 @@
   var DROP_STEP = 5; // minutes: where a drop or a resize lands
   var CLICK_STEP = 15; // minutes: where a click on an empty hour lands
   var PRIO_COLORS = ['#c9372c', '#e2740b', '#b38600', '#5e6ad2'];
-  var KEYS = { zoom: 'tp-today-zoom', week: 'tp-today-week', sugg: 'tp-today-sugg', layout: 'tp-today-layout' };
+  var KEYS = { zoom: 'tp-today-zoom', week: 'tp-today-week', sugg: 'tp-today-sugg', layout: 'tp-today-layout', phone: 'tp-today-phone' };
 
   function TM() { return global.TodayModel; }
   function DM() { return global.DashboardModel; }
@@ -77,8 +77,8 @@
     svg.setAttribute('class', 'td-donering');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML =
-      '<circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/>' +
-      '<circle cx="18" cy="18" r="14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" ' +
+      '<circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" opacity=".3" stroke-width="4"/>' +
+      '<circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" ' +
       'stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - pct)).toFixed(2) + '"/>';
     return svg;
   }

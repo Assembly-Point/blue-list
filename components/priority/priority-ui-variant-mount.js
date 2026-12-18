@@ -30,6 +30,8 @@
   function createCollapsibleEnableChrome() { return S.createCollapsibleEnableChrome.apply(this, arguments); }
   function createResponsiveTierLabelGroup() { return S.createResponsiveTierLabelGroup.apply(this, arguments); }
   function flashHeatTextEnter() { return S.flashHeatTextEnter.apply(this, arguments); }
+  function formatPriorityAriaLabel() { return S.formatPriorityAriaLabel.apply(this, arguments); }
+  function formatPriorityWhy() { return S.formatPriorityWhy.apply(this, arguments); }
   function formatScore() { return S.formatScore.apply(this, arguments); }
   function formatScoreBreakdown() { return S.formatScoreBreakdown.apply(this, arguments); }
   function formatTierDescriptionTooltip() { return S.formatTierDescriptionTooltip.apply(this, arguments); }
@@ -55,6 +57,8 @@
 
     var badge = document.createElement('div');
     badge.className = 'heat-badge';
+    badge.setAttribute('role', 'status');
+    badge.setAttribute('tabindex', '0');
 
     var bnum = document.createElement('div');
     bnum.className = 'heat-badge-num';
@@ -79,28 +83,35 @@
     var scoreInfoBtn = document.createElement('button');
     scoreInfoBtn.type = 'button';
     scoreInfoBtn.className = 'heat-score-info';
-    scoreInfoBtn.textContent = '?';
-    scoreInfoBtn.setAttribute('aria-label', 'Comment ce score est calcul\u00e9');
+    scoreInfoBtn.textContent = 'Pourquoi';
     scoreInfoBtn.setAttribute('aria-expanded', 'false');
     scoreInfoBtn.setAttribute('aria-controls', tooltipId);
+    scoreInfoBtn.setAttribute('aria-describedby', tooltipId);
 
     var scoreTooltip = document.createElement('div');
     scoreTooltip.id = tooltipId;
     scoreTooltip.className = 'heat-score-tooltip';
     scoreTooltip.setAttribute('role', 'tooltip');
 
+    var scoreSummary = document.createElement('div');
+    scoreSummary.className = 'heat-score-tooltip-formula';
+    var scoreDetails = document.createElement('div');
+    scoreTooltip.appendChild(scoreSummary);
+    scoreTooltip.appendChild(scoreDetails);
+
     scoreInfoWrap.appendChild(scoreInfoBtn);
     scoreInfoWrap.appendChild(scoreTooltip);
 
     function isScoreTooltipVisible() {
-      return scoreInfoWrap.classList.contains('is-open')
-        || scoreInfoWrap.matches(':hover')
-        || scoreInfoWrap.contains(document.activeElement);
+      return !scoreInfoWrap.hidden && !scoreInfoWrap.classList.contains('is-dismissed')
+        && (scoreInfoWrap.classList.contains('is-open')
+          || badge.matches(':hover')
+          || badge.contains(document.activeElement));
     }
 
     function positionScoreTooltip() {
       var anchor = scoreInfoBtn.getBoundingClientRect();
-      var gap = 6;
+      var gap = 0;
       var margin = 8;
       var tipW = scoreTooltip.offsetWidth;
       var tipH = scoreTooltip.offsetHeight;
@@ -126,30 +137,35 @@
     }
 
     function openScoreTooltip() {
+      scoreInfoWrap.classList.remove('is-dismissed');
       scoreInfoWrap.classList.add('is-open');
       scoreInfoBtn.setAttribute('aria-expanded', 'true');
       positionScoreTooltip();
     }
 
-    function toggleScoreTooltip() {
-      if (scoreInfoWrap.classList.contains('is-open')) closeScoreTooltip();
-      else openScoreTooltip();
+    function dismissScoreTooltip() {
+      closeScoreTooltip();
+      scoreInfoWrap.classList.add('is-dismissed');
     }
 
     scoreInfoBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      toggleScoreTooltip();
+      if (scoreInfoWrap.classList.contains('is-open')) dismissScoreTooltip();
+      else openScoreTooltip();
     });
 
-    scoreInfoBtn.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        closeScoreTooltip();
-        scoreInfoBtn.blur();
-      }
-    });
+    function resetScoreTooltip() {
+      scoreInfoWrap.classList.remove('is-dismissed');
+      repositionScoreTooltipIfVisible();
+    }
 
-    scoreInfoWrap.addEventListener('mouseenter', positionScoreTooltip);
-    scoreInfoWrap.addEventListener('focusin', positionScoreTooltip);
+    badge.addEventListener('mouseenter', resetScoreTooltip);
+    badge.addEventListener('focusin', resetScoreTooltip);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !isScoreTooltipVisible()) return;
+      dismissScoreTooltip();
+      e.stopPropagation();
+    });
 
     window.addEventListener('resize', repositionScoreTooltipIfVisible);
     document.addEventListener('scroll', repositionScoreTooltipIfVisible, true);
@@ -172,6 +188,11 @@
     heatHead.appendChild(badge);
     heatHead.appendChild(tierDesc);
     panel.appendChild(heatHead);
+
+    var why = document.createElement('div');
+    why.className = 'heat-why';
+    why.hidden = true;
+    panel.appendChild(why);
 
     var segsWrap = document.createElement('div');
     segsWrap.className = 'heat-segs';
@@ -269,25 +290,37 @@
 
     el.appendChild(panel);
 
-    function updateScoreTooltip(result, display) {
-      var hide = !result || !result.terms || !!display.inutile || !!display.blocked;
-      scoreInfoWrap.hidden = hide;
-      if (hide) {
+    function updateScoreTooltip(result, why, tierLabel, display, inputs) {
+      scoreInfoWrap.hidden = !why;
+      if (!why) {
         closeScoreTooltip();
+        scoreSummary.textContent = '';
+        scoreDetails.replaceChildren();
         return;
       }
-      var breakdown = formatScoreBreakdown(formulaKey, result);
-      renderScoreBreakdownTooltip(breakdown, scoreTooltip);
-      scoreInfoBtn.removeAttribute('title');
-      scoreInfoBtn.setAttribute(
-        'aria-label',
-        breakdown.short + '. ' + breakdown.lines.join('. ')
-      );
+      var urgency = S.empressementIndex(inputs) + '/' + S.EMPRESSEMENT_UI_MAX;
+      scoreSummary.textContent = why.items.slice(0, -1).map(function (item) {
+        return item.label + ' : ' + item.value + (item.label === 'Urgence' ? ' (' + urgency + ')' : '');
+      }).concat('Palier : ' + tierLabel).join(' · ');
+      if (display.inutile || display.blocked) scoreDetails.replaceChildren();
+      else renderScoreBreakdownTooltip(formatScoreBreakdown(formulaKey, result), scoreDetails);
       repositionScoreTooltipIfVisible();
     }
 
-    function paint(result, display) {
-      var d = display || resolveDisplay(result, {});
+    function paintWhy(info) {
+      why.hidden = !info;
+      why.replaceChildren();
+      (info ? info.items : []).forEach(function (item) {
+        var entry = document.createElement('span');
+        var value = document.createElement('b');
+        value.textContent = item.value;
+        entry.append(item.label + ' ', value);
+        why.appendChild(entry);
+      });
+    }
+
+    function paint(result, display, inputs) {
+      var d = display || resolveDisplay(result, inputs || {});
       // Heat-badge keeps priority / inutile colors. Blocked crimson is section-scoped (Bloqué).
       var visualSource = d.inutile
         ? { inutile: true, label: INUTILE_LABEL }
@@ -314,6 +347,7 @@
       dot.style.setProperty('--heat-tier-dot-size', heatTierDotSizePx(d).toFixed(2) + 'px');
       dot.style.background = v.seg;
       currentBadgeTierLabel = nextLabel;
+      badge.setAttribute('aria-label', formatPriorityAriaLabel(result, d, inputs, nextLabel));
       badge.style.setProperty('--heat-fill', v.fill);
       badge.style.setProperty('--heat-text', v.text);
       panel.style.setProperty('--heat-text', v.text);
@@ -333,7 +367,9 @@
       segs.forEach(function (s) {
         s.classList.toggle('on', !d.inutile && d.tierI != null && +s.dataset.i === d.tierI);
       });
-      updateScoreTooltip(result, d);
+      var priorityWhy = formatPriorityWhy(result, d, inputs);
+      updateScoreTooltip(result, priorityWhy, nextLabel, d, inputs);
+      paintWhy(priorityWhy);
       // Refresh label strings in the current short/long mode; mode flips are debounced.
       badgeLabelResponsive.refresh();
       segLabelResponsive.refresh();

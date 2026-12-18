@@ -35,6 +35,7 @@
   function makeGroup() { return S.makeGroup.apply(this, arguments); }
   function neighbours() { return S.neighbours.apply(this, arguments); }
   function normalizeGoals() { return S.normalizeGoals.apply(this, arguments); }
+  function linkEnd() { return S.linkEnd.apply(this, arguments); }
   function normalizeManual() { return S.normalizeManual.apply(this, arguments); }
   function rankOf() { return S.rankOf.apply(this, arguments); }
   function relationPhrase() { return S.relationPhrase.apply(this, arguments); }
@@ -232,7 +233,8 @@
     var force = opts.force || {};
     groups.forEach(function (g) {
       var f = force[g.id];
-      g.open = f === 'open' ? true : f === 'closed' ? false : autoOpen(g, lens, band);
+      // A lone group never folds by itself: the whole map would be one empty bubble.
+      g.open = f === 'open' ? true : f === 'closed' ? false : groups.length === 1 || autoOpen(g, lens, band);
       g.hidden = false;
       byGroup[g.id] = g;
     });
@@ -507,7 +509,7 @@
   /** Which TIME_COLUMNS bucket a due date (ISO text) falls in, relative to `now`. */
   function dueBucket(due, now) {
     if (!due) return 'none';
-    var m = /^(d{4})-(d{2})-(d{2})/.exec(String(due));
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(due));
     var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(due);
     if (isNaN(d.getTime())) return 'none';
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -743,6 +745,7 @@
     levelById: levelById,
     rankOf: rankOf,
     normalizeGoals: normalizeGoals,
+    linkEnd: linkEnd,
     ancestors: ancestors,
     contextFlags: contextFlags,
     linkBetween: linkBetween,

@@ -215,6 +215,8 @@
   function formatDurationFr() { return S.formatDurationFr.apply(this, arguments); }
   function formatEisenhower() { return S.formatEisenhower.apply(this, arguments); }
   function formatRecurrenceLabelFr() { return S.formatRecurrenceLabelFr.apply(this, arguments); }
+  function formatPriorityAriaLabel() { return S.formatPriorityAriaLabel.apply(this, arguments); }
+  function formatPriorityWhy() { return S.formatPriorityWhy.apply(this, arguments); }
   function formatScoreBreakdown() { return S.formatScoreBreakdown.apply(this, arguments); }
   function formatValueEffort() { return S.formatValueEffort.apply(this, arguments); }
   function formatWSJF() { return S.formatWSJF.apply(this, arguments); }
@@ -505,7 +507,7 @@
       syncStateFromFields();
       var result = calcFn(state);
       var display = resolveDisplay(result, state);
-      if (heat) heat.paint(result, display);
+      if (heat) heat.paint(result, display, state);
       return display;
     }
 
@@ -691,6 +693,9 @@
     EMPRESSEMENT_OPTIONS: EMPRESSEMENT_OPTIONS,
     EMPRESSEMENT_DEFAULT_ID: EMPRESSEMENT_DEFAULT_ID,
     IMPACT_FACTOR_DEFS: IMPACT_FACTOR_DEFS,
+    IMPACT_LEVELS: S.IMPACT_LEVELS,
+    impactLevelOf: S.impactLevelOf,
+    EASE_ICONS: S.EASE_ICONS,
     EASE_COST_DEFS: EASE_COST_DEFS,
     DUE_LIMIT_STATE_NONE: DUE_LIMIT_STATE_NONE,
     DUE_LIMIT_STATE_HAS: DUE_LIMIT_STATE_HAS,
@@ -787,7 +792,9 @@
       wsjf: formatWSJF,
       valueEffort: formatValueEffort,
       threeD: formatBaseline,
-      scoreBreakdown: formatScoreBreakdown
+      scoreBreakdown: formatScoreBreakdown,
+      priorityWhy: formatPriorityWhy,
+      priorityAriaLabel: formatPriorityAriaLabel
     },
     override: {
       baseline: overrideBaseline,

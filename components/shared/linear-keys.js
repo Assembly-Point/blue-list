@@ -16,6 +16,7 @@
  *     setStatus(row, list),            // apply a status change (view moves the card)
  *     setUrgency(row, urgencyId),      // apply an urgency change
  *     openDue(row, anchor),
+ *     openPriority(row, anchor),       // optional: defaults to CardFields.open('priority')
  *     newCard(),
  *   }) -> detach()
  */
@@ -27,8 +28,90 @@
 
   /** Which action a key triggers (pure; null when the key is not a shortcut or a modifier is held). */
   function actionFor(e) {
-    if (!e || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return null;
+    if (!e || e.ctrlKey || e.metaKey || e.altKey) return null;
+    // "?" (Maj+/) lists the shortcuts. Maj+P opens the full priority editor (P alone is the quick urgency picker).
+    if (e.key === '?') return 'help';
+    if (e.shiftKey) return String(e.key || '').toLowerCase() === 'p' ? 'priority' : null;
     return { s: 'status', p: 'urgency', d: 'due', c: 'new' }[String(e.key || '').toLowerCase()] || null;
+  }
+
+  /** Shortcut cheat sheet ("?"): a real dialog, closed by Escape, "?", × or a click outside; focus stays inside and returns. */
+  function helpGroups() {
+    var jump = global.ViewJump && global.ViewJump.TARGETS;
+    var views = (global.ViewTabs && global.ViewTabs.VIEWS) || [];
+    var go = Object.keys(jump || {}).map(function (letter) {
+      var v = views.filter(function (x) { return x.key === jump[letter]; })[0];
+      return ['G puis ' + letter.toUpperCase(), 'Aller à ' + (v ? v.label : jump[letter])];
+    });
+    return [
+      { title: 'Cartes', rows: [['C', 'Nouvelle carte'], ['S', 'Changer le statut'], ['P', 'Changer l’urgence'], ['D', 'Définir l’échéance'], ['Maj + P', 'Modifier la priorité']] },
+      { title: 'Navigation', rows: go.concat([['Ctrl + K', 'Chercher'], ['Ctrl + Z', 'Annuler'], ['Ctrl + Maj + Z', 'Rétablir'], ['Alt + ↑ ou ↓', 'Déplacer une page du menu'], ['?', 'Afficher cette aide']]) },
+    ];
+  }
+  function toggleHelp() {
+    var doc = global.document;
+    var old = doc.getElementById('lkHelp');
+    if (old) { if (old.__close) old.__close(); else old.remove(); return; }
+    var before = doc.activeElement;
+    var back = doc.createElement('div');
+    back.id = 'lkHelp';
+    back.className = 'lk-help';
+    var box = doc.createElement('div');
+    box.className = 'lk-help-box';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'lkHelpTitle');
+    box.tabIndex = -1;
+    var head = doc.createElement('div');
+    head.className = 'lk-help-head';
+    var title = doc.createElement('div');
+    title.id = 'lkHelpTitle';
+    title.className = 'lk-help-title';
+    title.textContent = 'Raccourcis clavier';
+    var x = doc.createElement('button');
+    x.type = 'button';
+    x.className = 'lk-help-x';
+    x.setAttribute('aria-label', 'Fermer');
+    x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
+    head.appendChild(title);
+    head.appendChild(x);
+    box.appendChild(head);
+    helpGroups().forEach(function (g) {
+      var h = doc.createElement('div');
+      h.className = 'lk-help-group';
+      h.textContent = g.title;
+      box.appendChild(h);
+      g.rows.forEach(function (r) {
+        var row = doc.createElement('div');
+        row.className = 'lk-help-row';
+        var k = doc.createElement('kbd');
+        k.textContent = r[0];
+        var t = doc.createElement('span');
+        t.textContent = r[1];
+        row.appendChild(t);
+        row.appendChild(k);
+        box.appendChild(row);
+      });
+    });
+    back.appendChild(box);
+    function close() {
+      doc.removeEventListener('keydown', onKey, true);
+      back.remove();
+      if (before && before.isConnected && before.focus) before.focus({ preventScroll: true });
+    }
+    back.__close = close;
+    // Focus never leaves the dialog: Tab alternates between the box and the close button.
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') {
+        e.preventDefault();
+        (doc.activeElement === x ? box : x).focus();
+      }
+    }
+    x.addEventListener('click', close);
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    doc.addEventListener('keydown', onKey, true);
+    doc.body.appendChild(back);
+    box.focus({ preventScroll: true });
   }
 
   function typing() {
@@ -62,6 +145,7 @@
     function onKey(e) {
       var action = actionFor(e);
       if (!action || e.defaultPrevented || typing()) return;
+      if (action === 'help') { e.preventDefault(); return toggleHelp(); }
       if (blocked()) return;
       if (action === 'new') {
         if (typeof o.newCard !== 'function') return;
@@ -72,21 +156,14 @@
       if (!tg) return;
       e.preventDefault();
       if (action === 'due') return o.openDue(tg.row, tg.anchor);
+      if (action === 'priority') {
+        if (typeof o.openPriority === 'function') return o.openPriority(tg.row, tg.anchor);
+        if (global.CardFields) global.CardFields.open('priority', { t: o.t, cardId: tg.row.id, cardName: tg.row.name, anchor: tg.anchor });
+        return;
+      }
       if (!global.LinearPick) return;
       if (action === 'status') {
-        var TM = global.TableModel;
-        global.LinearPick.open({
-          anchor: tg.anchor,
-          placeholder: 'Changer le statut…',
-          current: tg.row.listId,
-          items: o.lists().map(function (l) {
-            return { id: l.id, label: l.name, icon: TM && TM.statutIcon ? TM.statutIcon(l.category || '_none') : 'circle', color: l.color };
-          }),
-          onPick: function (it) {
-            var list = o.lists().filter(function (l) { return l.id === it.id; })[0];
-            if (list && list.id !== tg.row.listId) o.setStatus(tg.row, list);
-          },
-        });
+        openStatus({ anchor: tg.anchor, row: tg.row, lists: o.lists(), setStatus: o.setStatus, setBlocked: o.setBlocked });
       } else {
         var urgencies = (global.NewCard && global.NewCard.URGENCIES) || [];
         var colors = { bientot: '#9fadbc', 'assez-vite': '#e2b203', vite: '#f38a3f', 'au-plus-vite': '#e34935' };
@@ -105,13 +182,95 @@
     document.addEventListener('mouseover', onOver);
     document.addEventListener('mouseleave', onLeave);
     document.addEventListener('keydown', onKey);
+    var stopNew = typeof o.newCard === 'function' ? exposeNew(function () { if (!blocked()) o.newCard(); }, o.lists) : null;
     var unmountNew = typeof o.newCard === 'function' ? mountNewButton(function () { if (!blocked()) o.newCard(); }) : null;
     return function detach() {
       document.removeEventListener('mouseover', onOver);
       document.removeEventListener('mouseleave', onLeave);
       document.removeEventListener('keydown', onKey);
       if (unmountNew) unmountNew();
+      if (stopNew) stopNew();
     };
+  }
+
+  /* The side panel's "Nouvelle tâche" button (side-nav.js): the composer of the view on screen. */
+  var opener = null;
+  function newCard() {
+    if (!opener) return false;
+    opener();
+    return true;
+  }
+
+  /** Also opens the composer asked for from a page that has none, once the lists are loaded. */
+  function exposeNew(open, lists) {
+    opener = open;
+    var timer = null;
+    function pending() {
+      try { return global.sessionStorage.getItem('bluelist.newcard') === '1'; } catch (e) { return false; }
+    }
+    function consume(tries) {
+      if (timer) clearTimeout(timer);
+      var VS = global.ViewStack;
+      if (!pending() || (VS && !VS.isShown(global))) return;
+      if (!(lists && (lists() || []).length)) {
+        if (tries < 60) timer = setTimeout(function () { consume(tries + 1); }, 200);
+        return;
+      }
+      global.sessionStorage.removeItem('bluelist.newcard');
+      open();
+    }
+    function onShown() { consume(0); }
+    if (global.addEventListener) global.addEventListener('viewstack:shown', onShown);
+    consume(0);
+    return function () {
+      if (timer) clearTimeout(timer);
+      if (global.removeEventListener) global.removeEventListener('viewstack:shown', onShown);
+      opener = null;
+    };
+  }
+
+  /* "Bloqué" is a card flag, not a Trello list, yet it is picked like a status. A board that has its own
+   * Bloqué list keeps that one only. */
+  var BLOCKED_ID = '__blocked';
+
+  function statusChoices(lists, canBlock) {
+    var TM = global.TableModel;
+    var items = (lists || []).map(function (l) {
+      return { id: l.id, label: l.name, icon: TM && TM.statutIcon ? TM.statutIcon(l.category || '_none') : 'circle', color: l.color };
+    });
+    var hasList = (lists || []).some(function (l) { return l.category === 'blocked'; });
+    if (canBlock && !hasList) items.push({ id: BLOCKED_ID, label: 'Bloqué', icon: 'player-pause', color: '#e34935' });
+    return items;
+  }
+
+  function currentStatus(row, lists) {
+    if (!row.blocked) return row.listId;
+    var own = (lists || []).filter(function (l) { return l.category === 'blocked'; })[0];
+    return own ? own.id : BLOCKED_ID;
+  }
+
+  /** Picking Bloqué blocks the card where it is; picking a list unblocks it, then moves it. */
+  function chooseStatus(o, id) {
+    var row = o.row;
+    if (id === BLOCKED_ID) {
+      if (!row.blocked) o.setBlocked(row, true);
+      return;
+    }
+    var list = (o.lists || []).filter(function (l) { return l.id === id; })[0];
+    if (!list) return;
+    var move = function () { if (list.id !== row.listId) o.setStatus(row, list); };
+    if (row.blocked && o.setBlocked && list.category !== 'blocked') return Promise.resolve(o.setBlocked(row, false)).then(move);
+    move();
+  }
+
+  function openStatus(o) {
+    global.LinearPick.open({
+      anchor: o.anchor,
+      placeholder: 'Changer le statut…',
+      current: currentStatus(o.row, o.lists),
+      items: statusChoices(o.lists, !!o.setBlocked),
+      onPick: function (it) { chooseStatus(o, it.id); },
+    });
   }
 
   /**
@@ -184,5 +343,5 @@
     return PT.saveCardInputsById(t, cardId, { empressement: urgencyId });
   }
 
-  global.LinearKeys = { attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID };
+  global.LinearKeys = { statusChoices: statusChoices, currentStatus: currentStatus, chooseStatus: chooseStatus, openStatus: openStatus, attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID, newCard: newCard };
 })(typeof window !== 'undefined' ? window : this);

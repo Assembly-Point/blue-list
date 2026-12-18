@@ -14,14 +14,48 @@
 @media (hover: none) {
   .tp-page--priority .agent-msg-copy,
   .tp-page--priority .agent-msg-edit,
+  .tp-page--priority .agent-msg-retry,
   .tp-page--priority .agent-msg-feedback {
     opacity: 0.6 !important;
     pointer-events: auto !important;
   }
   /* On user messages they sat collapsed (max-width 0) until hover. */
   .tp-page--priority .agent-msg--user > .agent-msg-copy,
+  .tp-page--priority .agent-msg-retry,
   .tp-page--priority .agent-msg-edit {
     max-width: 26px !important;
     overflow: visible !important;
+  }
+}
+
+/* Touch baseline. Twin of the block at the end of view-shell.css (the card views): keep them in step. */
+html {
+  -webkit-text-size-adjust: 100%; /* no landscape text inflation on iOS */
+  text-size-adjust: 100%;
+  overscroll-behavior: none; /* an overscroll must not chain to the Trello page behind the modal */
+}
+body { overscroll-behavior: none; }
+@media (pointer: coarse) {
+  /* Tapping a control twice quickly must not zoom the page. */
+  button, a, label, select, summary, [role='button'] { touch-action: manipulation; }
+}
+
+/* Touch: small icon buttons get a 44px tap area from an invisible ::after, so nothing grows on screen. */
+@media (pointer: coarse) {
+  .tb-btn, .kb-btn, .gantt-btn, .vt-hist-btn, .mn-ic { position: relative; }
+  .tb-btn::after, .kb-btn::after, .gantt-btn::after, .vt-hist-btn::after, .mn-ic::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  }
+}
+
+/* Touch without a mouse: keyboard shortcut hints (⇧1, Tab, letters) mean nothing, hide them. */
+@media (hover: none) and (pointer: coarse) {
+  .agent-suggestion-num,
+  .tp-tab-hint,
+  .lp-key,
+  .tp-context-menu-key,
+  .tri-act kbd,
+  .iv-opt kbd {
+    display: none !important;
   }
 }

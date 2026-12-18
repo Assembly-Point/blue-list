@@ -172,7 +172,11 @@
 }
 
 /* ── Mindmap and Parcours (node graph) ─────────────────────────────── */
-.sk-graph { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sk-graph { position: absolute; inset: 0; overflow: visible; }
+.sk-view .sk-graph { overflow: visible; }
+.sk-view, .sk-chart, .sk-card { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.sk-panning, .sk-panning * { cursor: grabbing !important; }
+.is-picked { box-shadow: inset 0 0 0 2px var(--tp-border-strong) !important; background-color: var(--tp-surface-active) !important; }
 .sk-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sk-edges path {
   fill: none;
@@ -302,3 +306,46 @@
 .sk-krow { padding: 12px 16px; }
 .sk-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 0 16px 16px; }
 .sk-kcard { border: 1px solid var(--sk-line, rgba(128, 128, 128, 0.25)); border-radius: 8px; padding: 12px; }
+
+/* One task loading: the live steps over its skeleton (Skeleton.task) */
+.sk-task { position: relative; min-width: 0; min-height: 300px; text-align: left; }
+.sk-task-body { display: flex; flex-direction: column; gap: 14px; padding: 8px 2px; }
+.sk-task-note, .sk-task-props, .sk-task-subs { display: flex; flex-direction: column; gap: 10px; }
+.sk-task-prop { display: grid; grid-template-columns: 14px 84px 1fr; align-items: center; gap: 8px; }
+.sk-task-sub { display: flex; align-items: center; gap: 8px; }
+.sk-task-log {
+  position: absolute;
+  z-index: 1;
+  top: 44px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--tp-surface);
+  box-shadow: 0 0 0 1px var(--tp-border), 0 8px 20px rgba(9, 30, 66, 0.14);
+}
+.sk-task-log[hidden] { display: none; }
+.sk-task-step { display: grid; grid-template-columns: 14px 1fr auto; column-gap: 8px; align-items: center; font-size: 12px; color: var(--tp-text); }
+.sk-task-step-icon {
+  grid-row: 1;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--tp-border);
+  border-top-color: var(--tp-text-muted);
+  border-radius: 50%;
+  animation: sk-spin 0.8s linear infinite;
+}
+.sk-task-step-label { grid-row: 1; grid-column: 2; min-width: 0; }
+.sk-task-step-time { grid-row: 1; grid-column: 3; font-variant-numeric: tabular-nums; color: var(--tp-text-muted); }
+.sk-task-step-note { grid-row: 2; grid-column: 2 / 4; color: var(--tp-text-muted); }
+.sk-task-step-note:empty { display: none; }
+.sk-task-step.is-done .sk-task-step-icon, .sk-task-step.is-failed .sk-task-step-icon { border: 0; animation: none; line-height: 12px; }
+.sk-task-step.is-done .sk-task-step-icon::before { content: '\2713'; }
+.sk-task-step.is-failed .sk-task-step-icon::before { content: '\2715'; }
+.sk-task-step.is-failed { color: var(--tp-danger-text); }
+@keyframes sk-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sk-task-step-icon { animation: none; } }

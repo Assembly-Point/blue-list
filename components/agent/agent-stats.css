@@ -36,8 +36,6 @@
 .tp-page--priority .agent-stats-kpi-label {
   font-size: 10px;
   font-weight: 650;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--tp-text-muted);
 }
 

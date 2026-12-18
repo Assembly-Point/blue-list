@@ -142,7 +142,7 @@
     need(await PT().restPutCard(t, id, { name: name }));
   }
 
-  /** `row.fullDesc` still holds the hidden Cerveau metadata; only the visible text is replaced. */
+  /** `row.fullDesc` still holds the hidden Blue List metadata; only the visible text is replaced. */
   async function saveDesc(t, row, visible) {
     await ensureAuth(t);
     var dm = global.DescMeta;
@@ -189,6 +189,26 @@
     return { pos: pos, prevPos: moved ? moved.pos : null };
   }
 
+  /** Renames a list (Kanban column). */
+  async function renameList(t, listId, name) {
+    await ensureAuth(t);
+    need(await ST().trelloRest(t, '/lists/' + listId, 'PUT', { name: name }));
+  }
+
+  /** Creates a list at the end of the board; resolves { id }. */
+  async function createList(t, name) {
+    await ensureAuth(t);
+    var boardId = await t.board('id').then(function (b) { return b.id; });
+    var res = need(await ST().trelloRest(t, '/lists?name=' + encodeURIComponent(name) + '&idBoard=' + encodeURIComponent(boardId) + '&pos=bottom', 'POST'));
+    return { id: res.data && res.data.id };
+  }
+
+  /** Archives (closed = true) or restores a list; used to undo a created column. */
+  async function setListClosed(t, listId, closed) {
+    await ensureAuth(t);
+    need(await ST().trelloRest(t, '/lists/' + listId, 'PUT', { closed: !!closed }));
+  }
+
   async function saveCategory(t, cardId, fieldId, text) {
     await ensureAuth(t);
     var res = await ST().trelloRest(
@@ -233,6 +253,9 @@
     moveCard: moveCard,
     reorderCard: reorderCard,
     moveList: moveList,
+    renameList: renameList,
+    createList: createList,
+    setListClosed: setListClosed,
     saveCategory: saveCategory,
     createRow: createRow,
     archiveCard: archiveCard,

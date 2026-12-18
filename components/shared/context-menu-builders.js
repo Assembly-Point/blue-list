@@ -56,7 +56,39 @@
         },
       },
     ];
+    var extra = [];
+    if (!opts.archived && typeof opts.onPin === 'function') {
+      extra.push({
+        id: opts.pinned ? 'unpin-chat' : 'pin-chat',
+        label: opts.pinned ? 'Désépingler' : 'Épingler',
+        icon: opts.pinned ? 'pinned-off' : 'pin',
+        group: 'Modifier',
+        action: function () { opts.onPin(); },
+      });
+    }
+    if (typeof opts.onRename === 'function') {
+      extra.push({ id: 'rename-chat', label: 'Renommer', icon: 'pencil', group: 'Modifier', action: function () { opts.onRename(); } });
+    }
+    if (typeof opts.onToggleUnread === 'function') {
+      extra.push({
+        id: opts.unread ? 'read-chat' : 'unread-chat',
+        label: opts.unread ? 'Marquer comme lue' : 'Marquer comme non lue',
+        icon: opts.unread ? 'mail-opened' : 'mail',
+        group: 'Modifier',
+        action: function () { opts.onToggleUnread(); },
+      });
+    }
+    if (typeof opts.onFork === 'function') {
+      extra.push({ id: 'fork-chat', label: 'Dupliquer', icon: 'git-fork', group: 'Modifier', action: function () { opts.onFork(); } });
+    }
+    if (typeof opts.onCopyId === 'function') {
+      extra.push({ id: 'copy-chat-id', label: 'Copier l’identifiant', icon: 'copy', group: 'Modifier', action: function () { opts.onCopyId(); } });
+    }
     items.push({ sep: true });
+    if (extra.length) {
+      extra.forEach(function (it) { items.push(it); });
+      items.push({ sep: true });
+    }
     items.push(
       opts.archived
         ? {
@@ -86,6 +118,19 @@
     opts = opts || {};
     var selected = !!opts.selected;
     var items = [];
+    // Disabled (not hidden) on the deepest level, which cannot hold children.
+    if (typeof opts.onAddSubtask === 'function') {
+      items.push({
+        id: 'add-subtask',
+        label: 'Ajouter une sous-tâche',
+        icon: 'list-check',
+        group: 'Créer',
+        disabled: !opts.canAddSubtask,
+        action: function () {
+          opts.onAddSubtask();
+        },
+      });
+    }
     if (opts.kind === 'card' && opts.cardId) {
       items.push({
         id: 'open-card',
@@ -142,7 +187,17 @@
         },
       });
       items.push({
+        id: 'mini-timer',
+        label: 'Minuteur…',
+        icon: 'alarm',
+        action: function () {
+          if (typeof opts.onMiniTimer === 'function') opts.onMiniTimer();
+        },
+      });
+      items.push({
         id: 'mini-due',
+        // D is the échéance key of the card views (linear-keys.js), so the menu shows it too.
+        hint: 'D',
         label: '\u00c9ch\u00e9ance\u2026',
         action: function () {
           if (typeof opts.onMiniDue === 'function') opts.onMiniDue();
@@ -151,6 +206,9 @@
     }
     if (opts.editable) {
       items.push({ sep: true });
+      if (typeof opts.onRename === 'function') {
+        items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', group: 'Modifier', action: function () { opts.onRename(); } });
+      }
       items.push({
         id: 'toggle-done',
         label: opts.done ? 'Marquer non termin\u00e9' : 'Marquer termin\u00e9',
@@ -163,6 +221,8 @@
       items.unshift({
         id: 'delete',
         label: opts.deleteLabel || 'Supprimer',
+        // Same glyphs as the Table and Kanban: archiving is not trashing.
+        icon: /^Archiver/.test(opts.deleteLabel || '') ? 'archive' : /^Retirer le lien/.test(opts.deleteLabel || '') ? 'unlink' : 'trash',
         danger: true,
         action: function () {
           if (typeof opts.onDelete === 'function') opts.onDelete();
@@ -323,6 +383,15 @@
         if (typeof opts.onReopen === 'function') opts.onReopen();
       },
     });
+    if (typeof opts.onMerge === 'function') {
+      items.push({
+        id: 'bulk-merge',
+        label: 'Fusionner avec l’IA',
+        action: function () {
+          opts.onMerge();
+        },
+      });
+    }
     items.push({
       id: 'bulk-delete',
       label: 'Supprimer',

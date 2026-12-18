@@ -124,9 +124,11 @@
       M.renderLabelSuggestions();
     };
     M.setTaskTypesStatus = function setTaskTypesStatus(text, tone) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && tone === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; tone = ''; }
       M.taskTypesStatus.textContent = text || '';
       M.taskTypesStatus.hidden = !text;
-      M.taskTypesStatus.classList.toggle('is-error', tone === 'error');
+      M.taskTypesStatus.classList.toggle('is-error', tone === 'error' || tone === 'invalid');
       M.taskTypesStatus.classList.toggle('is-saving', tone === 'saving');
     };
     M.clearTaskTypesPickerPosition = function clearTaskTypesPickerPosition() {
@@ -429,7 +431,7 @@
         { apply: false }
       );
       if (!draft) {
-        M.setTaskTypesStatus('Ce type existe d\u00e9j\u00e0', 'error');
+        M.setTaskTypesStatus('Ce type existe d\u00e9j\u00e0', 'invalid'); // a field rule, said next to the field
         return;
       }
       M.taskTypesCreateInput.value = '';

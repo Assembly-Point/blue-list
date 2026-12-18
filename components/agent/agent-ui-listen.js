@@ -849,6 +849,7 @@
       if (role === 'user') {
         M.attachUserResumeControl(row);
         M.attachMessageCopyControl(row);
+        M.attachUserRetryControl(row);
       } else if (role === 'assistant') {
         emotion =
           (meta && meta.emotion) ||
@@ -865,7 +866,9 @@
         ) {
           M.attachFeedbackControls(row);
         }
-        if (!(meta && meta.offer)) {
+        if (meta && meta.error) {
+          // appendChatError turns the bubble into the error panel, which carries its own buttons.
+        } else if (!(meta && meta.offer)) {
           M.attachMessageCopyControl(row);
         }
       }
@@ -888,6 +891,9 @@
             canFeedback: canFeedback,
             onEditResume: function () {
               M.resumeFromUserMessage(row);
+            },
+            onRetry: function () {
+              M.retryFromUserMessage(row);
             },
             onCopy: function () {
               var text = M.messageBubblePlainText(row);
@@ -930,7 +936,7 @@
       var statusHost = S.el('div', 'agent-turn-status');
       row.appendChild(statusHost);
       var bubble = S.el('div', 'agent-msg-bubble agent-msg-bubble--pending');
-      bubble.hidden = true;
+      bubble.textContent = 'R\u00e9ponse en cours\u2026';
       row.appendChild(bubble);
       M.messagesEl.appendChild(row);
       M.startThinkingMotions(row);
@@ -989,6 +995,11 @@
       S.fillMessageContent(bubble, text || '', blocks || [], { streaming: false });
     };
     M.endTurnStatus = function endTurnStatus(row) {
+      if (row && row._turnBar) {
+        clearTimeout(row._turnBarTimer);
+        row._turnBar.remove();
+        row._turnBar = null;
+      }
       if (!row || !row._turnStatus) return;
       var waited = row._turnStatus.elapsed();
       if (waited > 400) {

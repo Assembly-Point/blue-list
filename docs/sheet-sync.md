@@ -46,7 +46,7 @@ Le script (reprenable : l’état est dans `workers/trello-sheet-sync/.setup-sta
 6. enregistre le webhook Trello et lance la première synchronisation ;
 7. génère un **code de connexion** (copié dans le presse-papiers).
 
-Ensuite, dans Trello : **Paramètres du Cerveau → Google Sheets** (ou le bouton *Connecter Google Sheets* de la vue Table)
+Ensuite, dans Trello : **Paramètres de Blue List → Google Sheets** (ou le bouton *Connecter Google Sheets* de la vue Table)
 → collez le code → **Connecter**.
 
 ## Colonnes personnalisables
@@ -59,7 +59,7 @@ Bouton **Colonnes** de la vue Table : cocher/décocher et réordonner. Le même 
 | Catégorie | ⇄ | champ personnalisé texte « Catégorie » (créé au besoin ; nécessite le Power-Up *Custom Fields*) |
 | Objet | ⇄ | titre de la carte |
 | Statut | ⇄ | liste de la carte ; menu déroulant dans le Sheet |
-| Description | ⇄ | partie visible seulement ; les métadonnées cachées de Cerveau sont préservées |
+| Description | ⇄ | partie visible seulement ; les métadonnées cachées de Blue List sont préservées |
 | Urgence, Impact et besoin, Priorité, Palier, Progrès | Trello → Sheet | calculés par le Power-Up dans le navigateur, poussés quand la vue Table est ouverte |
 | Échéance, Carte | Trello → Sheet | lecture seule |
 
@@ -93,7 +93,7 @@ Le niveau enregistré (défaut `INFO`) se règle dans la vue Table → *Logs* �
 
 Quand un changement non permis est détecté (par exemple quelqu’un renomme « Objet » en « Titre ! »), le Worker
 restaure l’en-tête et les données, écrit une entrée `CRITICAL` (avec l’auteur) et la vue Table affiche une bannière rouge :
-« Quelque chose s’est produit dans le Google Sheet — j’ai dû restaurer. » Le bouton *Compris* l’acquitte.
+« Quelque chose s’est produit dans le Google Sheet: j’ai dû restaurer. » Le bouton *Compris* l’acquitte.
 
 Le Sheet lui-même avertit aussi avant la modification : les en-têtes, la colonne A et les colonnes en lecture seule sont des
 plages protégées en mode avertissement (« vous êtes sur le point de modifier une partie de la feuille qui ne devrait pas l’être »).
@@ -112,6 +112,12 @@ plages protégées en mode avertissement (« vous êtes sur le point de modifier
 - Les activités Trello passent par une file (`_Queue`) écrite de façon atomique, puis sont vidées par la synchronisation : aucune n’est perdue si une synchronisation est déjà en cours.
 
 Après une mise à jour du Worker, redéployez : `cd workers/trello-sheet-sync && npx wrangler deploy`. Les nouveaux onglets sont créés au premier passage.
+
+## Liste de tâches en lecture seule (Centre de contrôle VVD)
+
+`GET /tasks?project=<nom>&limit=<n, 500 par défaut, 1000 max>&done=1` avec l’en-tête `x-sync-secret`. Réponse : `{generatedAt, board:{id,name}, counts:{open,overdue,blocked,done}, tasks:[{id,name,url,list,statut,priority,progress,due,start,blocked,done,labels,project,projectId}]}`. Les tâches ouvertes viennent d’abord (priorité décroissante, puis échéance croissante); les terminées seulement avec `done=1`. Pas de CORS : appel de serveur à serveur.
+
+`priority` et `progress` sont les dernières valeurs poussées par le Power-Up (`POST /push`), sinon `null`. `blocked` et `done` viennent de la liste Trello (Bloqué, Terminé/Annulé) ou de l’échéance terminée. Le projet du Power-Up n’existe pas côté serveur : `project` est la valeur de « Catégorie » et `projectId` reste vide. Formatage pur dans `src/tasks.js` (test : `test/worker-tasks.test.js`).
 
 ## Limites
 

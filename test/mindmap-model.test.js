@@ -198,6 +198,15 @@ describe('MindmapModel', () => {
       assert.ok(MM.linkBetween(t1, { id: 'p:x', kind: 'person' }).error);
     });
 
+    it('gives an empty rank no ring, so a small map stays small', () => {
+      const small = { nodes: [{ id: 'g:p', kind: 'goal', level: 'project', label: 'P' }], links: [{ from: 't:a', to: 'g:p' }] };
+      const g = MM.buildGraph(records, { goals: small });
+      MM.layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 200 });
+      const far = Math.max.apply(null, g.nodes.map((n) => Math.hypot(n.x, n.y)));
+      // project ring + task ring + one outer ring: never five rings of 200
+      assert.ok(far <= 200 * 4 + 400, 'outermost radius ' + far);
+    });
+
     it('lays the hierarchy out in rings: vision in the middle, tasks outside', () => {
       const g = MM.buildGraph(records, { goals });
       MM.layoutHierarchy(g.nodes, g.edges);
@@ -339,6 +348,14 @@ describe('MindmapModel', () => {
       assert.ok(!mid.hidden['g:p']);
       const forced = MM.scene(graph(), { lens: 'project', zoom: 0.2, force: { 'grp:g:p': 'open' } });
       assert.ok(!forced.hidden['t:a']);
+    });
+
+    it('never folds a lone group: tasks without a project stay visible', () => {
+      const g = graph();
+      const bare = Object.assign({}, g, { nodes: g.nodes.filter((n) => n.kind === 'task'), edges: [] });
+      const scene = MM.scene(bare, { lens: 'hierarchy', zoom: 0.6 });
+      assert.equal(scene.groups.length, 1);
+      assert.ok(bare.nodes.every((n) => !scene.hidden[n.id]));
     });
 
     it('breaks a focused task into facet nodes only when zoomed in', () => {

@@ -251,6 +251,10 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       var guideKind = String(args.kind || args.guide || args.type || '').toLowerCase();
       return /breath|respir|medit|stretch|etir|breathe|timer|pomo|minuteur/.test(guideKind);
     }
+    if (action.tool === 'set_timer') {
+      var timerArg = args.minutes != null ? args.minutes : args.duration;
+      return typeof Timers !== 'undefined' ? !!Timers.parseDuration(timerArg) : Number(timerArg) > 0;
+    }
     if (action.tool === 'schedule_check') {
       var checkSeconds = Number(
         args.seconds != null ? args.seconds : args.delay != null ? args.delay : args.after
@@ -320,7 +324,7 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       return 'set_agent_name: name requis';
     }
     if (action.tool === 'set_agent_color') {
-      return 'set_agent_color: color requis (orange|yellow|…|sky ou #RRGGBB)';
+      return 'set_agent_color: color requis (sky|blue|…|mauve ou #RRGGBB)';
     }
     if (action.tool === 'set_agent_personality') {
       return 'set_agent_personality: personality requis';
@@ -342,6 +346,9 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
     }
     if (action.tool === 'show_guide') {
       return 'show_guide: kind breathe ou stretch';
+    }
+    if (action.tool === 'set_timer') {
+      return 'set_timer: minutes (nombre ou texte comme 2 h 30) requis';
     }
     if (action.tool === 'schedule_check') {
       return 'schedule_check: seconds (5\u20133600) et message requis';
@@ -463,6 +470,10 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
     'circle-md',
     'circle-lg',
     'circle-xl',
+    'number-0',
+    'thumb-up',
+    'users-group',
+    'world',
     'dots',
     'hammer',
     'calm-face',
@@ -481,36 +492,12 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
   ];
 
   var IMPACT_REACH_SUGGESTION = {
-    personnel: {
-      icon: 'circle-xs',
-      color: 'blue',
-      label: 'Personnel',
-      heat: null
-    },
-    equipe: {
-      icon: 'circle-sm',
-      color: 'teal',
-      label: '\u00c9quipe',
-      heat: null
-    },
-    interne: {
-      icon: 'circle-md',
-      color: 'yellow',
-      label: 'Interne',
-      heat: null
-    },
-      population: {
-      icon: 'circle-lg',
-      color: 'green',
-      label: 'Population',
-      heat: null
-    },
-    global: {
-      icon: 'circle-xl',
-      color: 'green',
-      label: 'Global',
-      heat: null
-    }
+    zero: { icon: 'number-0', color: 'gray', label: 'Zéro', heat: null },
+    plus: { icon: 'thumb-up', color: 'teal', label: 'Un plus', heat: null },
+    personnel: { icon: 'user', color: 'blue', label: 'Une personne', heat: null },
+    equipe: { icon: 'users-group', color: 'teal', label: 'Équipe', heat: null },
+    organisation: { icon: 'building', color: 'yellow', label: 'Organisation', heat: null },
+    monde: { icon: 'world', color: 'green', label: 'Monde', heat: null }
   };
 
   function clampSuggestionHeat(value) {
@@ -597,25 +584,18 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       .trim();
     if (!raw) return null;
     var numbered = raw.match(
-      /^(?:impact\s*[=:]?\s*)?([0-4])\s*[\-–—:(]\s*(.+?)\s*\)?$/
+      /^(?:impact\s*[=:]?\s*)?([0-5])\s*[\-–—:(]\s*(.+?)\s*\)?$/
     );
     if (numbered) raw = numbered[2].trim();
     raw = raw.replace(/^(portee|impact)\s*[=:]?\s*/, '').trim();
     // "Impact sur l'équipe" / "sur moi" conversational chips
     raw = raw.replace(/^sur\s+/, '').trim();
-    if (/^(personnel|moi|individuel|individual|me)$/.test(raw)) return 'personnel';
-    if (/^(l['\u2019]?equipe|equipe|team|squad)$/.test(raw)) return 'equipe';
-    if (/^(interne|l['\u2019]?org(anisation)?|entreprise|company)$/.test(raw)) {
-      return 'interne';
-    }
-    if (
-      /^(les?\s+)?(population|clients?|usagers?|utilisateurs?|communaute|users?)$/.test(
-        raw
-      )
-    ) {
-      return 'population';
-    }
-    if (/^(global|mondial|world|planet)$/.test(raw)) return 'global';
+    if (/^(zero|rien|nul|personne)$/.test(raw)) return 'zero';
+    if (/^(un\s+(petit\s+)?plus|bonus)$/.test(raw)) return 'plus';
+    if (/^(une\s+personne|personnel|moi|individuel|individual|me)$/.test(raw)) return 'personnel';
+    if (/^(l['’]?equipe|equipe|team|squad)$/.test(raw)) return 'equipe';
+    if (/^(interne|(l['’]?)?org(anisation|anization)?|entreprise|company)$/.test(raw)) return 'organisation';
+    if (/^((l[ea]s?\s+)?(monde|population|clients?|usagers?|utilisateurs?|communaute)|global|mondial|users?|world|planet)$/.test(raw)) return 'monde';
     if (knownName) {
       var nameKey = String(knownName)
         .toLowerCase()
@@ -816,13 +796,13 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
     var personal = {
       text: 'Impact sur ' + firstName,
       heat: null,
-      icon: 'circle-xs',
+      icon: 'user',
       color: 'blue'
     };
     return [personal].concat(entries).slice(0, 5);
   }
 
-  /** Rewrite numbered reach chips (0 Personnel…) into labelled icon+color chips. */
+  /** Rewrite numbered reach chips (0 Zéro…) into labelled icon+color chips. */
   function enrichImpactReachSuggestions(entries, userName) {
     if (!Array.isArray(entries) || entries.length < 2) return entries || [];
     var keys = entries.map(function (entry) {

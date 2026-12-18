@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!--
+             (\     /)
+             ( \___/ )
+              (='.'=)    Blue List
+              (")_(")
+-->
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
+  <script src="./components/shared/vvd-icons.generated.js"></script>
+  <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue List</title>
+  <script src="./components/shared/brand.js"></script>
+  <script src="./components/shared/setup-i18n.js"></script>
+  <script src="./components/shared/setup-guide.js"></script>
+  <script src="./components/shared/version.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" />
+  <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
+  <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/shared/themes.css" />
+  <link rel="stylesheet" href="./components/shared/landing-guide.css" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+</head>
+<body>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
+  <div id="landing" class="tp-landing" hidden>
+    <!-- Intro card -->
+    <div class="tp-landing-card">
+      <img id="brandLogo" class="tp-landing-logo" src="./assets/icon.png" alt="Blue List" width="72" height="72" />
+      <h1 class="tp-title" id="brandTitle">Blue List</h1>
+      <p class="tp-subtitle" id="brandTagline">Power-Up Trello</p>
+      <p class="tp-version-label" data-i18n="versionLabel">Version déployée</p>
+
+      <p class="tp-version-relative" id="versionRelative">Chargement…</p>
+      <p class="tp-version-utc" id="versionUtc"></p>
+    </div>
+
+    <!-- Setup guide -->
+    <main class="tp-guide" id="setupGuide">
+
+      <header class="tp-guide-head">
+        <h2 data-i18n="title">Guide d’installation</h2>
+        <div class="tp-lang" role="group" aria-label="Language" data-i18n-tip="tipLang" data-tip="">
+          <i class="ic ti ti-globe" aria-hidden="true"></i>
+          <button type="button" class="tp-lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+          <button type="button" class="tp-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </header>
+      <p class="tp-guide-intro" data-i18n="intro"></p>
+
+      <section class="tp-cfg" aria-labelledby="setupConfigTitle">
+        <div class="tp-cfg-head">
+          <h3 id="setupConfigTitle" data-i18n="cfgTitle">Votre installation</h3>
+          <button type="button" id="setupReset" class="tp-btn tp-btn-ghost" data-i18n-tip="tipReset" data-i18n-aria="reset" data-tip="" aria-label="Réinitialiser">
+            <i class="ic ti ti-rotate" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="tp-cfg-chips">
+          <label class="tp-chip tp-chip-name" data-i18n-tip="tipAppName" data-tip="">
+            <i class="ic ti ti-tag" aria-hidden="true"></i>
+            <input type="text" id="setup_appName" autocomplete="off" spellcheck="false" data-i18n-aria="cfgAppName" />
+          </label>
+          <label class="tp-chip" data-i18n-tip="tipOwner" data-tip="">
+            <i class="ic ti ti-github" aria-hidden="true"></i>
+            <input type="text" id="setup_owner" autocomplete="off" spellcheck="false" data-i18n-aria="cfgOwner" />
+            <span class="tp-chip-sep" aria-hidden="true">/</span>
+            <input type="text" id="setup_repo" autocomplete="off" spellcheck="false" data-i18n-aria="cfgRepo" />
+          </label>
+          <label class="tp-chip" data-i18n-tip="tipAuthor" data-tip="">
+            <i class="ic ti ti-user" aria-hidden="true"></i>
+            <input type="text" id="setup_author" autocomplete="off" spellcheck="false" data-i18n-aria="cfgAuthor" />
+          </label>
+          <label class="tp-chip" data-i18n-tip="tipAppKey" data-tip="">
+            <i class="ic ti ti-key" aria-hidden="true"></i>
+            <input type="text" id="setup_appKey" autocomplete="off" spellcheck="false" data-i18n-aria="cfgAppKey" />
+          </label>
+        </div>
+        <p class="tp-cfg-site" data-i18n-tip="tipSite" data-tip="">
+          <i class="ic ti ti-globe" aria-hidden="true"></i>
+          <a data-href-bind="pagesUrl" target="_blank" rel="noopener" data-bind="pagesUrl"></a>
+        </p>
+      </section>
+
+      <ol class="tp-guide-steps">
+        <li class="tp-guide-step">
+          <h3><span data-i18n="s1Title"></span> <span class="tp-guide-tag" data-i18n="automatable" data-i18n-tip="tipAuto" data-tip=""></span></h3>
+          <p data-i18n="s1Body"></p>
+          <div class="tp-tabs" role="tablist">
+            <button type="button" role="tab" data-setup-tab="setupPanelPs" aria-selected="true" data-i18n-tip="tipTabPs" data-tip=""><i class="ti ti-device-desktop" aria-hidden="true"></i> <span data-i18n="tabPs"></span></button>
+            <button type="button" role="tab" data-setup-tab="setupPanelSh" aria-selected="false" data-i18n-tip="tipTabSh" data-tip=""><i class="ti ti-terminal-2" aria-hidden="true"></i> <span data-i18n="tabSh"></span></button>
+          </div>
+          <div class="tp-codebox" id="setupPanelPs">
+            <pre><code id="setupCmdPs"></code></pre>
+            <button type="button" class="tp-btn" data-copy="setupCmdPs" data-i18n-tip="tipCopy" data-tip=""><i class="ic ti ti-copy" aria-hidden="true"></i><span data-i18n="copy"></span></button>
+          </div>
+          <div class="tp-codebox" id="setupPanelSh" hidden>
+            <pre><code id="setupCmdSh"></code></pre>
+            <button type="button" class="tp-btn" data-copy="setupCmdSh" data-i18n-tip="tipCopy" data-tip=""><i class="ic ti ti-copy" aria-hidden="true"></i><span data-i18n="copy"></span></button>
+          </div>
+          <p class="tp-guide-note" data-i18n="s1Note"></p>
+        </li>
+
+        <li class="tp-guide-step">
+          <h3 data-i18n="s2Title"></h3>
+          <ol>
+            <li data-i18n="s2a"></li>
+            <li data-i18n="s2b"></li>
+            <li data-i18n="s2c"></li>
+          </ol>
+          <div class="tp-codebox">
+            <pre><code id="connectorUrl" data-bind="connectorUrl"></code></pre>
+            <button type="button" class="tp-btn" data-copy="connectorUrl" data-i18n-tip="tipCopy" data-tip=""><i class="ic ti ti-copy" aria-hidden="true"></i><span data-i18n="copy"></span></button>
+          </div>
+        </li>
+
+        <li class="tp-guide-step">
+          <h3 data-i18n="s3Title"></h3>
+          <p data-i18n="s3a"></p>
+          <ul class="tp-guide-caps">
+            <li><code data-i18n-tip="capBadges" data-tip="">card-badges</code></li>
+            <li><code data-i18n-tip="capDetail" data-tip="">card-detail-badges</code></li>
+            <li><code data-i18n-tip="capBack" data-tip="">card-back-section</code></li>
+            <li><code data-i18n-tip="capButtons" data-tip="">board-buttons</code></li>
+            <li><code data-i18n-tip="capSorters" data-tip="">list-sorters</code></li>
+            <li><code data-i18n-tip="capEnable" data-tip="">on-enable</code></li>
+          </ul>
+          <p data-i18n="s3b"></p>
+        </li>
+
+        <li class="tp-guide-step">
+          <h3 data-i18n="s4Title"></h3>
+          <ol>
+            <li data-i18n="s4a"></li>
+            <li data-i18n="s4b"></li>
+          </ol>
+          <p class="tp-guide-note" data-i18n="s4note"></p>
+        </li>
+
+        <li class="tp-guide-step">
+          <h3 data-i18n="s5Title"></h3>
+          <p data-i18n="s5a"></p>
+          <p data-i18n="s5b"></p>
+        </li>
+
+        <li class="tp-guide-step">
+          <h3><span data-i18n="s6Title"></span> <span class="tp-guide-tag" data-i18n="optional" data-i18n-tip="tipOptional" data-tip=""></span></h3>
+          <ul>
+            <li data-i18n="s6a"></li>
+            <li data-i18n="s6b"></li>
+            <li data-i18n="s6c"></li>
+          </ul>
+        </li>
+      </ol>
+
+      <details>
+        <summary data-i18n="tsTitle">Dépannage</summary>
+        <ul>
+          <li data-i18n="ts1"></li>
+          <li data-i18n="ts2"></li>
+          <li data-i18n="ts3"></li>
+          <li data-i18n="ts4"></li>
+        </ul>
+      </details>
+
+      <p class="tp-guide-footer" data-i18n="footer"></p>
+    </main>
+  </div>
+
+<script>
+  if (window.PriorityBrand && typeof PriorityBrand.applyLanding === 'function') {
+    PriorityBrand.applyLanding(document);
+  }
+
+  document.getElementById('landing').hidden = false;
+  initLanding();
+
+  if (window.SetupGuide) {
+    SetupGuide.init(document, window, window.PriorityBrand && PriorityBrand.getAppName());
+  }
+
+  function renderVersion(builtAt) {
+    document.getElementById('versionRelative').textContent = BuildVersion.updatedLabel(builtAt);
+    document.getElementById('versionUtc').textContent = BuildVersion.formatUtc(builtAt);
+  }
+
+  async function initLanding() {
+    let builtAt;
+
+
+    try {
+      builtAt = await BuildVersion.fetchBuiltAt('./build-info.json', './index.html');
+    } catch {
+      document.getElementById('versionRelative').textContent = 'Informations de build indisponibles';
+      document.getElementById('versionUtc').textContent = '';
+      return;
+    }
+
+    renderVersion(builtAt);
+    setInterval(() => renderVersion(builtAt), 30_000);
+  }
+
+</script>
+</body>
+</html>

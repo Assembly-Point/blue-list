@@ -154,7 +154,7 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
           typeof global.PriorityBrand.getAppName === 'function' &&
           global.PriorityBrand.getAppName()) ||
         (global.PriorityRestConfig && global.PriorityRestConfig.appName) ||
-        'Trello Cerveau';
+        'Blue List';
     }
     return headers;
   }
@@ -165,9 +165,8 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       return {
         code: 'cors_or_network',
         message:
-          'Impossible de joindre le fournisseur (r\u00e9seau ou CORS). ' +
-          'api.openai.com bloque souvent les appels depuis le navigateur\u00a0: ' +
-          'utilisez OpenRouter, une passerelle compatible CORS, ou une URL personnalis\u00e9e.'
+          'Impossible de joindre le fournisseur. V\u00e9rifiez votre connexion ou un bloqueur de publicit\u00e9, ' +
+          'puis r\u00e9essayez.'
       };
     }
     return { code: 'error', message: msg || 'Erreur inconnue' };
@@ -454,7 +453,7 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
   }
 
   var AGENT_COLOR_WORD_RE =
-    /\b(orange|yellow|jaune|gold|amber|dore|dor[eé]|peach|green|vert|lime|mint|purple|violet|lavender|blue|bleu|pink|rose|red|rouge|teal|turquoise|cyan|coral|corail|sky|ciel)\b/i;
+    /\b(orange|yellow|jaune|gold|amber|dore|dor[eé]|peach|green|vert|lime|mint|purple|violet|lavender|lavande|blue|bleuet|bleu|pink|rose|red|rouge|teal|turquoise|cyan|coral|corail|sky|ciel|givre|indigo|navy|nuit|marine|plum|prune|mauve|lilas)\b/i;
 
   function detectAgentColorInText(text) {
     var t = String(text || '');
@@ -493,7 +492,7 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       /\b(je\s+(suis|passe|deviens|change)|passe\s+au|en\s+(mode\s+)?|voil[aà]\s*[;:,-]?\s*(du|de\s+la|le)?|okay[,!]?\s*(je|i'?m)|i'?m\s+(now\s+)?|now\s+i'?m|i\s+am\s+(now\s+)?|switched\s+to|changed\s+(my\s+)?(color|colour)|couleur\s+(mise\s+[aà]\s+jour|chang[eé]e))\b/i.test(
         t
       ) ||
-      /\b(okay|ok|d'?accord|entendu|c'?est\s+fait|voil[aà])\b.{0,40}\b(couleur|color|bleu|blue|rouge|red|vert|green|jaune|yellow|violet|purple|rose|pink|orange|teal|coral|sky|ciel)\b/i.test(
+      /\b(okay|ok|d'?accord|entendu|c'?est\s+fait|voil[aà])\b.{0,40}\b(couleur|color|bleu|blue|rouge|red|vert|green|jaune|yellow|violet|purple|rose|pink|orange|teal|coral|sky|ciel|indigo|navy|nuit|plum|prune|mauve)\b/i.test(
         t
       )
     );

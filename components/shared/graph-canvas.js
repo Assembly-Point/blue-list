@@ -134,7 +134,7 @@
         pts = [a, { x: a.x, y: my }, { x: b.x, y: my }, b];
       }
     }
-    return { d: roundedPath(pts, radius), p1: pts[0], p2: pts[pts.length - 1] };
+    return { d: roundedPath(pts, radius), pts: pts, p1: pts[0], p2: pts[pts.length - 1] };
   }
 
   /** New view after zooming by factor f around the screen point (px, py). */
@@ -152,9 +152,95 @@
     return { k: k, x: w / 2 - ((box.x0 + box.x1) / 2) * k, y: h / 2 - ((box.y0 + box.y1) / 2) * k };
   }
 
+  /**
+   * Like fitView, but into the free area of the canvas: o.insets { l, t, r, b } are the pixels covered by overlays
+   * (legend, add bar, side panel). o = { pad (40), maxFit (1.2), minK (MIN_K), insets, focus { x, y } }.
+   * When the content cannot fit at minK, the view is not centred on the box (the middle may be empty space): it
+   * centres `focus` (a point of real content, default the box middle), then slides so the box edges never leave a
+   * gap inside the free area. Returns { k, x, y }.
+   */
+  function fitViewIn(box, w, h, o) {
+    o = o || {};
+    var ins = o.insets || {};
+    var l = ins.l || 0, t = ins.t || 0, r = ins.r || 0, b = ins.b || 0;
+    var p = o.pad == null ? 40 : o.pad;
+    var fx0 = l, fy0 = t, fx1 = Math.max(fx0 + 1, w - r), fy1 = Math.max(fy0 + 1, h - b);
+    if (!box || !isFinite(box.x0)) return { x: (fx0 + fx1) / 2, y: (fy0 + fy1) / 2, k: 1 };
+    var bw = Math.max(1, box.x1 - box.x0), bh = Math.max(1, box.y1 - box.y0);
+    var kFit = Math.min(o.maxFit == null ? 1.2 : o.maxFit, (fx1 - fx0 - p * 2) / bw, (fy1 - fy0 - p * 2) / bh);
+    var minK = o.minK == null ? MIN_K : o.minK;
+    var k = Math.max(minK, kFit);
+    var cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+    var view = { k: k, x: (fx0 + fx1) / 2 - cx * k, y: (fy0 + fy1) / 2 - cy * k };
+    if (kFit >= minK) return view;
+    var f = o.focus || { x: cx, y: cy };
+    var x = (fx0 + fx1) / 2 - f.x * k;
+    var y = (fy0 + fy1) / 2 - f.y * k;
+    // no empty gap: the left/top edge of the box may not sit right of the free area start, nor the right/bottom edge left of its end
+    if (bw * k > fx1 - fx0 - p * 2) x = clamp(x, fx1 - p - box.x1 * k, fx0 + p - box.x0 * k);
+    else x = view.x;
+    if (bh * k > fy1 - fy0 - p * 2) y = clamp(y, fy1 - p - box.y1 * k, fy0 + p - box.y0 * k);
+    else y = view.y;
+    return { k: k, x: x, y: y };
+  }
+
   /** View that puts the world point (wx, wy) in the middle of a w × h screen at zoom k. */
   function centerOn(wx, wy, w, h, k) {
     return { k: k, x: w / 2 - wx * k, y: h / 2 - wy * k };
+  }
+
+  /**
+   * View after a wheel event at (px, py). The mouse wheel zooms; a trackpad pinch (ctrlKey) zooms in proportion to the
+   * gesture; a sideways trackpad scroll pans.
+   */
+  function wheelView(view, ev, px, py, minK, maxK) {
+    var unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1;
+    var dx = (ev.deltaX || 0) * unit;
+    var dy = (ev.deltaY || 0) * unit;
+    if (!ev.ctrlKey && Math.abs(dx) > Math.abs(dy)) return { k: view.k, x: view.x - dx, y: view.y - dy };
+    // one mouse notch (about 100) is a 12 % step; pinch deltas are small, so they weigh more
+    var rate = ev.ctrlKey ? 0.01 : Math.log(1.12) / 100;
+    return zoomAt(view, px, py, Math.exp(-clamp(dy, -100, 100) * rate), minK, maxK);
+  }
+
+  /** Glides from view `from` to view `to`, calling set(view) each frame. Returns a cancel function. */
+  function glide(from, to, set, ms) {
+    var reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !global.requestAnimationFrame) { set(to); return function () {}; }
+    var a = { x: from.x, y: from.y, k: from.k };
+    var t0 = null;
+    var stopped = false;
+    global.requestAnimationFrame(function step(now) {
+      if (stopped) return;
+      if (t0 === null) t0 = now;
+      var p = Math.min(1, (now - t0) / (ms || 220));
+      var e = 1 - Math.pow(1 - p, 3);
+      set({ x: a.x + (to.x - a.x) * e, y: a.y + (to.y - a.y) * e, k: a.k + (to.k - a.k) * e });
+      if (p < 1) global.requestAnimationFrame(step);
+    });
+    return function () { stopped = true; };
+  }
+
+  /** The − / 100 % / + / fit control. h = { zoomBy(f), reset(), fit() }; returns { el, sync(k) }. */
+  function zoomTools(h) {
+    var box = el('div', 'gc-zoomtools gc-nodrag');
+    function button(cls, title, icon, fn) {
+      var b = el('button', cls);
+      b.type = 'button';
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      if (icon) { var i = el('i', 'ti ti-' + icon); i.setAttribute('aria-hidden', 'true'); b.appendChild(i); }
+      b.addEventListener('click', fn);
+      box.appendChild(b);
+      return b;
+    }
+    button('gc-zoomout', 'Dézoomer', 'zoom-out', function () { h.zoomBy(1 / 1.25); });
+    var pct = button('gc-zoompct', 'Zoom 100 %', '', function () { h.reset(); });
+    button('gc-zoomin', 'Zoomer', 'zoom-in', function () { h.zoomBy(1.25); });
+    button('gc-zoomfit', 'Tout voir', 'focus-2', function () { h.fit(); });
+    function sync(k) { pct.textContent = Math.round(k * 100) + ' %'; }
+    sync(1);
+    return { el: box, sync: sync };
   }
 
   /**
@@ -270,7 +356,7 @@
     root.addEventListener('wheel', function (ev) {
       ev.preventDefault();
       var r = root.getBoundingClientRect();
-      zoomAtPoint(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+      setView(wheelView(view, ev, ev.clientX - r.left, ev.clientY - r.top, minK, maxK));
     }, { passive: false });
 
     attachPinch(root, { get: function () { return view; }, set: function (v) { setView(v); }, minK: minK, maxK: maxK });
@@ -424,12 +510,17 @@
     anchor: anchor,
     facing: facing,
     wirePath: wirePath,
+    roundedPath: roundedPath,
     wireBetween: wireBetween,
     treeWire: treeWire,
     arrowJoin: arrowJoin,
     zoomAt: zoomAt,
+    wheelView: wheelView,
+    glide: glide,
+    zoomTools: zoomTools,
     attachPinch: attachPinch,
     fitView: fitView,
+    fitViewIn: fitViewIn,
     centerOn: centerOn,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.GraphCanvas;

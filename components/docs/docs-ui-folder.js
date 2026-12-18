@@ -50,6 +50,12 @@
     M.openAlignMenu = function openAlignMenu(anchor) { var r = M.docsRich(); if (r) r.openAlignMenu(anchor); };
     M.toast = function toast(msg, kind, action) {
       clearTimeout(M.toastTimer);
+      if (msg && kind === 'error' && !action && global.TpErrors) {
+        // A failure gets the shared error panel (cause, fix, copy, ignore), not a line of text.
+        M.els.toast.hidden = true;
+        global.TpErrors.notify(msg);
+        return;
+      }
       M.els.toast.hidden = !msg;
       M.els.toast.className = 'dc-toast' + (kind ? ' is-' + kind : '');
       M.els.toast.textContent = '';
@@ -103,6 +109,13 @@
       M.state.saveState = kind;
       M.state.saveMsg = msg || '';
       M.paintStatus();
+      // The status keeps the "not saved" state; the shared error panel says why and offers the retry.
+      if (kind === 'error' && global.TpErrors) {
+        global.TpErrors.notify(msg || 'Échec de l’enregistrement', {
+          title: 'Document non enregistré',
+          onRetry: function () { M.saveNow({ retry: true }); }
+        });
+      }
     };
     M.paintStatus = function paintStatus() {
       var s = M.els.status;
@@ -119,9 +132,9 @@
       else if (k === 'saving') s.appendChild(S.icon('loader-2', 'dc-spin'));
       else s.appendChild(S.icon('alert-triangle'));
       var label =
-        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : M.state.saveMsg || 'Échec de l’enregistrement';
+        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : global.TpErrors ? 'Non enregistré' : M.state.saveMsg || 'Échec de l’enregistrement';
       s.appendChild(S.h('span', { text: label }));
-      if (k === 'error') {
+      if (k === 'error' && !global.TpErrors) {
         s.appendChild(S.h('button', { class: 'dc-link', onclick: function () { M.saveNow({ retry: true }); } }, ['Réessayer']));
       }
     };
@@ -146,6 +159,7 @@
         M.state.filter = M.els.search.value;
         M.paintList();
       });
+      if (window.SearchScope) window.SearchScope.bind(M.els.search, function (q) { M.state.filter = q; M.paintList(); });
       M.els.side.appendChild(S.SP().search(M.els.search));
       M.els.side.appendChild(M.els.sideList);
       // empty area of the list: drop = move to the root, right-click = create / sort menu
@@ -211,29 +225,253 @@
       if (subject && subject.k === 'day') return 'calendar-event';
       return 'file-text';
     };
-    M.paintList = function paintList() {
+    M.visibleTasks = function visibleTasks() {
+      var q = S.DM().fold(String(M.state.filter || '').trim());
+      var hide = global.HideDone ? global.HideDone.get() : true;
+      return (M.state.tasks || []).filter(function (d) {
+        if (hide && d.dueComplete) return false;
+        if (q && S.DM().fold(d.title).indexOf(q) < 0) return false;
+        return true;
+      });
+    };
+    /** Completed tasks the search would show if completed ones were not hidden. */
+    M.hiddenTaskMatches = function hiddenTaskMatches() {
+      var q = S.DM().fold(String(M.state.filter || '').trim());
+      if (!q || !(global.HideDone && global.HideDone.get())) return 0;
+      return (M.state.tasks || []).filter(function (d) { return d.dueComplete && S.DM().fold(d.title).indexOf(q) >= 0; }).length;
+    };
+    /** One line with its one action: show the completed matches the eye is hiding. */
+    M.hiddenMatchesRow = function hiddenMatchesRow(n) {
+      return S.h('button', {
+        class: 'dc-list-empty', type: 'button',
+        onclick: function () { global.HideDone.set(false); M.paintList(); },
+      }, [n + (n > 1 ? ' tâches terminées masquées · Afficher' : ' tâche terminée masquée · Afficher')]);
+    };
+    var SEC_KEY = 'bl.docs.shut';
+    var shut = {};
+    try { shut = JSON.parse(global.localStorage.getItem(SEC_KEY)) || {}; } catch (err) { shut = {}; }
+    function setShut(key, on) {
+      if (on) shut[key] = 1;
+      else delete shut[key];
+      S.remember(SEC_KEY, JSON.stringify(shut));
+    }
+    // A search looks inside closed sections too.
+    function isShut(key) { return !!shut[key] && !String(M.state.filter || '').trim(); }
+    M.sectionHead = function sectionHead(key) {
+      var closed = isShut(key);
+      var label = M.sectionName(key);
+      var iconName = M.SECTION_DEFAULTS[key][1];
+      return S.h('div', {
+        class: 'dc-sec',
+        oncontextmenu: function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          M.openSectionMenu({ getBoundingClientRect: function () { return { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }; } }, key);
+        },
+      }, [
+        S.h('button', {
+          class: 'dc-sec-head',
+          type: 'button',
+          'data-sec': key,
+          'aria-expanded': closed ? 'false' : 'true',
+          onclick: function () {
+            setShut(key, !shut[key]);
+            M.paintList();
+            var again = M.els.sideList.querySelector('[data-sec="' + key + '"]');
+            if (again) again.focus();
+          },
+        }, [S.icon(iconName), S.h('span', { class: 'dc-sec-label', text: label }), S.icon(closed ? 'chevron-right' : 'chevron-down')]),
+      ].concat(M.sectionTools(key)));
+    };
+    // Opening or creating an item unfolds its section, so it is never hidden on arrival.
+    var shownId = '';
+    function revealCurrent(rows) {
+      var cur = M.state.current && M.state.current.id;
+      if (!cur || cur === shownId) return;
+      var key = M.taskById(cur) || M.taskParentOf(cur) ? 'tasks' : '';
+      var top = 'notes';
+      rows.forEach(function (r) {
+        if (!r.depth) top = M.rootSection(r);
+        if (!key && r.type !== 'folder' && r.doc.id === cur) key = top;
+      });
+      if (!key) return;
+      shownId = cur;
+      if (shut[key]) setShut(key, false);
+    }
+    M.paintTaskSection = function paintTaskSection(list) {
+      var all = M.state.tasks || [];
+      if (!all.length) return;
+      var hide = global.HideDone ? global.HideDone.get() : true;
+      var done = all.filter(function (d) { return d.dueComplete; }).length;
+      var head = M.sectionHead('tasks');
+      if (done && global.HideDone) {
+        var hdBtn = S.h('button', {
+          class: 'dc-sec-toggle',
+          type: 'button',
+          title: global.HideDone.title(hide),
+          'aria-label': global.HideDone.title(hide),
+          onclick: function (e) {
+            e.stopPropagation();
+            global.HideDone.set(!global.HideDone.get());
+            M.paintList();
+          },
+        }, [S.icon(global.HideDone.icon(hide))]);
+        // Same eye + count as the other views' toolbars.
+        if (global.HideDone.decorate) global.HideDone.decorate(hdBtn, hide, done);
+        head.insertBefore(hdBtn, head.children[1] || null);
+      }
+      list.appendChild(head);
+      if (isShut('tasks')) return;
+      var tasks = M.visibleTasks();
+      if (!tasks.length) {
+        // A search says its one message (below the sections, or here for hidden matches), not one per section.
+        var hiddenN = M.hiddenTaskMatches();
+        if (hiddenN) list.appendChild(M.hiddenMatchesRow(hiddenN));
+        else if (!M.state.filter) list.appendChild(S.h('p', { class: 'dc-list-empty', text: hide && done ? 'Tâches terminées masquées.' : 'Aucune tâche ne correspond.' }));
+        return;
+      }
+      tasks.forEach(function (d) {
+        var on = M.state.current && M.state.current.id === d.id;
+        var more = S.h('button', {
+          class: 'dc-item-more',
+          title: 'Actions',
+          'aria-label': 'Actions de la tâche',
+          onclick: function (e) {
+            e.stopPropagation();
+            M.openDocMenu(more, d.id);
+          },
+        }, [S.icon('dots')]);
+        list.appendChild(S.h('div', {
+          class: 'sp-row dc-item' + (on ? ' is-on' : '') + (d.dueComplete ? ' is-done' : ''),
+          role: 'option',
+          'aria-selected': on ? 'true' : 'false',
+          tabindex: '0',
+          'data-id': d.id,
+          onclick: function () { M.openTaskDoc(d.id); },
+          onkeydown: function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              M.openTaskDoc(d.id);
+            }
+          },
+          oncontextmenu: function (e) {
+            e.preventDefault();
+            M.openDocMenu(more, d.id);
+          },
+        }, [
+          S.h('span', { class: 'dc-item-icon', 'aria-hidden': 'true' }, [S.icon('checkbox')]),
+          S.h('span', { class: 'dc-item-main' }, [
+            S.h('span', { class: 'dc-item-title', text: d.title }),
+            S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(d.updatedAt) }),
+          ]),
+          M.addBtn({ doc: d.id }, 'Créer dans la tâche'),
+          more,
+        ]));
+        // Sub-documents live under their task, indented like nested notes.
+        M.state.docs.filter(function (k) { return M.taskParentOf(k.id) === d.id; }).forEach(function (k) {
+          var kOn = M.state.current && M.state.current.id === k.id;
+          var kMore = S.h('button', {
+            class: 'dc-item-more',
+            title: 'Actions',
+            'aria-label': 'Actions du document',
+            onclick: function (e) {
+              e.stopPropagation();
+              M.openDocMenu(kMore, k.id);
+            },
+          }, [S.icon('dots')]);
+          var kRow = S.h('div', {
+            class: 'sp-row dc-item' + (kOn ? ' is-on' : ''),
+            style: 'padding-left:24px',
+            role: 'option',
+            'aria-selected': kOn ? 'true' : 'false',
+            tabindex: '0',
+            'data-id': k.id,
+            onclick: function () { M.openDoc(k.id); },
+            onkeydown: function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                M.openDoc(k.id);
+              }
+            },
+            oncontextmenu: function (e) {
+              e.preventDefault();
+              M.openDocMenu(kMore, k.id);
+            },
+          }, [
+            M.itemIcon(k, M.subjectGlyph(k.subject)),
+            S.h('span', { class: 'dc-item-main' }, [
+              S.h('span', { class: 'dc-item-title', text: k.title }),
+              S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(k.updatedAt) }),
+            ]),
+            kMore,
+          ]);
+          list.appendChild(kRow);
+        });
+      });
+    };
+    M.taskParentOf = function taskParentOf(docId) {
+      var p = M.state.idx && M.state.idx.parents && M.state.idx.parents[docId];
+      return p && (M.state.tasks || []).some(function (t) { return t.id === p; }) ? p : '';
+    };
+    M.taskById = function taskById(id) {
+      return (M.state.tasks || []).filter(function (x) { return x.id === id; })[0]
+        || (M.state.current && M.state.current.kind === 'task' && M.state.current.id === id ? M.state.current : null);
+    };
+    M.isTaskId = function isTaskId(id, opts) {
+      return !!((opts && opts.asTask) || M.taskById(id));
+    };
+    // Rows that moved glide to their new line (a move, a new sort, a folder opening); opts.enter also fades in the rows
+    // that appear. Every repaint goes through here, so all the ways of moving a document share the same motion.
+    M.FLIP_LIST = {
+      selector: '.sp-row[data-id], .sp-row[data-folder]',
+      key: function (el) { return el.getAttribute('data-folder') ? 'f:' + el.getAttribute('data-folder') : 'd:' + el.getAttribute('data-id'); },
+    };
+    M.paintList = function paintList(opts) {
+      var list = M.els.sideList;
+      var flip = M.state.docsLoaded && global.Flip ? global.Flip.capture(list, M.FLIP_LIST) : null;
+      var scrolled = list.scrollTop;
+      M.paintListNow();
+      if (!flip) return;
+      list.scrollTop = scrolled; // a rebuild empties the list first, which would reset it and skew the glide
+      global.Flip.play(list, M.FLIP_LIST, flip, { enter: !!(opts && opts.enter) });
+    };
+    M.paintListNow = function paintListNow() {
+      if (M.state.current) M.syncDocUrl(); // a rename changes the slug
       var list = M.els.sideList;
       list.textContent = '';
       if (!M.state.docsLoaded) {
         list.innerHTML = global.Skeleton.html('docs.list');
         return;
       }
-      var rows = S.DM().folderRows(M.state.docs, M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
-      global.Skeleton.remember('docs', { items: rows.length });
+      var rows = S.DM().folderRows(M.listDocs(), M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
+      global.Skeleton.remember('docs', { items: rows.length + (M.state.tasks ? M.state.tasks.length : 0) });
       var pend = M.state.pendingFolder;
       if (pend && pend.parent && !rows.some(function (r) { return r.type === 'folder' && r.folder.id === pend.parent; })) pend = M.state.pendingFolder = null;
-      if (pend && !pend.parent) list.appendChild(M.newFolderRow(0));
+      revealCurrent(rows);
+      if (pend && !pend.parent && shut.docs) setShut('docs', false);
       if (!rows.length && !pend) {
-        list.appendChild(
-          S.h('p', {
-            class: 'dc-list-empty',
-            text: !M.state.authOk ? 'Autorisation Trello requise.' : M.state.filter ? 'Aucun document ne correspond.' : 'Aucun document pour l’instant.',
-          })
-        );
+        M.paintTaskSection(list);
+        shownId = '';
+        if ((M.state.filter && !M.hiddenTaskMatches() && !M.visibleTasks().length) || (!M.state.filter && !(M.state.tasks || []).length)) {
+          list.appendChild(
+            S.h('p', {
+              class: 'dc-list-empty',
+              text: !M.state.authOk ? 'Autorisation Trello requise.' : M.state.filter ? 'Aucun document ne correspond.' : 'Aucun document pour l’instant.',
+            })
+          );
+        }
         M.appendAddRow(list);
         return;
       }
+      // Loose documents are the notes; each folder and what it holds is under Documents.
+      var notes = [];
+      var filed = [];
+      var bucket = notes;
       rows.forEach(function (r) {
+        if (!r.depth) bucket = M.rootSection(r) === 'docs' ? filed : notes;
+        bucket.push(r);
+      });
+      function paintRow(r) {
         if (r.type === 'folder') {
           list.appendChild(M.folderRow(r));
           if (pend && pend.parent === r.folder.id) list.appendChild(M.newFolderRow(r.depth + 1));
@@ -275,11 +513,28 @@
             S.h('span', { class: 'dc-item-title', text: d.title }),
             S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(d.updatedAt) + (/^size/.test(M.state.sort) ? ' · ' + S.sizeLabel(d.size) : '') }),
           ]),
+          M.state.authOk ? M.addBtn({ doc: d.id }, 'Créer dans le document') : null,
           more,
         ]);
         M.wireDrag(row, 'doc', d.id, M.docFolderOf(d.id));
         list.appendChild(row);
-      });
+      }
+      var painters = {
+        tasks: function () { M.paintTaskSection(list); },
+        notes: function () {
+          if (!notes.length) return;
+          list.appendChild(M.sectionHead('notes'));
+          if (!isShut('notes')) notes.forEach(paintRow);
+        },
+        docs: function () {
+          if (!filed.length && !(pend && !pend.parent)) return;
+          list.appendChild(M.sectionHead('docs'));
+          if (isShut('docs')) return;
+          if (pend && !pend.parent) list.appendChild(M.newFolderRow(0));
+          filed.forEach(paintRow);
+        },
+      };
+      M.sectionLayout().order.forEach(function (k) { painters[k](); });
       M.appendAddRow(list);
       M.bindDocInsert();
     };
@@ -374,7 +629,7 @@
       chev.addEventListener('click', function (e) {
         e.stopPropagation();
         M.setFolderOpen('doc:' + r.doc.id, !M.state.openFolders['doc:' + r.doc.id]);
-        M.paintList();
+        M.paintList({ enter: true });
       });
       return chev;
     };
@@ -565,7 +820,7 @@
         chev.addEventListener('click', function (e) {
           e.stopPropagation();
           M.setFolderOpen(f.id, !M.state.openFolders[f.id]);
-          M.paintList();
+          M.paintList({ enter: true });
         });
       }
       var when = r.doc
@@ -598,6 +853,7 @@
           S.h('span', { class: 'dc-item-title', text: (r.doc && r.doc.title) || f.name }),
           S.h('span', { class: 'dc-item-time', text: when }),
         ]),
+        M.state.authOk ? M.addBtn({ folder: f.id }, 'Créer dans le dossier') : null,
         more,
       ]);
       M.wireDrag(row, 'folder', f.id, f.id);
@@ -640,9 +896,9 @@
       function nestable() {
         return kind === 'doc' && M.drag && M.drag.kind === 'doc' && M.drag.id !== id && !S.DM().isDocInside(M.state.idx, M.drag.id, id);
       }
-      // top / bottom edge of a document row = place the dragged document beside it (same parent), middle = nest inside
+      // top / bottom edge of any row = place the dragged item beside it (same parent, manual order); middle = nest inside
       function edgeZone(e) {
-        if (!nestable()) return '';
+        if (!M.canPlace(M.drag, kind, id)) return '';
         var r = row.getBoundingClientRect();
         var y = (e.clientY - r.top) / (r.height || 1);
         return y < 0.28 ? 'before' : y > 0.72 ? 'after' : '';
@@ -667,13 +923,14 @@
         else M.els.sideList.classList.add('is-drop-root');
       });
       row.addEventListener('drop', function (e) {
-        if (edgeZone(e)) {
-          var moved = M.drag.id;
+        var zone = edgeZone(e);
+        if (zone) {
+          var moved = M.drag;
           M.drag = null;
           M.clearDropMarks();
           e.preventDefault();
           e.stopPropagation();
-          M.placeBeside(moved, id);
+          M.placeItem(moved, kind, id, zone === 'after');
           return;
         }
         if (nestable()) {
@@ -688,12 +945,25 @@
         M.dropInto(e, dropFolder);
       });
     };
-    M.editFolders = function editFolders(mutate, okMsg) {
-      return S.DT().updateFolderIndex(M.t, mutate).then(
+    /**
+     * Edits the folder index. With `meta` ({ type, title, targetId, verb }) the change is recorded in the history, as the
+     * entries it touched only, so Ctrl+Z reverts exactly this edit; an archive offers its undo in a toast of its own.
+     */
+    M.editFolders = function editFolders(mutate, okMsg, meta) {
+      var before = null;
+      var after = null;
+      var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+      return S.DT().updateFolderIndex(M.t, function (idx) {
+        before = clone(idx);
+        mutate(idx);
+        after = clone(idx);
+      }).then(
         function (idx) {
           M.state.idx = idx;
           M.paintList();
-          if (okMsg) M.toast(okMsg, 'ok');
+          var diff = meta && before && after ? S.DM().diffIndex(before, after) : [];
+          var entry = diff.length ? M.record(Object.assign({ key: 'index', diff: diff }, meta)) : null;
+          if (okMsg && !(entry && entry.type === 'archive')) M.toast(okMsg, 'ok');
           return true;
         },
         function (err) {
@@ -705,6 +975,7 @@
     M.newFolder = function newFolder(parentId) {
       M.state.filter = '';
       M.els.search.value = '';
+      if (window.SearchScope) window.SearchScope.set('', M.els.search);
       if (parentId) M.setFolderOpen(parentId, true);
       M.state.pendingFolder = { parent: parentId || '', value: '' };
       M.paintList();
@@ -800,7 +1071,7 @@
           M.editFolders(function (idx) {
             var x = S.DM().folderById(idx, id);
             if (x) x.name = S.DM().cleanFolderName(title) || name;
-          });
+          }, '', { type: 'edit', targetId: id, title: name, verb: 'renommé' });
         }, M.failure);
       });
     };
@@ -830,26 +1101,32 @@
         ],
       }).then(function (answer) {
         if (!answer) return;
-        M.editFolders(function (idx) { S.DM().archiveFolderIn(idx, id, answer === true); }, 'Dossier archivé.').then(function () {
+        M.editFolders(function (idx) { S.DM().archiveFolderIn(idx, id, answer === true); }, 'Dossier archivé.', { type: 'archive', targetId: id, title: M.folderLabel(f) }).then(function () {
           if (M.state.current && M.state.idx.archived && M.state.idx.archived[M.state.current.id] && !M.state.showArchived) M.leaveArchivedDoc();
         });
       });
     };
+    M.restoreFolder = function restoreFolder(id) {
+      var f = S.DM().folderById(M.state.idx, id);
+      M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, id); }, 'Dossier restauré.', { type: 'edit', targetId: id, title: f ? M.folderLabel(f) : 'Dossier', verb: 'restauré' });
+    };
     M.moveFolder = function moveFolder(id, parentId) {
+      var moved = S.DM().folderById(M.state.idx, id);
       M.editFolders(function (idx) {
         var x = S.DM().folderById(idx, id);
         if (!x || (parentId && !S.DM().folderById(idx, parentId)) || S.DM().isInsideFolder(idx, id, parentId)) return;
         x.parent = parentId || null;
-      });
+      }, '', { type: 'move', targetId: id, title: moved ? M.folderLabel(moved) : 'Dossier', verb: 'déplacé' });
     };
     M.moveDocToFolder = function moveDocToFolder(docId, folderId) {
       M.editFolders(function (idx) {
         if (folderId && S.DM().folderById(idx, folderId)) idx.docs[docId] = folderId;
         else delete idx.docs[docId];
         if (idx.parents) delete idx.parents[docId];
-      }).then(function (ok) {
+        if (folderId && idx.filed) delete idx.filed[docId];
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (ok && folderId) M.setFolderOpen(folderId, true);
-        if (ok) M.paintList();
+        if (ok) M.paintList({ enter: true });
       });
     };
     M.docTitle = function docTitle(id) {
@@ -859,34 +1136,17 @@
     M.askNest = function askNest(docId, parentId) {
       M.nestDoc(docId, parentId);
     };
-    M.placeBeside = function placeBeside(docId, targetId) {
-      M.editFolders(function (idx) {
-        if (docId === targetId || S.DM().isDocInside(idx, docId, targetId)) return;
-        idx.parents = idx.parents || {};
-        var parent = idx.parents[targetId];
-        if (parent) {
-          idx.parents[docId] = parent;
-          delete idx.docs[docId];
-        } else {
-          delete idx.parents[docId];
-          if (idx.docs[targetId]) idx.docs[docId] = idx.docs[targetId];
-          else delete idx.docs[docId];
-        }
-      }).then(function (ok) {
-        if (ok) M.paintList();
-      });
-    };
     M.nestDoc = function nestDoc(docId, parentId) {
       return M.editFolders(function (idx) {
         if (S.DM().isDocInside(idx, docId, parentId)) return;
         idx.parents = idx.parents || {};
         idx.parents[docId] = parentId;
         delete idx.docs[docId];
-      }).then(function (ok) {
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (!ok) return;
         var holder = S.DM().folderByDoc(M.state.idx, parentId);
         M.setFolderOpen(holder ? holder.id : 'doc:' + parentId, true);
-        M.paintList();
+        M.paintList({ enter: true });
         if (M.state.current && (M.state.current.id === docId || M.state.current.id === parentId)) M.paintProps();
       });
     };
@@ -901,7 +1161,7 @@
         var holder = S.DM().folderByDoc(idx, cur);
         if (idx.docs[cur]) idx.docs[docId] = idx.docs[cur];
         else if (holder) idx.docs[docId] = holder.id;
-      });
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' });
     };
     M.openFolderPicker = function openFolderPicker(anchor, title, current, excludeId, onPick) {
       M.closePop();
@@ -955,16 +1215,19 @@
         }),
         S.h('div', { class: 'dc-menu-sep' }),
         f.archived
-          ? item('archive-off', 'Restaurer', function () { M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, folderId); }, 'Dossier restauré.'); })
+          ? item('archive-off', 'Restaurer', function () { M.restoreFolder(folderId); })
           : item('archive', 'Archiver…', function () { M.deleteFolder(folderId); }, true),
       ]);
       M.placePop(M.pop, anchor.getBoundingClientRect());
     };
     M.touchListItem = function touchListItem(id, patch) {
       var d = M.state.docs.filter(function (x) { return x.id === id; })[0];
-      if (!d) return;
-      Object.keys(patch).forEach(function (k) { d[k] = patch[k]; });
-      M.sortDocs();
+      var task = !d && (M.state.tasks || []).filter(function (x) { return x.id === id; })[0];
+      var hit = d || task;
+      if (!hit) return;
+      Object.keys(patch).forEach(function (k) { hit[k] = patch[k]; });
+      if (d) M.sortDocs();
+      else M.state.tasks.sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0; });
       M.paintList();
     };
     M.closestIn = function closestIn(node, selector) {
@@ -1087,11 +1350,12 @@
     run: function (M) {
     M.state = {
       docs: [],
+      tasks: [], // open board cards shown as documents (kind: 'task')
       idx: S.DM().emptyIndex(), // folder tree (DocsModel "Folders")
       openFolders: S.loadOpenFolders(),
       sort: S.loadSort(),
       docsLoaded: false,
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       current: null, // {id,title,body,rev,updatedAt} as last loaded / saved
       authOk: true,
       sources: null,
@@ -1151,13 +1415,14 @@
       links: S.h('div', { class: 'dc-backlinks', hidden: true }),
       empty: S.h('div', { class: 'dc-empty', hidden: true }),
       outline: S.h('aside', { class: 'dc-outline', 'aria-label': 'Plan du document' }),
+      task: S.h('aside', { class: 'dc-taskpanel', 'aria-label': 'Tâche', hidden: true }),
       suggest: S.h('div', { class: 'dc-suggest', hidden: true, role: 'listbox' }),
       toast: S.h('div', { class: 'dc-toast', hidden: true, role: 'status', 'aria-live': 'polite' }),
       status: S.h('span', { class: 'dc-status' }),
     };
     M.shell = S.h('div', { class: 'dc-root is-booting', tabindex: '-1' }, [
       M.els.banner,
-      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline]),
+      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline, M.els.task]),
       M.els.suggest,
       M.els.toast,
     ]);

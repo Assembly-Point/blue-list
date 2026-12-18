@@ -110,6 +110,16 @@
       if (!HD || !M.hideDoneBtn) return;
       var on = !!M.state.hideCompleted;
       M.hideDoneBtn.classList.toggle('is-active', on);
+      if (HD.decorate) {
+        var done = 0;
+        (M.state.tree || []).forEach(function walk(n) {
+          if (!n) return;
+          if (n.kind === 'card' && (n.done || n.category === 'completed')) done++;
+          if (n.kind === 'section') (n.children || []).forEach(walk);
+        });
+        HD.decorate(M.hideDoneBtn, on, done);
+        return;
+      }
       M.hideDoneBtn.title = HD.title(on);
       M.hideDoneBtn.innerHTML = '';
       var i = document.createElement('i');
@@ -168,7 +178,10 @@
       if (chartEl && chartEl.clientWidth > 0) {
         // Measure from the chart shell so a horizontal scrollbar inside the
         // scrollport cannot shrink avail and fight the content width.
-        return Math.max(0, chartEl.clientWidth - M.state.labelsWidth - 5);
+        // The column as drawn (a phone stylesheet may set its own width), else the width it will get.
+        var labelsEl = chartEl.querySelector('.gantt-labels');
+        var labelsW = (labelsEl && labelsEl.getBoundingClientRect().width) || S.clampLabelsWidth(M.state.labelsWidth, chartEl);
+        return Math.max(0, chartEl.clientWidth - labelsW - 5);
       }
       return (scrollEl && scrollEl.clientWidth) || 0;
     };
@@ -189,6 +202,10 @@
       if (M.state.splitDrag || M.state.drag || M.state.paint) return;
       var scroll = M.body.querySelector('.gantt-timeline-scroll');
       if (!scroll) return;
+      // The chosen width (M.state.labelsWidth) is kept as is; only what is shown gives way to a narrow page.
+      var chartEl = M.body.querySelector('.gantt-chart');
+      var labelsEl = chartEl && chartEl.querySelector('.gantt-labels');
+      if (labelsEl) labelsEl.style.width = S.clampLabelsWidth(M.state.labelsWidth, chartEl) + 'px';
       var avail = M.availableTimelineWidth(scroll);
       if (avail < 1) return;
       var nextW = M.chartTimelineWidth(avail);
@@ -208,6 +225,26 @@
       });
     };
     M.bindLabelsSplitter = function bindLabelsSplitter(splitter, labelsCol, chartEl, scrollEl) {
+      // Keyboard: Left/Right resize the labels column by 24 px, Home puts it back to its default width.
+      splitter.tabIndex = 0;
+      splitter.setAttribute('aria-valuenow', String(Math.round(labelsCol.getBoundingClientRect().width || M.state.labelsWidth)));
+      splitter.addEventListener('keydown', function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        var now = labelsCol.getBoundingClientRect().width || M.state.labelsWidth;
+        var next = null;
+        if (ev.key === 'ArrowLeft') next = now - 24;
+        else if (ev.key === 'ArrowRight') next = now + 24;
+        else if (ev.key === 'Home') next = S.LABELS_W_DEFAULT;
+        if (next == null) return;
+        ev.preventDefault();
+        M.state.labelsWidth = S.clampLabelsWidth(next, chartEl);
+        S.storeLabelsWidth(M.state.labelsWidth);
+        labelsCol.style.width = M.state.labelsWidth + 'px';
+        splitter.setAttribute('aria-valuenow', String(M.state.labelsWidth));
+        M.remeasureTimeline(true);
+        var again = M.body.querySelector('.gantt-splitter');
+        if (again) again.focus();
+      });
       splitter.addEventListener('pointerdown', function (ev) {
         if (ev.button != null && ev.button !== 0) return;
         if (M.state.splitDrag || M.state.drag || M.state.paint) return;
@@ -253,6 +290,8 @@
       });
     };
     M.setStatus = function setStatus(msg, isError, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && isError && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; isError = false; }
       clearTimeout(M.statusTimer);
       M.statusBar.textContent = '';
       if (openHistory && msg) {
@@ -266,8 +305,15 @@
       } else {
         M.statusBar.textContent = msg || '';
       }
+      var busy = !isError && /^(Enregistrement|Blocage|D\u00e9blocage|Effacement des)/.test(msg || '');
+      if (busy) {
+        var spin = document.createElement('i');
+        spin.className = 'ti ti-loader-2 tp-spin';
+        spin.setAttribute('aria-hidden', 'true');
+        M.statusBar.insertBefore(spin, M.statusBar.firstChild);
+      }
       M.statusBar.classList.toggle('is-error', !!isError);
-      if (msg && !isError) {
+      if (msg && !isError && !busy) {
         M.statusTimer = setTimeout(function () {
           M.statusBar.textContent = '';
         }, 4000);
@@ -339,12 +385,17 @@
           return M.histChk(r, 'Blocage impossible');
         });
       }
+      if (e.type === 'merge' && global.CardMerge) return global.CardMerge.applyEntry(M.t, e, back);
       return Promise.reject(new Error('Cette modification ne peut pas \u00eatre annul\u00e9e'));
     };
     M.histVerb = function histVerb(e) {
       if (e.type === 'archive') return 'archiv\u00e9e';
       if (e.type === 'delete') return e.label || 'supprim\u00e9e';
       if (e.type === 'move') return 'd\u00e9plac\u00e9e';
+      if (e.type === 'merge') {
+        var merged = e.merge && e.merge.sources ? e.merge.sources.length : 0;
+        return 'fusionn\u00e9e avec ' + merged + (merged > 1 ? ' cartes' : ' carte');
+      }
       if (e.type === 'add') return 'sous-t\u00e2che ajout\u00e9e';
       if (e.type === 'dates') return 'dates modifi\u00e9es';
       if (e.type === 'progress') return 't\u00e2che ' + (e.afterVal ? 'termin\u00e9e' : 'rouverte');
@@ -359,7 +410,7 @@
           type: 'delete',
           targetId: row.itemId || row.cardId || '',
           title: row.name,
-          label: res.unlinked ? 'lien retir\u00e9' : 'sous-t\u00e2che supprim\u00e9e',
+          label: res.unlinked ? 'lien retir\u00e9' : 'sous-t\u00e2che archiv\u00e9e',
         });
       }
     };
@@ -668,6 +719,18 @@
       }
       M.zoomAnim.targetP *= f;
       M.zoomAnim.clientX = ev.clientX;
+      if (!M.zoomAnim.raf) M.zoomAnim.raf = requestAnimationFrame(M.zoomTick);
+    };
+    // The − / + buttons zoom around the middle of the visible chart, through the same animation as the wheel.
+    M.zoomStep = function zoomStep(dir) {
+      var scroll = M.body.querySelector('.gantt-timeline-scroll');
+      if (!scroll) return;
+      if (!M.zoomAnim.raf) {
+        M.zoomAnim.curP = M.currentPxPerDay();
+        M.zoomAnim.targetP = M.zoomAnim.curP;
+      }
+      M.zoomAnim.targetP = S.zoomButtonTarget(M.zoomAnim.targetP, dir);
+      M.zoomAnim.clientX = scroll.getBoundingClientRect().left + scroll.clientWidth / 2;
       if (!M.zoomAnim.raf) M.zoomAnim.raf = requestAnimationFrame(M.zoomTick);
     };
     M.zoomTick = function zoomTick() {
@@ -1015,6 +1078,8 @@
     M.bulkBar = S.el('div', 'gantt-bulk');
     M.body = S.el('div', 'gantt-body');
     M.statusBar = S.el('div', 'gantt-status');
+    M.statusBar.setAttribute('role', 'status');
+    M.statusBar.setAttribute('aria-live', 'polite');
     M.dragTip = S.el('div', 'gantt-drag-tip');
     M.dragTip.hidden = true;
     M.root.appendChild(M.toolbar);
@@ -1024,6 +1089,11 @@
     M.root.appendChild(M.dragTip);
     M.mount.innerHTML = '';
     M.mount.appendChild(M.root);
+    global.TableMenu.onDeleteKey(M.root, function () {
+      if (!M.selectedCount()) return false;
+      M.runBulk('delete'); // asks first, like the bulk bar
+      return true;
+    });
     if (
       global.ContextMenu &&
       typeof global.ContextMenu.bind === 'function'
@@ -1084,6 +1154,7 @@
             onDelete: function (e) {
               M.runBulk('delete', e);
             },
+            onMerge: M.mergeRows().length >= 2 ? M.mergeSelected : null,
             onClear: M.clearSelection,
           });
         });

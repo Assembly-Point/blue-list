@@ -1,13 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="Cerveau">
-  <rect width="144" height="144" rx="32" fill="#161B22"/>
-  <!-- Two mirrored hemispheres with a clear gap, flat color -->
-  <path fill="#4DA3FF" d="M67 32C46 32 30 48 30 68c0 9 3.5 16 9 21-1 15 10 25 28 25z"/>
-  <path fill="#4DA3FF" d="M77 32c21 0 37 16 37 36 0 9-3.5 16-9 21 1 15-10 25-28 25z"/>
-  <!-- One fold per side, cut out in the tile color -->
-  <g fill="none" stroke="#161B22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M67 58H55c-5 0-9-4-9-9"/>
-    <path d="M67 84H52c-5 0-8-3-8-8"/>
-    <path d="M77 58h12c5 0 9-4 9-9"/>
-    <path d="M77 84h15c5 0 8-3 8-8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="24 23 864 864" role="img" aria-label="Blue List">
+  <!-- Blueberry with a star crown; the check is a cut-out that shows the berry, not white. No background tile.
+       The one source of the mark: every PNG, WebP and .ico is rendered from it (scripts/render-brand.js). -->
+  <defs>
+    <radialGradient id="body" cx="0.36" cy="0.30" r="0.78">
+      <stop offset="0" stop-color="#4AA0FA"/>
+      <stop offset="0.55" stop-color="#2B6CEB"/>
+      <stop offset="1" stop-color="#1D45C4"/>
+    </radialGradient>
+    <radialGradient id="top" cx="0.35" cy="0.33" r="0.5">
+      <stop offset="0" stop-color="#5BAEFF"/>
+      <stop offset="1" stop-color="#2F7BF0"/>
+    </radialGradient>
+    <clipPath id="ball"><circle cx="456" cy="455" r="432"/></clipPath>
+  </defs>
+  <circle cx="456" cy="455" r="432" fill="url(#body)"/>
+  <g clip-path="url(#ball)">
+    <path fill="#1E4BC8" d="M930 120C960 330 900 640 690 820C540 950 300 960 130 840C260 905 520 905 680 790C840 670 920 420 930 120Z"/>
+    <ellipse cx="330" cy="330" rx="300" ry="290" fill="url(#top)" opacity=".9"/>
   </g>
+  <path d="M290 430C300 360 330 300 380 262" fill="none" stroke="#CFE6FF" stroke-width="16" stroke-linecap="round" opacity=".7"/>
+  <path fill="#183478" stroke="#183478" stroke-width="10" stroke-linejoin="round" d="M380 46Q384 40 390 46L440 120L500 124Q510 126 504 134L462 186L547 322Q552 333 540 333L470 318L410 366Q400 377 393 368L340 300L240 196Q232 186 243 182L318 150Z"/>
+  <path fill="#5AA8F5" d="M332 196L352 180L425 258L584 103L608 82L440 292Q430 300 422 290Z"/>
 </svg>

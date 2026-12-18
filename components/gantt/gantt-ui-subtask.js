@@ -202,95 +202,79 @@
     M.openMiniBlocked = function openMiniBlocked(row, anchor) {
       M.openCardField('blocked', row, anchor);
     };
-    M.findRootOf = function findRootOf(rowId) {
-      var roots = M.state.tree || [];
-      for (var i = 0; i < roots.length; i++) {
-        if (M.model.findNodeById([roots[i]], rowId)) return roots[i];
-      }
-      return null;
-    };
     M.openMiniProgress = function openMiniProgress(row, anchor) {
       if (!row || !anchor) return;
-      var rootNode = M.findRootOf(row.id);
-      if (!rootNode) return;
       var focusId = row.id;
-      var rootId = rootNode.id;
+      if (!M.model.findNodeById(M.state.tree, focusId)) return;
       var body = null;
       var dragging = false;
       var queue = Promise.resolve();
 
       function paint() {
         if (!body || dragging) return;
-        var current = M.findRootOf(focusId) || M.model.findNodeById(M.state.tree, rootId);
-        if (!current) return;
+        var node = M.model.findNodeById(M.state.tree, focusId);
+        if (!node) return;
         body.textContent = '';
-        M.model.flattenAll([current]).forEach(function (node) {
-          var line = S.el(
-            'div',
-            'gantt-prog-row' + (node.id === focusId ? ' is-focus' : '')
-          );
-          line.style.paddingLeft = Math.max(0, node.depth - current.depth) * 14 + 'px';
-          line.appendChild(S.el('span', 'gantt-prog-name', { text: node.name, title: node.name }));
-          var pctEl = S.el('span', 'gantt-prog-pct', {
-            text: Math.round(node.progress || 0) + ' %',
-          });
-          var range = S.el('input', 'gantt-prog-range', {
-            type: 'range',
-            min: '0',
-            max: '100',
-            step: '1',
-          });
-          range.value = String(Math.round(node.progress || 0));
-          range.setAttribute('aria-label', 'Progrès ' + node.name);
-          range.addEventListener('pointerdown', function () {
-            dragging = true;
-          });
-          range.addEventListener('input', function () {
-            pctEl.textContent = range.value + ' %';
-          });
-          range.addEventListener('change', function () {
-            dragging = false;
-            var meta = M.subtaskMeta(node);
-            var pct = +range.value;
-            queue = queue
-              .then(function () {
-                return M.ganttTrello.setSubtaskProgress(M.t, meta, pct);
-              })
-              .then(function (r) {
-                if (!r || !r.ok) {
-                  M.setStatus('Erreur progrès : ' + ((r && r.reason) || ''), true);
-                  return;
-                }
-                M.record({
-                  type: 'field',
-                  label: 'Progrès',
-                  targetId: node.cardId || node.parentCardId,
-                  title: node.name,
-                });
-                M.setStatus('Progrès enregistré');
-                return M.reload({ quiet: true });
-              })
-              .then(paint, function (err) {
-                M.setStatus('Erreur progrès : ' + (err && err.message ? err.message : err), true);
-                paint();
-              });
-          });
-          range.addEventListener('pointerup', function () {
-            dragging = false;
-          });
-          line.appendChild(pctEl);
-          line.appendChild(range);
-          body.appendChild(line);
+        var line = S.el('div', 'gantt-prog-row');
+        var pctEl = S.el('span', 'gantt-prog-pct', {
+          text: Math.round(node.progress || 0) + ' %',
         });
+        var range = S.el('input', 'gantt-prog-range', {
+          type: 'range',
+          min: '0',
+          max: '100',
+          step: '1',
+        });
+        range.value = String(Math.round(node.progress || 0));
+        range.setAttribute('aria-label', 'Progrès ' + node.name);
+        range.addEventListener('pointerdown', function () {
+          dragging = true;
+        });
+        range.addEventListener('input', function () {
+          pctEl.textContent = range.value + ' %';
+        });
+        range.addEventListener('change', function () {
+          dragging = false;
+          var meta = M.subtaskMeta(node);
+          var pct = +range.value;
+          queue = queue
+            .then(function () {
+              return M.ganttTrello.setSubtaskProgress(M.t, meta, pct);
+            })
+            .then(function (r) {
+              if (!r || !r.ok) {
+                M.setStatus('Erreur progrès : ' + ((r && r.reason) || ''), true);
+                return;
+              }
+              M.record({
+                type: 'field',
+                label: 'Progrès',
+                targetId: node.cardId || node.parentCardId,
+                title: node.name,
+              });
+              M.setStatus('Progrès enregistré');
+              return M.reload({ quiet: true });
+            })
+            .then(paint, function (err) {
+              M.setStatus('Erreur progrès : ' + (err && err.message ? err.message : err), true);
+              paint();
+            });
+        });
+        range.addEventListener('pointerup', function () {
+          dragging = false;
+        });
+        line.appendChild(pctEl);
+        line.appendChild(range);
+        body.appendChild(line);
       }
 
       M.openMiniEditor({
         anchor: anchor,
-        title: 'Progrès · ' + rootNode.name,
+        title: 'Progrès · ' + row.name,
         hideFull: true,
         mount: function (bodyEl) {
           body = bodyEl;
-          bodyEl.classList.add('gantt-prog-tree');
+          bodyEl.classList.add('gantt-prog-single');
           paint();
           return { destroy: function () { body = null; } };
         },
@@ -324,7 +308,8 @@
           (row.priorityLabel || 'Priorit\u00e9') +
           (row.priorityScore != null
             ? ' \u00b7 ' + Number(row.priorityScore).toFixed(1)
-            : '');
+            : '') +
+          ' \u00b7 Maj+P pour modifier';
         var showFire = S.shouldShowPriorityFire(row);
         var priorityBtn = S.priorityDotEl(
           pTitle,
@@ -599,12 +584,12 @@
       }
       var onlySubtasks = !roots && !rows.some(M.isLinkedCardRow);
       return {
-        verb: 'Supprimer',
-        icon: 'ti-trash',
-        doing: 'Suppression\u2026',
-        done: onlySubtasks ? (plural ? 'Sous-t\u00e2ches supprim\u00e9es' : 'Sous-t\u00e2che supprim\u00e9e') : 'T\u00e2ches retir\u00e9es',
+        verb: 'Archiver',
+        icon: 'ti-archive',
+        doing: 'Archivage\u2026',
+        done: onlySubtasks ? (plural ? 'Sous-t\u00e2ches archiv\u00e9es' : 'Sous-t\u00e2che archiv\u00e9e') : 'T\u00e2ches retir\u00e9es',
         question:
-          (onlySubtasks ? 'Supprimer ' : 'Supprimer ou archiver ') +
+          (onlySubtasks ? 'Archiver ' : 'Retirer ou archiver ') +
           n +
           (onlySubtasks ? (plural ? ' sous-t\u00e2ches' : ' sous-t\u00e2che') : plural ? ' t\u00e2ches' : ' t\u00e2che') +
           '\u00a0?',
@@ -690,6 +675,37 @@
       }
       start();
     };
+    /** Board cards in the selection, as the rows CardMerge takes (display order, the first one is kept). */
+    M.mergeRows = function mergeRows() {
+      return M.selectedRows()
+        .filter(function (row) { return row.kind === 'card' && row.cardId; })
+        .map(function (row) { return { id: row.cardId, name: row.name }; });
+    };
+    M.mergeSelected = function mergeSelected() {
+      var rows = M.mergeRows();
+      if (rows.length < 2 || M.state.saving) return;
+      if (!global.CardMerge) {
+        M.setStatus('Fusion indisponible', true);
+        return;
+      }
+      M.state.saving = true;
+      M.setStatus('Fusion de ' + rows.length + ' cartes…');
+      global.CardMerge.merge(M.t, rows).then(
+        function (res) {
+          M.state.saving = false;
+          M.state.selected = Object.create(null);
+          M.record(res.entry); // offers its own Annuler toast
+          M.setStatus(res.source === 'ai' ? 'Cartes fusionnées' : 'Cartes fusionnées (sans IA)');
+          return M.reload();
+        },
+        function (err) {
+          M.state.saving = false;
+          if (err && err.partial) M.record(err.partial.entry);
+          M.setStatus((err && err.message) || 'Fusion impossible', true);
+          return M.reload();
+        }
+      );
+    };
     M.makeIconBtn = function makeIconBtn(className, iconClass, label, onClick) {
       var btn = S.el('button', className, { type: 'button', title: label });
       var icon = S.el('i', 'ti ' + iconClass);
@@ -718,6 +734,10 @@
       );
       var removal = M.bulkRemoval(M.selectedRows().filter(M.canEditSubtask));
 
+      var mergeBtn = M.makeIconBtn('gantt-btn', 'ti-arrows-join', 'Fusionner', M.mergeSelected);
+      mergeBtn.title = 'Fusionner les cartes choisies avec l’IA';
+      mergeBtn.disabled = M.mergeRows().length < 2;
+      M.bulkBar.appendChild(mergeBtn);
       M.bulkBar.appendChild(
         M.makeIconBtn('gantt-btn', 'ti-circle-check', 'Terminer', function () {
           M.runBulk('done');
@@ -846,8 +866,8 @@
         ? 'Archiver \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?'
         : M.isLinkedCardRow(row)
           ? 'Retirer le lien vers \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?'
-          : 'Supprimer \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?';
-      var verb = M.isBoardRootCard(row) ? 'Archiver' : M.isLinkedCardRow(row) ? 'Retirer le lien' : 'Supprimer';
+          : 'Archiver \u00ab\u00a0' + label + '\u00a0\u00bb\u00a0?';
+      var verb = M.isBoardRootCard(row) ? 'Archiver' : M.isLinkedCardRow(row) ? 'Retirer le lien' : 'Archiver';
       // Archiving a board card is recoverable (history panel), so it goes straight through.
       var decision = M.isBoardRootCard(row)
         ? Promise.resolve('delete')
@@ -859,7 +879,7 @@
           return;
         }
         M.state.saving = true;
-        M.setStatus(M.isBoardRootCard(row) ? 'Archivage\u2026' : 'Suppression\u2026');
+        M.setStatus(M.isLinkedCardRow(row) && !M.isBoardRootCard(row) ? 'Retrait\u2026' : 'Archivage\u2026');
         M.ganttTrello
           .deleteSubtask(M.t, M.subtaskMeta(row))
           .then(function (res) {
@@ -880,7 +900,7 @@
                 ? 'Carte archiv\u00e9e'
                 : res.unlinked
                   ? 'Lien retir\u00e9'
-                  : 'Sous-t\u00e2che supprim\u00e9e'
+                  : 'Sous-t\u00e2che archiv\u00e9e'
             );
             return M.reload();
           })
@@ -1120,11 +1140,11 @@
           ? 'Archiver la carte'
           : M.isLinkedCardRow(row)
             ? 'Retirer le lien'
-            : 'Supprimer la sous-t\u00e2che',
+            : 'Archiver la sous-t\u00e2che',
       });
       // Same glyph as the Table: a board card is archived (recoverable), not trashed.
       delBtn.innerHTML =
-        '<i class="ti ' + (M.isBoardRootCard(row) ? 'ti-archive' : 'ti-trash') + '" aria-hidden="true"></i>';
+        '<i class="ti ' + (M.isLinkedCardRow(row) && !M.isBoardRootCard(row) ? 'ti-trash' : 'ti-archive') + '" aria-hidden="true"></i>';
       if (!editable) {
         delBtn.disabled = true;
         delBtn.classList.add('is-disabled');

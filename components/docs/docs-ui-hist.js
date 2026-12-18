@@ -54,15 +54,15 @@
                 S.remember(M.COVER_TAB_KEY, tab);
                 paint();
               },
-            }, [x[1]])
+            }, [S.icon(x[2]), S.h('span', { text: x[1] })])
           );
         });
       }
 
-      function photoGrid(list, box) {
+      function photoGrid(list, box, emptyText) {
         box.textContent = '';
         if (!list.length) {
-          box.appendChild(S.h('p', { class: 'dc-cover-none', text: 'Aucune photo.' }));
+          box.appendChild(S.h('p', { class: 'dc-cover-none', text: emptyText || 'Aucune photo.' }));
           return;
         }
         var cur = current();
@@ -83,19 +83,20 @@
       function runSearch(grid) {
         var token = ++searchToken;
         var local = S.DM().searchGallery(query);
-        if (!query.trim() || !M.unsplashRemote) return photoGrid(local, grid);
+        if (!query.trim()) return photoGrid(local, grid);
         grid.classList.add('is-loading');
+        // null = Worker not connected, no Unsplash key, or a failed call: say so, and try again on the next search
         S.DT().searchUnsplash(M.t, query).then(
           function (res) {
             if (token !== searchToken) return;
             grid.classList.remove('is-loading');
-            if (res === null) M.unsplashRemote = false;
-            photoGrid(res === null ? local : res, grid);
+            if (res === null) return photoGrid(local, grid, 'Unsplash indisponible.');
+            photoGrid(res, grid);
           },
           function () {
             if (token !== searchToken) return;
             grid.classList.remove('is-loading');
-            photoGrid(local, grid);
+            photoGrid(local, grid, 'Unsplash indisponible.');
           }
         );
       }
@@ -106,6 +107,7 @@
         var label = S.h('span', { text: 'Choisir une image' });
         var drop = S.h('button', { class: 'dc-cover-drop', type: 'button', onclick: function () { file.click(); } }, [S.icon('upload'), label]);
         function showErr(msg) {
+          if (msg && global.TpErrors) { global.TpErrors.notify(msg, { title: 'Envoi impossible' }); msg = ''; }
           err.hidden = !msg;
           err.textContent = msg || '';
         }
@@ -253,21 +255,43 @@
       var next = M.state.docs.filter(function (x) { return !(M.state.idx.archived || {})[x.id]; })[0];
       if (next) M.openDoc(next.id, { skipSave: true });
     };
+    /** Archive the board card. It leaves the list and stays restorable in Trello. */
+    M.archiveTaskDoc = function archiveTaskDoc(docId) {
+      if (!M.taskById(docId)) return;
+      var wasCurrent = M.state.current && M.state.current.id === docId;
+      var task = M.taskById(docId);
+      S.DT().archiveTask(M.t, docId).then(function () {
+        M.state.tasks = (M.state.tasks || []).filter(function (x) { return x.id !== docId; });
+        M.record({ type: 'archive', key: 'task', wasOpen: !!wasCurrent, targetId: docId, title: S.DM().cleanTitle(task.title) || S.DM().UNTITLED });
+        if (wasCurrent) {
+          M.state.current = null;
+          S.remember(S.LAST_KEY, null);
+          M.showCurrent();
+        }
+        M.paintList();
+        if (!wasCurrent) return;
+        var next = (M.state.tasks || []).filter(function (x) { return !(global.HideDone && global.HideDone.get() && x.dueComplete); })[0]
+          || M.state.docs.filter(function (x) { return !(M.state.idx.archived || {})[x.id]; })[0];
+        if (next) M.openDoc(next.id, { skipSave: true, asTask: next.kind === 'task' });
+      }, M.failure);
+    };
     M.confirmDelete = function confirmDelete(docId) {
       var d = M.state.docs.filter(function (x) { return x.id === docId; })[0];
       if (!d) return;
       var wasCurrent = M.state.current && M.state.current.id === docId;
-      M.editFolders(function (idx) { S.DM().archiveDocIn(idx, docId); }, 'Document archivé.').then(function (ok) {
+      var meta = { type: 'archive', targetId: docId, title: S.DM().cleanTitle(d.title) || S.DM().UNTITLED, wasOpen: !!wasCurrent };
+      M.editFolders(function (idx) { S.DM().archiveDocIn(idx, docId); }, 'Document archivé.', meta).then(function (ok) {
         if (ok && wasCurrent && !M.state.showArchived) M.leaveArchivedDoc();
       });
     };
     M.restoreDoc = function restoreDoc(docId) {
-      M.editFolders(function (idx) { S.DM().restoreDocIn(idx, docId); }, 'Document restauré.');
+      var d = M.state.docs.filter(function (x) { return x.id === docId; })[0];
+      M.editFolders(function (idx) { S.DM().restoreDocIn(idx, docId); }, 'Document restauré.', { type: 'edit', targetId: docId, title: d ? S.DM().cleanTitle(d.title) || S.DM().UNTITLED : 'Document', verb: 'restauré' });
     };
     M.exportDoc = function exportDoc(docId, mode) {
       var load = M.state.current && M.state.current.id === docId
         ? Promise.resolve({ title: M.els.title.value || M.state.current.title, body: M.lastDomMd() })
-        : S.DT().loadDoc(M.t, docId);
+        : (M.taskById(docId) && S.DT().loadTask ? S.DT().loadTask(M.t, docId) : S.DT().loadDoc(M.t, docId));
       load.then(function (doc) {
         var text = S.DM().exportMarkdown(doc.title, doc.body);
         if (mode === 'copy') {
@@ -315,8 +339,15 @@
       }
       M.toast(S.reasonText(err), 'error');
     };
+    M.syncDocUrl = function syncDocUrl() {
+      if (!global.ItemUrl) return;
+      var doc = M.state.current;
+      if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+      M.trackUrl('doc', doc && doc.id, doc && doc.title !== S.DM().UNTITLED ? doc.title : '');
+    };
     M.showCurrent = function showCurrent() {
       var has = !!M.state.current;
+      M.syncDocUrl();
       M.els.scroll.hidden = !has;
       M.els.toolbar.classList.toggle('is-disabled', !has);
       M.els.empty.hidden = has || !M.state.docsLoaded;
@@ -406,7 +437,8 @@
         var prep = target && target.subject && target.subject.k === 'day' && S.DT().refreshDaily
           ? S.DT().refreshDaily(M.t).catch(function () {})
           : Promise.resolve();
-        return prep.then(function () { return S.DT().loadDoc(M.t, id); }).then(
+        var asTask = M.isTaskId(id, opts);
+        return prep.then(function () { return asTask && S.DT().loadTask ? S.DT().loadTask(M.t, id) : S.DT().loadDoc(M.t, id); }).then(
           function (doc) {
             if (token !== M.loadToken) return;
             M.els.page.classList.remove('is-loading');
@@ -433,8 +465,9 @@
           function (err) {
             M.els.page.classList.remove('is-loading');
             if (token !== M.loadToken) return;
-            if ((err && err.reason) === 'http-404' || (err && err.reason) === 'not-a-document') {
+            if ((err && err.reason) === 'http-404' || (err && err.reason) === 'not-a-document' || (err && err.reason) === 'not-a-task') {
               M.state.docs = M.state.docs.filter(function (d) { return d.id !== id; });
+              M.state.tasks = (M.state.tasks || []).filter(function (d) { return d.id !== id; });
               M.paintList();
             }
             M.failure(err);
@@ -442,7 +475,7 @@
         );
       }
     };
-    M.newDoc = function newDoc(title, body, folderId, parentDocId, cover) {
+    M.newDoc = function newDoc(title, body, folderId, parentDocId, cover, opts) {
       if (M.state.busy) return;
       var go = M.state.current ? M.saveNow() : Promise.resolve(true);
       go.then(function () {
@@ -456,12 +489,15 @@
             M.sortDocs();
             M.state.filter = '';
             M.els.search.value = '';
+            if (window.SearchScope) window.SearchScope.set('', M.els.search);
             var placed = Promise.resolve();
             if (folderId) {
               M.setFolderOpen(folderId, true);
               M.moveDocToFolder(doc.id, folderId);
             } else if (parentDocId) {
               placed = M.nestDoc(doc.id, parentDocId) || Promise.resolve();
+            } else if (opts && opts.filed) {
+              placed = M.editFolders(function (idx) { (idx.filed = idx.filed || {})[doc.id] = true; });
             }
             placed.then(function () {
               M.openDoc(doc.id, { skipSave: true, focusTitle: !title });
@@ -554,15 +590,17 @@
       M.saving = true;
       M.setSave('saving');
       var chain = Promise.resolve();
+      var taskDoc = cur.kind === 'task';
       if (titleChanged) {
         chain = chain.then(function () {
-          return S.DT().renameDoc(M.t, cur.id, want).then(function (r) {
+          var rename = taskDoc ? S.DT().renameTask(M.t, cur.id, want) : S.DT().renameDoc(M.t, cur.id, want);
+          return rename.then(function (r) {
             var oldTitle = M.savedTitle;
             M.savedTitle = r.title;
             cur.title = r.title;
             M.histRenamed(cur.id, oldTitle, r.title);
             M.touchListItem(cur.id, { title: r.title });
-            M.syncFolderName(cur.id, r.title);
+            if (!taskDoc) M.syncFolderName(cur.id, r.title);
             if (cur.subject && cur.subject.k === 'project' && S.DT().syncProjectTitle) {
               S.DT().syncProjectTitle(M.t, cur.subject.id, r.title).catch(function () {});
             }
@@ -573,14 +611,17 @@
       if (bodyChanged || opts.force) {
         chain = chain.then(function () {
           var coverAt = cur.cover || null;
-          return S.DT().saveDoc(M.t, { id: cur.id, body: md, rev: cur.rev, cover: coverAt }, { force: !!opts.force }).then(function (res) {
+          var write = taskDoc
+            ? S.DT().saveTask(M.t, { id: cur.id, body: md, rev: cur.rev }, { force: !!opts.force })
+            : S.DT().saveDoc(M.t, { id: cur.id, body: md, rev: cur.rev, cover: coverAt }, { force: !!opts.force });
+          return write.then(function (res) {
             cur.rev = res.rev;
             cur.updatedAt = res.updatedAt;
             cur.body = md;
             cur.savedCover = coverAt;
             M.lastMd = md;
             M.histBodySaved();
-            M.touchListItem(cur.id, { updatedAt: res.updatedAt, size: md.length });
+            M.touchListItem(cur.id, { updatedAt: res.updatedAt, size: md.length, body: md });
           });
         });
       }
@@ -665,12 +706,38 @@
           ? S.DT().ensureProjectDocs(M.t, docs, { keepTitles: keep }).then(function (r) { return r.docs; }, function () { return docs; })
           : docs;
       }).then(function (docs) {
+        var tasksJob = S.DT().listTasks ? S.DT().listTasks(M.t).catch(function () { return M.state.tasks || []; }) : Promise.resolve(M.state.tasks || []);
+        return tasksJob.then(function (tasks) { return { docs: docs, tasks: tasks || [] }; });
+      }).then(function (pair) {
+        var docs = pair.docs;
         var openId = M.state.current && M.state.current.id;
+        var openTask = !!(M.state.current && M.state.current.kind === 'task');
         M.state.docs = docs;
+        M.state.tasks = pair.tasks;
         M.state.idx = S.DT().getFolderIndex();
         M.paintList();
         M.rebuildIndex();
         if (!openId) return;
+        if (openTask) {
+          if (!M.state.tasks.some(function (d) { return d.id === openId; })) {
+            M.toast('Cette tâche a été archivée.', 'error');
+            return;
+          }
+          if (M.state.saveState !== 'saved' || !M.editor || S.DM().domToMd(M.editor) !== M.lastMd) return;
+          return S.DT().loadTask(M.t, openId).then(function (doc) {
+            if (!M.state.current || M.state.current.id !== openId || M.saving || S.DM().domToMd(M.editor) !== M.lastMd) return;
+            if (doc.rev === M.state.current.rev && doc.body === M.state.current.body) return;
+            var top = M.els.scroll.scrollTop;
+            M.state.current = doc;
+            M.histBase(doc);
+            M.savedTitle = doc.title;
+            M.els.title.value = doc.title === S.DM().UNTITLED ? '' : doc.title;
+            M.fitTitle();
+            M.buildEditor(doc);
+            M.els.scroll.scrollTop = top;
+            M.toast('Tâche mise à jour.', 'ok');
+          }, function () {});
+        }
         if (!docs.some(function (d) { return d.id === openId; })) {
           M.toast('Ce document a été supprimé par quelqu’un d’autre.', 'error');
           return;
@@ -751,6 +818,8 @@
       M.rebuildIndex();
     };
     M.histCanToggle = function histCanToggle(e) {
+      if (e.key === 'index') return !!e.diff;
+      if (e.key === 'task') return true;
       if (e.type === 'delete') return e.beforeBody != null;
       if (e.type === 'edit' && e.key === 'body') return e.beforeVal != null && e.afterVal != null;
       return e.type === 'create' || e.type === 'edit';
@@ -759,6 +828,24 @@
       var val = back ? e.beforeVal : e.afterVal;
       var id = e.targetId;
       var isCur = !!(M.state.current && M.state.current.id === id);
+      if (e.key === 'task') {
+        var running = back ? S.DT().restoreTask(M.t, id) : S.DT().archiveTask(M.t, id);
+        return running.then(function () { return S.DT().listTasks(M.t); }).then(function (tasks) {
+          M.state.tasks = tasks || [];
+          M.paintList();
+          M.rebuildIndex();
+          if (back && e.wasOpen) return M.openDoc(id, { asTask: true });
+        });
+      }
+      if (e.key === 'index') {
+        return S.DT().updateFolderIndex(M.t, function (idx) { S.DM().applyIndexDiff(idx, e.diff, back); }).then(function (idx) {
+          M.state.idx = idx;
+          M.paintList();
+          if (M.state.current && idx.archived && idx.archived[M.state.current.id] && !M.state.showArchived) M.leaveArchivedDoc();
+          // The document that was open when it was archived comes back open and editable.
+          else if (back && e.wasOpen && !(idx.archived || {})[id]) return M.openDoc(id);
+        });
+      }
       if (e.type === 'create' || e.type === 'delete') {
         var remove = e.type === 'create' ? back : !back;
         if (remove) {
@@ -813,6 +900,8 @@
       return Promise.reject(new Error('Cette modification ne peut pas être annulée'));
     };
     M.histVerb = function histVerb(e) {
+      if (e.key === 'task') return 'archivée';
+      if (e.key === 'index') return e.verb || (e.type === 'archive' ? 'archivé' : 'modifié');
       if (e.type === 'create') return 'créé';
       if (e.type === 'delete') return 'supprimé';
       if (e.key === 'name') return 'renommé';
@@ -1141,6 +1230,22 @@
       });
       document.addEventListener('scroll', function () { if (!drag) hideDots(); }, true);
     };
+    /** Opens a task card as the document. An empty description takes the text of its old linked page. */
+    M.openTaskDoc = function openTaskDoc(id, opts) {
+      opts = opts || {};
+      var page = S.DM().docForSubject(M.state.docs, 'task', id);
+      var incoming = page && String(page.body || '').trim();
+      var adopt = incoming && S.DT().adoptTaskPage ? S.DT().adoptTaskPage(M.t, id, page.body) : Promise.resolve(null);
+      return Promise.resolve(adopt).then(function (res) {
+        if (!(res && res.adopted && page)) return null;
+        return M.editFolders(function (idx) { S.DM().archiveDocIn(idx, page.id); }, 'La page a été reprise dans la tâche.');
+      }).then(function () {
+        return M.openDoc(id, Object.assign({ asTask: true }, opts));
+      }, function (err) {
+        M.failure(err);
+        return M.openDoc(id, Object.assign({ asTask: true }, opts));
+      });
+    };
     M.boot = function boot() {
       S.DT().isAuthorized(M.t).then(function (ok) {
         M.state.authOk = ok;
@@ -1166,15 +1271,30 @@
         }).then(function (docs) {
           if (!S.DT().refreshDaily || S.DM().docForSubject(docs, 'day', 'today')) return docs;
           return S.DT().refreshDaily(M.t).then(function (r) { return r.docs; }, function () { return docs; });
+        }).then(function (docs) {
+          var tasksJob = S.DT().listTasks ? S.DT().listTasks(M.t).catch(function () { return []; }) : Promise.resolve([]);
+          return tasksJob.then(function (tasks) { return { docs: docs, tasks: tasks || [] }; });
         }).then(
-          function (docs) {
+          function (loaded) {
+            var docs = loaded.docs;
             M.state.docs = docs;
+            M.state.tasks = loaded.tasks;
             M.state.idx = S.DT().getFolderIndex();
             M.state.docsLoaded = true;
             M.paintList();
             M.rebuildIndex();
             M.loadDrive();
             var want = M.takeWantedSubject();
+            var linked = global.ItemUrl ? global.ItemUrl.read('doc') : '';
+            var linkedTask = global.ItemUrl && global.TaskFocus ? global.ItemUrl.read('task') : '';
+            if (linkedTask) global.ItemUrl.restore('task', function (id) {
+              var rec = M.state.tasks.filter(function (d) { return d.id === id; })[0];
+              if (!rec) return false;
+              M.openTask(id, rec.title);
+            });
+            if (!want && linked && M.state.tasks.some(function (d) { return d.id === linked; })) return M.openDoc(linked, { skipSave: true, asTask: true });
+            if (!want && linked && docs.some(function (d) { return d.id === linked; })) return M.openDoc(linked, { skipSave: true });
+            if (want && want.k === 'task') return M.openTaskDoc(want.id, { skipSave: true });
             if (want) {
               var existing = S.DM().docForSubject(docs, want.k, want.id);
               if (existing) return M.openDoc(existing.id, { skipSave: true });
@@ -1188,6 +1308,8 @@
               });
             }
             var last = S.recall(S.LAST_KEY);
+            var taskPick = M.state.tasks.filter(function (d) { return d.id === last; })[0];
+            if (taskPick) return M.openDoc(taskPick.id, { skipSave: true, asTask: true });
             var drafted = docs.map(function (d) { return { d: d, dr: M.readDraft(d.id) }; })
               .filter(function (x) { return x.dr; })
               .sort(function (a, b) { return b.dr.at - a.dr.at; })[0];
@@ -1213,6 +1335,9 @@
     },
     run: function (M) {
     M.daySyncTimer = null;
+    if (global.HideDone && typeof global.HideDone.subscribe === 'function') {
+      global.HideDone.subscribe(function () { if (M.state.docsLoaded) M.paintList(); });
+    }
     M.HP = null;
     M.HIST_MAX_BODY = 6000;
     M.editBase = null;

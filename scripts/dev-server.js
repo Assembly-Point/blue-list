@@ -1,5 +1,5 @@
 // Local dev server: serves the Power-Up over HTTPS with no caching and live reload.
-// Point the Power-Up's Iframe connector URL at https://localhost:8443/index.html
+// Point the Power-Up's Iframe connector URL at https://localhost:8443/connector.html
 // and every file save reloads Trello's iframes within ~1 s (no commit, no deploy).
 //   npm run dev
 const fs = require('fs');
@@ -110,6 +110,8 @@ function handler(req, res) {
   }
   let rel = decodeURIComponent(url.pathname);
   if (rel.endsWith('/')) rel += 'index.html';
+  // Same clean URLs as Cloudflare (html_handling): /status serves status.html.
+  else if (!path.extname(rel) && fs.existsSync(path.join(root, rel + '.html'))) rel += '.html';
   const file = path.normalize(path.join(root, rel));
   if (!file.startsWith(root) || /[\\/](\.git|\.dev-cert|node_modules)[\\/]/.test(file + path.sep)) {
     res.writeHead(403, headers);
@@ -143,7 +145,7 @@ https
   .createServer({ key: fs.readFileSync(keyFile), cert: fs.readFileSync(certFile) }, handler)
   .listen(port, () => {
     console.log('\nDev server ready — set the Power-Up Iframe connector URL to:');
-    console.log('  https://localhost:' + port + '/index.html\n');
+    console.log('  https://localhost:' + port + '/connector.html\n');
   });
 
 fs.watch(root, { recursive: true }, (evt, name) => {

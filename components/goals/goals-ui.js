@@ -221,7 +221,7 @@
           })
           .catch(function (err) {
             console.error('Goals create failed', err);
-            window.alert((err && err.message) || 'Cr\u00e9ation impossible');
+            global.TpErrors.notify((err && err.message) || 'Cr\u00e9ation impossible', { title: 'Cr\u00e9ation impossible', err: err });
           })
           .then(function () {
             btn.disabled = false;

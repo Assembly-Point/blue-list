@@ -134,8 +134,8 @@
     triage: { color: '#5e6ad2', icon: 'inbox' },
     backlog: { color: '#6b778c', icon: 'hourglass' },
     unstarted: { color: '#44546f', icon: 'circle' },
-    started: { color: '#0c66e4', icon: 'play' },
-    blocked: { color: '#e34935', icon: 'ban' },
+    started: { color: '#0c66e4', icon: 'half' },
+    blocked: { color: '#e34935', icon: 'pause' },
     completed: { color: '#22a06b', icon: 'check' },
     canceled: { color: '#8590a2', icon: 'x' },
     _none: { color: '#626f86', icon: 'dot' },
@@ -295,6 +295,19 @@
    * Returns { key, label, score, distance, alias } or null.
    */
   function matchListToCategory(name) {
+    var whole = matchSingleName(name);
+    if (whole) return whole;
+    // Compound names such as "Completed / Cancelled": first matching part wins.
+    var parts = String(name || '').split(/\s*(?:[\/,&|+]|\s-\s|\s(?:and|et)\s)\s*/i);
+    if (parts.length < 2) return null;
+    for (var i = 0; i < parts.length; i++) {
+      var m = matchSingleName(parts[i]);
+      if (m) return m;
+    }
+    return null;
+  }
+
+  function matchSingleName(name) {
     var nameNorm = normalizeName(name);
     if (!nameNorm) return null;
 

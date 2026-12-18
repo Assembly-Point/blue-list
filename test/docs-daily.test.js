@@ -114,4 +114,12 @@ describe('daily document', () => {
     assert.deepEqual(lists.map((l) => l.title), ['To bring to Kate in Kirkland Lake', 'To bring to Chalet']);
     assert.deepEqual(lists[0].items.map((i) => i.name).sort(), ['Candy', 'Pumpkins']);
   });
+  it('drops the warning once the user closed it, and keeps it on a new page', () => {
+    const DD = global.DocsDaily || require('../components/docs/docs-daily.js');
+    assert.equal(DD.keepsWarning(''), true);
+    assert.equal(DD.keepsWarning(DD.markdown([], '')), true);
+    const closed = DD.markdown([], '', { warning: false });
+    assert.equal(closed.indexOf(DD.WARNING), -1);
+    assert.equal(DD.keepsWarning(closed), false);
+  });
 });

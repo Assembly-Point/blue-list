@@ -10,7 +10,7 @@
     "agent-ui-listen.js",
     "agent-ui-suggestion.js",
     "agent-ui-chat.js",
-    "agent-ui-lane.js",
+    "agent-ui-turn.js","agent-ui-lane.js",
     "agent-ui.js"
   ]
 }

@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
     (function () {
       try {
-        var m = localStorage.getItem('trello-priority-powerup/color-mode');
+        var m = localStorage.getItem('trello-priority-powerup/theme-mode');
+        if (m !== 'dark' && m !== 'light') m = localStorage.getItem('trello-priority-powerup/color-mode');
         if (m !== 'dark' && m !== 'light') return;
         var root = document.documentElement;
         root.setAttribute('data-color-mode', m);
@@ -15,17 +17,21 @@
       } catch (e) {}
     })();
   </script>
-  <title>Paramètres du Cerveau</title>
+  <title>Blue List · Paramètres</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/brand.js"></script>
   <script src="./components/shared/rest-config.js"></script>
   <script src="./components/shared/version.js"></script>
   <script src="./components/shared/debug-log.js"></script>
   <script src="./components/shared/capabilities.js"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
+  <script src="./components/shared/effects-sounds-sound.js"></script>
+  <script src="./components/shared/effects-sounds-play.js"></script>
+  <script src="./components/shared/effects-overlays.js"></script>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
   <script src="./components/priority/priority-matrix.js"></script>
   <script src="./components/priority/priority-ui-catalogs-member.js"></script>
@@ -84,6 +90,7 @@
   <script src="./components/goals/goals-trello.js"></script>
   <script src="./components/goals/goals-ui.js"></script>
   <script src="./components/shared/spellcheck.js"></script>
+  <script src="./components/shared/vvd-link.js"></script>
   <script src="./components/agent/agent-base.js"></script>
   <script src="./components/agent/agent-provider-provider-settings-http.js"></script>
   <script src="./components/agent/agent-provider-highlight.js"></script>
@@ -109,18 +116,106 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
+  <script src="./components/shared/markdown-dom.js?v=md-1"></script>
+  <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/agent/agent-memory.js"></script>
   <script src="./components/profile/user-profile.js"></script>
+<script src="./components/people/people.js"></script>
+<script src="./components/places/places.js"></script>
+<script src="./components/profile/profile-people.js"></script>
+<script src="./components/profile/profile-places.js"></script>
+<script src="./components/shared/tag-field.js"></script>
+<script src="./components/profile/profile-settings.js"></script>
+ <script src="./components/profile/dev-mode.js"></script>
+  <script src="./components/sheets/sheets-trello.js"></script>
+  <script src="./components/docs/docs-model-core-constants-naming-packing.js"></script>
+  <script src="./components/docs/docs-model-core-html.js"></script>
+  <script src="./components/docs/docs-model-html-folders.js"></script>
+  <script src="./components/docs/docs-trello.js"></script>
+  <script src="./components/entities/entities-model-core-max.js"></script>
+  <script src="./components/entities/entities-model-core-relation.js"></script>
+  <script src="./components/entities/entities-model-schema-graph.js"></script>
+  <script src="./components/entities/entities-trello.js"></script>
+  <script src="./components/agent/memory-ui.js"></script>
+  <script src="./components/agent/agent-stats.js?v=stats-1"></script>
+  <script src="./components/agent/agent-chats.js?v=chats-1"></script>
+  <script src="./components/agent/agent-chats-ui.js?v=chats-1"></script>
+  <script src="./components/agent/agent-guides.js?v=guide-4"></script>
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
+  <script src="./components/agent/agent-ui-btn.js"></script>
+  <script src="./components/agent/agent-ui-agent.js"></script>
+  <script src="./components/agent/agent-ui-play.js"></script>
+  <script src="./components/agent/agent-ui-face.js"></script>
+  <script src="./components/agent/agent-ui-listen.js"></script>
+  <script src="./components/agent/agent-ui-suggestion.js"></script>
+  <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
+  <script src="./components/agent/agent-ui-lane.js"></script>
+  <script src="./components/agent/agent-ui.js"></script>
+  <script src="./components/agent/assistant-mount.js"></script>
+  <script src="./components/mindmap/mindmap-model-level.js"></script>
+  <script src="./components/mindmap/mindmap-model-hull.js"></script>
+  <script src="./components/mindmap/mindmap-goals-trello.js"></script>
+  <script src="./components/shared/work-os.js"></script>
+  <script src="./components/shared/demo-blueberry-data.js"></script>
+  <script src="./components/shared/demo-blueberry.js"></script>
+  <script src="./components/shared/demo-remove.js"></script>
+  <script src="./components/shared/demo-panel.js"></script>
+  <link rel="stylesheet" href="./components/shared/demo-panel.css" />
+  <script src="./components/shared/settings-index.js"></script>
+  <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/shared/tag-field.css" />
+  <link rel="stylesheet" href="./components/profile/dev-mode.css" />
+  <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
+  <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
+ <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
+  <script src="./components/shared/flip.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
+  <script src="./components/shared/settings-nav.js"></script>
+ <script src="./components/shared/mobile-nav.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
+  <script src="./components/shared/theme-picker.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="stylesheet" href="./components/shared/effects.css" />
+  <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
+  <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
+  <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-3" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-3" />
+  <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
+  <link rel="stylesheet" href="./components/agent/memory-ui.css" />
+  <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <link rel="stylesheet" href="./components/work/backup.css" />
+  <link rel="stylesheet" href="./components/work/notify.css" />
 </head>
 <body class="tp-page tp-page--settings">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Settings -->
   <main class="tp-settings-main">
+  <!-- Search the settings -->
   <div class="tp-settings-search">
     <input
       type="search"
@@ -134,6 +229,73 @@
     <p class="tp-settings-search-empty" id="settingsSearchEmpty" hidden>Aucun paramètre ne correspond.</p>
   </div>
 
+  <!-- Settings section: theme -->
+  <details class="tp-settings-section" id="themeSettingsSection" open>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brush"></i></span>
+      <span class="tp-settings-summary-title">Apparence</span>
+      <span class="tp-settings-summary-value"></span>
+    </summary>
+    <div class="tp-settings-body">
+      <div id="themePickerMount"></div>
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="showShortcutsToggle" />
+        <span>Afficher les raccourcis</span>
+      </label>
+    </div>
+  </details>
+
+  <!-- Settings section: trello sync -->
+  <details class="tp-settings-section" id="trello-sync" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brand-trello"></i></span>
+      <span class="tp-settings-summary-title">Synchronisation Trello</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="trelloNotice" class="bk-notice" role="status" hidden></p>
+      <div id="trelloPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: notifications -->
+  <details class="tp-settings-section" id="notificationsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bell"></i></span>
+      <span class="tp-settings-summary-title">Notifications</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="notifyNotice" class="bk-notice" role="status" hidden></p>
+      <div id="notifyPanel" class="bk-panel" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: security -->
+  <details class="tp-settings-section" id="securitySettingsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-shield"></i></span>
+      <span class="tp-settings-summary-title">Sécurité</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="securityNotice" class="bk-notice" role="status" hidden></p>
+      <div id="securityPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: sauvegardes -->
+  <details class="tp-settings-section" id="sauvegardes" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-device-floppy"></i></span>
+      <span class="tp-settings-summary-title">Sauvegardes</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="notice" class="bk-notice" role="status" hidden></p>
+      <h3 class="bk-group">Google Drive</h3>
+      <div id="panel" class="bk-panel" aria-live="polite"></div>
+      <div id="localPanel" class="bk-local"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: goals -->
   <details class="tp-settings-section" id="goalsSettingsSection" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-hierarchy-2"></i></span>
@@ -144,6 +306,7 @@
     </div>
   </details>
 
+  <!-- Settings section: statut -->
   <details class="tp-settings-section" id="statutSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-list"></i></span>
@@ -217,6 +380,7 @@
     </div>
   </details>
 
+  <!-- Settings section: member roles -->
   <details class="tp-settings-section" id="memberRolesSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user-star"></i></span>
@@ -225,6 +389,7 @@
     <div class="tp-settings-body">
       <div class="tp-member-roles-list" id="memberRolesCatalogList" aria-label="Catalogue des rôles"></div>
       <div class="tp-member-roles-create">
+        <i class="ti ti-plus tp-member-roles-icon" aria-hidden="true"></i>
         <input
           type="text"
           id="memberRoleCreateInput"
@@ -239,6 +404,7 @@
     </div>
   </details>
 
+  <!-- Settings section: color scheme -->
   <details class="tp-settings-section" id="colorSchemeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-palette"></i></span>
@@ -253,6 +419,7 @@
     </div>
   </details>
 
+  <!-- Settings section: completion scheme -->
   <details class="tp-settings-section" id="completionSchemeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-percentage"></i></span>
@@ -263,6 +430,7 @@
     </div>
   </details>
 
+  <!-- Settings section: auto sort -->
   <details class="tp-settings-section" id="autoSortSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-lock"></i></span>
@@ -276,10 +444,12 @@
     </div>
   </details>
 
+  <!-- Settings section: language -->
   <details class="tp-settings-section" id="languageSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-language"></i></span>
-      <span class="tp-settings-summary-title">Langue</span>
+      <span class="tp-settings-summary-title">Langue de l’assistant</span>
+      <span class="tp-settings-summary-value"></span>
     </summary>
     <div class="tp-settings-body">
       <label class="tp-profile-field">
@@ -293,6 +463,7 @@
     </div>
   </details>
 
+  <!-- Settings section: capacity -->
   <details class="tp-settings-section" id="capacitySettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-clock"></i></span>
@@ -306,6 +477,7 @@
     </div>
   </details>
 
+  <!-- Settings section: gantt -->
   <details class="tp-settings-section" id="ganttSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-calendar-time"></i></span>
@@ -326,6 +498,7 @@
     </div>
   </details>
 
+  <!-- Settings section: display -->
   <details class="tp-settings-section" id="displaySettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout"></i></span>
@@ -346,11 +519,12 @@
       <p class="tp-color-scheme-hint" style="margin-top:14px">À l’ouverture d’une carte Trello</p>
       <label class="tp-statut-toggle">
         <input type="checkbox" id="autoOpenCerveauToggle" />
-        <span>Ouvrir automatiquement l’éditeur Cerveau</span>
+        <span>Ouvrir automatiquement l’éditeur Blue List</span>
       </label>
     </div>
   </details>
 
+  <!-- Settings section: debug -->
   <details class="tp-settings-section" id="debugSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bug"></i></span>
@@ -377,6 +551,7 @@
     </div>
   </details>
 
+  <!-- Settings section: experimental -->
   <details class="tp-settings-section" id="experimentalSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-flask"></i></span>
@@ -387,7 +562,29 @@
     </div>
   </details>
 
-  <details class="tp-settings-section" id="profileSettingsSection" open>
+  <!-- Settings section: dev mode -->
+  <details class="tp-settings-section" id="devModeSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-code"></i></span>
+      <span class="tp-settings-summary-title">Mode développeur</span>
+    </summary>
+    <div class="tp-settings-body">
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="devModeToggle" />
+        <span>Afficher les détails techniques</span>
+      </label>
+      <div id="devModePanel" hidden>
+        <div class="tp-dev-rows" id="devModeRows" role="list" aria-label="Détails techniques"></div>
+        <div class="tp-capabilities-actions">
+          <button type="button" class="tp-button tp-button--secondary" id="devModeCopyAll"><i class="ti ti-copy"></i> Copier tout</button>
+        </div>
+        <p class="tp-capabilities-copy-status" id="devModeStatus" aria-live="polite" hidden></p>
+      </div>
+    </div>
+  </details>
+
+  <!-- Settings section: profile -->
+  <details class="tp-settings-section" id="profileSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user"></i></span>
       <span class="tp-settings-summary-title">Mon profil</span>
@@ -395,27 +592,16 @@
     <div class="tp-settings-body">
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Prénom ou nom</span>
-        <input type="text" class="tp-input" id="settingsProfileDisplayName" maxlength="80" placeholder="ex. Alex" autocomplete="nickname" />
+        <input type="text" class="tp-input" id="profileDisplayName" maxlength="80" placeholder="ex. Alex" autocomplete="nickname" />
       </label>
-      <label class="tp-profile-field">
+      <div class="tp-profile-field">
         <span class="tp-profile-field-label">Rôle</span>
-        <input type="text" class="tp-input" id="settingsProfileRole" maxlength="80" placeholder="ex. Chef de projet" autocomplete="organization-title" />
-      </label>
+        <input type="hidden" id="profileRole" />
+      </div>
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Notes pour l’assistant</span>
-        <textarea class="tp-input tp-textarea" id="settingsProfileNotes" maxlength="400" rows="3" placeholder="ex. Préfère les échéances le vendredi…"></textarea>
+        <textarea class="tp-input tp-textarea" id="profileNotes" maxlength="400" rows="3" placeholder="ex. Préfère les échéances le vendredi, évite le jargon technique…"></textarea>
       </label>
-
-      <div class="tp-profile-assistant-preview" id="settingsAssistantPreview" hidden>
-        <p class="tp-profile-field-label">Assistant</p>
-        <div class="tp-profile-assistant-row">
-          <span class="tp-profile-assistant-swatch" id="settingsAssistantSwatch" aria-hidden="true"></span>
-          <div class="tp-profile-assistant-meta">
-            <strong id="settingsAssistantName">—</strong>
-            <span id="settingsAssistantPersonality" class="tp-profile-assistant-personality"></span>
-          </div>
-        </div>
-      </div>
 
       <div class="tp-human-sheet" id="settingsHumanSheet">
         <p class="tp-profile-field-label">Fiche humaine</p>
@@ -424,17 +610,100 @@
         <ul class="tp-human-sheet-list tp-human-sheet-list--state" id="settingsHumanSheetState" hidden aria-label="État du jour"></ul>
       </div>
 
-      <p class="tp-profile-status" id="settingsProfileStatus" aria-live="polite"></p>
       <div class="tp-profile-actions">
-        <button type="button" class="tp-button tp-button--secondary" id="openProfile">Éditer le profil complet</button>
+        <button type="button" class="tp-button tp-button--secondary" id="profileReset">Réinitialiser</button>
       </div>
     </div>
   </details>
 
+  <!-- Settings section: assistant pref -->
+  <details class="tp-settings-section" id="assistantPrefSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-message-chatbot"></i></span>
+      <span class="tp-settings-summary-title">Assistant</span>
+    </summary>
+    <div class="tp-settings-body">
+      <label class="tp-profile-field">
+        <span class="tp-profile-field-label">Ton</span>
+        <select id="profileTone" class="tp-select" aria-label="Ton de l’assistant"></select>
+      </label>
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="plannerToggle" checked />
+        <span>Compléter les nouvelles cartes avec l’IA</span>
+      </label>
+      <div id="assistantSettingsMount" class="tp-page--priority"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: people -->
+  <details class="tp-settings-section" id="peopleSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-users"></i></span>
+      <span class="tp-settings-summary-title">Personnes</span>
+    </summary>
+    <div class="tp-settings-body">
+      <div class="tp-people-toolbar">
+        <button type="button" class="tp-button tp-button--secondary" id="peopleAddBtn">Ajouter</button>
+      </div>
+      <div class="tp-people-list" id="peopleList" role="list" aria-label="Annuaire de personnes"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: places -->
+  <details class="tp-settings-section" id="placesSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
+      <span class="tp-settings-summary-title">Lieux</span>
+    </summary>
+    <div class="tp-settings-body">
+      <div class="tp-people-toolbar">
+        <button type="button" class="tp-button tp-button--secondary" id="placesAddBtn">Ajouter</button>
+      </div>
+      <div class="tp-people-list" id="placesList" role="list" aria-label="Annuaire de lieux"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: features -->
+  <details class="tp-settings-section" id="featuresSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-navbar"></i></span>
+      <span class="tp-settings-summary-title">Fonctionnalités</span>
+    </summary>
+    <div class="tp-settings-body">
+      <div class="tp-profile-features" id="profileFeatures" role="group" aria-label="Fonctionnalités de l’éditeur"></div>
+    </div>
+  </details>
+
+  <p class="tp-profile-status" id="profileStatus" aria-live="polite" hidden></p>
+
+  <!-- Settings section: demo -->
+  <details class="tp-settings-section" id="demoSettingsSection">
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-plant"></i></span>
+      <span class="tp-settings-summary-title">Démonstration</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p class="tp-profile-field-label">Ferme de bleuets : cartes, entités, documents, objectifs, personnes et lieux, ajoutés à ce tableau.</p>
+      <div id="demoProgress" hidden></div>
+      <div id="demoRemoved" hidden></div>
+      <div class="tp-profile-actions">
+        <button type="button" class="tp-button tp-button--secondary" id="createDemo">Créer un environnement de démonstration</button>
+        <button type="button" class="tp-button tp-button--secondary" id="removeDemo">Retirer les données de test</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- Footer -->
   <div class="tp-settings-footer">
+    <!-- Footer links -->
     <div class="tp-settings-footer-links">
       <button type="button" class="tp-link" id="showGuide">Voir le guide de configuration</button>
+      <a class="tp-link" href="./about?section=changelog" target="_blank" rel="noopener">Nouveautés</a>
+      <a class="tp-link" href="./about?section=roadmap" target="_blank" rel="noopener">Feuille de route</a>
+      <a class="tp-link" href="./about?section=status" target="_blank" rel="noopener">État</a>
+      <a class="tp-link" href="./brand" target="_blank" rel="noopener">Marque</a>
     </div>
+    <!-- Version and build date -->
     <div class="tp-build-info" id="buildInfo">Build : chargement…</div>
   </div>
 
@@ -442,6 +711,25 @@
 
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'settings' });
+    ThemePicker.mount(document.getElementById('themePickerMount'));
+    (function () {
+      // Readout on the Apparence header: the chosen style's name, refreshed after each pick (the click
+      // reaches the picker's mount point once the style has changed).
+      var T = window.Theme;
+      if (!T || !window.SettingsNav) return;
+      function styleReadout() {
+        var style = (T.THEMES || []).filter(function (t) { return t.id === T.style(); })[0];
+        SettingsNav.readout('themeSettingsSection', style ? style.label : '');
+      }
+      styleReadout();
+      document.getElementById('themePickerMount').addEventListener('click', styleReadout);
+    })();
+    (function () {
+      var box = document.getElementById('showShortcutsToggle');
+      if (!box || !window.SideNav) return;
+      box.checked = SideNav.showShortcuts();
+      box.addEventListener('change', function () { SideNav.setShowShortcuts(box.checked); });
+    })();
 
     function initCapacitySettings() {
       var section = document.getElementById('capacitySettingsSection');
@@ -487,7 +775,36 @@
 
     function renderBuildInfo(builtAt) {
       const el = document.getElementById('buildInfo');
-      el.textContent = `${BuildVersion.updatedLabel(builtAt)} · ${BuildVersion.formatUtc(builtAt)}`;
+      const part = (cls, icon, text) => {
+        const span = document.createElement('span');
+        span.className = 'tp-build-part ' + cls;
+        if (icon) span.innerHTML = '<i class="ti ti-' + icon + '" aria-hidden="true"></i>';
+        span.append(text);
+        return span;
+      };
+      const link = (href, icon, text, title) => {
+        const a = document.createElement('a');
+        a.className = 'tp-build-part tp-build-link';
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.title = title;
+        a.innerHTML = '<i class="ti ti-' + icon + '" aria-hidden="true"></i>';
+        a.append(text);
+        return a;
+      };
+      const ago = BuildVersion.relativeAgo(builtAt);
+      const age = part('tp-build-age', 'clock', ago === 'à l\u2019instant' || ago === "à l'instant" ? 'Mis à jour à l\u2019instant' : 'Mis à jour ' + ago);
+      age.title = BuildVersion.formatUtc(builtAt);
+      const parts = [];
+      if (BuildVersion.version) parts.push(part('tp-build-ver', 'tag', 'Version ' + BuildVersion.version));
+      parts.push(age);
+      const sha = BuildVersion.commit;
+      if (/^[0-9a-f]{7,40}$/i.test(sha)) {
+        parts.push(link('https://github.com/Assembly-Point/blue-list/commit/' + sha, 'git-commit', sha.slice(0, 7), 'Voir le changement'));
+      }
+      if (BuildVersion.runUrl) parts.push(link(BuildVersion.runUrl, 'rocket', 'Déploiement', 'Voir le déploiement'));
+      el.replaceChildren(...parts);
     }
 
     async function loadBuildInfo() {
@@ -584,6 +901,7 @@
       var hasSelection = !!(initialSelection.objectifId || initialSelection.projectId);
       if (section && hasSelection) {
         section.open = true;
+        SettingsNav.show('tasks');
       }
       try {
         await GoalsUI.mountGoalsSettings(mount, {
@@ -749,6 +1067,7 @@
           p.language
         );
         fillDialectOptions(p.language, p.dialect);
+        if (window.SettingsNav) SettingsNav.readout('languageSettingsSection', (Profile.LANGUAGE_LABELS || {})[p.language] || p.language);
       }
 
       function persistLanguageSettings() {
@@ -838,7 +1157,8 @@
             })
             .catch(function (err) {
               console.error('Gantt settings save failed', err);
-              setStatus('Échec enregistrement');
+              setStatus('');
+              window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             });
         }, 300);
       }
@@ -1029,7 +1349,7 @@
 
           var meta = document.createElement('p');
           meta.className = 'tp-capabilities-meta';
-          meta.textContent = row.label + ' — ' + row.how;
+          meta.textContent = row.label + '\u00a0: ' + row.how;
           li.appendChild(meta);
 
           listEl.appendChild(li);
@@ -1060,7 +1380,7 @@
           statusEl.hidden = false;
           statusEl.textContent = ok
             ? 'IDs à activer copiés dans le presse-papiers.'
-            : 'Copie impossible — sélectionnez la liste manuellement.';
+            : 'Copie impossible. Sélectionnez la liste manuellement.';
           resizeSettingsPopup();
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1110,6 +1430,97 @@
       }
     }
 
+    async function initDevModeSettings() {
+      var section = document.getElementById('devModeSection');
+      var toggle = document.getElementById('devModeToggle');
+      var panel = document.getElementById('devModePanel');
+      var rowsEl = document.getElementById('devModeRows');
+      var statusEl = document.getElementById('devModeStatus');
+      var Profile = window.UserProfile;
+      var Dev = window.DevMode;
+      if (!section || !toggle || !Profile || !Dev) {
+        if (section) section.hidden = true;
+        return;
+      }
+      var profileState = null;
+      var rows = [];
+
+      function say(text) {
+        statusEl.hidden = !text;
+        statusEl.textContent = text || '';
+        resizeSettingsPopup();
+      }
+
+      function copy(text, label) {
+        Dev.copyText(text).then(
+          function () { say(label + ' copié.'); },
+          function () { say('Copie impossible : sélectionnez le texte manuellement.'); }
+        );
+      }
+
+      function renderRows() {
+        rowsEl.replaceChildren();
+        rows.forEach(function (r) {
+          var line = document.createElement('div');
+          line.className = 'tp-dev-row';
+          line.setAttribute('role', 'listitem');
+          var name = document.createElement('span');
+          name.className = 'tp-dev-row-label';
+          name.textContent = r.label;
+          var val = document.createElement('code');
+          val.className = 'tp-dev-row-value';
+          val.textContent = r.value || '-';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tp-dev-row-copy';
+          btn.title = 'Copier : ' + r.label;
+          btn.setAttribute('aria-label', 'Copier : ' + r.label);
+          btn.disabled = !r.value;
+          btn.innerHTML = '<i class="ti ti-copy"></i>';
+          btn.addEventListener('click', function () { copy(r.value, r.label); });
+          line.append(name, val, btn);
+          rowsEl.appendChild(line);
+        });
+        resizeSettingsPopup();
+      }
+
+      function applyMode(on) {
+        toggle.checked = on;
+        try { localStorage.setItem('trello-priority-powerup/dev-mode', on ? '1' : '0'); } catch (e) { /* private mode */ }
+        panel.hidden = !on;
+        if (!on) { resizeSettingsPopup(); return; }
+        Dev.collect(t, profileState).then(function (r) {
+          rows = r;
+          renderRows();
+        });
+      }
+
+      toggle.addEventListener('change', function () {
+        var next = Profile.normalizeProfile(
+          Object.assign({}, profileState, { developerMode: !!toggle.checked })
+        );
+        Profile.save(t, next).then(function (saved) {
+          profileState = saved;
+          say('');
+          applyMode(saved.developerMode === true);
+        }).catch(function (err) {
+          console.error('Developer mode save failed', err);
+          toggle.checked = !toggle.checked;
+        });
+      });
+      document.getElementById('devModeCopyAll').addEventListener('click', function () {
+        copy(Dev.formatReport(rows), 'Rapport de débogage');
+      });
+
+      try {
+        profileState = await Profile.load(t);
+        applyMode(profileState.developerMode === true);
+      } catch (err) {
+        console.error('Developer mode init failed', err);
+        section.hidden = true;
+      }
+    }
+
     async function initExperimentalSettings() {
       var section = document.getElementById('experimentalSettingsSection');
       var wrap = document.getElementById('experimentalFlags');
@@ -1138,7 +1549,7 @@
           var text = document.createElement('span');
           var title = Profile.EXPERIMENTAL_LABELS[key] || key;
           var hint = Profile.EXPERIMENTAL_HINTS && Profile.EXPERIMENTAL_HINTS[key];
-          text.textContent = hint ? title + ' — ' + hint : title;
+          text.textContent = hint ? title + '\u00a0: ' + hint : title;
           label.appendChild(text);
           wrap.appendChild(label);
         });
@@ -1292,7 +1703,7 @@
       selectEl.replaceChildren();
       var none = document.createElement('option');
       none.value = '';
-      none.textContent = '— Aucune —';
+      none.textContent = 'Aucune';
       selectEl.appendChild(none);
 
       var settings = statutState.settings;
@@ -1640,7 +2051,9 @@
           var removeBtn = document.createElement('button');
           removeBtn.type = 'button';
           removeBtn.className = 'tp-button tp-button--secondary tp-member-roles-remove';
-          removeBtn.textContent = 'Retirer';
+          removeBtn.innerHTML = '<i class="ti ti-trash" aria-hidden="true"></i>';
+          removeBtn.title = 'Retirer';
+          removeBtn.setAttribute('aria-label', 'Retirer le rôle ' + (entry.label || ''));
           removeBtn.disabled = busy;
           removeBtn.addEventListener('click', function () {
             if (busy) return;
@@ -1688,7 +2101,8 @@
           .catch(function (err) {
             busy = false;
             console.error('Member role catalog save failed', err);
-            setStatus('Échec de l’enregistrement');
+            setStatus('');
+            window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             renderCatalog();
           });
       }
@@ -1767,177 +2181,18 @@
         });
     });
 
-    (function initProfileSettingsSection() {
-      var section = document.getElementById('profileSettingsSection');
-      var nameEl = document.getElementById('settingsProfileDisplayName');
-      var roleEl = document.getElementById('settingsProfileRole');
-      var notesEl = document.getElementById('settingsProfileNotes');
-      var statusEl = document.getElementById('settingsProfileStatus');
-      var assistantPreview = document.getElementById('settingsAssistantPreview');
-      var assistantSwatch = document.getElementById('settingsAssistantSwatch');
-      var assistantName = document.getElementById('settingsAssistantName');
-      var assistantPersonality = document.getElementById('settingsAssistantPersonality');
-      var sheetEmpty = document.getElementById('settingsHumanSheetEmpty');
-      var sheetDurable = document.getElementById('settingsHumanSheetDurable');
-      var sheetState = document.getElementById('settingsHumanSheetState');
-      var Profile = window.UserProfile;
-      if (!section || !nameEl || !roleEl || !notesEl || !Profile) return;
-
-      var profileState = null;
-      var saveTimer = null;
-      var saving = false;
-
-      function setStatus(msg, isError) {
-        if (!statusEl) return;
-        statusEl.textContent = msg || '';
-        statusEl.classList.toggle('is-error', !!isError);
-      }
-
-      function fillList(ul, lines) {
-        if (!ul) return;
-        ul.innerHTML = '';
-        if (!lines || !lines.length) {
-          ul.hidden = true;
-          return;
-        }
-        ul.hidden = false;
-        lines.forEach(function (text) {
-          var li = document.createElement('li');
-          li.textContent = text;
-          ul.appendChild(li);
-        });
-      }
-
-      function renderHumanSheet(memory) {
-        var sheet =
-          typeof Profile.humanSheetFromMemory === 'function'
-            ? Profile.humanSheetFromMemory(memory)
-            : { durable: [], state: [] };
-        fillList(sheetDurable, sheet.durable);
-        fillList(sheetState, sheet.state);
-        var hasAny = sheet.durable.length + sheet.state.length > 0;
-        if (sheetEmpty) sheetEmpty.hidden = hasAny;
-      }
-
-      function renderAssistant(profile) {
-        var p = Profile.normalizeProfile(profile || {});
-        if (!assistantPreview) return;
-        var has =
-          !!(p.agentName || p.agentPersonality || p.agentColor);
-        assistantPreview.hidden = !has;
-        if (!has) return;
-        if (assistantName) {
-          assistantName.textContent = p.agentName || 'Assistant';
-        }
-        if (assistantPersonality) {
-          var perso = String(p.agentPersonality || '').trim();
-          assistantPersonality.textContent = perso
-            ? perso.length > 140
-              ? perso.slice(0, 137) + '…'
-              : perso
-            : '';
-        }
-        if (assistantSwatch && Profile.agentColorPalette) {
-          var pal = Profile.agentColorPalette(p.agentColor || 'orange');
-          assistantSwatch.style.background =
-            'linear-gradient(135deg, ' +
-            pal.hi +
-            ', ' +
-            pal.mid +
-            ' 48%, ' +
-            pal.lo +
-            ')';
-        }
-      }
-
-      function applyForm(profile) {
-        var p = Profile.normalizeProfile(profile || {});
-        nameEl.value = p.displayName || '';
-        roleEl.value = p.role || '';
-        notesEl.value = p.notes || '';
-        renderAssistant(p);
-      }
-
-      function readPatch() {
-        return {
-          displayName: nameEl.value,
-          role: roleEl.value,
-          notes: notesEl.value
-        };
-      }
-
-      function scheduleSave() {
-        if (!profileState) return;
-        if (saveTimer) clearTimeout(saveTimer);
-        saveTimer = setTimeout(function () {
-          saveTimer = null;
-          persist();
-        }, 400);
-      }
-
-      function persist() {
-        if (!profileState || saving) return;
-        saving = true;
-        var next = Profile.normalizeProfile(
-          Object.assign({}, profileState, readPatch())
-        );
-        Profile.save(t, next)
-          .then(function (saved) {
-            profileState = saved;
-            setStatus('Profil enregistré.');
-            if (typeof resizeSettingsPopup === 'function') resizeSettingsPopup();
-          })
-          .catch(function (err) {
-            console.error('Settings profile save failed', err);
-            setStatus('Enregistrement impossible.', true);
-          })
-          .then(function () {
-            saving = false;
-          });
-      }
-
-      nameEl.addEventListener('input', scheduleSave);
-      roleEl.addEventListener('input', scheduleSave);
-      notesEl.addEventListener('input', scheduleSave);
-
-      (async function boot() {
-        try {
-          profileState = await Profile.load(t);
-          applyForm(profileState);
-        } catch (err) {
-          console.error('Settings profile load failed', err);
-          setStatus('Chargement du profil impossible.', true);
-        }
-        try {
-          if (window.AgentMemory && typeof AgentMemory.load === 'function') {
-            var mem = await AgentMemory.load(t);
-            renderHumanSheet(mem);
-          } else {
-            renderHumanSheet(null);
-          }
-        } catch (memErr) {
-          console.error('Settings human sheet load failed', memErr);
-          renderHumanSheet(null);
-        }
-        if (typeof resizeSettingsPopup === 'function') resizeSettingsPopup();
-      })();
-    })();
-
-    document.getElementById('openProfile').addEventListener('click', function () {
-      t.modal({
-        title: 'Mon profil',
-        url: PriorityTrello.pageUrl('./profile.html'),
-        height: 640,
-        fullscreen: false,
-        accentColor: '#22272B',
-      });
+    ProfileSettings.mount(t, { resize: resizeSettingsPopup });
+    AssistantMount.mount(document.getElementById('assistantSettingsMount'), t, {
+      settingsOnly: true,
+      resizeBody: false,
     });
+    if (window.TaskPlanner) TaskPlanner.bindToggle(document.getElementById('plannerToggle'), t);
 
     document.getElementById('showGuide').addEventListener('click', () => {
       var guideTitle =
         (window.PriorityBrand && typeof PriorityBrand.getAppName === 'function'
           ? PriorityBrand.getAppName()
-          : null) || 'Trello Cerveau';
+          : null) || 'Blue List';
       t.modal({
         title: guideTitle,
         url: PriorityTrello.pageUrl('./welcome.html'),
@@ -1959,28 +2214,53 @@
       if (title) parts.push(title.textContent || '');
       if (hint) parts.push(hint.textContent || '');
       if (body) parts.push(body.textContent || '');
-      return parts.join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
 
     function applySettingsSearch() {
       var input = document.getElementById('settingsSearch');
       var empty = document.getElementById('settingsSearchEmpty');
       if (!input) return;
-      var q = String(input.value || '')
-        .trim()
-        .toLowerCase();
+      var q = String(input.value || '').trim();
       var matchCount = 0;
       document.querySelectorAll('.tp-settings-section').forEach(function (section) {
         if (section.hasAttribute('hidden')) {
           section.classList.remove('tp-settings-section--filtered-out');
           return;
         }
-        var match = !q || settingsSectionSearchText(section).indexOf(q) !== -1;
+        // Typing searches every group; otherwise only the group picked in the side panel shows.
+        var match = q ? SettingsIndex.matches(q, section.id, settingsSectionSearchText(section)) : !SettingsNav.hides(section.id);
         section.classList.toggle('tp-settings-section--filtered-out', !match);
         if (match) matchCount += 1;
       });
       if (empty) empty.hidden = !q || matchCount > 0;
       resizeSettingsPopup();
+    }
+
+    function initDemoSettings() {
+      DemoPanel.init({
+        button: document.getElementById('createDemo'),
+        box: document.getElementById('demoProgress'),
+        onResize: resizeSettingsPopup,
+        run: function (onProgress) {
+          return EntitiesTrello.isAuthorized(t)
+            .then(function (ok) { return ok || EntitiesTrello.authorize(t); })
+            .then(function () { return DemoBlueberry.create(t, onProgress); });
+        },
+      });
+    }
+
+    function initDemoRemoval() {
+      var allowed = function () {
+        return EntitiesTrello.isAuthorized(t).then(function (ok) { return ok || EntitiesTrello.authorize(t); });
+      };
+      DemoPanel.initRemove({
+        button: document.getElementById('removeDemo'),
+        box: document.getElementById('demoRemoved'),
+        onResize: resizeSettingsPopup,
+        plan: function () { return allowed().then(function () { return DemoRemove.plan(t); }); },
+        apply: function (found) { return DemoRemove.apply(t, found); },
+      });
     }
 
     function initSettingsSearch() {
@@ -1991,6 +2271,9 @@
     }
 
     initSettingsSearch();
+    SettingsNav.init(applySettingsSearch);
+    initDemoSettings();
+    initDemoRemoval();
 
     return Promise.allSettled([
       loadBuildInfo(),
@@ -2005,6 +2288,7 @@
       initDisplaySettings(),
       initDebugSettings(),
       initExperimentalSettings(),
+      initDevModeSettings(),
     ]).then(function () {
       applySettingsSearch();
       resizeSettingsPopup();
@@ -2013,5 +2297,14 @@
       console.error('Priority settings init failed', err);
     });
   </script>
+  <script src="./components/shared/assistant-dock-boot.js"></script>
+  <script src="./components/work/backup-ui.js"></script>
+  <script src="./components/work/backup-local.js"></script>
+  <script src="./components/work/trello-link-ui.js"></script>
+<script src="./components/work/security-ui.js"></script>
+  <script src="./components/work/notify-ui.js"></script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

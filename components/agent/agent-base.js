@@ -128,7 +128,8 @@ function dbg() {
     remove_place: true,
     trigger_effect: true,
     show_guide: true,
-    schedule_check: true
+    schedule_check: true,
+    vvd_status: true
   };
   var DEFAULT_OPENAI_BASE = 'https://api.openai.com/v1';
   var DEFAULT_OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
@@ -145,6 +146,42 @@ function dbg() {
       label: 'OpenRouter',
       baseUrl: DEFAULT_OPENROUTER_BASE,
       model: 'openai/gpt-5.4-mini'
+    },
+    gemini: {
+      id: 'gemini',
+      label: 'Gemini',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      model: 'gemini-flash-latest'
+    },
+    mistral: {
+      id: 'mistral',
+      label: 'Mistral',
+      baseUrl: 'https://api.mistral.ai/v1',
+      model: 'mistral-small-latest'
+    },
+    groq: {
+      id: 'groq',
+      label: 'Groq',
+      baseUrl: 'https://api.groq.com/openai/v1',
+      model: 'llama-3.3-70b-versatile'
+    },
+    deepseek: {
+      id: 'deepseek',
+      label: 'DeepSeek',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat'
+    },
+    xai: {
+      id: 'xai',
+      label: 'xAI',
+      baseUrl: 'https://api.x.ai/v1',
+      model: 'grok-3-mini'
+    },
+    together: {
+      id: 'together',
+      label: 'Together',
+      baseUrl: 'https://api.together.xyz/v1',
+      model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo'
     },
     custom: {
       id: 'custom',
@@ -305,7 +342,7 @@ function dbg() {
     var id = stripModelPrefix(modelId).toLowerCase();
     if (!id) return 'unknown';
     if (id.indexOf('nano') >= 0) return MODEL_TIERS.efficient;
-    if (id.indexOf('mini') >= 0 || /^o[0-9]/.test(id)) return MODEL_TIERS.balanced;
+    if (/(^|[-_.])mini($|[-_.:])/.test(id) || /^o[0-9]/.test(id)) return MODEL_TIERS.balanced;
     if (/^gpt-5/.test(id) || /^gpt-4/.test(id)) return MODEL_TIERS.capable;
     return 'unknown';
   }
@@ -398,7 +435,7 @@ function dbg() {
     set_description: 'Description mise \u00e0 jour.',
     add_subtask: 'Sous-t\u00e2che ajout\u00e9e.',
     rename_subtask: 'Sous-t\u00e2che renomm\u00e9e.',
-    remove_subtask: 'Sous-t\u00e2che supprim\u00e9e.',
+    remove_subtask: 'Sous-t\u00e2che archiv\u00e9e.',
     toggle_subtask: 'Sous-t\u00e2che mise \u00e0 jour.',
     set_subtask_blocked: 'Sous-t\u00e2che bloqu\u00e9e mise \u00e0 jour.',
     set_subtask_progress: 'Progr\u00e8s de sous-t\u00e2che mis \u00e0 jour.',
@@ -417,7 +454,10 @@ function dbg() {
     upsert_place: 'Lieu mis \u00e0 jour.',
     remove_place: 'Lieu retir\u00e9.',
     show_guide: 'Module ouvert.',
-    schedule_check: 'Rappel planifi\u00e9.'
+    schedule_check: 'Rappel planifi\u00e9.',
+    vvd_status: 'Centre de contr\u00f4le consult\u00e9.',
+    set_timer: 'Minuteur d\u00e9marr\u00e9.',
+    cancel_timer: 'Minuteur annul\u00e9.'
   };
 
   var TASK_TYPE_IDS = [
@@ -523,17 +563,25 @@ function dbg() {
   var POINT_FIELDS = ['empressement', 'impact', 'ease'];
 
   var AGENT_COLOR_KEYS = [
-    'orange',
-    'yellow',
-    'green',
-    'purple',
+    'sky',
     'blue',
-    'pink',
-    'red',
-    'teal',
-    'coral',
-    'sky'
+    'indigo',
+    'navy',
+    'purple',
+    'plum',
+    'mauve'
   ];
+
+  // Same words as UserProfile (AGENT_COLOR_LEGACY and AGENT_COLOR_ALIASES), for pages without the profile script.
+  var AGENT_COLOR_WORDS = {
+    orange: 'blue', yellow: 'sky', green: 'sky', teal: 'sky', pink: 'mauve', coral: 'mauve', red: 'plum',
+    bleu: 'blue', bleuet: 'blue', blueberry: 'blue', ciel: 'sky', givre: 'sky', frost: 'sky',
+    nuit: 'navy', marine: 'navy', midnight: 'navy', violet: 'purple', lavender: 'purple', lavande: 'purple',
+    prune: 'plum', rose: 'mauve', lilas: 'mauve', lilac: 'mauve',
+    jaune: '#f5d76e', gold: '#f5d76e', amber: '#f5d76e', dore: '#f5d76e', peach: '#f5b58a', warm: '#f5b58a',
+    vert: '#8fd86a', lime: '#8fd86a', mint: '#5ecfb8', turquoise: '#5ecfb8', cyan: '#5ecfb8',
+    rouge: '#f08070', corail: '#f0a078'
+  };
 
   function normalizeAgentColorArg(raw) {
     if (
@@ -549,17 +597,7 @@ function dbg() {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
     if (AGENT_COLOR_KEYS.indexOf(c) !== -1) return c;
-    if (c === 'jaune' || c === 'gold' || c === 'amber' || c === 'dore') return 'yellow';
-    if (c === 'peach' || c === 'warm') return 'orange';
-    if (c === 'vert' || c === 'lime') return 'green';
-    if (c === 'mint') return 'teal';
-    if (c === 'violet' || c === 'lavender') return 'purple';
-    if (c === 'bleu') return 'blue';
-    if (c === 'rose') return 'pink';
-    if (c === 'rouge') return 'red';
-    if (c === 'turquoise' || c === 'cyan') return 'teal';
-    if (c === 'corail') return 'coral';
-    if (c === 'ciel') return 'sky';
+    if (Object.prototype.hasOwnProperty.call(AGENT_COLOR_WORDS, c)) return AGENT_COLOR_WORDS[c];
     var hex = String(raw || '')
       .trim()
       .toLowerCase();
@@ -693,15 +731,16 @@ function dbg() {
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
-      if (t === 'personnel' || t === 'personal') return 0;
-      if (t === 'equipe' || t === 'team') return 1;
-      if (t === 'interne' || t === 'internal') return 2;
-      if (t === 'population' || t === 'people' || t === 'public') return 3;
-      if (t === 'global' || t === 'monde' || t === 'world') return 4;
+      if (t === 'zero') return 0;
+      if (t === 'un plus') return 1;
+      if (t === 'une personne' || t === 'personnel' || t === 'personal') return 2;
+      if (t === 'equipe' || t === 'team') return 3;
+      if (t === 'organisation' || t === 'interne' || t === 'internal') return 4;
+      if (t === 'monde' || t === 'world' || t === 'global' || t === 'population') return 5;
     }
     var n = typeof raw === 'number' ? raw : parseInt(raw, 10);
     if (!isFinite(n)) return null;
-    return Math.max(0, Math.min(4, Math.round(n)));
+    return Math.max(0, Math.min(5, Math.round(n)));
   }
 
   var EFFECT_IDS =
@@ -993,7 +1032,7 @@ function dbg() {
     if (actions[0].tool === 'set_description') return 'Modifier la description';
     if (actions[0].tool === 'add_subtask') return 'Ajouter une sous-t\u00e2che';
     if (actions[0].tool === 'rename_subtask') return 'Renommer la sous-t\u00e2che';
-    if (actions[0].tool === 'remove_subtask') return 'Supprimer la sous-t\u00e2che';
+    if (actions[0].tool === 'remove_subtask') return 'Archiver la sous-t\u00e2che';
     if (actions[0].tool === 'complete_all_subtasks') {
       return 'Tout marquer termin\u00e9';
     }
@@ -1079,18 +1118,16 @@ function dbg() {
     return 'Ni super dur ni trivial\u00a0: plut\u00f4t [[y:moyen]].';
   }
 
-  /** Conversational "for the team / for interne…" from impact reach (0–4). */
-  function impactAudiencePhrase(impactLevel) {
-    var reach = axisWord('impact', impactLevel) || '';
-    var r = reach.toLowerCase();
-    if (r.indexOf('personnel') !== -1) return 'surtout pour toi / une personne';
-    if (r.indexOf('quipe') !== -1) return 'pour l\'\u00e9quipe';
-    if (r.indexOf('interne') !== -1) return 'pour l\'interne';
-    if (r.indexOf('population') !== -1) return 'pour beaucoup de gens';
-    if (r.indexOf('global') !== -1) return 'pour tout le monde';
-    if (impactLevel >= 3) return 'pour l\'\u00e9quipe';
-    if (impactLevel <= 0) return 'surtout au niveau perso';
-    return 'sur le p\u00e9rim\u00e8tre';
+  /** Conversational "for the team…" from the stored impact (0-10, two points per level). */
+  function impactAudiencePhrase(impact) {
+    return [
+      'sans effet notable',
+      'comme un petit plus',
+      'surtout pour toi / une personne',
+      'pour l\'équipe',
+      'pour l\'organisation',
+      'pour tout le monde'
+    ][Math.max(0, Math.min(5, Math.round(impact / 2)))];
   }
 
   /**
@@ -1110,7 +1147,7 @@ function dbg() {
       return 'La priorit\u00e9 de cette t\u00e2che n\'est pas encore class\u00e9e.';
     }
     var U = clampInt(state.urgency, 0, 4, 0);
-    var I = clampInt(state.impact, 0, 4, 0);
+    var I = clampInt(state.impact, 0, 10, 5);
     var E = clampInt(state.ease, 1, 5, 3);
     var tierLower = tier.toLowerCase();
     var audience = impactAudiencePhrase(I);
@@ -1123,9 +1160,10 @@ function dbg() {
     else urgencyBit = '[[g:pas urgente]]';
 
     var impactBit = '';
-    if (I >= 3) impactBit = 'importante ' + audience;
-    else if (I === 2) impactBit = 'utile ' + audience;
-    else if (I === 1) impactBit = 'd\'impact [[y:assez limit\u00e9]] (' + audience + ')';
+    var reach = Math.round(I / 2);
+    if (reach >= 3) impactBit = 'importante ' + audience;
+    else if (reach === 2) impactBit = 'utile ' + audience;
+    else if (reach === 1) impactBit = 'd\'impact [[y:assez limit\u00e9]] (' + audience + ')';
     else impactBit = 'surtout [[g:perso]]';
 
     var easeBit = '';
@@ -1156,7 +1194,7 @@ function dbg() {
     // Prefer urgency + impact (the user’s style). Add ease only when mid-tier needs colour.
     var parts = [];
     var strongU = U >= 3;
-    var strongI = I >= 2;
+    var strongI = reach >= 2;
     if (strongU) parts.push(urgencyBit);
     if (strongI) parts.push(impactBit);
     if (!parts.length) {

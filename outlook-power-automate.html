@@ -2,10 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Power Automate → Outlook</title>
+  <title>Blue List · Power Automate</title>
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
+  <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/shared/themes.css" />
   <script src="./components/shared/brand.js"></script>
   <script src="./components/priority/priority-trello-board-card-board.js"></script>
   <script src="./components/priority/priority-trello-board-card-badge.js"></script>
@@ -41,24 +46,34 @@
     }
   </style>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div class="pa-guide">
     <h1>Power Automate → Outlook</h1>
     <p class="tp-muted">Guide aligné sur l’UI française. Pas de déclencheur « carte mise à jour ».</p>
 
+    <!-- Important notice -->
     <div class="pa-callout">
       Déclencheur Trello dispo :
       <strong>Lorsqu'une nouvelle carte est ajoutée à un tableau</strong>.
       Pour les edits plus tard → 2ᵉ flux <strong>planifié</strong>.
     </div>
 
+    <!-- Buttons -->
     <div class="pa-actions">
       <a href="https://make.powerautomate.com/" target="_blank" rel="noopener">Ouvrir Power Automate</a>
-      <a class="secondary" href="https://github.com/AldeRoberge/trello-priority-powerup/blob/main/docs/outlook-power-automate.md" target="_blank" rel="noopener">Guide complet</a>
+      <a class="secondary" href="https://github.com/Assembly-Point/blue-list/blob/main/docs/outlook-power-automate.md" target="_blank" rel="noopener">Guide complet</a>
       <button type="button" class="secondary" id="closeBtn">Fermer</button>
     </div>
 
@@ -89,7 +104,7 @@ formatDateTime(addDays(triggerOutputs()?['body/due'], 1), 'yyyy-MM-dd')</pre>
     </p>
 
     <p class="tp-muted">
-      Cerveau ne crée pas l’événement : il masque seulement
+      Blue List ne crée pas l’événement : il masque seulement
       <code>[outlook-event-id]</code> dans le popup.
     </p>
   </div>

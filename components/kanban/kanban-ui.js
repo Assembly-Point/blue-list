@@ -54,7 +54,7 @@
   var LANES_KEY = 'tp-kanban-lanes';
   var SMART_KEY = 'tp-kanban-smart';
   var SORT_KEY = 'tp-kanban-sort';
-  var SORTS = [['manual', 'Ordre manuel'], ['priority', 'Priorité'], ['progress', 'Avancement'], ['place', 'Lieu']];
+  var SORTS = [['manual', 'Ordre manuel', 'list'], ['priority', 'Priorité', 'gauge'], ['progress', 'Avancement', 'half'], ['place', 'Lieu', 'pin']];
   var LANES_FOLDED_KEY = 'tp-kanban-lanes-folded';
   var PROJECTS_KEY = 'tp-kanban-projects';
   var PROJ_FOLDED_KEY = 'tp-kanban-projects-folded';
@@ -94,6 +94,10 @@
     var M = Object.create(null);
     M.root = root;
     M.t = t;
+    if (global.Timers) global.Timers.ensure(t);
+    global.addEventListener('timers-changed', function () {
+      if (M.els && M.els.board && M.renderBoard) M.renderBoard();
+    });
     var __parts = (global.KanbanUiPartsMountMount || { list: [] }).list;
     for (var __i = 0; __i < __parts.length; __i++) __parts[__i].define(M);
     for (var __j = 0; __j < __parts.length; __j++) {

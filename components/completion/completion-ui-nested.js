@@ -564,8 +564,8 @@
       var deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
       deleteBtn.className = 'tp-completion-delete';
-      deleteBtn.setAttribute('aria-label', isLinked ? 'Retirer le lien' : 'Supprimer');
-      deleteBtn.title = isLinked ? 'Retirer le lien' : 'Supprimer';
+      deleteBtn.setAttribute('aria-label', isLinked ? 'Retirer le lien' : 'Archiver la sous-tâche');
+      deleteBtn.title = isLinked ? 'Retirer le lien' : 'Archiver la sous-tâche';
       deleteBtn.innerHTML = M.TRASH_ICON_SVG;
 
       var completeBtn = null;

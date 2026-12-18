@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue List · Marque</title>
+  <meta name="description" content="Logo, couleurs et police de Blue List." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Blue List" />
+  <meta property="og:locale" content="fr_CA" />
+  <meta property="og:title" content="Marque · Blue List" />
+  <meta property="og:description" content="Logo, couleurs et police de Blue List." />
+  <meta property="og:url" content="https://bluelist.io/brand/" />
+  <meta property="og:image" content="https://bluelist.io/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Blue List, un bleuet : Vos tâches, enfin sous un ciel dégagé." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --night: #161B22;
+      --blue: #2563EB;
+      --white: #FFFFFF;
+      --surface: #F7F6F3;
+      --ink: #1A1917;
+      --ink-2: #6B6860;
+      --line: rgba(0, 0, 0, 0.08);
+      --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; }
+    h2 { font-size: 16px; font-weight: 600; margin: 40px 0 14px; }
+    p { margin: 0; }
+    .lede { color: var(--ink-2); max-width: 60ch; }
+    .tools { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .btn {
+      font: inherit; font-size: 13px; color: var(--ink);
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px 12px; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface); }
+    .btn:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .btn[aria-pressed="true"] { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .tile {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 16px; padding: 40px 24px; min-height: 220px;
+    }
+    .tile img { width: 128px; height: 128px; display: block; }
+    .tile--night { background: var(--night); }
+    .tile--white { background: var(--white); border: 1px solid var(--line); }
+    .grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+    .caption { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+    .swatches { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    .swatch { background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .chip { height: 72px; }
+    .swatch dl { margin: 0; padding: 12px 14px; font-size: 13px; }
+    .swatch dt { font-weight: 600; }
+    .swatch dd { margin: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .type-card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .type-aa { font-size: 48px; font-weight: 300; line-height: 1.1; margin: 0; }
+    .type-weights { font-size: 15px; margin-top: 12px; color: var(--ink-2); }
+    .downloads { display: flex; gap: 8px; flex-wrap: wrap; }
+    .elements { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .element { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .element img { width: 96px; height: 96px; display: block; }
+    .element h3 { font-size: 15px; font-weight: 600; margin: 0; }
+    .element p { font-size: 13px; color: var(--ink-2); }
+    .element .downloads { margin-top: auto; }
+    .examples { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 16px; display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .examples figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .examples figcaption { font-size: 13px; color: var(--ink-2); }
+    .examples ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+    .examples li { display: flex; align-items: center; gap: 8px; }
+    .examples li img { width: 12px; height: 12px; display: block; }
+    .examples .sample { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .examples .sample img { width: 24px; height: 24px; display: block; flex: none; }
+    .examples .done { color: var(--ink-2); font-weight: 400; }
+    .element svg { width: 96px; height: 96px; display: block; }
+    .badge-play { display: block; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+    .badge-play:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .tile { min-height: 180px; }
+    }
+  </style>
+<link rel="stylesheet" href="../components/shared/brand.css" />
+<style>.lockup{display:flex;align-items:center;gap:16px;font-size:48px;margin:0 0 16px}</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="brandName">Blue List</h1>
+    <p class="lede">
+      <span data-lang="fr">Identité visuelle : une icône de bleuet sur fond nuit, et des couleurs sobres.</span>
+      <span data-lang="en" hidden>Visual identity: a blueberry icon on night, with calm supporting colours.</span>
+    </p>
+    <div class="tools">
+      <button type="button" class="btn" data-set-lang="fr" aria-pressed="true">Français</button>
+      <button type="button" class="btn" data-set-lang="en" aria-pressed="false">English</button>
+      <a class="btn" href="/brand/avatar/">Avatar</a>
+      <a class="btn" href="/brand/design/language/">
+        <span data-lang="fr">Langage visuel</span><span data-lang="en" hidden>Design language</span>
+      </a>
+    </div>
+  </header>
+
+  <h2 id="logo">
+    <span data-lang="fr">Logo</span><span data-lang="en" hidden>Logo</span>
+  </h2>
+  <p class="lockup"><img src="../assets/icon.svg" width="72" height="72" alt="" /><span class="bl-word"><em>Blue</em> List</span></p>
+  <div class="grid">
+    <figure style="margin:0">
+      <div class="tile tile--night">
+        <img id="logoNight" src="../assets/icon.svg" width="128" height="128" alt="" />
+      </div>
+      <figcaption class="caption">
+        <span data-lang="fr">Sur nuit</span><span data-lang="en" hidden>On night</span>
+      </figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="tile tile--white">
+        <img id="logoWhite" src="../assets/icon.svg" width="128" height="128" alt="" />
+      </div>
+      <figcaption class="caption">
+        <span data-lang="fr">Sur blanc</span><span data-lang="en" hidden>On white</span>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="caption" style="margin-top:12px">
+    <span data-lang="fr">L’icône n’a pas de fond : seulement le bleuet, sur blanc comme sur nuit.</span>
+    <span data-lang="en" hidden>The icon has no background: just the blueberry, on white or on night.</span>
+  </p>
+  <div class="downloads" style="margin-top:14px">
+    <a class="btn" href="../assets/icon.svg" download>
+      <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+    </a>
+    <a class="btn" href="../assets/icon.png" download>
+      <span data-lang="fr">Télécharger le PNG (144 × 144)</span><span data-lang="en" hidden>Download PNG (144 × 144)</span>
+    </a>
+  </div>
+
+  <h2 id="logotype">
+    <span data-lang="fr">Logotype</span><span data-lang="en" hidden>Logotype</span>
+  </h2>
+  <div class="grid">
+    <figure style="margin:0">
+      <div class="tile tile--white"><span class="bl-word" style="font-size:44px"><em>Blue</em> List</span></div>
+      <figcaption class="caption">
+        <span data-lang="fr">Sur blanc</span><span data-lang="en" hidden>On white</span>
+      </figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="tile tile--night" style="--bl-blue:#5B9BFF;--bl-ink:#F1F5F9"><span class="bl-word" style="font-size:44px"><em>Blue</em> List</span></div>
+      <figcaption class="caption">
+        <span data-lang="fr">Sur nuit</span><span data-lang="en" hidden>On night</span>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="caption" style="margin-top:12px">
+    <span data-lang="fr">Le nom en Lexend 700 : « Blue » en bleu, « List » en marine. Le PNG sur fond est livré sur blanc.</span>
+    <span data-lang="en" hidden>The name in Lexend 700: “Blue” in blue, “List” in navy. The PNG on a background comes on white.</span>
+  </p>
+  <div class="downloads" style="margin-top:14px">
+    <a class="btn" href="../assets/logotype.svg" download>
+      <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+    </a>
+    <button type="button" class="btn" data-logotype="transparent">
+      <span data-lang="fr">Télécharger le PNG transparent</span><span data-lang="en" hidden>Download transparent PNG</span>
+    </button>
+    <button type="button" class="btn" data-logotype="background">
+      <span data-lang="fr">Télécharger le PNG sur fond</span><span data-lang="en" hidden>Download PNG on background</span>
+    </button>
+  </div>
+
+  <h2 id="elements">
+    <span data-lang="fr">Éléments</span><span data-lang="en" hidden>Elements</span>
+  </h2>
+  <div class="elements">
+    <article class="element">
+      <img src="../assets/elements/blueberry.svg" alt="" width="96" height="96" />
+      <h3><span data-lang="fr">Le bleuet</span><span data-lang="en" hidden>The blueberry</span></h3>
+      <p>
+        <span data-lang="fr">Un cercle. Il sert de puce dans une liste ou de cercle de progression.</span>
+        <span data-lang="en" hidden>A circle. It works as a list bullet or as a progress circle.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/elements/blueberry.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+    <article class="element">
+      <img src="../assets/elements/checkmark.svg" alt="" width="96" height="96" />
+      <h3><span data-lang="fr">La case cochée</span><span data-lang="en" hidden>The ticked box</span></h3>
+      <p>
+        <span data-lang="fr">Une case cochée : la tâche est terminée.</span>
+        <span data-lang="en" hidden>A ticked box: the task is done.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/elements/checkmark.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+    <article class="element">
+      <img src="../assets/elements/star.svg" alt="" width="96" height="96" />
+      <h3><span data-lang="fr">L’étoile</span><span data-lang="en" hidden>The star</span></h3>
+      <p>
+        <span data-lang="fr">La récompense d’une tâche terminée. Les points gagnés débloquent des fonctionnalités gardées derrière une liste de tâches.</span>
+        <span data-lang="en" hidden>The reward for a finished task. The points earned unlock features kept behind a task list.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/elements/star.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+  </div>
+  <div class="examples">
+    <figure>
+      <ul>
+        <li><img src="../assets/elements/blueberry.svg" alt="" /><span>Lire le guide</span></li>
+        <li><img src="../assets/elements/blueberry.svg" alt="" /><span>Préparer la réunion</span></li>
+      </ul>
+      <figcaption><span data-lang="fr">Puces</span><span data-lang="en" hidden>Bullets</span></figcaption>
+    </figure>
+    <figure>
+      <div class="sample">
+        <svg width="28" height="28" viewBox="0 0 36 36" role="img" aria-label="60 %">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E5E7EB" stroke-width="4"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="#2563EB" stroke-width="4" stroke-dasharray="60 100" transform="rotate(-90 18 18)"/>
+        </svg>
+        <span>Préparer la réunion · 60&nbsp;%</span>
+      </div>
+      <figcaption><span data-lang="fr">Progression</span><span data-lang="en" hidden>Progress</span></figcaption>
+    </figure>
+    <figure>
+      <div class="sample done">
+        <img src="../assets/elements/checkmark.svg" alt="" />
+        <span>Envoyer la facture</span>
+      </div>
+      <figcaption><span data-lang="fr">Tâche terminée</span><span data-lang="en" hidden>Finished task</span></figcaption>
+    </figure>
+    <figure>
+      <div class="sample">
+        <img src="../assets/elements/star.svg" alt="" />
+        <span>120 points</span>
+      </div>
+      <figcaption><span data-lang="fr">Récompense</span><span data-lang="en" hidden>Reward</span></figcaption>
+    </figure>
+  </div>
+
+  <h2 id="badges">
+    <span data-lang="fr">Icônes animées</span><span data-lang="en" hidden>Animated icons</span>
+  </h2>
+  <div class="elements">
+    <article class="element">
+      <button type="button" class="badge-play" data-badge aria-label="Réussi">
+        <img src="../assets/badges/success.svg" alt="" width="96" height="96" />
+      </button>
+      <h3><span data-lang="fr">Réussi</span><span data-lang="en" hidden>Success</span></h3>
+      <p>
+        <span data-lang="fr">Un bleuet vert : le crochet monte sur la couronne, comme dans le logo, puis revient au centre.</span>
+        <span data-lang="en" hidden>A green berry: the checkmark climbs onto the crown, as in the logo, then returns to the centre.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/badges/success.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+    <article class="element">
+      <button type="button" class="badge-play" data-badge aria-label="Erreur">
+        <img src="../assets/badges/error.svg" alt="" width="96" height="96" />
+      </button>
+      <h3><span data-lang="fr">Erreur</span><span data-lang="en" hidden>Error</span></h3>
+      <p>
+        <span data-lang="fr">Un bleuet rouge : le x monte sur la couronne, puis revient au centre.</span>
+        <span data-lang="en" hidden>A red berry: the x climbs onto the crown, then returns to the centre.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/badges/error.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <h2>
+    <span data-lang="fr">Couleurs</span><span data-lang="en" hidden>Colours</span>
+  </h2>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="chip" style="background:#161B22" role="img" aria-label="Nuit"></div>
+      <dl>
+        <dt><span data-lang="fr">Nuit</span><span data-lang="en" hidden>Night</span></dt>
+        <dd>#161B22 · rgb(22, 27, 34)</dd>
+      </dl>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background:#2563EB" role="img" aria-label="Bleu"></div>
+      <dl>
+        <dt><span data-lang="fr">Bleu</span><span data-lang="en" hidden>Blue</span></dt>
+        <dd>#2563EB · rgb(37, 99, 235)</dd>
+      </dl>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background:#FFFFFF" role="img" aria-label="Blanc"></div>
+      <dl>
+        <dt><span data-lang="fr">Blanc</span><span data-lang="en" hidden>White</span></dt>
+        <dd>#FFFFFF · rgb(255, 255, 255)</dd>
+      </dl>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background:#F7F6F3" role="img" aria-label="Fond"></div>
+      <dl>
+        <dt><span data-lang="fr">Fond</span><span data-lang="en" hidden>Background</span></dt>
+        <dd>#F7F6F3 · rgb(247, 246, 243)</dd>
+      </dl>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background:#1A1917" role="img" aria-label="Texte"></div>
+      <dl>
+        <dt><span data-lang="fr">Texte</span><span data-lang="en" hidden>Text</span></dt>
+        <dd>#1A1917 · rgb(26, 25, 23)</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h2>
+    <span data-lang="fr">Police</span><span data-lang="en" hidden>Typeface</span>
+  </h2>
+  <div class="type-card">
+    <p class="type-aa" style="font-family: var(--font-sans)">Aa Bb Cc 0123456789</p>
+    <p class="type-weights">
+      Lexend
+      <span data-lang="fr">· 700 pour le logotype, 400 à 600 pour le texte.</span>
+      <span data-lang="en" hidden>· 700 for the logotype, 400 to 600 for text.</span>
+    </p>
+    <div class="downloads" style="margin-top:14px">
+      <a class="btn" href="../assets/fonts/Lexend-Variable.ttf" download>
+        <span data-lang="fr">Télécharger la police (TTF)</span><span data-lang="en" hidden>Download the font (TTF)</span>
+      </a>
+    </div>
+    <p class="caption" style="margin-top:12px">
+      <span data-lang="fr">Lexend, sous licence SIL Open Font License 1.1 (<a href="../assets/fonts/OFL-Lexend.txt">texte de la licence</a>).</span>
+      <span data-lang="en" hidden>Lexend, under the SIL Open Font License 1.1 (<a href="../assets/fonts/OFL-Lexend.txt">licence text</a>).</span>
+    </p>
+  </div>
+</main>
+
+<script src="../components/shared/brand.js"></script>
+<script src="brand-logotype.js"></script>
+<script src="brand-badges.js"></script>
+<script>
+  (function () {
+    var brand = window.PriorityBrand;
+    if (brand && typeof brand.getAppName === 'function') {
+      var name = brand.getAppName();
+      document.getElementById('brandName').textContent = name;
+      document.getElementById('logoNight').alt = name;
+      document.getElementById('logoWhite').alt = name;
+    }
+    var params = new URLSearchParams(window.location.search);
+    var lang = params.get('lang') === 'en' ? 'en' : 'fr';
+    function setLang(next) {
+      document.documentElement.lang = next;
+      document.querySelectorAll('[data-lang]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-lang') !== next;
+      });
+      document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === next));
+      });
+      var pageName = next === 'en' ? 'Brand' : 'Marque';
+      document.title = brand ? brand.pageTitle(pageName) : 'Blue List · ' + pageName;
+    }
+    document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('data-set-lang');
+        var url = new URL(window.location.href);
+        url.searchParams.set('lang', next);
+        history.replaceState(null, '', url);
+        setLang(next);
+      });
+    });
+    setLang(lang);
+  })();
+</script>
+</body>
+</html>

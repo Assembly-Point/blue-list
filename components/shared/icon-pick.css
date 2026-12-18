@@ -20,6 +20,7 @@
 button.ip-glyph { cursor: pointer; font-family: inherit; }
 button.ip-glyph:hover { background: var(--tp-surface-active); }
 .ip-glyph.is-empty { opacity: 0.35; }
+svg.ip-vvd { flex: none; display: block; color: inherit; }
 
 .ip-pop {
   position: fixed;

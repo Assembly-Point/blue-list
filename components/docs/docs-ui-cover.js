@@ -682,6 +682,25 @@
     };
     M.openDocMenu = function openDocMenu(anchor, docId) {
       M.closePop();
+      var task = M.taskById(docId);
+      if (task) {
+        var taskItem = function (iconName, label, run, danger) {
+          return S.h('button', {
+            class: 'dc-menu-item' + (danger ? ' is-danger' : ''),
+            type: 'button',
+            onclick: function () { M.closePop(); run(); },
+          }, [S.icon(iconName), S.h('span', { text: label })]);
+        };
+        M.pop = S.h('div', { class: 'dc-pop dc-menu', role: 'menu' }, [
+          taskItem('plus', 'Nouveau sous-document', function () { M.newDoc(null, null, null, docId); }),
+          taskItem('download', 'Télécharger (.md)', function () { M.exportDoc(docId, 'download'); }),
+          taskItem('clipboard', 'Copier en Markdown', function () { M.exportDoc(docId, 'copy'); }),
+          S.h('div', { class: 'dc-menu-sep' }),
+          taskItem('archive', 'Archiver', function () { M.archiveTaskDoc(docId); }, true),
+        ]);
+        M.placePop(M.pop, anchor.getBoundingClientRect());
+        return;
+      }
       var d = M.state.docs.filter(function (x) { return x.id === docId; })[0] || (M.state.current && M.state.current.id === docId ? M.state.current : null);
       if (!d) return;
       var asFolder = S.DM().folderByDoc(M.state.idx, docId);
@@ -709,7 +728,7 @@
           : null,
         item('download', 'Télécharger (.md)', function () { M.exportDoc(docId, 'download'); }),
         item('clipboard', 'Copier en Markdown', function () { M.exportDoc(docId, 'copy'); }),
-        !asFolder && M.state.idx.parents && M.state.idx.parents[docId] && M.state.docs.some(function (x) { return x.id === M.state.idx.parents[docId]; })
+        !asFolder && M.state.idx.parents && M.state.idx.parents[docId] && (M.taskParentOf(docId) || M.state.docs.some(function (x) { return x.id === M.state.idx.parents[docId]; }))
           ? item('arrow-bar-up', 'Sortir du document parent', function () { M.unnestDoc(docId); })
           : null,
         asFolder ? null : item('folder-share', 'Déplacer vers un dossier…', function () {
@@ -723,7 +742,7 @@
         S.h('div', { class: 'dc-menu-sep' }),
         asFolder
           ? (asFolder.archived
-            ? item('archive-off', 'Restaurer', function () { M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, asFolder.id); }, 'Dossier restauré.'); })
+            ? item('archive-off', 'Restaurer', function () { M.restoreFolder(asFolder.id); })
             : item('archive', 'Archiver…', function () { M.deleteFolder(asFolder.id); }, true))
           : (M.state.idx.archived && M.state.idx.archived[docId]
             ? item('archive-off', 'Restaurer', function () { M.restoreDoc(docId); })
@@ -760,7 +779,11 @@
       box.hidden = !c;
       M.els.page.classList.toggle('has-cover', !!c);
       M.els.coverAdd.textContent = '';
-      if (!cur) return;
+      if (!cur || cur.kind === 'task') {
+        box.hidden = true;
+        M.els.page.classList.remove('has-cover');
+        return;
+      }
       if (!c) {
         M.els.coverAdd.appendChild(
           S.h('button', { class: 'dc-cover-ghost', type: 'button', onclick: M.addCover }, [S.icon('photo'), S.h('span', { text: 'Ajouter une couverture' })])
@@ -1028,11 +1051,10 @@
     },
     run: function (M) {
     M.COVER_TAB_KEY = 'cerveau.docs.coverTab';
-    M.COVER_TABS = [['color', 'Couleur'], ['gradient', 'Dégradé'], ['unsplash', 'Unsplash'], ['upload', 'Importer']];
+    M.COVER_TABS = [['color', 'Couleur', 'palette'], ['gradient', 'Dégradé', 'gradienter'], ['unsplash', 'Unsplash', 'photo'], ['upload', 'Importer', 'upload']];
     M.coverTimer = null;
     M.coverCur = null;
     M.repositioning = false;
-    M.unsplashRemote = true;
     }
   });
 })(typeof window !== 'undefined' ? window : this);

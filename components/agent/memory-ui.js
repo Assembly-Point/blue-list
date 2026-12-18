@@ -232,6 +232,8 @@
     updateProgress();
 
     function setError(msg) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant', title: 'Assistant indisponible' }); msg = ''; }
       if (!msg) {
         errorEl.hidden = true;
         errorEl.textContent = '';
@@ -754,7 +756,7 @@
       var msg = (text || '').trim();
       if (!msg || pending) return;
       if (!Agent.isConfigured(provider)) {
-        setError('Configurez d\'abord un fournisseur IA (Param\u00e8tres du Cerveau).');
+        setError('Configurez d\'abord un fournisseur IA (Param\u00e8tres de Blue List).');
         return;
       }
       setError('');
@@ -803,9 +805,13 @@
           durationMs: Date.now() - t0
         });
         console.error('MemoryUI send failed', err);
-        thinking.querySelector('.memory-ui-bubble').textContent =
-          'Erreur\u00a0: ' + ((err && err.message) || String(err));
-        setError((err && err.message) || '\u00c9chec de l\'appel IA');
+        var failedBubble = thinking.querySelector('.memory-ui-bubble');
+        failedBubble.textContent = '';
+        // One panel says it all: no second copy of the message under the composer.
+        failedBubble.appendChild(global.TpErrors.card((err && err.message) || 'Échec de l’appel IA', {
+          scope: 'assistant', err: err, ctx: { source: 'memory' },
+          onIgnore: function () { if (thinking.parentNode) thinking.parentNode.removeChild(thinking); onLayoutChange(); }
+        }));
       } finally {
         pending = false;
         setComposerEnabled(Agent.isConfigured(provider));
@@ -918,7 +924,7 @@
         messagesEl.replaceChildren();
         appendMessage(
           'assistant',
-          'Pour aligner l\'assistant, configurez d\'abord un fournisseur IA dans \u00ab\u00a0Param\u00e8tres du Cerveau\u00a0\u00bb (menu du tableau).'
+          'Pour aligner l\'assistant, configurez d\'abord un fournisseur IA dans \u00ab\u00a0Param\u00e8tres de Blue List\u00a0\u00bb (menu du tableau).'
         );
         setComposerEnabled(false);
         renderSummary();

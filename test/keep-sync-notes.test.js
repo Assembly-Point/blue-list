@@ -78,6 +78,23 @@ describe('Notes sync (device <-> Documents cards)', () => {
     assert.equal(u.rev, 2);
   });
 
+  it('sends progress and order made offline and gets them back after a sync', async () => {
+    const doc = await DT.createDoc(fake.t, 'Liste', 'a', { props: { tags: ['maison'] } });
+    await sync.run();
+    offline = true;
+    await sync.save({ ...(await store.get(doc.id)), pct: 60, ord: 1536 });
+    offline = false;
+    await sync.run();
+    const u = DM.unpackDesc(fake.cards.find((c) => c.id === doc.id).desc);
+    assert.equal(u.props.keep, 'pct=60,ord=1536');
+    assert.deepEqual(u.props.tags, ['maison']);
+    const local = await store.get(doc.id);
+    assert.equal(local.dirty, false);
+    assert.equal(local.pct, 60);
+    assert.equal(local.ord, 1536);
+    assert.equal(KM.snapshot(local.base), KM.snapshot(local), 'the agreed state carries pct and ord, so nothing looks changed');
+  });
+
   it('pulls a change made elsewhere', async () => {
     const doc = await DT.createDoc(fake.t, 'Liste', 'v1');
     await sync.run();
@@ -134,6 +151,19 @@ describe('Notes sync (device <-> Documents cards)', () => {
     assert.equal(remoteCards().length, 1);
     assert.equal(DM.unpackDesc(remoteCards()[0].desc).body, 'a2');
   });
+  it('every save of a note gets a later stamp than the one before, even in the same millisecond', async () => {
+    const frozen = KS.create({ store, api: KS.trelloApi(fake.t), now: () => '2026-11-02T10:00:00.000Z' });
+    const first = await frozen.save({ title: 'A', body: 'a' });
+    const second = await frozen.save({ ...(await store.get(first.id)), body: 'a2' });
+    const third = await frozen.save({ ...(await store.get(first.id)), body: 'a3' });
+    assert.ok(second.updatedAt > first.updatedAt, second.updatedAt + ' > ' + first.updatedAt);
+    assert.ok(third.updatedAt > second.updatedAt);
+    // a clock that went backwards does not take the stamp back either
+    const slow = KS.create({ store, api: KS.trelloApi(fake.t), now: () => '2020-01-01T00:00:00.000Z' });
+    const fourth = await slow.save({ ...(await store.get(first.id)), body: 'a4' });
+    assert.ok(fourth.updatedAt > third.updatedAt);
+  });
+
   it('keeps an edit typed while the sync is talking to Trello', async () => {
     const doc = await DT.createDoc(fake.t, 'A', 'a');
     await sync.run();

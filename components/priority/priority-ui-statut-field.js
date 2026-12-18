@@ -292,101 +292,26 @@
     return { color: '#626f86', icon: 'dot' };
   }
 
+  /** Statut glyph keys -> vvd-icons names; anything else is the unassigned dot. */
+  var STATUT_ICON = {
+    check: 'check',
+    ban: 'ban',
+    half: 'half',
+    pause: 'player-pause',
+    inbox: 'inbox',
+    layers: 'stack-2',
+    hourglass: 'hourglass',
+    circle: 'circle',
+    x: 'x',
+  };
+
   function createStatutIcon(iconKey, size) {
-    var ns = 'http://www.w3.org/2000/svg';
-    var dim = size > 0 ? Number(size) : 16;
-    var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('width', String(dim));
-    svg.setAttribute('height', String(dim));
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('statut-list-option-icon');
-
-    function path(d, attrs) {
-      var p = document.createElementNS(ns, 'path');
-      p.setAttribute('d', d);
-      p.setAttribute('fill', 'none');
-      p.setAttribute('stroke', 'currentColor');
-      p.setAttribute('stroke-width', '1.6');
-      p.setAttribute('stroke-linecap', 'round');
-      p.setAttribute('stroke-linejoin', 'round');
-      if (attrs) {
-        Object.keys(attrs).forEach(function (k) {
-          p.setAttribute(k, attrs[k]);
-        });
-      }
-      return p;
-    }
-
-    function circle(cx, cy, r, attrs) {
-      var c = document.createElementNS(ns, 'circle');
-      c.setAttribute('cx', String(cx));
-      c.setAttribute('cy', String(cy));
-      c.setAttribute('r', String(r));
-      c.setAttribute('fill', 'none');
-      c.setAttribute('stroke', 'currentColor');
-      c.setAttribute('stroke-width', '1.6');
-      if (attrs) {
-        Object.keys(attrs).forEach(function (k) {
-          c.setAttribute(k, attrs[k]);
-        });
-      }
-      return c;
-    }
-
-    function line(x1, y1, x2, y2) {
-      var l = document.createElementNS(ns, 'line');
-      l.setAttribute('x1', String(x1));
-      l.setAttribute('y1', String(y1));
-      l.setAttribute('x2', String(x2));
-      l.setAttribute('y2', String(y2));
-      l.setAttribute('stroke', 'currentColor');
-      l.setAttribute('stroke-width', '1.6');
-      l.setAttribute('stroke-linecap', 'round');
-      return l;
-    }
-
-    if (iconKey === 'check') {
-      svg.appendChild(path('M3.2 8.2 L6.5 11.4 L12.8 4.4'));
-    } else if (iconKey === 'ban') {
-      svg.appendChild(circle(8, 8, 5.5));
-      svg.appendChild(line(4.2, 4.2, 11.8, 11.8));
-    } else if (iconKey === 'play') {
-      // Play arrow (En cours)
-      svg.appendChild(
-        path('M5.2 3.6 L12.4 8 L5.2 12.4 Z', {
-          fill: 'currentColor',
-          stroke: 'none',
-        })
-      );
-    } else if (iconKey === 'inbox') {
-      svg.appendChild(path('M2.5 6.5 L8 2.8 L13.5 6.5 V13 H2.5 Z'));
-      svg.appendChild(path('M2.5 6.5 H13.5'));
-    } else if (iconKey === 'layers') {
-      svg.appendChild(path('M2.5 10.5 L8 13.5 L13.5 10.5'));
-      svg.appendChild(path('M2.5 7.5 L8 10.5 L13.5 7.5'));
-      svg.appendChild(path('M2.5 4.5 L8 7.5 L13.5 4.5 L8 1.5 Z'));
-    } else if (iconKey === 'hourglass') {
-      // Hourglass (En attente / backlog): caps + glass silhouette.
-      svg.appendChild(path('M4.5 2.5 H11.5'));
-      svg.appendChild(path('M4.5 13.5 H11.5'));
-      svg.appendChild(path('M5.5 3.5 L8 8 L5.5 12.5'));
-      svg.appendChild(path('M10.5 3.5 L8 8 L10.5 12.5'));
-    } else if (iconKey === 'circle') {
-      svg.appendChild(circle(8, 8, 5));
-    } else if (iconKey === 'x') {
-      svg.appendChild(line(4.5, 4.5, 11.5, 11.5));
-      svg.appendChild(line(11.5, 4.5, 4.5, 11.5));
-    } else {
-      // Dot / unassigned
-      var d = document.createElementNS(ns, 'circle');
-      d.setAttribute('cx', '8');
-      d.setAttribute('cy', '8');
-      d.setAttribute('r', '2.4');
-      d.setAttribute('fill', 'currentColor');
-      svg.appendChild(d);
-    }
-    return svg;
+    var box = document.createElement('span');
+    var name = STATUT_ICON[iconKey] || 'dot-filled';
+    box.innerHTML = global.VvdIcons
+      ? global.VvdIcons.svg(name, 'statut-list-option-icon', size > 0 ? Number(size) : 16)
+      : '';
+    return box.firstElementChild || box;
   }
 
   // Statut section: list-category picker (À faire / En cours / Bloqué / …)
@@ -804,8 +729,51 @@
       nameEl.className = 'statut-hero-name';
       nameEl.textContent = name;
 
+      if (embedded) {
+        // Dropdown trigger: current status + chevron; the options open in a popover.
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'statut-dd-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute(
+          'aria-expanded',
+          body.classList.contains('is-dd-open') ? 'true' : 'false'
+        );
+        trigger.appendChild(createStatutIcon(style.icon || 'dot', 16));
+        nameEl.className = 'statut-dd-name';
+        trigger.appendChild(nameEl);
+        var chev = document.createElement('i');
+        chev.className = 'ti ti-chevron-down statut-dd-chevron';
+        chev.setAttribute('aria-hidden', 'true');
+        trigger.appendChild(chev);
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setDropdownOpen(!body.classList.contains('is-dd-open'));
+        });
+        heroEl.appendChild(trigger);
+        return;
+      }
       heroEl.appendChild(iconWrap);
       heroEl.appendChild(nameEl);
+    }
+
+    function setDropdownOpen(on) {
+      body.classList.toggle('is-dd-open', !!on);
+      var t = heroEl && heroEl.querySelector('.statut-dd-trigger');
+      if (t) t.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    if (embedded) {
+      document.addEventListener('mousedown', function (e) {
+        if (body.classList.contains('is-dd-open') && !body.contains(e.target)) {
+          setDropdownOpen(false);
+        }
+      });
+      body.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && body.classList.contains('is-dd-open')) {
+          e.stopPropagation();
+          setDropdownOpen(false);
+        }
+      });
     }
 
     function renderOptions() {
@@ -865,6 +833,7 @@
           btn.appendChild(nameSpan);
 
           btn.addEventListener('click', function () {
+            if (embedded) setDropdownOpen(false);
             if (busy || String(list.id) === String(currentListId)) return;
             selectList(list.id);
           });
@@ -1079,15 +1048,10 @@
     return out;
   }
 
-  var PROGRESS_CHECK_SVG =
-    '<svg class="tp-completion-check-icon" viewBox="0 0 16 16" width="10" height="10" aria-hidden="true" focusable="false">' +
-    '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.2 L6.6 11.2 L12.5 4.8"></path>' +
-    '</svg>';
-  var PROGRESS_PAUSE_SVG =
-    '<svg class="tp-completion-check-icon tp-completion-pause-icon" viewBox="0 0 16 16" width="10" height="10" aria-hidden="true" focusable="false">' +
-    '<rect x="5" y="4" width="2.2" height="8" rx="0.8" fill="currentColor"></rect>' +
-    '<rect x="8.8" y="4" width="2.2" height="8" rx="0.8" fill="currentColor"></rect>' +
-    '</svg>';
+  var PROGRESS_CHECK_SVG = global.VvdIcons ? global.VvdIcons.svg('completion-check', 'tp-completion-check-icon', 10) : '';
+  var PROGRESS_PAUSE_SVG = global.VvdIcons
+    ? global.VvdIcons.svg('completion-pause', 'tp-completion-check-icon tp-completion-pause-icon', 10)
+    : '';
 
   /**
    * Compact Progrès header summary: same ring + % + bar + color as the Overview cell.

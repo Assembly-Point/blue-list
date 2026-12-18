@@ -261,6 +261,23 @@ describe('GanttModel', () => {
     assert.equal(GanttModel.toIsoDate(iv.end), '2026-07-22');
   });
 
+  it('stepInterval moves and resizes by one step of the scale, never ending before the start', () => {
+    const iv = { start: new Date(2026, 6, 20, 9, 0), end: new Date(2026, 6, 20, 10, 0), hasTime: true };
+    const t = (d) => GanttModel.toIsoDate(d) + ' ' + GanttModel.toIsoTime(d);
+    const moved = GanttModel.stepInterval(iv, 'move', 1, 'week');
+    assert.deepEqual([t(moved.start), t(moved.end)], ['2026-07-20 09:15', '2026-07-20 10:15']);
+    const grown = GanttModel.stepInterval(iv, 'end', 1, 'day');
+    assert.deepEqual([t(grown.start), t(grown.end)], ['2026-07-20 09:00', '2026-07-20 10:15']);
+    const early = GanttModel.stepInterval(iv, 'start', -1, 'week');
+    assert.equal(t(early.start), '2026-07-20 08:45');
+    const flat = { start: iv.start, end: iv.start, hasTime: true };
+    assert.equal(t(GanttModel.stepInterval(flat, 'end', -1, 'week').end), '2026-07-20 09:00', 'end stops at the start');
+    const days = GanttModel.stepInterval({ start: new Date(2026, 6, 31), end: new Date(2026, 7, 2), hasTime: false }, 'move', 1, 'month');
+    assert.deepEqual([GanttModel.toIsoDate(days.start), GanttModel.toIsoDate(days.end)], ['2026-08-01', '2026-08-03']);
+    const months = GanttModel.stepInterval({ start: new Date(2026, 0, 31), end: new Date(2026, 2, 31), hasTime: false }, 'move', 1, 'year');
+    assert.deepEqual([GanttModel.toIsoDate(months.start), GanttModel.toIsoDate(months.end)], ['2026-02-28', '2026-04-30']);
+  });
+
   it('snapDateTime rounds in Week view like Agenda', () => {
     const snapped = GanttModel.snapDateTime(
       new Date(2026, 6, 22, 8, 22, 0),
@@ -1164,5 +1181,14 @@ describe('GanttModel', () => {
     assert.equal(GanttModel.toIsoDate(last), '2026-07-26');
     const first = GanttModel.xToDate(-10, range, 700);
     assert.equal(GanttModel.toIsoDate(first), '2026-07-20');
+  });
+  it('periodLabel names the period relative to today', () => {
+    const now = new Date(2026, 11, 16);
+    assert.equal(GanttModel.periodLabel('week', new Date(2026, 11, 20), now), "Aujourd'hui");
+    assert.equal(GanttModel.periodLabel('week', new Date(2026, 11, 21), now), 'Semaine prochaine');
+    assert.equal(GanttModel.periodLabel('week', new Date(2026, 11, 1), now), 'Il y a 2 semaines');
+    assert.equal(GanttModel.periodLabel('month', new Date(2027, 0, 5), now), 'Mois prochain');
+    assert.equal(GanttModel.periodLabel('day', new Date(2026, 11, 15), now), 'Hier');
+    assert.equal(GanttModel.periodLabel('year', new Date(2029, 0, 1), now), 'Dans 3 ans');
   });
 });

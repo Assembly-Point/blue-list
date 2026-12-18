@@ -217,3 +217,217 @@
 .cf-preview .agent-md-h { font-weight: 600; margin: 8px 0 4px; }
 .cf-preview .agent-md-quote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--tp-border-strong, var(--tp-border)); color: var(--tp-text-subtle); }
 .cf-preview .agent-md-pre { margin: 4px 0; padding: 6px 8px; border-radius: 4px; background: var(--tp-surface-subtle); overflow: auto; }
+
+/* Minuteur popover */
+.cf-timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cf-timer-chip,
+.cf-timer-cancel {
+  border: 1px solid var(--tp-border);
+  background: transparent;
+  color: var(--tp-text);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.cf-timer-chip:hover,
+.cf-timer-cancel:hover {
+  background: var(--tp-surface-hover);
+}
+.cf-timer-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--tp-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text);
+  padding: 5px 8px;
+  font: inherit;
+}
+.cf-timer-input::placeholder {
+  opacity: 0.55;
+}
+.cf-timer-input.is-invalid {
+  border-color: var(--tp-danger, #c0392b);
+}
+.cf-timer-status {
+  margin-top: 8px;
+  color: var(--tp-text-muted);
+}
+.cf-timer-cancel {
+  margin-top: 8px;
+  color: var(--tp-danger, #c0392b);
+}
+.cf-timer-status[hidden],
+.cf-timer-cancel[hidden] {
+  display: none;
+}
+
+/* Minuteur terminé */
+.tm-toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--ad-dock-h, 0px) + 16px);
+  z-index: 10000;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--tp-text, #222);
+  color: var(--tp-surface, #fff);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  overflow-wrap: anywhere;
+}
+.tm-toast-text { cursor: pointer; }
+.tm-toast-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tm-toast-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  padding: 3px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.tm-toast-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.tm-toast-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Minuteur section (TimerSection): hover and press change colour only */
+.tms { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.cf-pop .tms-head { display: none; }
+.tms-head { display: flex; align-items: center; gap: 6px; color: var(--tp-text-muted); font-size: 12px; font-weight: 500; }
+.tms-row, .tms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tms-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tms-clock { font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--tp-text); }
+.tms-clock--end { color: var(--tp-success); }
+.tms-state { color: var(--tp-text-muted); font-size: 12px; }
+.tms.is-paused .tms-clock { color: var(--tp-text-muted); }
+.tms-bar { display: block; height: 4px; border-radius: 4px; overflow: hidden; background: var(--tp-surface-subtle); box-shadow: inset 0 0 0 1px var(--tp-border); }
+.tms-bar i { display: block; height: 100%; border-radius: 4px; background: var(--tp-primary); }
+.tms.is-paused .tms-bar i { background: var(--tp-text-muted); }
+.tms-btn,
+.tms-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--tp-surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--tp-border);
+  color: var(--tp-text);
+}
+.tms-btn:hover, .tms-chip:hover { background: var(--tp-surface-hover); }
+.tms-btn:active, .tms-chip:active { background: var(--tp-surface-active); }
+.tms-btn:disabled { opacity: 0.55; cursor: default; }
+.tms-btn .ti { font-size: 14px; }
+.tms-play { width: 36px; padding: 0; background: var(--tp-primary); color: var(--tp-primary-text); box-shadow: none; }
+.tms-play:hover { background: var(--tp-primary-hover); }
+.tms-play .ti { font-size: 18px; }
+.tms-chip.is-on { background: var(--tp-primary); color: var(--tp-primary-text); box-shadow: none; }
+.tms-pause { color: var(--tp-danger-text); background: rgba(201, 55, 44, 0.1); box-shadow: inset 0 0 0 1px rgba(201, 55, 44, 0.35); }
+.tms-pause.is-paused { color: var(--tp-text); background: var(--tp-surface-subtle); box-shadow: inset 0 0 0 1px var(--tp-border); }
+.tms-done { background: var(--tp-success-bg); color: var(--tp-success); box-shadow: none; }
+.tms-stop { width: 28px; padding: 0; color: var(--tp-text-muted); }
+.tms-input {
+  width: 84px;
+  min-height: 28px;
+  box-sizing: border-box;
+  border: 1px solid var(--tp-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tp-text);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+}
+.tms-input::placeholder { opacity: 0.55; }
+.tms-input.is-invalid { border-color: var(--tp-danger-text); }
+.tms-error { color: var(--tp-danger-text); font-size: 12px; }
+.tms-note { color: var(--tp-text-muted); font-size: 12px; }
+
+/* Phone: every card field editor is a bottom sheet (a popover anchored to a chip was clipped and cramped). */
+@media (max-width: 600px) {
+ .cf-pop,
+ .cf-pop--wide {
+  left: 0 !important;
+  right: 0;
+  top: auto !important;
+  bottom: 0;
+  width: auto;
+  max-height: 92dvh !important;
+  z-index: 1150;
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 0 0 100vmax rgba(9, 30, 66, 0.45);
+ }
+ .cf-pop-head { padding: 6px 8px 6px 16px; }
+ .cf-pop-close { width: 44px; height: 44px; font-size: 22px; }
+ .cf-pop-body { overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Phone: the sheet's title already says "Échéance"; one column, full-size targets, nothing cut off. */
+@media (max-width: 600px) {
+  .cf-pop .field--due-date .section-collapse-btn { display: none; }
+  .cf-pop .field--due-date .due-date-master-clear { margin-left: auto; }
+  .cf-pop .field--due-date .due-date-body { padding-left: 0; }
+  .field--due-date .due-date-suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-left: 0; }
+  .field--due-date .due-date-suggestion { min-height: 48px; }
+  .field--due-date .due-date-suggestion:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .field--due-date .due-date-suggestion-label { font-size: 14px; white-space: normal; }
+  .field--due-date .due-date-suggestion-hint { font-size: 12px; }
+  .field--due-date .due-limit-state-btn { min-height: 44px; }
+  .field--due-date .due-date-pickers,
+  .field--due-date .due-date-start { flex-direction: column; align-items: stretch; }
+  .field--due-date .due-date-picker { flex: 0 0 auto; width: 100%; max-width: none; }
+  .field--due-date .due-date-nav { grid-template-columns: 44px 1fr 44px; }
+  .field--due-date .due-date-nav-btn,
+  .field--due-date .due-date-day-pick,
+  .field--due-date .due-date-month-pick,
+  .field--due-date .due-date-year-pick { min-height: 40px; }
+  .field--due-date .due-date-cell { aspect-ratio: auto; height: 40px; }
+  .field--due-date .due-date-day { width: 40px; height: 40px; font-size: 14px; }
+}
+
+/* Due date on a wide screen: room for the calendar and the clock side by side, without repeating the title. */
+.cf-pop--due .field--due-date .section-collapse-btn { display: none; }
+.cf-pop--due .field--due-date .due-date-master-clear { margin-left: auto; }
+.cf-pop--due .field--due-date .due-date-body { padding-left: 0; }
+@media (min-width: 601px) {
+  .cf-pop--due { width: min(640px, calc(100vw - 16px)); }
+  .cf-pop--due .field--due-date .due-date-suggestions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-left: 0; }
+  .cf-pop--due .field--due-date .due-date-body:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .cf-pop--due .field--due-date .due-date-body > :not(.due-limit-state-switch):not(.due-date-fixe-row) { grid-column: 1 / -1; }
+  .cf-pop--due .field--due-date .due-limit-state-switch,
+  .cf-pop--due .field--due-date .due-date-fixe-row { margin: 0; align-self: stretch; }
+}
+
+/* Due date popover: flat like the rest of the app. No urgency wash, no floating cards;
+   urgency colour stays on the countdown dot and text only. */
+.cf-pop .field.field--due-date.field--due-date { background: none; padding: 0; }
+.cf-pop .field--due-date .due-date-suggestion,
+.cf-pop .field--due-date .due-date-fixe-row,
+.cf-pop .field--due-date .due-date-countdown,
+.cf-pop .field--due-date .due-date-picker,
+.cf-pop .field--due-date .due-date-recurring {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.cf-pop .field--due-date .due-date-suggestion:hover { background: var(--tp-surface-subtle); }
+.cf-pop .field--due-date .due-limit-state-btn { border-radius: 8px; }
+/* "Clear everything" sits under the fields, not in an empty row above them. */
+.cf-pop .field.field--due-date.field--due-date { display: flex; flex-direction: column; }
+.cf-pop .field--due-date .section-toggle-head { order: 1; justify-content: flex-end; }

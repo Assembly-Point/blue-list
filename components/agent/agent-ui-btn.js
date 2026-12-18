@@ -202,6 +202,19 @@
       getScope: M.options.getScope || function () { return M.assistantScope; },
       getCardName: M.options.getCardName || function () { return ''; },
       getCardDesc: M.options.getCardDesc || function () { return ''; },
+      setTimer: function (minutes, label) {
+        var tt = M.options.t;
+        if (!tt || !global.Timers) return Promise.reject(new Error('Minuteur indisponible'));
+        return Promise.resolve(tt.card('id', 'name')).then(function (c) {
+          global.Timers.askPermission();
+          return global.Timers.set(tt, c, minutes, label);
+        });
+      },
+      cancelTimer: function () {
+        var tt = M.options.t;
+        if (!tt || !global.Timers) return Promise.reject(new Error('Minuteur indisponible'));
+        return Promise.resolve(tt.card('id')).then(function (c) { return global.Timers.cancel(tt, c.id); });
+      },
       getFormulaKey: M.options.getFormulaKey || function () { return 'baseline'; },
       getPriorityState: M.options.getPriorityState || function () { return {}; },
       getCompletion: M.options.getCompletion || function () { return { items: [] }; },
@@ -298,6 +311,8 @@
     M.pending = false;
     M.turnEstimateMs = 8000;
     M.chatTurnGen = 0;
+    M.apiTurnGen = 0;
+    M.parked = {};
     M.messageQueue = [];
     M.settingsOpen = false;
     M.testing = false;
@@ -395,10 +410,11 @@
     }
     M.section = S.el('div', 'variant-chat-section' + (M.standalone ? ' variant-chat-section--standalone' : ''));
     M.field = S.el('div', 'field field--chat' + (M.standalone ? ' is-enabled' : ''));
+    if (M.options.settingsOnly) M.field.classList.add('field--settings-only');
     M.agentIdentity = {
       agentName: '',
       agentPersonality: '',
-      agentColor: 'orange',
+      agentColor: 'blue',
       agentFace: 'classic'
     };
     M.settingsBtn = S.el('button', 'agent-settings-btn', {
@@ -452,7 +468,7 @@
         M.head.insertBefore(M.chatsToggleBtn, M.heading);
         M.head.appendChild(M.chatsNewBtn);
       }
-      M.head.appendChild(M.settingsBtn);
+      // No gear on the full-page Assistant: its settings live in Réglages. The button stays detached so the handlers still bind.
       M.field.appendChild(M.head);
       M.chrome = {
         head: M.head,
@@ -579,7 +595,7 @@
     M.providerBody = S.el('div', 'agent-settings-fold-body');
     M.presetRow = S.el('div', 'agent-preset-row', { role: 'group', 'aria-label': 'Pr\u00e9r\u00e9glages' });
     M.presetButtons = {};
-    ['openai', 'openrouter', 'custom'].forEach(function (id) {
+    ['openai', 'openrouter', 'gemini', 'mistral', 'groq', 'deepseek', 'xai', 'together', 'custom'].forEach(function (id) {
       var preset = M.Agent.PRESETS[id];
       var btn = S.el('button', 'agent-preset-btn', { type: 'button', 'data-preset': id });
       btn.textContent = preset.label;
@@ -757,7 +773,8 @@
     M.body.appendChild(M.settingsPanel);
     M.chatPanel = S.el('div', 'agent-chat-panel');
     M.listenFaceMode = null;
-    M.emptyState = S.el('div', 'agent-empty');
+    // Hidden until the provider is known (fillSettingsForm shows it when none is set): a flash of the connect card shifted the whole page.
+    M.emptyState = S.el('div', 'agent-empty is-hidden');
     M.emptyConfigBtn = S.el('button', 'tp-link agent-empty-config', {
       type: 'button',
       text: 'Configurer le fournisseur'
@@ -783,7 +800,7 @@
     M.composer = S.el('div', 'agent-composer');
     M.input = S.el('textarea', 'agent-composer-input', {
       rows: M.standalone ? '4' : '2',
-      placeholder: 'Demandez ce que vous voulez',
+      placeholder: 'Une tâche, une idée, une image…',
       'aria-label': 'Message \u00e0 l\'assistant'
     });
     M.MODEL_MODE_OPTIONS = [
@@ -904,6 +921,8 @@
     M.chatPanel.appendChild(M.guideHost);
     M.chatPanel.appendChild(M.suggestionsEl);
     M.chatPanel.appendChild(M.composer);
+    if (M.options.dockComposer && global.AssistantChatComposer) global.AssistantChatComposer.mount(M);
+    if (M.dockComposer && global.AssistantWelcome) global.AssistantWelcome.mount(M);
     M.chatPanel.appendChild(M.composerFoot);
     M.interviewBar = S.el('div', 'agent-interview-bar');
     M.interviewBar.hidden = true;
@@ -1071,11 +1090,15 @@
         getView: function () {
           return M.chats.view();
         },
-        isLocked: M.chatBusy,
+        isLocked: M.chatLocked,
         onNew: M.newConversation,
         onOpen: M.openConversation,
         onArchive: M.archiveConversation,
-        onRestore: M.restoreConversation
+        onRestore: M.restoreConversation,
+        onPin: M.pinConversation,
+        onSetUnread: M.setConversationUnread,
+        onRename: M.renameConversation,
+        onFork: M.forkConversation
       });
       M.chats.onChange(function () {
         M.chatsUi.render();

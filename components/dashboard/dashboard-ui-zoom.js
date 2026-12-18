@@ -80,6 +80,8 @@
       return {
         columns: M.state.triageCols,
         sorts: M.state.triageSorts,
+        customOrder: M.hasCustomOrder(),
+        onResetOrder: M.resetCustomOrder,
         widths: M.state.triageWidths,
         onSorts: function (next) {
           M.state.triageSorts = next || [];
@@ -142,6 +144,19 @@
         },
         pickIcon: function (node, icon) { M.saveProject(node.id, { icon: icon }); },
         setProgress: function (node, pct) { M.setProjectProgress(node, pct); },
+        subProgress: function (card, n) {
+          return {
+            blocked: n.blocked,
+            onSet: function (pct) {
+              M.mutateSub(card, function (CT, data) {
+                return n.parentId ? CT.applyChecklistItemProgress(data, n.parentId, n.id, pct) : CT.applyItemProgress(data, n.id, pct);
+              });
+            },
+            onUnblock: function () {
+              M.mutateSub(card, function (CT, data) { return CT.setItemBlocked(data, n.id, false); }, 'Sous-tâche débloquée');
+            },
+          };
+        },
         addingKey: M.state.subAdding || '',
         startAdd: function (key, mode) { M.beginAdd(key, mode); },
         chooseAdd: function (key, anchor) {
@@ -163,6 +178,11 @@
         addTask: M.addSiblingTask,
         addInProject: M.addInProject,
         taskEl: function (row) { return M.triageRow(row, !picked && !M.state.subSel && row.id === selId); },
+        unblockProject: M.unblockProject,
+        reorderProject: M.reorderProject,
+        reorderTask: M.reorderTask,
+        moveToProject: M.moveToProject,
+        makeSubtask: M.makeSubtask,
         toggle: function (key) {
           if (M.state.triageFold[key]) delete M.state.triageFold[key];
           else M.state.triageFold[key] = true;
@@ -277,7 +297,8 @@
     };
     M.editRowTitle = function editRowTitle(r, nameEl) {
       if (nameEl.querySelector('input')) return;
-      var input = S.h('input', { class: 'db-row-name tri-row-edit', type: 'text', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
+      // Same classes as the name it replaces, so the line keeps its layout (list row or plan card).
+      var input = S.h('input', { class: nameEl.className + ' tri-row-edit', type: 'text', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
       input.value = r.name || '';
       var done = false;
       function finish(save_) {
@@ -287,8 +308,15 @@
         if (save_ && v && v !== r.name) {
           r.name = v;
           M.save(r, function () { return global.TableTrello.saveName(M.t, r.id, v); });
+          // The open pane shows the same card: keep its title in step.
+          var paneTitle = M.state.selected === r.id ? M.els.main.querySelector('.tri-title[data-fk="title"]') : null;
+          if (paneTitle) paneTitle.value = v;
         }
+        // Put the name back ourselves: only the triage list has a row that refreshRow can rebuild.
+        nameEl.textContent = r.name || '';
+        if (input.isConnected) input.replaceWith(nameEl);
         M.refreshRow(r);
+        if (nameEl.classList.contains('td-task-name')) M.render();
       }
       ['click', 'dblclick', 'mousedown', 'keyup'].forEach(function (ev) {
         input.addEventListener(ev, function (e) { e.stopPropagation(); });
@@ -303,22 +331,42 @@
       input.focus();
       input.select();
     };
+    /** Rename where the card is shown: its line or plan card, else the title of the open pane. */
+    M.renameCard = function renameCard(row, anchor) {
+      if (!row) return;
+      var sel = '.db-row-name, .db-task-name, .td-task-name';
+      var host = anchor && anchor.closest ? anchor.closest('[data-card]') : null;
+      var nameEl = host && host.getAttribute('data-card') === row.id ? host.querySelector(sel) : null;
+      if (!nameEl) {
+        var cards = M.els.main.querySelectorAll('[data-card]');
+        for (var i = 0; i < cards.length && !nameEl; i++) {
+          if (cards[i].getAttribute('data-card') === row.id) nameEl = cards[i].querySelector(sel);
+        }
+      }
+      if (nameEl) return M.editRowTitle(row, nameEl);
+      var title = M.els.main.querySelector('.tri-title[data-fk="title"]');
+      if (title && M.state.selected === row.id) { title.focus(); title.select(); }
+    };
     M.triageRow = function triageRow(r, selected) {
       var sub = (S.WO() && S.WO().stepText(r)) || S.DM().snippet(r.desc, 90);
       return S.h('div', {
         class: 'db-row tri-row' + (selected ? ' is-sel' : ''),
         'data-id': r.id,
         'data-card': r.id,
-        ondblclick: function (e) {
-          var nameEl = e.target && e.target.closest ? e.target.closest('.db-row-name') : null;
-          if (nameEl) M.editRowTitle(r, nameEl);
-        },
-        onclick: function () {
+        onclick: function (e) {
+          // A second click on the name area renames. The browser sends no dblclick here: the first click
+          // redraws the list, so the two clicks land on different elements. Count them ourselves.
+          var last = M.lastRowClick;
+          var now = Date.now();
+          var onName = !!(e && e.target && e.target.closest && e.target.closest('.db-row-main'));
+          var twice = onName && last && last.id === r.id && now - last.at < 450;
+          M.lastRowClick = twice ? null : { id: r.id, at: now };
           M.state.selected = r.id;
           M.state.projectSel = null;
           M.state.subSel = null;
           M.state.docOpen = false;
           M.render();
+          if (twice) { M.renameCard(r); return; }
           // On a phone the pane is above the list: bring it into view.
           if (global.matchMedia && global.matchMedia('(max-width: 760px)').matches) M.els.main.scrollTop = 0;
         },
@@ -336,12 +384,14 @@
       M.render();
       return true;
     };
-    M.refreshRow = function refreshRow(row) {
+    // full: the change moves the project line (best priority, mean progress) or the sort, so rebuild the tree too.
+    M.refreshRow = function refreshRow(row, full) {
       var cur = M.els.main.querySelector('.db-triage-list .db-row[data-id="' + row.id + '"]');
       if (!cur) return;
       var fresh = M.triageRow(row, cur.classList.contains('is-sel'));
       if (global.TriageTree) global.TriageTree.carryOver(cur, fresh, M.treeCtx(M.state.selected));
       cur.replaceWith(fresh);
+      if (full) M.renderUnlessTyping();
     };
     M.exitHint = function exitHint(id) {
       var ex = S.DM().exitById(id);
@@ -364,6 +414,14 @@
       return {
         t: M.t,
         today: M.today,
+        expand: {
+          on: function () { return !!M.state.paneWide; },
+          toggle: function () {
+            M.state.paneWide = !M.state.paneWide;
+            var page = M.els.main.querySelector('.db-page--split');
+            if (page) page.classList.toggle('is-wide', M.state.paneWide);
+          },
+        },
         save: M.save,
         perform: M.perform,
         openCard: M.openCard,
@@ -381,6 +439,7 @@
         refreshRow: M.refreshRow,
         setProgress: M.setProgress,
         toggleSub: M.toggleSubtask,
+        subEstimateMenu: M.subEstimateMenu,
         addSub: M.addSubtask,
         hintOf: M.exitHint,
         dayLabel: function (iso) { return S.dayLabel(iso, M.today); },
@@ -472,7 +531,7 @@
     };
     M.splitGrip = function splitGrip(page) {
       var KEY = 'tp-split-width:triage';
-      var MIN = 260;
+      var MIN = 380;
       function room() { var w = page.getBoundingClientRect().width; return w ? Math.max(MIN, w - 360) : 4000; }
       function apply(w) { page.style.setProperty('--db-split-w', Math.max(MIN, Math.min(room(), w)) + 'px'); }
       function save(w) { try { global.localStorage.setItem(KEY, String(w)); } catch (e) {} }
@@ -517,12 +576,17 @@
       return S.h('div', { class: 'db-split-gripbox' }, [grip]);
     };
     M.splitPage = function splitPage(l, r) {
-      var page = S.h('div', { class: 'db-page db-page--split' }, [l, r]);
+      var page = S.h('div', { class: 'db-page db-page--split' + (M.state.paneWide ? ' is-wide' : '') }, [l, r]);
       page.insertBefore(M.splitGrip(page), r);
       return page;
     };
     M.renderTriage = function renderTriage() {
       var q = M.triageRows();
+      // An import waits until the board has a triage list (it may still have to be created).
+      if (M.state.docWanted && M.hasTriage()) {
+        M.state.docWanted = false;
+        M.state.docOpen = true;
+      }
       if (M.state.docOpen && global.TriageDocUI) {
         var open = M.triageListEl(q, null);
         M.els.main.appendChild(M.splitPage(
@@ -564,8 +628,30 @@
       var list = M.triageListEl(q, sel.id);
       M.els.main.appendChild(M.splitPage(
         S.h('div', { class: 'db-split-l', 'data-keep': 'list' }, [M.pageHead('Triage', '', S.h('div', { class: 'db-head-tools' }, [M.columnsButton(), M.treeToggle(), M.allToggle(), global.TriageDocUI ? M.docButton() : null, S.h('span', { class: 'db-badge', text: String(q.length) })])), list]),
-        S.h('div', { class: 'db-split-r', 'data-keep': 'pane' }, [pane])
+        S.h('div', { class: 'db-split-r', 'data-keep': 'pane' }, [M.cardPager(q, sel), pane])
       ));
+    };
+    /** Phones only (see .db-pager): the list is far below the card, so previous / next live above it. */
+    M.cardPager = function cardPager(q, sel) {
+      var order = M.triageOrder(q);
+      var at = order.indexOf(sel);
+      if (order.length < 2 || at < 0) return null;
+      function step(by, label, iconName) {
+        var target = order[at + by];
+        return S.h('button', {
+          class: 'db-icon-btn',
+          type: 'button',
+          title: label,
+          'aria-label': label,
+          disabled: target ? null : 'disabled',
+          onclick: function () { M.applyFocus({ kind: 'task', taskId: target.id }); },
+        }, [S.icon(iconName)]);
+      }
+      return S.h('div', { class: 'db-pager', role: 'group', 'aria-label': 'Cartes à trier' }, [
+        step(-1, 'Carte précédente', 'chevron-left'),
+        S.h('span', { class: 'db-pager-n', text: (at + 1) + ' / ' + order.length }),
+        step(1, 'Carte suivante', 'chevron-right'),
+      ]);
     };
     M.workList = function workList() {
       var lists = M.state.lists || [];
@@ -710,7 +796,7 @@
       var place = S.WO() && M.state.places ? M.state.places[row.id] : null;
       var label = place ? S.WO().placeLabel(place) : '';
       if (!label) return null;
-      var kids = [S.h('span', { text: label })];
+      var kids = [S.h('span', { class: 'db-place-t', text: label })];
       if (place.projectId && global.ProjectIcon) {
         var glyph = global.ProjectIcon.button({
           t: M.t,
@@ -724,7 +810,12 @@
         });
         if (glyph) kids.unshift(glyph);
       }
-      return S.h('span', { class: 'db-place' }, kids);
+      return S.h('span', { class: 'db-place', title: label }, kids);
+    };
+    M.metaSlots = function metaSlots(pairs) {
+      pairs = pairs.filter(Boolean);
+      if (global.ChipSlots) return global.ChipSlots.slots(pairs);
+      return pairs.map(function (p) { return p[1]; });
     };
     M.taskCard = function taskCard(row, showDue, owner) {
       var late = !!(S.DM().plannedDay(row) && S.DM().plannedDay(row) < M.today);
@@ -733,13 +824,15 @@
         S.h('div', { class: 'db-task-name', text: row.name }),
         M.stepLine(row),
         M.placeLine(row),
-        S.h('div', { class: 'db-task-meta' }, [
-          hard ? S.h('span', { class: 'db-chip', text: 'Échéance' }) : null,
-          M.prioBadge(row, true),
-          M.estChip(row),
-          row.startTime ? S.h('span', { class: 'db-chip', text: S.clockLabel(row.startTime) }) : null,
-          showDue === true ? M.dueChip(row) : null,
-        ]),
+        // One slot per property, same order on every card (shared ChipSlots), so nothing shifts when a value is
+        // missing. "Échéance" (a hard date) comes last: it is rare, so its empty slot only pads the end.
+        S.h('div', { class: 'db-task-meta' }, M.metaSlots([
+          ['prio', M.prioBadge(row, true)],
+          ['est', M.estChip(row)],
+          ['time', row.startTime ? S.h('span', { class: 'db-chip', text: S.clockLabel(row.startTime) }) : null],
+          showDue === true ? ['due', M.dueChip(row)] : null,
+          ['hard', hard ? S.h('span', { class: 'db-chip', text: 'Échéance' }) : null],
+        ])),
       ]);
       el.addEventListener('dragstart', function (e) {
         e.dataTransfer.setData('text/plain', row.id);
@@ -755,15 +848,55 @@
       var iso = typeof spec === 'string' ? spec : ((spec && spec.iso) || '');
       var vague = spec && spec.vague ? spec.vague : '';
       var owner = spec && spec.owner ? spec.owner : S.ME; // the row this zone belongs to
-      el.addEventListener('dragover', function (e) { e.preventDefault(); el.classList.add('is-drop'); });
-      el.addEventListener('dragleave', function () { el.classList.remove('is-drop'); });
+      // A day column (day scale): how far down the card is dropped sets its time. The top strip means "no time".
+      var byY = !!iso && !vague && !(spec && spec.time) && el.classList.contains('db-col-card');
+      var guide = null;
+      function dayScale() {
+        try { return M.ensureZoom().scale === 'day'; } catch (err) { return false; }
+      }
+      function timeAt(e) {
+        var r = el.getBoundingClientRect();
+        var f = r.height ? (e.clientY - r.top) / r.height : 0;
+        if (f < 0.12) return '';
+        var m = 480 + Math.round(((Math.min(1, f) - 0.12) / 0.88) * 660 / 15) * 15; // 8:00 to 19:00, by quarters
+        return S.TM().toClock(Math.min(m, 19 * 60));
+      }
+      function paintGuide(e) {
+        var t = timeAt(e);
+        if (!guide) {
+          guide = document.createElement('div');
+          guide.className = 'db-time-guide';
+          if (global.getComputedStyle(el).position === 'static') el.style.position = 'relative';
+          el.appendChild(guide);
+        }
+        var r = el.getBoundingClientRect();
+        guide.style.top = Math.max(0, Math.min(r.height - 2, e.clientY - r.top)) + 'px';
+        guide.textContent = t ? t : 'Sans heure';
+        guide.classList.toggle('is-none', !t);
+      }
+      function clearGuide() {
+        if (guide && guide.parentNode) guide.parentNode.removeChild(guide);
+        guide = null;
+      }
+      el.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        el.classList.add('is-drop');
+        if (byY && dayScale()) paintGuide(e);
+      });
+      el.addEventListener('dragleave', function (e) {
+        if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+        el.classList.remove('is-drop');
+        clearGuide();
+      });
       el.addEventListener('drop', function (e) {
         e.preventDefault();
         el.classList.remove('is-drop');
+        var dropTime = byY && dayScale() ? timeAt(e) : '';
+        clearGuide();
         var id = e.dataTransfer.getData('text/plain');
         var row = M.state.rows.filter(function (r) { return r.id === id; })[0];
         if (!row) return;
-        var wantTime = spec && spec.time ? spec.time : '';
+        var wantTime = spec && spec.time ? spec.time : dropTime;
         var curDay = row.dueVague ? '' : (row.start || row.due || '');
         var moves = vague ? row.dueVague !== vague : (row.dueVague || curDay !== iso || (row.startTime || '') !== wantTime);
         // Dropped on another person's row: the card changes hands (and day, when the cell is another day's).
@@ -816,73 +949,72 @@
       }
       return layout;
     };
-    M.pointerOnStrip = function pointerOnStrip(clientX, strip) {
-      if (!strip) return clientX;
-      var rect = strip.getBoundingClientRect();
-      if (clientX == null || clientX < rect.left || clientX > rect.right) return rect.left + rect.width / 2;
-      return clientX;
+    M.stacked = function stacked() {
+      return !!(global.matchMedia && global.matchMedia('(max-width: 760px)').matches);
     };
-    M.readFocalMs = function readFocalMs(clientX, colPx) {
+    /** How many columns of the current zoom fit the strip; the strip never scrolls sideways. */
+    M.fitCount = function fitCount(strip, total) {
+      if (M.stacked()) return total;
+      var min = M.state.scale === 'vague' ? 168 : (M.state.zoomTouched && M.state.zoomColPx) || 148;
+      var room = strip.clientWidth - 10;
+      return Math.max(1, Math.min(total, Math.floor((room + 4) / (min + 4))));
+    };
+    /** Keeps only the columns that fit (my row and the people rows), around the instant being zoomed on. */
+    M.fitStrip = function fitStrip(page) {
+      var strip = page && page.querySelector('.db-board-days');
+      if (!strip || !strip.children.length) return;
+      var cols = [].slice.call(strip.children);
+      var total = cols.length;
+      var n = M.fitCount(strip, total);
+      var start = M.state.zoomStart || 0;
+      var ms = M.state.zoomFocalMs;
+      if (ms != null) {
+        var i = 0;
+        while (i < total - 1 && !(ms < +cols[i].getAttribute('data-zoom-end'))) i++;
+        start = i - Math.floor((M.state.zoomFocalFrac || 0) * n);
+      }
+      start = Math.max(0, Math.min(total - n, start));
+      M.state.zoomStart = start;
+      M.state.zoomShown = n;
+      M.state.zoomTotal = total;
+      M.state.zoomStacked = M.stacked();
+      var strips = [strip].concat([].slice.call(page.querySelectorAll('.pb-days')));
+      strips.forEach(function (el) {
+        [].slice.call(el.children).forEach(function (child, index) {
+          if (index < start || index >= start + n) el.removeChild(child);
+        });
+        el.style.gridTemplateColumns = M.stacked() ? '' : 'repeat(' + n + ', minmax(0, 1fr))';
+      });
+    };
+    /** Moves the visible columns earlier (negative) or later. */
+    M.panStrip = function panStrip(by) {
+      var max = (M.state.zoomTotal || 0) - (M.state.zoomShown || 0);
+      var next = Math.max(0, Math.min(max, (M.state.zoomStart || 0) + by));
+      if (next === M.state.zoomStart) return;
+      M.state.zoomStart = next;
+      M.render();
+    };
+    M.readFocal = function readFocal(clientX) {
       var strip = M.els.main.querySelector('.db-board-days');
       if (!strip) return null;
       var cols = strip.querySelectorAll('[data-zoom-start]');
       if (!cols.length) return null;
       var rect = strip.getBoundingClientRect();
-      var local = (clientX == null ? rect.left + rect.width / 2 : clientX) - rect.left;
-      var x = strip.scrollLeft + local;
-      var col = colPx > 0 ? colPx : (M.state.zoomColPx || 160);
-      var stride = col + 4;
-      var i = Math.floor(x / stride);
-      if (i < 0) i = 0;
-      if (i >= cols.length) i = cols.length - 1;
-      var frac = (x - i * stride) / col;
-      if (frac < 0) frac = 0;
-      if (frac > 1) frac = 1;
+      var x = clientX == null || clientX < rect.left || clientX > rect.right ? rect.left + rect.width / 2 : clientX;
+      var i = 0;
+      while (i < cols.length - 1 && x > cols[i].getBoundingClientRect().right) i++;
+      var box = cols[i].getBoundingClientRect();
+      var frac = Math.max(0, Math.min(1, (x - box.left) / Math.max(1, box.width)));
       var a = +cols[i].getAttribute('data-zoom-start');
       var b = +cols[i].getAttribute('data-zoom-end');
       if (!isFinite(a) || !isFinite(b) || b <= a) return null;
-      return a + frac * (b - a);
-    };
-    M.scrollStripTo = function scrollStripTo(strip, ms, clientX) {
-      if (!strip || ms == null) return;
-      var cols = strip.querySelectorAll('[data-zoom-start]');
-      if (!cols.length) return;
-      var col = M.state.zoomColPx || 160;
-      var x = 0;
-      for (var i = 0; i < cols.length; i++) {
-        var a = +cols[i].getAttribute('data-zoom-start');
-        var b = +cols[i].getAttribute('data-zoom-end');
-        if (ms < b || i === cols.length - 1) {
-          var frac = b > a ? (ms - a) / (b - a) : 0;
-          if (frac < 0) frac = 0;
-          if (frac > 1) frac = 1;
-          x += frac * col;
-          break;
-        }
-        x += col + 4;
-      }
-      var rect = strip.getBoundingClientRect();
-      var local = clientX == null ? rect.width / 2 : clientX - rect.left;
-      if (local < 0) local = 0;
-      if (rect.width > 0 && local > rect.width) local = rect.width;
-      strip.scrollLeft = Math.max(0, x - local);
-    };
-    M.anchorScroll = function anchorScroll(strip, clientX, oldCol, newCol) {
-      if (!strip || !(oldCol > 0) || !(newCol > 0)) return;
-      var rect = strip.getBoundingClientRect();
-      var local = (clientX == null ? rect.left + rect.width / 2 : clientX) - rect.left;
-      var x = strip.scrollLeft + local;
-      var i = Math.floor(x / (oldCol + 4));
-      var frac = (x - i * (oldCol + 4)) / oldCol;
-      if (frac < 0) frac = 0;
-      if (frac > 1) frac = 1;
-      strip.scrollLeft = Math.max(0, i * (newCol + 4) + frac * newCol - local);
+      return { ms: a + frac * (b - a), frac: (x - rect.left) / Math.max(1, rect.width) };
     };
     M.paintZoom = function paintZoom(layout) {
       var root = M.els.main.querySelector('.db-zoom');
       if (!root || !layout) return;
       var range = root.querySelector('.db-zoom-range');
-      if (range && document.activeElement !== range) range.value = String(S.DM().zoomSlider(layout.pxPerDay));
+      if (range && !M.zoomDrag && document.activeElement !== range) range.value = String(S.DM().zoomSlider(layout.pxPerDay));
       var bounds = S.DM().zoomBounds();
       var btns = root.querySelectorAll('.db-zoom-btn');
       if (btns[0]) btns[0].disabled = layout.pxPerDay >= bounds.max * 0.985;
@@ -891,27 +1023,26 @@
     M.applyZoom = function applyZoom(px, clientX) {
       if (!S.DM().zoomLayout) return;
       M.state.zoomTouched = true;
-      var prevCol = M.state.zoomColPx;
       var prevScale = M.state.scale;
       var strip = M.els.main.querySelector('.db-board-days');
-      var x = M.pointerOnStrip(clientX, strip);
-      var focal = M.readFocalMs(x, prevCol);
+      var focal = M.readFocal(clientX);
+      var prevP = M.state.zoomP;
       var layout = S.DM().zoomLayout(px);
       M.state.zoomP = layout.pxPerDay;
       M.state.zoomColPx = layout.colPx;
-      if (layout.scale !== prevScale) {
-        M.state.zoomFocalMs = focal;
-        M.state.zoomFocalX = x;
-        if (focal != null) M.state.zoomDay = M.isoFromMs(focal);
+      var rescaled = layout.scale !== prevScale;
+      if (rescaled) {
+        M.state.zoomFlip = layout.pxPerDay > prevP ? 'in' : 'out';
+        M.state.zoomStart = 0;
         M.state.scale = layout.scale;
+        if (focal) M.state.zoomDay = M.isoFromMs(focal.ms);
         if (S.DT().setScale) S.DT().setScale(M.state.scale);
+      }
+      if (rescaled || (strip && M.fitCount(strip, M.state.zoomTotal) !== M.state.zoomShown)) {
+        M.state.zoomFocalMs = focal ? focal.ms : null;
+        M.state.zoomFocalFrac = focal ? focal.frac : 0;
         M.render();
         return;
-      }
-      if (strip && layout.scale !== 'vague' && prevCol > 0) {
-        strip.style.gridTemplateColumns = 'repeat(' + strip.children.length + ', ' + layout.colPx + 'px)';
-        M.anchorScroll(strip, x, prevCol, layout.colPx);
-        if (global.PeopleBoardUI) global.PeopleBoardUI.sync(M.els.main);
       }
       M.paintZoom(layout);
     };
@@ -958,25 +1089,25 @@
     };
     M.MONTHS_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     M.zoomAnim = { raf: 0, cur: 0, target: 0, x: 0 };
-    M.ZOOM_COUNTS = { minute: 12, hour: 12, day: 7, week: 8, month: 12, year: 5, years: 12, vague: 8 };
+    M.ZOOM_COUNTS = { minute: 12, hour: 12, day: 7, week: 8, month: 12, year: 5, years: 12, decade: 8, vague: 8 };
     M.els.main.addEventListener('wheel', function (e) {
       if (M.state.section !== 'orchestrator') return;
       if (e.ctrlKey || e.metaKey) return;
       var node = e.target;
       if (node && node.closest && node.closest('input, textarea, select, .db-zoom-range')) return;
-      // Over the people rows the wheel scrolls through the people (sideways it moves the columns with my row).
+      // Sideways (or with Shift) the wheel moves to earlier or later columns.
+      var side = e.shiftKey ? e.deltaY || e.deltaX : Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+      if (side) {
+        e.preventDefault();
+        M.wheelPan = (M.wheelPan || 0) + side * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1);
+        var steps = M.wheelPan > 0 ? Math.floor(M.wheelPan / 80) : Math.ceil(M.wheelPan / 80);
+        if (steps) { M.wheelPan -= steps * 80; M.panStrip(steps); }
+        return;
+      }
+      // Over the people rows the wheel scrolls through the people.
       // Without more people than fit, it zooms like everywhere else on the board.
       var crowd = node && node.closest ? node.closest('.pb-people') : null;
-      if (crowd) {
-        var days = M.els.main.querySelector('.db-board-days');
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-          if (days) days.scrollLeft += e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1);
-          e.preventDefault();
-          return;
-        }
-        if (crowd.scrollHeight > crowd.clientHeight + 1) return;
-      }
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (crowd && crowd.scrollHeight > crowd.clientHeight + 1) return;
       if (!e.deltaY || !(M.state.zoomP > 0)) return;
       e.preventDefault();
       var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1;
@@ -985,6 +1116,15 @@
       if (f > 1.6) f = 1.6;
       M.easeZoom((M.zoomAnim.raf ? M.zoomAnim.target : M.state.zoomP) * f, e.clientX);
     }, { passive: false });
+    if (global.ResizeObserver) {
+      new global.ResizeObserver(function () {
+        if (M.state.section !== 'orchestrator' || !M.state.zoomTotal) return;
+        var strip = M.els.main.querySelector('.db-board-days');
+        if (!strip) return;
+        if (M.stacked() === M.state.zoomStacked && M.fitCount(strip, M.state.zoomTotal) === M.state.zoomShown) return;
+        global.requestAnimationFrame(function () { M.render(); });
+      }).observe(M.els.main);
+    }
     M.MIDDLE = 1;
     M.els.main.addEventListener('mousedown', function (e) {
       if (e.button !== M.MIDDLE || M.state.section !== 'orchestrator') return;
@@ -1001,33 +1141,23 @@
       if (!strip) return;
       e.preventDefault();
       e.stopPropagation();
-      var body = e.target.closest('.db-col-body') || e.target.closest('.pb-people');
-      var pan = {
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        left: strip.scrollLeft,
-        top: body ? body.scrollTop : 0,
-        body: body,
-      };
-      strip.classList.add('is-panning');
-      try { strip.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
+      var id = e.pointerId;
+      var x = e.clientX;
+      var step = Math.max(40, strip.clientWidth / Math.max(1, M.state.zoomShown || 1));
       function onMove(ev) {
-        if (ev.pointerId !== pan.id) return;
-        strip.scrollLeft = pan.left - (ev.clientX - pan.x);
-        if (pan.body) pan.body.scrollTop = pan.top - (ev.clientY - pan.y);
+        if (ev.pointerId !== id) return;
+        var steps = Math.round((x - ev.clientX) / step);
+        if (steps) { x -= steps * step; M.panStrip(steps); }
       }
       function onUp(ev) {
-        if (ev.pointerId !== pan.id) return;
-        strip.classList.remove('is-panning');
-        strip.removeEventListener('pointermove', onMove);
-        strip.removeEventListener('pointerup', onUp);
-        strip.removeEventListener('pointercancel', onUp);
-        try { strip.releasePointerCapture(pan.id); } catch (err2) { /* not captured */ }
+        if (ev.pointerId !== id) return;
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
       }
-      strip.addEventListener('pointermove', onMove);
-      strip.addEventListener('pointerup', onUp);
-      strip.addEventListener('pointercancel', onUp);
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
     });
     M.els.main.addEventListener('auxclick', function (e) {
       if (e.button === M.MIDDLE && M.state.section === 'orchestrator') e.preventDefault();

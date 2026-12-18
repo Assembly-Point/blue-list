@@ -700,7 +700,11 @@
         (result.data.error.message || result.data.error)) ||
       result.text ||
       'HTTP ' + result.status;
-    var err = new Error(typeof errMsg === 'string' ? errMsg : JSON.stringify(errMsg));
+    var msg = typeof errMsg === 'string' ? errMsg : JSON.stringify(errMsg);
+    if (result.status === 402 || isCreditError(msg)) {
+      msg = 'Crédits épuisés chez le fournisseur d’IA. Ajoutez des crédits ou changez de fournisseur.';
+    }
+    var err = new Error(msg);
     err.status = result.status;
     err.code = result.status === 401 || result.status === 403 ? 'auth' : 'http';
     throw err;
@@ -840,8 +844,37 @@
    * When the API rejects a parameter for this model, return options for one
    * retry that avoid it (or null when the error is unrelated / already handled).
    */
+  function isCreditError(text) {
+    return /can only afford|exceeds your available credits|insufficient credits|requires more credits/i
+      .test(String(text || ''));
+  }
+
   function adaptOptionsToParamError(opts, errorText) {
     var text = String(errorText || '');
+    // OpenRouter: no max_tokens sent means "model maximum" (e.g. 65536), which
+    // a small balance cannot reserve. Retry once with what the account can afford.
+    var afford = /can only afford (\d+)/i.exec(text);
+    if (afford && !opts._affordCap) {
+      var cap = Math.floor(Number(afford[1]) * 0.9);
+      if (cap >= 256) {
+        return Object.assign({}, opts, {
+          _affordCap: true,
+          max_tokens: opts.max_tokens != null ? Math.min(opts.max_tokens, cap) : cap
+        });
+      }
+    }
+    // Still refused for lack of credits: ask for less, then use OpenRouter's free router.
+    if (isCreditError(text)) {
+      if (!opts._lowCap) {
+        return Object.assign({}, opts, {
+          _lowCap: true,
+          max_tokens: Math.min(opts.max_tokens != null ? opts.max_tokens : 1500, 1500)
+        });
+      }
+      if (!opts._free) {
+        return Object.assign({}, opts, { _free: true, model: 'openrouter/free' });
+      }
+    }
     if (!/unsupported|not supported/i.test(text)) return null;
     if (/max_tokens/.test(text) && /max_completion_tokens/.test(text) && !opts._completionTokens) {
       return Object.assign({}, opts, { _completionTokens: true });
@@ -880,6 +913,10 @@
       body.response_format = { type: 'json_object' };
     }
     if (opts.model) body.model = String(opts.model);
+    // OpenRouter reserves the model's full output when no limit is sent.
+    if (opts.max_tokens == null && /openrouter\.ai/i.test(p.baseUrl)) {
+      body.max_tokens = 4000;
+    }
     if (opts.max_tokens != null) {
       if (opts._completionTokens || usesCompletionTokens(p)) {
         // GPT-5 / o-series reject max_tokens; reasoning also spends this budget,

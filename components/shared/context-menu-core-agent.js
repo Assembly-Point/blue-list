@@ -21,6 +21,7 @@
   function groupFor() { return S.groupFor.apply(this, arguments); }
   function hide() { return S.hide.apply(this, arguments); }
   function iconFor() { return S.iconFor.apply(this, arguments); }
+  function iconNode() { return S.iconNode.apply(this, arguments); }
   function normalizeItems() { return S.normalizeItems.apply(this, arguments); }
   function positionMenu() { return S.positionMenu.apply(this, arguments); }
   function rank() { return S.rank.apply(this, arguments); }
@@ -36,9 +37,39 @@
    * @param {{ clientX: number, clientY: number }|Event} point
    * @param {Array} items
    */
+  var ID_SELECTOR = '[data-card-id],[data-iso-card],[data-card],[data-task-id],[data-chat-id]';
+
+  /** Developer mode (mirrored to localStorage by Settings): add "Copier l'ID" for the item under the cursor. */
+  function withCopyId(point, items) {
+    var el = point && point.target;
+    var id = '';
+    try {
+      if (global.localStorage.getItem('trello-priority-powerup/dev-mode') !== '1') return items;
+      var host = el && typeof el.closest === 'function' ? el.closest(ID_SELECTOR) : null;
+      id = host
+        ? host.getAttribute('data-card-id') || host.getAttribute('data-iso-card') || host.getAttribute('data-card') ||
+          host.getAttribute('data-task-id') || host.getAttribute('data-chat-id') || ''
+        : '';
+    } catch (err) {
+      return items;
+    }
+    if (!id || !Array.isArray(items)) return items;
+    return items.concat([
+      { sep: true },
+      {
+        id: 'copy-dev-id',
+        label: 'Copier l’ID',
+        icon: 'copy',
+        action: function () {
+          if (global.navigator && global.navigator.clipboard) global.navigator.clipboard.writeText(id);
+        },
+      },
+    ]);
+  }
+
   function show(point, items) {
     hide();
-    var normalized = normalizeItems(items);
+    var normalized = normalizeItems(withCopyId(point, items));
     if (!normalized.length) return null;
     var taken = shortcutLetters(normalized);
 
@@ -71,9 +102,7 @@
     if (searchable) {
       var searchWrap = d.createElement('div');
       searchWrap.className = 'tp-context-menu-search';
-      var searchIcon = d.createElement('i');
-      searchIcon.className = 'ti ti-search tp-context-menu-search-icon';
-      searchIcon.setAttribute('aria-hidden', 'true');
+      var searchIcon = iconNode('search', 'tp-context-menu-search-icon');
       searchWrap.appendChild(searchIcon);
       input = d.createElement('input');
       input.type = 'text';
@@ -129,10 +158,7 @@
         btn.disabled = true;
         btn.setAttribute('aria-disabled', 'true');
       }
-      var ic = d.createElement('i');
-      ic.className = 'ti ti-' + iconFor(item) + ' tp-context-menu-icon';
-      ic.setAttribute('aria-hidden', 'true');
-      btn.appendChild(ic);
+      btn.appendChild(iconNode(iconFor(item), 'tp-context-menu-icon'));
       var lab = d.createElement('span');
       lab.className = 'tp-context-menu-item-label';
       lab.textContent = item.label;
@@ -164,16 +190,10 @@
         if (String(hint).length > 16) btn.classList.add('has-long-hint');
       }
       if (item.checked) {
-        var ck = d.createElement('i');
-        ck.className = 'ti ti-check tp-context-menu-check';
-        ck.setAttribute('aria-hidden', 'true');
-        btn.appendChild(ck);
+        btn.appendChild(iconNode('check', 'tp-context-menu-check'));
       }
       if (item.children) {
-        var ch = d.createElement('i');
-        ch.className = 'ti ti-chevron-right tp-context-menu-chevron';
-        ch.setAttribute('aria-hidden', 'true');
-        btn.appendChild(ch);
+        btn.appendChild(iconNode('chevron-right', 'tp-context-menu-chevron'));
       }
       return btn;
     }
@@ -322,10 +342,14 @@
       });
     }
 
+    // Escape hands focus back to the control that opened the menu.
+    var opener = d.activeElement && d.activeElement !== d.body ? d.activeElement : null;
     (d.body || d.documentElement).appendChild(menu);
     S.activeMenu = menu;
     positionMenu(menu, clientX, clientY);
-    if (input && typeof input.focus === 'function') {
+    // On a phone the keyboard would open over the sheet: the search field is focused when the user taps it.
+    var touchScreen = !!(global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+    if (input && !touchScreen && typeof input.focus === 'function') {
       try {
         input.focus();
       } catch (e0) {
@@ -353,7 +377,8 @@
     }
 
     function inMenus(target) {
-      if (!target) return false;
+      // A resize targets the window, which contains() rejects.
+      if (!target || target === global) return false;
       if (S.activeMenu && S.activeMenu.contains && S.activeMenu.contains(target)) return true;
       return !!(subEl && subEl.contains && subEl.contains(target));
     }
@@ -368,6 +393,7 @@
           return;
         }
         hide();
+        if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
       } else if (k === 'ArrowDown' || k === 'ArrowUp') {
         e.preventDefault();
         move(k === 'ArrowDown' ? 1 : -1);
@@ -424,24 +450,31 @@
     }
 
     var openedAt = Date.now();
+    var openedWidth = global.innerWidth;
+
+    // The on-screen keyboard resizes the window in height only: that must not close the menu, a rotation (width) does.
+    function onResize(e) {
+      if (global.innerWidth === openedWidth) return;
+      onScroll(e);
+    }
 
     // Defer outside listeners so the opening contextmenu event does not close us.
     var bindTimer = global.setTimeout(function () {
-      d.addEventListener('mousedown', onPointerDown, true);
+      d.addEventListener('pointerdown', onPointerDown, true); // iOS sends no mousedown for a tap on a plain area
       d.addEventListener('contextmenu', onPointerDown, true);
       d.addEventListener('keydown', onKey, true);
       global.addEventListener('scroll', onScroll, true);
-      global.addEventListener('resize', onScroll, true);
+      global.addEventListener('resize', onResize, true);
     }, 0);
 
     S.activeCleanup = function () {
       global.clearTimeout(bindTimer);
       closeSub();
-      d.removeEventListener('mousedown', onPointerDown, true);
+      d.removeEventListener('pointerdown', onPointerDown, true);
       d.removeEventListener('contextmenu', onPointerDown, true);
       d.removeEventListener('keydown', onKey, true);
       global.removeEventListener('scroll', onScroll, true);
-      global.removeEventListener('resize', onScroll, true);
+      global.removeEventListener('resize', onResize, true);
     };
 
     return menu;
@@ -1060,6 +1093,15 @@
           if (typeof opts.onEditResume === 'function') opts.onEditResume();
         },
       });
+      if (typeof opts.onRetry === 'function') {
+        items.push({
+          id: 'retry',
+          label: 'R\u00e9essayer',
+          action: function () {
+            opts.onRetry();
+          },
+        });
+      }
     }
     items.push({
       id: 'copy',

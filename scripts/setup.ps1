@@ -14,7 +14,7 @@ param(
   [string]$Repo,
   [string]$Author,
   [string]$AppKey,
-  [string]$Upstream = 'AldeRoberge/trello-priority-powerup',
+  [string]$Upstream = 'Assembly-Point/blue-list',
   [switch]$SkipWait
 )
 
@@ -59,8 +59,8 @@ Ok "Connecté à GitHub en tant que $login"
 
 # 2. Choices ------------------------------------------------------------------
 Step 2 'Vos choix'
-if (-not $AppName) { $AppName = Ask "Nom de l'application" 'Trello Cerveau' }
-if (-not $Repo)    { $Repo    = Ask 'Nom du dépôt GitHub' 'trello-priority-powerup' }
+if (-not $AppName) { $AppName = Ask "Nom de l'application" 'Blue List' }
+if (-not $Repo)    { $Repo    = Ask 'Nom du dépôt GitHub' 'blue-list' }
 if (-not $Owner)   { $Owner   = $login }
 if ($Owner -ne $login) {
   Warn "Le dépôt sera créé sous votre compte connecté ($login), pas sous '$Owner'."
@@ -72,7 +72,7 @@ if ($AppKey -and $AppKey -notmatch '^[a-fA-F0-9]{32}$') { throw 'AppKey invalide
 
 $host_ = "$($Owner.ToLower()).github.io"
 $pagesUrl = if ($Repo.ToLower() -eq $host_) { "https://$host_/" } else { "https://$host_/$Repo/" }
-$connectorUrl = "${pagesUrl}index.html"
+$connectorUrl = "${pagesUrl}connector.html"
 Write-Host "    Application : $AppName"
 Write-Host "    Dépôt       : $Owner/$Repo"
 Write-Host "    Site        : $pagesUrl"

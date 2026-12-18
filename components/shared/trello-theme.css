@@ -1,85 +1,11 @@
 /* Trello Power-Up theme — light/dark via html[data-color-mode] */
+@import url('./tokens.css');
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
-
-html[data-color-mode="light"] {
-  color-scheme: light;
-  --tp-bg: transparent;
-  --tp-surface: #ffffff;
-  --tp-surface-subtle: #f1f2f4;
-  --tp-surface-hover: #091e420f;
-  --tp-surface-active: #091e4224;
-  --tp-text: #172b4d;
-  --tp-text-subtle: #44546f;
-  --tp-text-muted: #626f86;
-  --tp-border: #091e4224;
-  --tp-border-strong: #091e424f;
-  --tp-primary: #0c66e4;
-  --tp-primary-hover: #0055cc;
-  --tp-primary-text: #ffffff;
-  --tp-link: #0c66e4;
-  --tp-success: #216e4e;
-  --tp-success-bg: #dffcf0;
-  --tp-danger-text: #ae2e24;
-  --tp-shadow: none;
-  --tp-input-bg: #ffffff;
-}
-
-html[data-color-mode="dark"] {
-  color-scheme: dark;
-  /* Atlassian DN charcoal — neutral grey, no blue/purple cast */
-  --tp-elev-0: #1d2125;
-  --tp-elev-1: #22272b;
-  --tp-elev-2: #282e33;
-  --tp-elev-3: #2c333a;
-  --tp-elev-4: #38414a;
-  --tp-bg: var(--tp-elev-0);
-  --tp-surface-subtle: var(--tp-elev-1);
-  --tp-surface: var(--tp-elev-2);
-  --tp-surface-hover: rgba(255, 255, 255, 0.08);
-  --tp-surface-active: rgba(255, 255, 255, 0.14);
-  --tp-text: #f7f8f9;
-  --tp-text-subtle: #9fadbc;
-  --tp-text-muted: #8c9bab;
-  --tp-border: rgba(255, 255, 255, 0.12);
-  --tp-border-strong: rgba(255, 255, 255, 0.22);
-  --tp-primary: #579dff;
-  --tp-primary-hover: #85b8ff;
-  --tp-primary-text: var(--tp-elev-0);
-  --tp-link: #579dff;
-  --tp-success: #4bce97;
-  --tp-success-bg: #1c3329;
-  --tp-danger-text: #fd9891;
-  --tp-shadow: none;
-  --tp-input-bg: var(--tp-elev-2);
-}
-
-/* Standalone pages (landing) — no data-color-mode from Trello */
-html:not([data-color-mode]) {
-  --tp-bg: #f4f5f7;
-  --tp-surface: #ffffff;
-  --tp-surface-subtle: #f1f2f4;
-  --tp-surface-hover: #091e420f;
-  --tp-surface-active: #091e4224;
-  --tp-text: #172b4d;
-  --tp-text-subtle: #44546f;
-  --tp-text-muted: #626f86;
-  --tp-border: #091e4224;
-  --tp-border-strong: #091e424f;
-  --tp-primary: #0c66e4;
-  --tp-primary-hover: #0055cc;
-  --tp-primary-text: #ffffff;
-  --tp-link: #0c66e4;
-  --tp-success: #216e4e;
-  --tp-success-bg: #dffcf0;
-  --tp-danger-text: #ae2e24;
-  --tp-shadow: 0 1px 2px #091e4214;
-  --tp-input-bg: #ffffff;
-}
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  font-family: var(--tp-font);
   font-size: 14px;
   line-height: 1.4286;
   background: var(--tp-bg);
@@ -108,8 +34,6 @@ html[data-color-mode] .tp-page--welcome {
 .tp-heading {
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
   margin-bottom: 12px;
 }
@@ -175,7 +99,7 @@ html[data-color-mode] .tp-page--welcome {
   width: 100%;
   padding: 6px 8px;
   border: 2px solid var(--tp-border);
-  border-radius: 3px;
+  border-radius: var(--tp-r-ctl);
   background: var(--tp-input-bg);
   color: var(--tp-text);
   font-size: 14px;
@@ -251,13 +175,15 @@ html[data-color-mode] .tp-page--welcome {
 .tp-btn {
   flex: 1;
   padding: 6px 12px;
-  border-radius: 3px;
+  border-radius: var(--tp-r-ctl);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   border: none;
   transition: background 0.1s ease;
 }
+
+.tp-btn:disabled { opacity: 0.55; cursor: default; }
 
 .tp-btn--primary {
   background: var(--tp-primary);
@@ -281,7 +207,7 @@ html[data-color-mode] .tp-page--welcome {
   background: transparent;
   color: var(--tp-text-subtle);
   border: none;
-  border-radius: 3px;
+  border-radius: var(--tp-r-ctl);
   font-size: 13px;
   cursor: pointer;
 }
@@ -422,7 +348,11 @@ html[data-color-mode] .tp-page--settings {
 
 .tp-settings-search .tp-input {
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 8px 10px 8px 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8694' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M20 20l-5.5-5.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 10px center;
+  background-size: 16px;
 }
 
 .tp-settings-search-empty {
@@ -447,10 +377,10 @@ html[data-color-mode] .tp-page--settings {
 
 .tp-settings-summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    'icon title chevron'
-    'icon hint chevron';
+    'icon title value chevron'
+    'icon hint value chevron';
   column-gap: 12px;
   row-gap: 2px;
   align-items: center;
@@ -515,6 +445,20 @@ html[data-color-mode] .tp-page--settings {
   letter-spacing: -0.01em;
   color: var(--tp-text, #172b4d);
 }
+
+/* Current choice of a section, read-only, on the right of its title (settings-nav.js readout). Empty = no column text. */
+.tp-settings-summary-value {
+  grid-area: value;
+  justify-self: end;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--tp-text-muted, #626f86);
+  font-variant-numeric: tabular-nums;
+}
+.tp-settings-summary-value:empty { display: none; }
 
 .tp-settings-summary-hint {
   grid-area: hint;
@@ -672,30 +616,64 @@ html[data-color-mode] .tp-page--settings {
 
 .tp-settings-footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  margin-top: 6px;
-  padding: 8px 2px 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: auto; /* bottom of the window when the sections are short (search, all closed) */
+  padding: 16px 2px 8px;
 }
 
 .tp-settings-footer .tp-link {
-  padding: 0;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--tp-text-subtle);
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.tp-settings-footer .tp-link:hover {
+  background: var(--tp-surface-hovered, rgba(127, 127, 127, 0.14));
+  color: var(--tp-text);
+  text-decoration: none;
 }
 
 .tp-settings-footer-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 4px;
+  margin-left: -10px; /* the first pill's text lines up with the content above */
 }
 
+/* Build line: sans-serif chips of text, the exact time on hover; commit and deploy are quiet links. */
 .tp-settings-footer .tp-build-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
   margin: 0;
-  padding: 0;
+  padding: 12px 0 0;
   border: none;
+  border-top: 1px solid var(--tp-border);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--tp-text-muted);
 }
+
+.tp-build-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tp-build-part .ti { font-size: 14px; opacity: 0.8; }
+.tp-build-ver { color: var(--tp-text-subtle); font-weight: 500; }
+.tp-build-link { transition: color 0.12s; }
+.tp-build-link:hover { color: var(--tp-link); }
 
 .tp-statut-map {
   display: flex;
@@ -749,38 +727,31 @@ html[data-color-mode] .tp-page--settings {
   margin-bottom: 12px;
 }
 
-.tp-member-roles-row {
+.tp-member-roles-row,
+.tp-member-roles-create {
   display: grid;
-  grid-template-columns: 20px 1fr auto;
+  grid-template-columns: 20px minmax(0, 1fr) 80px;
   gap: 8px;
   align-items: center;
-  padding: 4px 0;
+}
+
+.tp-member-roles-row .tp-input,
+.tp-member-roles-row .tp-button,
+.tp-member-roles-create .tp-input,
+.tp-member-roles-create .tp-button {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
 }
 
 .tp-member-roles-icon {
+  justify-self: center;
   font-size: 16px;
   color: var(--tp-text-subtle, #626f86);
 }
 
-.tp-member-roles-label {
-  width: 100%;
-  min-width: 0;
-}
-
-.tp-member-roles-remove {
-  white-space: nowrap;
-}
-
 .tp-member-roles-create {
-  display: flex;
-  gap: 8px;
-  align-items: center;
   margin-bottom: 6px;
-}
-
-.tp-member-roles-create .tp-input {
-  flex: 1 1 auto;
-  min-width: 0;
 }
 
 .tp-member-roles-status {
@@ -1292,7 +1263,7 @@ html[data-color-mode="dark"] .tp-color-scheme-option.is-active {
 
 .tp-toast {
   position: fixed;
-  bottom: 12px;
+  bottom: calc(var(--ad-dock-h, 0px) + 12px);
   left: 50%;
   transform: translateX(-50%) translateY(12px);
   background: var(--tp-success-bg);
@@ -1420,8 +1391,6 @@ html[data-color-mode="dark"] .tp-color-scheme-option.is-active {
 .tp-version-label {
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
   margin-bottom: 6px;
 }
@@ -2903,8 +2872,6 @@ html[data-color-mode="dark"] .tp-page--priority .tp-completion {
 .tp-completion-progress-label {
   font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
 }
 
@@ -3106,8 +3073,6 @@ input.tp-completion-master-title.is-empty:not(:focus) {
 .tp-estimate-scale-heading {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--tp-text-muted);
   padding: 0 2px;
 }
@@ -5318,12 +5283,6 @@ html[data-color-mode='dark'] .tp-completion-suggestion.is-link:hover {
 
 /* ── Profile (member preferences) ───────────────────────────────────────── */
 
-.tp-page--profile {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .tp-profile-intro {
   margin: 0 2px 4px;
   font-size: 13px;
@@ -6057,8 +6016,6 @@ html[data-color-mode="dark"] .tp-people-role-chip {
   border-radius: 4px;
   font-size: 10px;
   font-weight: 650;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 .tp-goals-retired-tag {
@@ -6359,4 +6316,12 @@ html[data-color-mode='light'], html:not([data-color-mode]) { --tp-scroll-thumb: 
 
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--tp-scroll-thumb) transparent; }
+}
+
+/* Phone card page: the assistant leaves most of the screen to the card, and folds to its title bar. */
+@media (max-width: 600px) {
+  .tp-page--priority.is-split-assistant .cerveau-assistant { min-height: min(34dvh, 260px); max-height: 44dvh; }
+  .tp-page--priority.is-split-assistant .cerveau-assistant:has(.chat-enable-title):has(.section-collapse-btn[aria-expanded='false']) {
+    flex: 0 0 auto !important; min-height: 0;
+  }
 }

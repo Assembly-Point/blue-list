@@ -158,4 +158,91 @@ describe('DocsModel folders and nested documents', () => {
     assert.equal(idx.docs.b, 'p');
     assert.ok(idx.folders.find((f) => f.id === 'q').archived);
   });
+
+  it('manual order mixes folders and documents by rank, new items first', () => {
+    const idx = DM.emptyIndex();
+    idx.folders = [{ id: 'f', name: 'F', parent: null }];
+    const keys = DM.childKeys(docs, idx, '', 'date', false);
+    assert.deepEqual(keys, ['f', 'a', 'b', 'c']);
+    DM.placeInOrder(idx, keys, 'f', 'c', true);
+    DM.placeInOrder(idx, DM.childKeys(docs, idx, '', 'manual', false), 'c', 'a', false);
+    const ids = (rows) => rows.map((r) => (r.folder ? r.folder.id : r.doc.id)).join('');
+    assert.equal(ids(DM.folderRows(docs, idx, {}, '', 'manual')), 'cabf');
+    const more = docs.concat([{ id: 'n', title: 'N', updatedAt: '9' }]);
+    assert.equal(ids(DM.folderRows(more, idx, {}, '', 'manual')), 'ncabf');
+    // another sort ignores the ranks
+    assert.equal(ids(DM.folderRows(docs, idx, {}, '', 'name')), 'fabc');
+  });
+
+  it('childKeys lists one folder or one document level only', () => {
+    const idx = DM.emptyIndex();
+    idx.folders = [{ id: 'f', name: 'F', parent: null }, { id: 'g', name: 'G', parent: 'f' }];
+    idx.docs = { a: 'f', b: 'g' };
+    idx.parents = { c: 'a' };
+    assert.deepEqual(DM.childKeys(docs, idx, 'f', 'name', false), ['g', 'a']);
+    assert.deepEqual(DM.childKeys(docs, idx, 'doc:a', 'name', false), ['c']);
+    assert.deepEqual(DM.childKeys(docs, idx, '', 'name', false), ['f']);
+  });
+
+  it('keeps the order and the section layout through pack and parse', () => {
+    const idx = DM.emptyIndex();
+    assert.ok(!/order|layout/.test(DM.packFolderIndex(idx)));
+    idx.order = { a: 2, b: 0 };
+    DM.moveSectionIn(idx, 'docs', -1);
+    DM.renameSectionIn(idx, 'notes', '  Mes   idées ');
+    const back = DM.parseFolderIndex(DM.packFolderIndex(idx));
+    assert.deepEqual(back.order, { a: 2, b: 0 });
+    assert.deepEqual(back.layout.order, ['tasks', 'docs', 'notes']);
+    assert.equal(back.layout.names.notes, 'Mes idées');
+    DM.renameSectionIn(back, 'notes', '');
+    DM.moveSectionIn(back, 'tasks', -1);
+    assert.equal(back.layout.names.notes, undefined);
+    assert.deepEqual(back.layout.order, ['tasks', 'docs', 'notes']);
+    back.filed = { a: true };
+    assert.deepEqual(DM.parseFolderIndex(DM.packFolderIndex(back)).filed, { a: true });
+    assert.deepEqual(DM.parseFolderIndex(JSON.stringify({ filed: { a: 1, b: true } })).filed, { b: true });
+    const bad = DM.parseFolderIndex(JSON.stringify({ order: { a: 'x', b: 1 }, layout: { order: ['docs', 'zz', 'docs'] } }));
+    assert.deepEqual(bad.order, { b: 1 });
+    assert.deepEqual(bad.layout.order, ['docs', 'tasks', 'notes']);
+  });
+
+  it('undoes an archive on its own entries, leaving later edits to the index alone', () => {
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    const idx = DM.emptyIndex();
+    idx.folders.push({ id: 'f1', name: 'Dossier', parent: null });
+    idx.docs.a = 'f1';
+    const before = clone(idx);
+    DM.archiveDocIn(idx, 'a');
+    const archiveDiff = DM.diffIndex(before, idx);
+    assert.deepEqual(archiveDiff.map((c) => c.k + ':' + c.id), ['archived:a']);
+    // a later, unrelated edit: a move and a folder rename
+    const mid = clone(idx);
+    idx.docs.b = 'f1';
+    idx.folders[0].name = 'Renommé';
+    const laterDiff = DM.diffIndex(mid, idx);
+    DM.applyIndexDiff(idx, archiveDiff, true);
+    assert.equal(idx.archived.a, undefined);
+    assert.equal(idx.docs.b, 'f1');
+    assert.equal(idx.folders[0].name, 'Renommé');
+    // redo, then undo the later edit alone
+    DM.applyIndexDiff(idx, archiveDiff, false);
+    assert.equal(idx.archived.a, true);
+    DM.applyIndexDiff(idx, laterDiff, true);
+    assert.equal(idx.archived.a, true);
+    assert.equal(idx.folders[0].name, 'Dossier');
+    assert.equal(idx.docs.b, undefined);
+  });
+
+  it('undoes a folder archive that moved its content up and a restore', () => {
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    const idx = DM.emptyIndex();
+    idx.folders.push({ id: 'p', name: 'P', parent: null }, { id: 'c', name: 'C', parent: 'p' });
+    idx.docs.a = 'p';
+    const before = clone(idx);
+    DM.archiveFolderIn(idx, 'p', false);
+    const diff = DM.diffIndex(before, idx);
+    assert.equal(idx.folders.find((f) => f.id === 'p').archived, true);
+    DM.applyIndexDiff(idx, diff, true);
+    assert.deepEqual(idx, before);
+  });
 });

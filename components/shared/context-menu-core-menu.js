@@ -73,6 +73,7 @@ var MENU_CLASS = 'tp-context-menu';
     'heat:*': 'flame',
     'explain-score': 'help-circle',
     'edit-resume': 'edit',
+    retry: 'refresh',
     copy: 'copy',
     cut: 'cut',
     paste: 'clipboard',
@@ -175,6 +176,7 @@ var MENU_CLASS = 'tp-context-menu';
     'edit-roles': 'Modifier',
     edit: 'Modifier',
     'edit-resume': 'Modifier',
+    retry: 'Modifier',
     undo: 'Modifier',
     redo: 'Modifier',
     revert: 'Modifier',
@@ -237,6 +239,25 @@ var MENU_CLASS = 'tp-context-menu';
     return item.icon || lookup(ICONS, item.id) || (item.danger ? 'trash' : 'point');
   }
 
+  /**
+   * Glyph for a menu icon name: vvd-icons markup when the map has the name,
+   * else the Tabler webfont class (names with no vvd-icons equivalent).
+   */
+  function iconNode(name, className) {
+    var vvd = global.VvdIcons;
+    if (vvd && vvd.has(name)) {
+      var box = doc().createElement('span');
+      box.innerHTML = vvd.svg(name, className);
+      var node = box.firstChild || box;
+      node.classList.add('vi-' + name);
+      return node;
+    }
+    var i = doc().createElement('i');
+    i.className = 'ti ti-' + name + ' ' + className;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+  }
+
   function groupFor(item) {
     return item.group || lookup(GROUPS, item.id) || 'Actions';
   }
@@ -265,7 +286,7 @@ var MENU_CLASS = 'tp-context-menu';
         checked: !!it.checked,
         disabled: !!it.disabled,
         danger: !!it.danger,
-        success: !!it.success,
+        success: !!it.success || (!it.danger && /^(Terminer|Marquer comme (termin|compl))/i.test(String(it.label || ''))),
         children: children,
         action: typeof it.action === 'function' ? it.action : null,
       });
@@ -506,7 +527,7 @@ var MENU_CLASS = 'tp-context-menu';
       menuEl.style.left = '8px';
       menuEl.style.right = '8px';
       menuEl.style.top = 'auto';
-      menuEl.style.bottom = '8px';
+      menuEl.style.bottom = 'max(8px, env(safe-area-inset-bottom, 0px))'; // not a plain 8px: the home bar of a phone
       menuEl.style.width = 'auto';
       return;
     }
@@ -552,6 +573,7 @@ var MENU_CLASS = 'tp-context-menu';
   S.groupFor = groupFor;
   S.hide = hide;
   S.iconFor = iconFor;
+  S.iconNode = iconNode;
   S.isSeparator = isSeparator;
   S.levenshtein = levenshtein;
   S.lookup = lookup;

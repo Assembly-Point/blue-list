@@ -15,13 +15,13 @@
     lieu: { header: 'Lieu', icon: 'map-pin', kind: 'text', editable: false, width: 180 },
     parent: { header: 'Tâche parente', icon: 'corner-left-up', kind: 'text', editable: false, width: 200 },
     statut: { header: 'Statut', icon: 'progress-check', kind: 'list', editable: true, width: 140 },
-    urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 110 },
+    urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 125 },
     priority: { header: 'Priorité', icon: 'flag', kind: 'number', editable: false, width: 105, heat: 10 },
     tier: { header: 'Palier', icon: 'stack-2', kind: 'text', editable: false, width: 110 },
     progress: { header: 'Progrès', icon: 'chart-donut', kind: 'number', editable: false, width: 110, heat: 100 },
     desc: { header: 'Description', icon: 'align-left', kind: 'longtext', editable: true, width: 380 },
-    due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 110 },
-    link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 90 },
+    due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 140 },
+    link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 100 },
   };
 
   // Tabler icons (webfont, "ti-" prefix) per Statut category; colors come from StatutMatch.
@@ -30,8 +30,8 @@
     triage: 'circle-arrow-down',
     backlog: 'circle-dashed',
     unstarted: 'circle',
-    started: 'circle-half-2',
-    blocked: 'ban',
+    started: 'half',
+    blocked: 'player-pause',
     completed: 'circle-check',
     canceled: 'circle-x',
     _none: 'circle-dotted',
@@ -65,6 +65,16 @@
       }
     }
     return out.length ? out : DEFAULT_COLUMNS.slice();
+  }
+
+  /** A saved sort list back to a safe one: known columns only, a valid direction, no repeated column. */
+  function normalizeSorts(input, visibleKeys) {
+    var seen = {};
+    return (Array.isArray(input) ? input : []).filter(function (s) {
+      var ok = s && COLUMNS[s.key] && (s.dir === 'asc' || s.dir === 'desc') && !seen[s.key] && (!visibleKeys || visibleKeys.indexOf(s.key) !== -1);
+      if (ok) seen[s.key] = true;
+      return ok;
+    }).map(function (s) { return { key: s.key, dir: s.dir }; });
   }
 
   /** Markdown → one readable line for a read-only cell (the editor still shows the raw text). */
@@ -388,10 +398,63 @@
     return list;
   }
 
-  /** mode: 'project' (default) | 'lieu' | 'none'. */
+  /** Sections by Urgence, most urgent first, « Aucune urgence » last (empty or « Aucun »). Null without rows. */
+  function groupByUrgency(rows, folded) {
+    var NONE = 'Aucune urgence';
+    var order = Object.keys(URGENCY_LABELS).map(function (k) { return URGENCY_LABELS[k]; }).filter(function (l) { return l !== URGENCY_LABELS.aucun; }).reverse();
+    var by = {};
+    (rows || []).forEach(function (r) {
+      if (!r) return;
+      var label = r.urgency && r.urgency !== URGENCY_LABELS.aucun ? r.urgency : NONE;
+      (by[label] = by[label] || []).push(r);
+    });
+    var names = order.concat(Object.keys(by).filter(function (n) { return n !== NONE && order.indexOf(n) === -1; }), [NONE]);
+    var list = [];
+    names.forEach(function (n) {
+      if (!by[n]) return;
+      list.push({ key: 'u:' + n, id: '', icon: null, name: n, rows: by[n], free: n === NONE, priority: null, kind: 'urgency', open: !(folded && folded['u:' + n]) });
+    });
+    return list.length ? list : null;
+  }
+
+  /** Which Avancement bucket a row falls in: done, blocked, started or not started. */
+  function progressBucket(r) {
+    var done = (typeof r.progress === 'number' && r.progress >= 100) || r.statutKey === 'completed';
+    if (done) return 'done';
+    if (r.blocked) return 'blocked';
+    if (typeof r.progress === 'number' && r.progress > 0) return 'doing';
+    return 'todo';
+  }
+
+  var PROGRESS_BUCKETS = [
+    { id: 'blocked', name: 'Bloqué', icon: 'player-pause' },
+    { id: 'doing', name: 'En cours', icon: 'chart-donut-3' },
+    { id: 'todo', name: 'Pas commencé', icon: 'circle-dashed' },
+    { id: 'done', name: 'Terminé', icon: 'circle-check' },
+  ];
+
+  /** Sections by Avancement: Bloqué, En cours (1-99 %), Pas commencé (0 %), Terminé (100 %); empty ones are left out. */
+  function groupByProgress(rows, folded) {
+    var by = {};
+    (rows || []).forEach(function (r) {
+      if (!r) return;
+      var b = progressBucket(r);
+      (by[b] = by[b] || []).push(r);
+    });
+    var list = [];
+    PROGRESS_BUCKETS.forEach(function (b) {
+      if (!by[b.id]) return;
+      list.push({ key: 'a:' + b.id, id: '', icon: { i: b.icon }, name: b.name, rows: by[b.id], free: false, priority: null, kind: 'progress', open: !(folded && folded['a:' + b.id]) });
+    });
+    return list.length ? list : null;
+  }
+
+  /** mode: 'project' (default) | 'lieu' | 'urgency' | 'progress' | 'none'. */
   function groupRows(rows, mode, folded, projects) {
     if (mode === 'none') return null;
     if (mode === 'lieu') return groupByLieu(rows, folded);
+    if (mode === 'urgency') return groupByUrgency(rows, folded);
+    if (mode === 'progress') return groupByProgress(rows, folded);
     return groupByProject(rows, folded, projects);
   }
 
@@ -439,6 +502,68 @@
     if (v == null) return '';
     if (key === 'progress' && typeof v === 'number') return v + '%';
     return String(v);
+  }
+
+  function clipCell(row, key) {
+    var v = key === 'priority' && typeof row.priority === 'number' ? formatPriority(row.priority) : cellText(row, key);
+    // Tabs and line breaks would split the cell in a spreadsheet, so they become spaces.
+    return String(v).replace(/[\t\r\n]+/g, ' ').trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  /**
+   * The rows as a table a spreadsheet pastes cleanly: text is tab-separated lines without a header (so it
+   * pastes back as one card per line), html is a real <table> with the header.
+   */
+  function clipTable(rows, keys) {
+    var list = (keys || []).filter(function (k) { return COLUMNS[k]; });
+    var lines = (rows || []).map(function (r) { return list.map(function (k) { return clipCell(r, k); }); });
+    var head = '<tr>' + list.map(function (k) { return '<th>' + escapeHtml(COLUMNS[k].header) + '</th>'; }).join('') + '</tr>';
+    var body = lines.map(function (l) { return '<tr>' + l.map(function (c) { return '<td>' + escapeHtml(c) + '</td>'; }).join('') + '</tr>'; }).join('');
+    return {
+      text: lines.map(function (l) { return l.join('\t'); }).join('\n'),
+      html: '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>',
+    };
+  }
+
+  /**
+   * Pasted text to card titles, one per non-empty line. A line copied from the table itself has one
+   * field per shown column: the Objet field is the title. Any other tabbed line keeps its first field.
+   * Bullets and checkboxes in front of a line are dropped.
+   */
+  function parsePaste(text, keys) {
+    var nameAt = (keys || []).indexOf('name');
+    return String(text == null ? '' : text).split(/\r\n|\r|\n/).map(function (line) {
+      var fields = line.split('\t');
+      var field = fields.length > 1 && fields.length === (keys || []).length && nameAt >= 0
+        ? fields[nameAt]
+        : fields.filter(function (f) { return f.trim(); })[0] || '';
+      return field.replace(/^\s*(?:[-*\u2022\u25E6]|\d+[.)]|\[[ xX]\])\s+/, '').trim();
+    }).filter(Boolean);
+  }
+
+  // Columns that disappear while no row has a value for them (Catégorie and Tâche parente were empty
+  // on most boards). Objet and Statut always show. The Colonnes menu still lists them: ticking one
+  // keeps it open, and the choice is remembered (see table-ui-statut.js).
+  var AUTO_HIDE_WHEN_BLANK = ['category', 'parent', 'project', 'lieu', 'tier', 'urgency', 'desc', 'due', 'link'];
+
+  function isBlankColumn(rows, key) {
+    if (AUTO_HIDE_WHEN_BLANK.indexOf(key) < 0) return false;
+    return !(rows || []).some(function (r) { return cellText(r, key) !== ''; });
+  }
+
+  /**
+   * The chosen columns that are drawn: a blank auto-hidden column is dropped unless the user kept it
+   * (keptBlank lists those keys). Order is kept.
+   */
+  function visibleColumnKeys(columns, rows, keptBlank) {
+    var kept = keptBlank || [];
+    return (columns || []).filter(function (k) {
+      return !isBlankColumn(rows, k) || kept.indexOf(k) !== -1;
+    });
   }
 
   /** Menu wording for a column's two sort directions ("Trier " + phrase). */
@@ -601,13 +726,16 @@
    */
   function subtaskRows(row) {
     var out = [];
-    (function walk(items, depth) {
+    (function walk(items, depth, parentItemId) {
       (items || []).forEach(function (it) {
         if (!it || it.linkedCardId) return;
         var itemId = it.id != null ? String(it.id) : String(out.length);
         out.push({
           id: 'sub:' + row.id + ':' + itemId,
           parentId: row.id,
+          itemId: itemId,
+          parentItemId: parentItemId,
+          blocked: it.blocked === true && !it.done,
           depth: depth,
           name: it.text || 'Sous-tâche',
           done: !!it.done,
@@ -615,17 +743,32 @@
           due: it.dueDate || '',
           start: it.startDate || '',
         });
-        walk(it.items, depth + 1);
+        walk(it.items, depth + 1, itemId);
       });
-    })(row.items, 0);
+    })(row.items, 0, '');
     return out;
   }
 
+  /** A raw failure ("Cannot read properties of undefined...") turned into a sentence a non-developer can act on. */
+  function friendlyError(raw) {
+    var r = String(raw == null ? '' : raw).trim();
+    if (!r) return 'Une erreur est survenue. Réessayez.';
+    if (/not-connected|not-authorized|no-token|auth-failed|401|403/i.test(r)) return 'La connexion a expiré. Reconnectez-vous puis réessayez.';
+    if (/network|failed to fetch|timeout|timed out|offline|ECONN|50\d/i.test(r)) return 'Le service ne répond pas. Réessayez dans un instant.';
+    if (/rate|429/i.test(r)) return 'Trop de demandes à la fois. Patientez quelques secondes.';
+    if (/cannot read|undefined|is not a function|unexpected token|null/i.test(r)) return 'Une erreur est survenue. Réessayez.';
+    return r;
+  }
+
   global.TableModel = {
+    friendlyError: friendlyError,
     subtaskRows: subtaskRows,
     withHierarchy: withHierarchy,
     groupByProject: groupByProject,
     groupByLieu: groupByLieu,
+    groupByUrgency: groupByUrgency,
+    groupByProgress: groupByProgress,
+    progressBucket: progressBucket,
     groupRows: groupRows,
     placeText: placeText,
     clampPriority: clampPriority,
@@ -642,8 +785,13 @@
     statutIcon: statutIcon,
     enrichLists: enrichLists,
     normalizeColumns: normalizeColumns,
+    clipTable: clipTable,
+    parsePaste: parsePaste,
+    normalizeSorts: normalizeSorts,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
+    isBlankColumn: isBlankColumn,
+    visibleColumnKeys: visibleColumnKeys,
     formatDay: formatDay,
     dueLabel: dueLabel,
     sortRows: sortRows,

@@ -1,0 +1,111 @@
+/* The public progress page (share.html): reads like a note. Paper, ink and a yellow ring, light or dark with the OS.
+   The rings are the shared ProgressRing (progress-ring.css), recoloured here. No capitals, no strikethrough. */
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: light dark;
+  --sh-acc: #e0a800;
+  --sh-track: #c9c6bd;
+  --sh-paper: #fffdf7;
+  --sh-ink: #1c1c1e;
+  --sh-mute: #8a877f;
+  --sh-line: #ebe7dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sh-acc: #ffd60a;
+    --sh-track: #5a5a5e;
+    --sh-paper: #1c1c1e;
+    --sh-ink: #f2f2f7;
+    --sh-mute: #98989f;
+    --sh-line: #2c2c2e;
+  }
+}
+
+.sh-body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--sh-paper);
+  color: var(--sh-ink);
+  font-family: 'Lexend', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Overall bar, pinned at the top centre */
+.sh-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+  background: color-mix(in srgb, var(--sh-paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.sh-overall {
+  max-width: 26rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.sh-percent { font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.sh-meta { font-size: 13px; color: var(--sh-mute); }
+
+.sh-bar { width: 100%; height: 6px; border-radius: 99px; background: var(--sh-line); overflow: hidden; }
+.sh-bar.is-thick { height: 10px; }
+.sh-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--sh-acc); transition: width 0.5s; }
+@media (prefers-reduced-motion: reduce) { .sh-bar > span { transition: none; } }
+
+/* The note */
+.sh-note { max-width: 40rem; margin: 0 auto; padding: 4px 20px max(48px, env(safe-area-inset-bottom)); }
+.sh-date { margin: 0; text-align: center; font-size: 13px; color: var(--sh-mute); }
+.sh-title { margin: 16px 0 0; font-size: 30px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.sh-text { margin: 8px 0 0; font-size: 17px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+
+.sh-section { margin-top: 32px; }
+.sh-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.sh-head h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.sh-head span { font-size: 14px; font-weight: 600; color: var(--sh-mute); font-variant-numeric: tabular-nums; }
+
+.sh-list { list-style: none; margin: 8px 0 0; padding: 0; }
+/* Ring, title, then the value column at the same place on every row */
+.sh-row {
+  display: grid;
+  grid-template-columns: auto 1fr 4.5rem;
+  align-items: start;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--sh-line);
+}
+.sh-row .pg-ring { width: 24px; height: 24px; margin-top: 0; }
+.sh-row.is-sub .pg-ring { width: 21px; height: 21px; }
+.sh-row-title { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.sh-row.is-done .sh-row-title { color: var(--sh-mute); }
+.sh-row-side { font-size: 14px; color: var(--sh-mute); text-align: right; padding-top: 2px; font-variant-numeric: tabular-nums; }
+
+.sh-body .pg-track { stroke: var(--sh-track); }
+.sh-body .pg-arc { stroke: var(--sh-acc); }
+.sh-body .pg-disc { fill: var(--sh-acc); }
+.sh-body .pg-check { stroke: #fff; }
+
+/* Loading, missing link, network error */
+.sh-message { min-height: 80dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+.sh-message p { margin: 0; font-size: 18px; max-width: 22rem; }
+.sh-message button, .sh-message a {
+  font: inherit;
+  font-size: 15px;
+  color: var(--sh-ink);
+  background: var(--sh-line);
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sh-message button:hover, .sh-message a:hover { background: color-mix(in srgb, var(--sh-line) 70%, var(--sh-mute)); }
+.sh-skel { height: 18px; border-radius: 8px; background: var(--sh-line); margin: 14px 0; }
