@@ -227,6 +227,19 @@
         return true;
       });
     };
+    /** Completed tasks the search would show if completed ones were not hidden. */
+    M.hiddenTaskMatches = function hiddenTaskMatches() {
+      var q = S.DM().fold(String(M.state.filter || '').trim());
+      if (!q || !(global.HideDone && global.HideDone.get())) return 0;
+      return (M.state.tasks || []).filter(function (d) { return d.dueComplete && S.DM().fold(d.title).indexOf(q) >= 0; }).length;
+    };
+    /** One line with its one action: show the completed matches the eye is hiding. */
+    M.hiddenMatchesRow = function hiddenMatchesRow(n) {
+      return S.h('button', {
+        class: 'dc-list-empty', type: 'button',
+        onclick: function () { global.HideDone.set(false); M.paintList(); },
+      }, [n + (n > 1 ? ' tâches terminées masquées · Afficher' : ' tâche terminée masquée · Afficher')]);
+    };
     var SEC_KEY = 'bl.docs.shut';
     var shut = {};
     try { shut = JSON.parse(global.localStorage.getItem(SEC_KEY)) || {}; } catch (err) { shut = {}; }
@@ -304,10 +317,10 @@
       if (isShut('tasks')) return;
       var tasks = M.visibleTasks();
       if (!tasks.length) {
-        list.appendChild(S.h('p', {
-          class: 'dc-list-empty',
-          text: hide && done ? 'Tâches terminées masquées.' : 'Aucune tâche ne correspond.',
-        }));
+        // A search says its one message (below the sections, or here for hidden matches), not one per section.
+        var hiddenN = M.hiddenTaskMatches();
+        if (hiddenN) list.appendChild(M.hiddenMatchesRow(hiddenN));
+        else if (!M.state.filter) list.appendChild(S.h('p', { class: 'dc-list-empty', text: hide && done ? 'Tâches terminées masquées.' : 'Aucune tâche ne correspond.' }));
         return;
       }
       tasks.forEach(function (d) {
@@ -432,7 +445,7 @@
       if (!rows.length && !pend) {
         M.paintTaskSection(list);
         shownId = '';
-        if (M.state.filter || !(M.state.tasks || []).length) {
+        if ((M.state.filter && !M.hiddenTaskMatches() && !M.visibleTasks().length) || (!M.state.filter && !(M.state.tasks || []).length)) {
           list.appendChild(
             S.h('p', {
               class: 'dc-list-empty',

@@ -635,21 +635,41 @@
       startIso = startIso ? ui.canonicalizeTrelloDueIso(startIso) || startIso : '';
     }
 
+    var storeKeys = [
+      [pt.CARD_PRIORITY_KEY || 'cardPriority', nextInputs],
+      [pt.CARD_DUE_SYNCED_KEY || 'cardDueSyncedIso', dueIso || ''],
+      [pt.CARD_START_SYNCED_KEY || 'cardStartSyncedIso', startIso || ''],
+    ];
+    // What the store held before, so a failed save leaves no dates that were never saved.
+    var previous = [];
+    for (var pk = 0; pk < storeKeys.length; pk++) {
+      try {
+        previous.push(await t.get(id, 'shared', storeKeys[pk][0]));
+      } catch (readErr) {
+        previous.push(undefined);
+      }
+    }
+    async function restoreStore() {
+      for (var rk = 0; rk < storeKeys.length; rk++) {
+        try {
+          if (previous[rk] === undefined || previous[rk] === null) {
+            if (typeof t.remove === 'function') await t.remove(id, 'shared', storeKeys[rk][0]);
+            else await t.set(id, 'shared', storeKeys[rk][0], '');
+          } else {
+            await t.set(id, 'shared', storeKeys[rk][0], previous[rk]);
+          }
+        } catch (undoErr) {
+          console.error('GanttTrello.saveCardDates could not restore the store', undoErr);
+        }
+      }
+    }
+
     try {
-      await t.set(id, 'shared', pt.CARD_PRIORITY_KEY || 'cardPriority', nextInputs);
-      await t.set(
-        id,
-        'shared',
-        pt.CARD_DUE_SYNCED_KEY || 'cardDueSyncedIso',
-        dueIso || ''
-      );
-      await t.set(
-        id,
-        'shared',
-        pt.CARD_START_SYNCED_KEY || 'cardStartSyncedIso',
-        startIso || ''
-      );
+      for (var sk = 0; sk < storeKeys.length; sk++) {
+        await t.set(id, 'shared', storeKeys[sk][0], storeKeys[sk][1]);
+      }
     } catch (storeErr) {
+      await restoreStore();
       console.error('GanttTrello.saveCardDates store failed', storeErr);
       return {
         ok: false,
@@ -666,9 +686,11 @@
     try {
       var put = await pt.restPutCard(t, id, body);
       if (!put || !put.ok) {
+        await restoreStore();
         return Object.assign({ ok: false, reason: 'rest-failed' }, put || {});
       }
     } catch (restErr) {
+      await restoreStore();
       console.error('GanttTrello.saveCardDates REST failed', restErr);
       return {
         ok: false,

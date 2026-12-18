@@ -13,7 +13,7 @@ Fix scout findings 1,2,3,7 (plus 5), then exercise @@ links, folder drag, doc co
 - [x] 3 "Cliquer pour" wording in docs properties
 - [x] 7 Drive demo empty state with sign-in
 - [x] 5 title scales with page width
-- [ ] 4 search empty message, 6 notes pin undo position (left)
+- [x] 4 one search message + hidden-completed action, 6 pin undo restores position (Notes toast z-index raised too), cover popover sized, remaining Cliquer pour (priority, entities), undo of open archived doc reopens it
 
 ## Decisions
 - Folder-index edits record only the entries they touched, so undo never reverts another edit.

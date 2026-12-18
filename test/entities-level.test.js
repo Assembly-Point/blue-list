@@ -78,7 +78,7 @@ describe('Gauge fields (kind "level")', () => {
   it('readout says how full, or invites to set it', () => {
     const b = { min: 0, max: 591, known: true, unit: 'ml' };
     assert.equal(LV.readout(b, 295.5, 'ml'), '295,5 ml sur 591 ml · 50 %');
-    assert.equal(LV.readout(b, '', 'ml'), 'Cliquer pour définir…');
+    assert.equal(LV.readout(b, '', 'ml'), 'Définir le niveau');
     assert.equal(LV.readout({ min: 0, max: 100, known: false, unit: '%' }, 40, '%'), '40 %');
     assert.equal(LV.stepFor(b), 1);
     assert.equal(LV.stepFor({ min: 0, max: 5 }), 0.1);
