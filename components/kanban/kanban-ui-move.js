@@ -367,6 +367,53 @@
         },
       });
     };
+    /** Rename a card on its tile: Enter or leaving saves, Escape cancels. Ctrl+Z takes it back. */
+    M.renameCard = function renameCard(row) {
+      var card = row && M.els.board.querySelector('.kb-card[data-id="' + row.id + '"]');
+      var title = card && card.querySelector('.kb-head .kb-title');
+      if (!title || title.tagName === 'TEXTAREA') return;
+      var input = S.h('textarea', { class: title.className + ' kb-title-edit', rows: '1', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
+      input.value = row.name || '';
+      function fit() { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; }
+      var done = false;
+      function finish(save) {
+        if (done) return;
+        done = true;
+        var prev = row.name || '';
+        var v = input.value.replace(/\s+/g, ' ').trim();
+        card.setAttribute('draggable', 'true');
+        if (!save || !v || v === prev) { title.textContent = prev || 'Sans titre'; input.replaceWith(title); return; }
+        row.name = v;
+        title.textContent = v;
+        input.replaceWith(title);
+        M.setStatus('Enregistrement…', 'busy');
+        S.TT().saveName(M.t, row.id, v).then(function () {
+          M.record({ type: 'name', label: 'Titre', targetId: row.id, title: v, before: prev, after: v, beforeVal: prev, afterVal: v });
+          M.setStatus('Enregistré', 'ok');
+          return M.reload({ quiet: true });
+        }, function (err) {
+          row.name = prev;
+          M.renderBoard();
+          M.fail(err);
+        });
+      }
+      // The tile opens the card on click and drags on press: the field keeps both for itself.
+      ['click', 'dblclick', 'mousedown', 'pointerdown', 'contextmenu'].forEach(function (type) {
+        input.addEventListener(type, function (e) { e.stopPropagation(); });
+      });
+      input.addEventListener('input', fit);
+      input.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', function () { finish(true); });
+      card.setAttribute('draggable', 'false');
+      title.replaceWith(input);
+      fit();
+      input.focus();
+      input.select();
+    };
     M.typingTarget = function typingTarget(node) {
       if (!node || !node.tagName) return false;
       var tag = node.tagName;
@@ -483,6 +530,12 @@
         if (!M.state.detailId) return;
         e.preventDefault();
         M.closeDetail();
+        return;
+      }
+      if (e.key === 'F2') {
+        var focused = e.target && e.target.closest ? e.target.closest('.kb-card[data-id]') : null;
+        var target = M.findRow(focused ? focused.getAttribute('data-id') : M.state.detailId);
+        if (target) { e.preventDefault(); M.renameCard(target); }
         return;
       }
       if (e.key === 'ArrowDown') { e.preventDefault(); M.moveCardFocus(0, 1); }

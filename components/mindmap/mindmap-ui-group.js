@@ -752,6 +752,7 @@
         link: 'link',
         status: 'sliders-horizontal',
         archive: 'archive',
+        pencil: 'pencil',
         trash: 'trash',
         alignH: 'align-center-vertical',
         alignV: 'align-center-horizontal',
@@ -777,6 +778,7 @@
         items.push(['Archiver la carte', '', function () { M.deleteSelection({ force: true, nodes: [n] }); }, false, 'archive']);
         items.push(null);
         items.push(['Ouvrir la carte', '', function () { M.openCard(cardRec); }, false, 'open']);
+        items.push(['Renommer', 'F2', function () { M.editTitleInline(n); }, false, 'pencil']);
         items.push(['Progrès…', '', function () { M.openFieldEditor(cardRec, 'progress', anchorEl); }, false, 'progress']);
         items.push(['Priorité…', '', function () { M.openFieldEditor(cardRec, 'priority', anchorEl); }, false, 'flag']);
         items.push(['Échéance…', '', function () { M.openFieldEditor(cardRec, 'due', anchorEl); }, false, 'due']);
@@ -807,6 +809,10 @@
             }),
           });
         }
+        items.push(null);
+      }
+      if (n && n.kind === 'goal' && M.goalsEditable()) {
+        items.push(['Renommer', 'F2', function () { M.editTitleInline(n); }, false, 'pencil']);
         items.push(null);
       }
       if (count) {
@@ -1038,6 +1044,11 @@
       if (ev.key === 'Escape') { M.endLink(); M.select(null); }
       var tag = ev.target && ev.target.tagName;
       var typing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+      if (ev.key === 'F2' && !typing) {
+        var picked = M.state.selected && M.nodeById(M.state.selected);
+        if (picked && (picked.kind === 'task' || picked.kind === 'goal')) { ev.preventDefault(); M.editTitleInline(picked); }
+        return;
+      }
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && M.state.selectedEdge && !typing) {
         ev.preventDefault();
         M.removeEdge(M.edgeById(M.state.selectedEdge));
