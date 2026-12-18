@@ -136,9 +136,7 @@
         row.appendChild(bar);
       }
       M.appendTurnError = function appendTurnError(errText, userRow, text) {
-        var row = M.appendChatError('Je n’ai pas pu répondre.\n' + errText);
-        row.setAttribute('role', 'alert');
-        addActions(row, userRow, text);
+        M.appendChatError(errText, text ? function () { retry(userRow, text); } : null);
         M.scrollMessagesToBottom();
         M.notifyLayout();
       };
