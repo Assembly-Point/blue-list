@@ -136,6 +136,75 @@
     return bar;
   }
 
+  // Page blocks the search lines up with (left and right edges). Views without one keep the full page width.
+  var CONTENT_SELECTOR = '.td-widget';
+
+  /** Horizontal extent of the visible content blocks, or null when the page has none. */
+  function contentSpan(doc) {
+    var left = Infinity;
+    var right = -Infinity;
+    doc.querySelectorAll(CONTENT_SELECTOR).forEach(function (n) {
+      var r = n.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    });
+    return right > left ? { left: left, right: right } : null;
+  }
+
+  /** The search follows the page content: same left and right edges, never over the buttons beside it. */
+  function alignFind(bar, find) {
+    var nav = bar.querySelector('.sn-nav');
+    var actions = bar.querySelector('.sn-actions');
+    var span = contentSpan(global.document);
+    var want = { flex: '', width: '', marginLeft: '', marginRight: '' };
+    if (span && nav) {
+      var gap = 8;
+      // Where the box would start with no margin of its own (after the nav buttons and the bar's gap).
+      var minLeft = find.getBoundingClientRect().left - (parseFloat(global.getComputedStyle(find).marginLeft) || 0);
+      // From the bar's edge, not the buttons' position: they move when the search changes width.
+      var maxRight = bar.getBoundingClientRect().right - 12 - (actions ? actions.offsetWidth : 0) - gap;
+      var left = Math.max(span.left, minLeft);
+      var right = Math.min(span.right, maxRight);
+      if (right - left >= 160) {
+        want = { flex: 'none', width: Math.round(right - left) + 'px', marginLeft: Math.round(left - minLeft) + 'px', marginRight: '0px' };
+      }
+    }
+    // Write only what changed: the observer below watches the page, and an equal write must not wake it.
+    Object.keys(want).forEach(function (k) {
+      if (find.style[k] !== want[k]) find.style[k] = want[k];
+    });
+  }
+
+  /** Re-measures when the window, the page or a card changes size or place (cards can be dragged and resized). */
+  function followContent(bar) {
+    var doc = global.document;
+    var find = bar.querySelector('.sn-search');
+    if (!find) return;
+    var queued = false;
+    var run = function () {
+      queued = false;
+      alignFind(bar, find);
+    };
+    var schedule = function () {
+      if (queued) return;
+      queued = true;
+      (global.requestAnimationFrame || global.setTimeout)(run);
+    };
+    global.addEventListener('resize', schedule);
+    global.addEventListener('storage', schedule);
+    if (global.MutationObserver) {
+      var watch = new global.MutationObserver(schedule);
+      watch.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+      watch.observe(doc.documentElement, { attributes: true, attributeFilter: ['style', 'class'] }); // panel width and fold
+    }
+    if (global.ResizeObserver) {
+      var board = doc.querySelector('.td-board');
+      if (board) new global.ResizeObserver(schedule).observe(board);
+    }
+    schedule();
+  }
+
   /** Right edge of the panel: drag to resize, arrows from the keyboard, double-click for the default. */
   function grip() {
     var doc = global.document;
@@ -242,6 +311,7 @@
     container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
+    followContent(doc.querySelector('.sn-top'));
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });

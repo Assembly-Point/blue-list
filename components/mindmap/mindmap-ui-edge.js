@@ -216,6 +216,7 @@
           return Promise.all(tasks.map(function (n) {
             return pt.restPutCard(M.t, n.rec.id, { closed: true }).then(function (r) {
               if (r && r.ok === false) throw new Error(r.reason || 'erreur');
+              M.record({ kind: 'archive', targetId: n.rec.id, title: n.rec.name, verb: 'archivée', beforeVal: false, afterVal: true });
             });
           }));
         });
@@ -558,6 +559,11 @@
       }
       if (e.kind === 'deps') {
         return global.PriorityTrello.saveCardInputsById(M.t, e.targetId, { dependsOn: val.dependsOn || [], depTypes: val.depTypes || {} });
+      }
+      if (e.kind === 'archive') {
+        return global.PriorityTrello.restPutCard(M.t, e.targetId, { closed: val }).then(function (r) {
+          if (r && r.ok === false) throw new Error(r.reason || 'erreur');
+        });
       }
       if (e.kind === 'name') return TT.saveName(M.t, e.targetId, val);
       if (e.kind === 'status') return TT.moveCard(M.t, e.targetId, val, 'bottom');

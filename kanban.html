@@ -7,7 +7,8 @@
   <script>
     (function () {
       try {
-        var m = localStorage.getItem('trello-priority-powerup/color-mode');
+        var m = localStorage.getItem('trello-priority-powerup/theme-mode');
+        if (m !== 'dark' && m !== 'light') m = localStorage.getItem('trello-priority-powerup/color-mode');
         if (m !== 'dark' && m !== 'light') return;
         var root = document.documentElement;
         root.setAttribute('data-color-mode', m);
@@ -54,6 +55,7 @@
   <link rel="stylesheet" href="./components/table/table-ui.css" />
   <script src="./components/shared/brand.js"></script>
   <script src="./components/shared/hide-done.js"></script>
+  <script src="./components/shared/flip.js"></script>
   <script src="./components/shared/chip-slots.js"></script>
   <script src="./components/shared/rest-config.js"></script>
   <script src="./components/shared/debug-log.js"></script>

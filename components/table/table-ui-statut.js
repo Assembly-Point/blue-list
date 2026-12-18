@@ -171,7 +171,7 @@
         if (dir) rest.splice(at === -1 ? rest.length : at, 0, { key: key, dir: dir });
         M.state.sorts = rest;
       }
-      M.renderGrid();
+      M.renderGrid({ flip: 'rows' });
       M.renderBar();
     };
     M.hideColumn = function hideColumn(key) {
@@ -379,7 +379,7 @@
     };
     M.applyColumns = function applyColumns(next) {
       M.state.columns = next;
-      M.renderGrid();
+      M.renderGrid({ flip: 'cols' });
       M.renderMenu();
       S.TT()
         .saveColumns(M.t, next)
@@ -534,8 +534,14 @@
       var first = ['name', 'statut', 'progress', 'priority', 'due'].filter(function (k) { return cols.indexOf(k) >= 0; });
       return first.concat(cols.filter(function (k) { return first.indexOf(k) < 0; }));
     };
+    // What a re-render animates: rows glide to their new line, header and cells glide to their new column.
+    M.FLIP = {
+      rows: { selector: 'tbody tr[data-id]', key: function (el) { return el.getAttribute('data-id'); } },
+      cols: { selector: 'th[data-key], td[data-key]', key: function (el) { return (el.getAttribute('data-row') || 'head') + '|' + el.getAttribute('data-key'); } },
+    };
     M.renderGrid = function renderGrid(opts) {
       opts = opts || {};
+      var flip = opts.flip && global.Flip && M.FLIP[opts.flip] ? global.Flip.capture(M.els.wrap, M.FLIP[opts.flip]) : null;
       if (global.Isolation) global.Isolation.adopt(M.t, M.state.rows);
       var scrollTop = M.els.wrap.scrollTop;
       var scrollLeft = M.els.wrap.scrollLeft;
@@ -663,6 +669,8 @@
                 try { e.dataTransfer.setData('text/plain', row.id); } catch (err) { /* ignore */ }
               },
               ondragend: function () {
+                // A drop already cleared dragId and redrew (and is gliding the rows): only a cancelled drag redraws here.
+                if (!M.state.dragId) return;
                 M.state.dragId = null;
                 M.renderGrid();
               },
@@ -755,6 +763,7 @@
       M.paintSelectAll();
       M.els.wrap.scrollTop = scrollTop;
       M.els.wrap.scrollLeft = scrollLeft;
+      if (flip) global.Flip.play(M.els.wrap, M.FLIP[opts.flip], flip);
       var ae = document.activeElement;
       if (!M.state.editing && (!ae || ae === document.body)) M.shell.focus({ preventScroll: true });
     };
