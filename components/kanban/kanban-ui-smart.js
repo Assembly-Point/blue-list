@@ -71,12 +71,16 @@
       if (e.type === 'reorder') return S.TT().reorderCard(M.t, e.targetId, val);
       if (e.type === 'progress') return M.writeProgress(e.targetId, val);
       if (e.type === 'name') return S.TT().saveName(M.t, e.targetId, val);
+      if (e.type === 'listname') return S.TT().renameList(M.t, e.targetId, val);
+      if (e.type === 'listcreate') return S.TT().setListClosed(M.t, e.targetId, back);
       return Promise.reject(new Error('Cette modification ne peut pas être annulée'));
     };
     M.histVerb = function histVerb(e) {
       if (e.type === 'archive') return 'archivée';
       if (e.type === 'create') return 'créée' + (e.after ? ' dans « ' + e.after + ' »' : '');
       if (e.type === 'move') return 'déplacée';
+      if (e.type === 'listname') return 'renommée';
+      if (e.type === 'listcreate') return 'créée';
       if (e.type === 'reorder') return 'réordonnée' + (e.after ? ' dans « ' + e.after + ' »' : '');
       return (e.label || 'Champ') + ' modifié';
     };
@@ -868,7 +872,7 @@
         parts.emoji
           ? S.h('span', { class: 'kb-col-icon kb-col-emoji', 'aria-hidden': 'true', text: parts.emoji })
           : S.h('span', { class: 'kb-col-icon' }, [S.icon(list.icon)]),
-        S.h('span', { class: 'kb-col-name', text: parts.name, title: list.name }),
+        S.h('span', { class: 'kb-col-name', text: parts.name, title: list.name, ondblclick: function (e) { e.stopPropagation(); M.renameList(list, e.currentTarget); } }),
         (function () {
           var over = list.category === 'started' && global.WorkOS && global.WorkOS.wip(M.state.rows, global.WorkOS.DEFAULT_WIP);
           if (over && over.over) {
