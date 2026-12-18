@@ -15,7 +15,7 @@
   var SOURCE_PAGE = 'table.html';
   // Scripts of the source page that belong to the table view or its shell, never to the box.
   var SKIP = /(?:table-ui|table-menu|view-|side-nav|nav-tools|isolation|command-palette|quick-find|linear-|new-card|add-row|history-panel|context-menu|skeleton|timers|card-fields|mindmap|docs-|work-os|project-icon|icon-pick|card-merge|card-quick|task-focus|insert-gap|completion-ui|assistant-dock-boot|power-up\.min|theme\.js|button-icons|brand\.js|vvd-icons)/;
-  var STYLE = /(?:agent|assistant-dock)/;
+  var STYLE = /(?:agent|assistant-dock|planner)/;
 
   function bare(url) {
     return String(url || '').split('?')[0].split('#')[0];
