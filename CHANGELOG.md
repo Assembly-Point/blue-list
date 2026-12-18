@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Documents : les propriétés vides disent ce qu’elles ajoutent (« Ajouter une personne », « Ajouter un mot-clé », « Choisir une échéance ») au lieu de « Cliquer pour ajouter… ».
 - Documents : archiver, restaurer, déplacer et renommer un document ou un dossier passe par l’historique (Ctrl+Z annule exactement cette action, et la tâche archivée se reprend aussi) ; l’archivage propose « Annuler » dans un message.
 - Gantt, échelle Jour : les heures de nuit, très serrées, ne se chevauchent plus (« 0.1.2.3… »), seules celles qui ont la place s’affichent.
 - Entités : créer une entité ne dit plus « archivée », et supprimer une entité se défait (bouton Annuler ou Ctrl+Z) avec ses liens et ses valeurs. Réglages : « Langue » devient « Langue de l’assistant ». Automatisations : une nouvelle automatisation reste en pause tant qu’elle n’a pas un déclencheur et une action.
