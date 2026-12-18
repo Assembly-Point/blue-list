@@ -1004,6 +1004,12 @@ html:has(body.tp-page--journey) body {
 }
 /* A text field has focus (the keyboard is up): step aside. */
 .lk-new.is-hidden { display: none !important; }
+/* Landscape phone: the button shares the folded composer's row, on its right (assistant-dock.css leaves it that
+   room), instead of hanging over the view. !important: linear-keys.js writes the bottom inline. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .lk-new { width: 44px; height: 44px; font-size: 22px; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important; }
+  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h, 0px) + 6px) !important; }
+}
 /* A full-height panel is open (task panel, Kanban detail, Gantt card): the button would float over it. Its own rule, so a
    browser without :has() only drops this one and keeps the plain overlap. */
 html:has(.tf-panel) .lk-new,

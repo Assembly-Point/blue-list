@@ -55,4 +55,17 @@ describe('PriorityBrand', () => {
     loadComponent('shared/rest-config.js');
     assert.equal(g.PriorityRestConfig.appName, 'Renamed');
   });
+
+  it('withBuild stamps the deploy version on a file the page loads by itself', () => {
+    const prev = global.document;
+    global.document = { querySelector: (q) => (q === 'meta[name="cerveau-build"]' ? { getAttribute: () => 'abc123' } : null) };
+    try {
+      const g = loadComponent('shared/brand.js');
+      assert.equal(g.PriorityBrand.withBuild('./components/shared/focus-bar.js'), './components/shared/focus-bar.js?v=abc123');
+      assert.equal(g.PriorityBrand.withBuild('./x.css?v=old'), './x.css?v=old');
+      assert.equal(g.PriorityBrand.withBuild('https://cdn.test/a.js'), 'https://cdn.test/a.js');
+    } finally {
+      global.document = prev;
+    }
+  });
 });
