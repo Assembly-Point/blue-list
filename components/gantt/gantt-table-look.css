@@ -436,3 +436,11 @@ body.tp-page--gantt #ganttMount {
     display: none;
   }
 }
+
+/* Day scale: a hour label squeezed into a night column overflows into its empty neighbours. */
+.gantt-timeline-header--day .gantt-col-head--spill {
+  overflow: visible;
+  text-overflow: clip;
+  text-align: left;
+  padding-left: 3px;
+}
