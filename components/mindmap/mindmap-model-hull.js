@@ -35,6 +35,7 @@
   function makeGroup() { return S.makeGroup.apply(this, arguments); }
   function neighbours() { return S.neighbours.apply(this, arguments); }
   function normalizeGoals() { return S.normalizeGoals.apply(this, arguments); }
+  function linkEnd() { return S.linkEnd.apply(this, arguments); }
   function normalizeManual() { return S.normalizeManual.apply(this, arguments); }
   function rankOf() { return S.rankOf.apply(this, arguments); }
   function relationPhrase() { return S.relationPhrase.apply(this, arguments); }
@@ -744,6 +745,7 @@
     levelById: levelById,
     rankOf: rankOf,
     normalizeGoals: normalizeGoals,
+    linkEnd: linkEnd,
     ancestors: ancestors,
     contextFlags: contextFlags,
     linkBetween: linkBetween,
