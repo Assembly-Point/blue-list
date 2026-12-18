@@ -178,7 +178,7 @@
       if (chartEl && chartEl.clientWidth > 0) {
         // Measure from the chart shell so a horizontal scrollbar inside the
         // scrollport cannot shrink avail and fight the content width.
-        return Math.max(0, chartEl.clientWidth - M.state.labelsWidth - 5);
+        return Math.max(0, chartEl.clientWidth - S.clampLabelsWidth(M.state.labelsWidth, chartEl) - 5);
       }
       return (scrollEl && scrollEl.clientWidth) || 0;
     };
@@ -199,6 +199,10 @@
       if (M.state.splitDrag || M.state.drag || M.state.paint) return;
       var scroll = M.body.querySelector('.gantt-timeline-scroll');
       if (!scroll) return;
+      // The chosen width (M.state.labelsWidth) is kept as is; only what is shown gives way to a narrow page.
+      var chartEl = M.body.querySelector('.gantt-chart');
+      var labelsEl = chartEl && chartEl.querySelector('.gantt-labels');
+      if (labelsEl) labelsEl.style.width = S.clampLabelsWidth(M.state.labelsWidth, chartEl) + 'px';
       var avail = M.availableTimelineWidth(scroll);
       if (avail < 1) return;
       var nextW = M.chartTimelineWidth(avail);
