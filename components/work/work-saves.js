@@ -335,6 +335,7 @@
     '.wk-save:not(.wk-save-both)[data-kind="busy"] .wk-glyph>i:not([hidden]):last-of-type,.wk-save:not(.wk-save-both)[data-kind="busy"] .wk-glyph>i:has(+i[hidden]){animation:wk-pulse 1s ease-in-out infinite}' +
     '@keyframes wk-pulse{50%{opacity:.35}}' +
     '@media (prefers-reduced-motion:reduce){.wk-save[data-kind="busy"] i{animation:none}}' +
+    '.wk-save-berry{display:none}@media (max-width:640px){.wk-save-berry{display:block}}' +
     '.wk-saves button.wk-save-both{display:none}.wk-save-menu[hidden]{display:none}' +
     '.wk-save-menu{position:fixed;z-index:100000;box-sizing:border-box;width:min(280px,calc(100vw - 16px));padding:4px;border-radius:8px;--wk-bg:#fff;background:var(--wk-bg);color:#172b4d;box-shadow:0 8px 24px rgba(9,30,66,.28);font:13px/1.35 system-ui,sans-serif}' +
     '.wk-save-row{display:flex;gap:8px;align-items:flex-start;box-sizing:border-box;width:100%;padding:8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}' +
@@ -346,6 +347,7 @@
       '.wk-save-both::after{position:absolute;right:1px;bottom:1px;box-sizing:border-box;width:13px;height:13px;border-radius:50%;font:700 9px/13px system-ui,sans-serif;text-align:center;color:#fff}' +
       '.wk-save-both[data-kind="ok"]::after{content:"✓";background:#1f845a}' +
       '.wk-save-both[data-kind="error"]::after{content:"✕";background:#c9372c}' +
+      '.wk-save-berry{position:absolute;right:0;bottom:0;width:15px;height:15px}.wk-save-both:has(.wk-save-berry)::after{display:none}' +
       '.wk-save-both[data-kind="busy"]::after{content:"";border:2px solid rgba(179,134,0,.3);border-top-color:#b38600;animation:wk-spin .8s linear infinite}}' +
     '@keyframes wk-spin{to{transform:rotate(360deg)}}';
 
@@ -376,6 +378,41 @@
     el.title = view.text;
     el.setAttribute('aria-label', view.text);
     setGlyph(el.firstChild, view);
+  }
+
+  /* The brand's berry badges (assets/badges, also on the brand page): flat at rest, they turn into a berry
+     and back each time the state changes. Until the file is there, the CSS check or x stands in. */
+  var BERRY = { ok: 'success', error: 'error' };
+  var berryFiles = {};
+  function berryFile(name) {
+    if (!berryFiles[name]) {
+      berryFiles[name] = fetch(BASE + 'assets/badges/' + name + '.svg').then(function (res) {
+        if (!res.ok) throw new Error('badge');
+        return res.text();
+      }).then(function (text) {
+        var svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        if (svg.nodeName !== 'svg') throw new Error('badge');
+        return svg;
+      });
+      berryFiles[name].catch(function () { delete berryFiles[name]; });
+    }
+    return berryFiles[name];
+  }
+  function paintBerry(el, kind) {
+    if (el.getAttribute('data-berry') === kind) return;
+    el.setAttribute('data-berry', kind);
+    var old = el.querySelector('.wk-save-berry');
+    if (old) old.remove();
+    if (!BERRY[kind]) return;
+    berryFile(BERRY[kind]).then(function (svg) {
+      if (el.getAttribute('data-berry') !== kind || el.querySelector('.wk-save-berry')) return;
+      var copy = el.ownerDocument.importNode(svg, true);
+      copy.setAttribute('class', 'wk-save-berry');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.removeAttribute('role');
+      copy.removeAttribute('aria-label');
+      el.appendChild(copy);
+    }, function () { el.removeAttribute('data-berry'); });
   }
 
   /** The phone menu behind the floppy disk: both save states, then the page's Historique. */
@@ -454,6 +491,11 @@
     box.appendChild(local);
     box.appendChild(cloud);
     box.appendChild(both);
+    function paintBoth() {
+      var view = bothView();
+      paint(both, view);
+      paintBerry(both, view.kind);
+    }
     function draw() {
       if (!box.isConnected) {
         subscribers = subscribers.filter(function (f) { return f !== draw; });
@@ -461,7 +503,7 @@
       }
       paint(local, localView());
       paint(cloud, cloudView());
-      paint(both, bothView());
+      paintBoth();
       refreshMenu();
     }
     subscribers.push(draw);
@@ -469,7 +511,7 @@
     setInterval(draw, 30000);
     paint(local, localView());
     paint(cloud, cloudView());
-    paint(both, bothView());
+    paintBoth();
     return box;
   }
 
