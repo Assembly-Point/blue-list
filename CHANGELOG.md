@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Barre du haut : cliquer sur le nom de la tâche ouvre sa carte, et cliquer ou glisser sur la barre de progression règle l'avancement (100 % termine la tâche).
 - Minuteur : une pastille Minuteur apparaît sur les cartes dans le Tableau, Gantt, Kanban, Mindmap et Documents, avec démarrer, pause et ajout de temps.
 - Tableau : le menu clic droit et le menu général proposent de créer une tâche ou une sous-tâche sur place.
 - Parcours : on peut créer un nœud directement depuis le canevas.
