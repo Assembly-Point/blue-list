@@ -904,10 +904,7 @@ html[data-color-mode="dark"] .dc-cover-zoom-btn:hover {
   color: var(--tp-text-muted);
   opacity: 0.55;
 }
-.dc-prop-empty .ti {
-  font-size: 13px;
-  vertical-align: -1px;
-}
+.dc-prop-empty .ti { font-size: 13px; vertical-align: -1px; }
 .dc-prop-empty:hover,
 .dc-tag-input.is-empty:hover::placeholder,
 .dc-tag-input.is-empty:focus::placeholder {
