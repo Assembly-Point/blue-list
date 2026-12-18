@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Gantt : la barre d’outils tient sur une seule rangée dès 1000 px (les titres de période et les boutons de zoom cèdent la place quand l’écran se rétrécit), et sur téléphone le calendrier occupe exactement la place qui lui reste.
 - Gantt au clavier : les barres se parcourent avec Tab puis les flèches haut et bas, Maj + flèches gauche ou droite déplace, Ctrl + flèches ajuste la fin (Ctrl + Maj le début), Entrée ouvre les dates ; chaque barre est lue avec son titre, ses dates et son avancement, et Ctrl+Z annule. Le séparateur des colonnes se règle aussi aux flèches.
 - Drive : en démo, la page présente Google Drive avec un bouton « Se connecter avec Google » au lieu d’une simple phrase.
 - En-tête : le bouton clair/sombre a le même style que les autres icônes, la barre de progression n'affiche plus une tâche déjà terminée comme tâche en cours, et le bouton « Se connecter » de la démo se place à côté des icônes sans rien recouvrir.
