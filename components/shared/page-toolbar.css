@@ -35,6 +35,13 @@
   .pt-bar .pt-left, .pt-bar .pt-right { flex: none; flex-wrap: nowrap; }
   .pt-bar .tp-search { flex: 0 0 140px; }
 }
+/* Landscape phone: 340 to 430 px of height. Two or three wrapped toolbar rows would leave no room for the rows
+   themselves, so the bar is one swipeable row there too. Touch only: a short desktop window keeps wrapping. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .pt-bar.pt-bar { flex-wrap: nowrap; justify-content: flex-start; margin: 2px 6px; padding: 2px 8px; overflow-x: auto; scrollbar-width: none; }
+  .pt-bar .pt-left, .pt-bar .pt-right { flex: none; flex-wrap: nowrap; }
+  .pt-bar .tp-search { flex: 0 0 140px; }
+}
 .pt-bar .kb-ai--bar { flex: 0 1 190px; width: auto; min-width: 0; }
 .pt-bar .kb-ai--bar input { min-width: 0; }
 /* Keep one row on a laptop: the labels that repeat an icon go first. */

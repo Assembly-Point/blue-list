@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Téléphone à l’horizontale : toutes les vues retrouvent leurs lignes. La zone de saisie de l’assistant tient sur une ligne jusqu’au toucher, le bouton + se place à côté d’elle au lieu de couvrir l’en-tête, la barre du bas ne garde que ses icônes, les barres d’outils tiennent sur une ligne qu’on fait glisser, et sur les grands téléphones le menu de gauche devient une colonne d’icônes. Gantt : l’en-tête « Tâches » n’est plus coupé. Assistant : le modèle s’affiche par son nom (« GPT-5 mini ») au lieu de « openai/gpt-5-mini ».
 - Paramètres : l’ancien lien /profile ouvre « Profil et annuaires » et un lien vers une carte ouvre son groupe ; l’entrée « Langue de l’IA » n’est plus coupée. Historique : le champ de recherche a maintenant une bordure comme les autres. Automatisations : les blocs vides disent quoi ajouter, au lieu de « Cliquer pour ajouter… ».
 - Panneau de tâche : on écrit la description directement dans le panneau, sans fenêtre ni attente (Ctrl+Entrée ou un clic ailleurs enregistre, Échap annule), et une icône ouvre toujours le document complet.
 - Documents : le titre d’un document s’adapte à la largeur de la page au lieu de couper un mot en deux.

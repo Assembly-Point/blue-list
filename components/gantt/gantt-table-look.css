@@ -286,7 +286,9 @@ body.tp-page--gantt #ganttMount {
   letter-spacing: 0;
   color: var(--tp-text-subtle);
 }
+/* The column name keeps its whole word; the small sort icon beside it is what gives way. */
 .gantt-label-cell--header .gantt-header-title {
+  flex: none;
   font-size: 12px;
   font-weight: 700;
   color: var(--tp-text-subtle);
@@ -424,8 +426,9 @@ body.tp-page--gantt #ganttMount {
 
 /* Phone: the task name gets the room. The progress and priority icons drop out (the row menu and
    the detail panel still show them); the row actions stay. `!important` overrides the width that
-   gantt-ui-chart.js sets inline, and the label column keeps about 60% of the width. */
-@media (max-width: 640px) {
+   gantt-ui-chart.js sets inline, and the label column keeps about 60% of the width. A landscape phone (wider
+   than 640 px but short, with touch) gets the same columns: the desktop ones left the name a few letters. */
+@media (max-width: 640px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
   .gantt-labels {
     width: 60% !important;
   }
