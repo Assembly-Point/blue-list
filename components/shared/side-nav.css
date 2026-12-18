@@ -10,6 +10,14 @@
   /* Dark: the bar and panel sit darker than the page, with white labels (contrast). */
   html[data-color-mode="dark"] { --sn-bg: color-mix(in srgb, var(--tp-elev-0) 55%, #000); --sn-text: #fff; }
   html.sn-closed { --sn-w: 68px; }
+  /* Landscape phone: a thinner top bar leaves the height to the view. */
+  /* The focus bar and the Dashboard's own strip (a lone + that repeats the round + button) give their room to
+     the search and the view; both stay on taller screens. */
+  @media (max-height: 500px) and (pointer: coarse) {
+    html { --sn-h: 44px; }
+    .sn-top .sn-focus { display: none; }
+    .has-side-nav .db-side.sp { display: none; }
+  }
 
   html body.has-side-nav {
     box-sizing: border-box !important;
@@ -49,6 +57,7 @@
   .sn-search-input::placeholder { color: var(--tp-text-muted); opacity: 1; }
   .sn-search-input::-webkit-search-cancel-button { display: none; }
   .sn-search:focus-within .sn-key { display: none; }
+  .sn-top.sn-pending .sn-search { visibility: hidden; }
   .sn-actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
   .sn-actions .vt-iso { margin: 0; }
   .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }
@@ -171,7 +180,7 @@ html.is-embed body.has-side-nav { padding: 0 !important; }
 /* Folding groups in the side panel (view-tabs.js collapsible) */
 .vt-collapsed { display: none !important; }
 /* 24px hit area; focus ring inside the box so the panel does not clip it. */
-/* Hide and home buttons float over the row in a fixed column: hover never moves or resizes anything. */
+/* The "..." button floats over the row in a fixed column (its menu holds home and hide): hover never moves or resizes anything. */
 .has-side-nav .vt-tab,
 .has-side-nav .vt-sub { position: relative; }
 .sn-acts { display: none; }
@@ -185,8 +194,8 @@ html.is-embed body.has-side-nav { padding: 0 !important; }
 .sn-act:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--tp-text-muted); }
 .has-side-nav .vt-tabs > a:hover .sn-act,
 .has-side-nav .vt-tabs > a:focus-within .sn-act { visibility: visible; }
-/* The eye is the last column, so the home mark keeps the same place on every row. */
-.has-side-nav .vt-tabs > a.sn-is-home .sn-act--home { visibility: visible; color: var(--tp-primary); }
+/* The home row keeps its "..." visible in the primary colour, so the home mark stays on screen. */
+.has-side-nav .vt-tabs > a.sn-is-home .sn-act--more { visibility: visible; color: var(--tp-primary); }
 .has-side-nav .vt-tabs > a.sn-is-hidden { display: none !important; }
 .has-side-nav .vt-tabs > a.sn-is-dim { opacity: 0.5; }
 .has-side-nav .vt-tabs > a.sn-drop-before { box-shadow: inset 0 2px 0 var(--tp-primary); }

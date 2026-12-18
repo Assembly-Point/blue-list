@@ -674,10 +674,14 @@ var EDGE_LABELS = {
       counts[rankOf(n)] = (counts[rankOf(n)] || 0) + 1;
     });
     var rootsOnTop = roots.length === 1 && rankOf(roots[0]) === 0;
+    // an empty rank (no vision, no mission) gets no ring, so a small map is not spread over rings of nothing
+    var prevR = null;
     for (var r = 0; r <= TASK_RANK; r++) {
+      if (!counts[r] && r !== 0) { radius[r] = prevR === null ? 0 : prevR; continue; }
       var need = ((counts[r] || 0) * (cardW + 40)) / (2 * Math.PI);
-      var base = r === 0 ? (rootsOnTop ? 0 : need) : (radius[r - 1] || 0) + ringGap;
-      radius[r] = r === 0 && rootsOnTop ? 0 : Math.max(base, need);
+      var base = prevR === null ? (rootsOnTop ? 0 : need) : prevR + ringGap;
+      radius[r] = prevR === null && rootsOnTop ? 0 : Math.max(base, need);
+      prevR = radius[r];
     }
     tree.forEach(function (n) {
       var rr = radius[rankOf(n)] || 0;

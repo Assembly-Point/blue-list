@@ -28,6 +28,7 @@
 
   // from other parts (functions, resolved at call time)
   function addCardLabel() { return S.addCardLabel.apply(this, arguments); }
+  function restGetCardJson() { return S.restGetCardJson.apply(this, arguments); }
   function addCardMember() { return S.addCardMember.apply(this, arguments); }
   function applyColorMode() { return S.applyColorMode.apply(this, arguments); }
   function brandAppName() { return S.brandAppName.apply(this, arguments); }
@@ -859,6 +860,12 @@
       return { ok: false, reason: 'no-card', changed: false };
     }
 
+    // Every view creates its tasks here, so this is where the background planner hears about them.
+    // `plan: false` for cards that are not new tasks of their own (a subtask promoted to a card).
+    if (options.plan !== false && global.TaskPlanner && typeof global.TaskPlanner.schedule === 'function') {
+      global.TaskPlanner.schedule(t, String(created.id));
+    }
+
     return {
       ok: true,
       changed: true,
@@ -1394,6 +1401,7 @@
     restClientOptions: restClientOptions,
     iframeClientOptions: iframeClientOptions,
     restPutCard: restPutCard,
+    restGetCardJson: restGetCardJson,
     readCardIdAndListId: readCardIdAndListId,
     resolveCurrentCardId: resolveCurrentCardId,
     readPowerUpArg: readPowerUpArg,

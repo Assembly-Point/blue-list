@@ -52,3 +52,14 @@
   background: var(--tp-surface-hover);
   color: var(--tp-text);
 }
+/* A section's create and menu buttons show on hover, like a row's. */
+.dc-sec .dc-item-more {
+  opacity: 0;
+}
+.dc-sec:hover .dc-item-more,
+.dc-sec:focus-within .dc-item-more {
+  opacity: 1;
+}
+.dc-item-add {
+  margin-right: -4px;
+}

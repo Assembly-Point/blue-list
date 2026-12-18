@@ -116,6 +116,27 @@
     return result;
   }
 
+  /** Imported files and the pages of their folders belong to the Drive page: Notes does not list them. */
+  function hideFromNotes() {
+    var DT = global.DocsTrello;
+    if (!available() || !DT || DT.driveHidden) return;
+    DT.driveHidden = true;
+    var list = DT.listDocs;
+    var registry = status().then(function (s) { return s.registry; }, function () { return null; });
+    DT.listDocs = function (t) {
+      return Promise.all([list(t), registry]).then(function (r) {
+        var reg = r[1];
+        if (!reg) return r[0];
+        var hide = {};
+        var mine = {};
+        Object.keys(reg.files).forEach(function (k) { hide[reg.files[k].doc] = true; });
+        Object.keys(reg.folders).forEach(function (k) { mine[reg.folders[k]] = true; });
+        DT.getFolderIndex().folders.forEach(function (f) { if (mine[f.id] && f.doc) hide[f.doc] = true; });
+        return r[0].filter(function (d) { return !hide[d.id]; });
+      });
+    };
+  }
+
   /** One pass at a time, across the frames and tabs of this browser. */
   function run(t, opts) {
     var go = function () { return pass(t, opts || {}); };
@@ -123,5 +144,5 @@
     return go();
   }
 
-  global.DriveSync = { run: run, status: status, api: api, available: available };
+  global.DriveSync = { run: run, status: status, api: api, available: available, hideFromNotes: hideFromNotes };
 })(typeof window !== 'undefined' ? window : globalThis);

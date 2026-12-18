@@ -773,7 +773,8 @@
     M.body.appendChild(M.settingsPanel);
     M.chatPanel = S.el('div', 'agent-chat-panel');
     M.listenFaceMode = null;
-    M.emptyState = S.el('div', 'agent-empty');
+    // Hidden until the provider is known (fillSettingsForm shows it when none is set): a flash of the connect card shifted the whole page.
+    M.emptyState = S.el('div', 'agent-empty is-hidden');
     M.emptyConfigBtn = S.el('button', 'tp-link agent-empty-config', {
       type: 'button',
       text: 'Configurer le fournisseur'

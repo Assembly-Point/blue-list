@@ -30,10 +30,10 @@
         );
         restoreLeft = Math.max(0, pf.off + fx - pf.vx);
       }
-      if (restoreLeft == null) {
-        var prevScroll = M.body.querySelector('.gantt-timeline-scroll');
-        if (prevScroll) restoreLeft = prevScroll.scrollLeft;
-      }
+      var prevScroll = M.body.querySelector('.gantt-timeline-scroll');
+      if (restoreLeft == null && prevScroll) restoreLeft = prevScroll.scrollLeft;
+      // Editing a row redraws the chart: the list stays where it was instead of jumping back to the top.
+      var restoreTop = prevScroll ? prevScroll.scrollTop : 0;
 
       M.body.innerHTML = '';
       if (M.state.loading) {
@@ -41,7 +41,7 @@
         return;
       }
       if (M.state.error) {
-        M.body.appendChild(S.el('div', 'gantt-empty is-error', { text: M.state.error }));
+        M.body.appendChild(global.TpErrors.block('Impossible de charger le Gantt', M.state.loadError || M.state.error, M.reload));
         return;
       }
 
@@ -216,6 +216,8 @@
         headerTimeline.classList.add('gantt-timeline-header--day');
       }
       headerTimeline.style.width = M.state.timelineWidth + 'px';
+      var hourX = 0; // where the next hour column starts (px), to keep squeezed night hours from piling up
+      var lastHourLabelX = -1e9;
       r.columns.forEach(function (col) {
         var headClass = 'gantt-col-head';
         // Week columns read as a stack: the day name over its date.
@@ -258,6 +260,14 @@
           var hourDays = Math.max(1, Math.round(r.columns.length / 24));
           cell.style.width = Math.max(0, ((v1 - v0) / hourDays) * 100) + '%';
           cell.style.flex = '0 0 auto';
+          // A label is only drawn when it has room; the hour stays in the tooltip.
+          var hourW = ((v1 - v0) / hourDays) * M.state.timelineWidth;
+          if (hourX - lastHourLabelX < 30) cell.textContent = '';
+          else {
+            lastHourLabelX = hourX;
+            if (hourW < 28) cell.classList.add('gantt-col-head--spill'); // its neighbours are empty: let it overflow
+          }
+          hourX += hourW;
         } else {
           cell.style.width = 100 / r.columns.length + '%';
         }
@@ -651,6 +661,10 @@
               onOpen: function () {
                 if (row.cardId) M.openCard(row.cardId, row.name);
               },
+              onRename: function () {
+                // After the menu closes, so focus stays in the field.
+                setTimeout(function () { M.startInlineRename(row, nameBtn); }, 0);
+              },
               onToggleSelect: function () {
                 M.toggleSelected(row.id, !M.state.selected[row.id]);
               },
@@ -723,13 +737,21 @@
           if (geo && geo.visible) {
             hasVisibleBar = true;
             var bar = S.el('div', 'gantt-bar');
-            if (M.isDatable(row)) bar.classList.add('is-editable');
+            if (M.isDatable(row)) {
+              bar.classList.add('is-editable');
+              bar.setAttribute('data-bar-row', row.id);
+              bar.setAttribute('aria-label', M.barAriaLabel(row, interval));
+              bar.tabIndex = -1;
+            }
             bar.style.left = geo.left + 'px';
             bar.style.width = geo.width + 'px';
             bar.style.backgroundColor = row.color || 'var(--tp-primary, #0c66e4)';
             var barText = S.barTextColor(row.color);
             if (barText) bar.style.color = barText;
             if (row.category) bar.setAttribute('data-category', row.category);
+            // Completed is grayed and not bold; blocked is red (the row carries the "II").
+            if (row.done) bar.classList.add('is-done');
+            else if (row.blocked || row.category === 'blocked') bar.classList.add('is-blocked');
             bar.title =
               (row.name || '') +
               ' \u00b7 ' +
@@ -784,6 +806,7 @@
               });
               bar.appendChild(clearBtn);
               M.bindBarDrag(bar, row, interval);
+              M.bindBarKeys(bar, row);
               if (
                 global.ContextMenu &&
                 typeof global.ContextMenu.bind === 'function' &&
@@ -845,12 +868,15 @@
       M.body.appendChild(chart);
       // Apply the restored scroll now (not only next frame) so a zoom does not flash.
       if (restoreLeft != null && isFinite(restoreLeft)) scroll.scrollLeft = restoreLeft;
+      if (restoreTop > 0) {
+        scroll.scrollTop = restoreTop;
+        labelsCol.scrollTop = scroll.scrollTop;
+      }
       M.bindHourScale(scroll, timelineCol, headerTimeline, r, mapOpts);
       M.bindWeekScale(scroll, timelineCol, headerTimeline, r);
       if (nowMarker) M.bindNowLineTip(scroll, timelineCol, nowMarker, r, mapOpts);
 
       labelsCol.style.width = S.clampLabelsWidth(M.state.labelsWidth, chart) + 'px';
-      M.state.labelsWidth = S.clampLabelsWidth(M.state.labelsWidth, chart);
       M.bindLabelsSplitter(splitter, labelsCol, chart, scroll);
       if (flip) global.Flip.play(M.body, M.FLIP_ROWS, flip, { enter: true });
 
@@ -970,6 +996,10 @@
         if (restoreLeft != null && isFinite(restoreLeft)) {
           scroll.scrollLeft = restoreLeft;
         }
+        if (restoreTop > 0 && scroll.scrollTop !== restoreTop) {
+          scroll.scrollTop = restoreTop;
+          labelsCol.scrollTop = scroll.scrollTop;
+        }
         var avail = M.availableTimelineWidth(scroll);
         var nextW = M.chartTimelineWidth(avail);
         if (!M.state.widthMeasured || Math.abs(nextW - M.state.timelineWidth) > 2) {
@@ -992,6 +1022,7 @@
         spanReady = true;
         spanLeft = scroll.scrollLeft;
         syncPeriodLabel();
+        M.syncBarTabStops();
       });
     };
     M.render = function render() {
@@ -1109,10 +1140,11 @@
         })
         .catch(function (err) {
           M.state.loading = false;
+          M.state.loadError = err;
           M.state.error =
             'Impossible de charger le Gantt\u00a0: ' +
             (err && err.message ? err.message : String(err));
-          M.setStatus(M.state.error, true);
+          M.setStatus(''); // the chart area shows the error panel
           M.render();
         });
     };

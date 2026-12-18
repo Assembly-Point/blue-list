@@ -297,7 +297,8 @@
     };
     M.editRowTitle = function editRowTitle(r, nameEl) {
       if (nameEl.querySelector('input')) return;
-      var input = S.h('input', { class: 'db-row-name tri-row-edit', type: 'text', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
+      // Same classes as the name it replaces, so the line keeps its layout (list row or plan card).
+      var input = S.h('input', { class: nameEl.className + ' tri-row-edit', type: 'text', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
       input.value = r.name || '';
       var done = false;
       function finish(save_) {
@@ -307,8 +308,15 @@
         if (save_ && v && v !== r.name) {
           r.name = v;
           M.save(r, function () { return global.TableTrello.saveName(M.t, r.id, v); });
+          // The open pane shows the same card: keep its title in step.
+          var paneTitle = M.state.selected === r.id ? M.els.main.querySelector('.tri-title[data-fk="title"]') : null;
+          if (paneTitle) paneTitle.value = v;
         }
+        // Put the name back ourselves: only the triage list has a row that refreshRow can rebuild.
+        nameEl.textContent = r.name || '';
+        if (input.isConnected) input.replaceWith(nameEl);
         M.refreshRow(r);
+        if (nameEl.classList.contains('td-task-name')) M.render();
       }
       ['click', 'dblclick', 'mousedown', 'keyup'].forEach(function (ev) {
         input.addEventListener(ev, function (e) { e.stopPropagation(); });
@@ -323,22 +331,42 @@
       input.focus();
       input.select();
     };
+    /** Rename where the card is shown: its line or plan card, else the title of the open pane. */
+    M.renameCard = function renameCard(row, anchor) {
+      if (!row) return;
+      var sel = '.db-row-name, .db-task-name, .td-task-name';
+      var host = anchor && anchor.closest ? anchor.closest('[data-card]') : null;
+      var nameEl = host && host.getAttribute('data-card') === row.id ? host.querySelector(sel) : null;
+      if (!nameEl) {
+        var cards = M.els.main.querySelectorAll('[data-card]');
+        for (var i = 0; i < cards.length && !nameEl; i++) {
+          if (cards[i].getAttribute('data-card') === row.id) nameEl = cards[i].querySelector(sel);
+        }
+      }
+      if (nameEl) return M.editRowTitle(row, nameEl);
+      var title = M.els.main.querySelector('.tri-title[data-fk="title"]');
+      if (title && M.state.selected === row.id) { title.focus(); title.select(); }
+    };
     M.triageRow = function triageRow(r, selected) {
       var sub = (S.WO() && S.WO().stepText(r)) || S.DM().snippet(r.desc, 90);
       return S.h('div', {
         class: 'db-row tri-row' + (selected ? ' is-sel' : ''),
         'data-id': r.id,
         'data-card': r.id,
-        ondblclick: function (e) {
-          var nameEl = e.target && e.target.closest ? e.target.closest('.db-row-name') : null;
-          if (nameEl) M.editRowTitle(r, nameEl);
-        },
-        onclick: function () {
+        onclick: function (e) {
+          // A second click on the name area renames. The browser sends no dblclick here: the first click
+          // redraws the list, so the two clicks land on different elements. Count them ourselves.
+          var last = M.lastRowClick;
+          var now = Date.now();
+          var onName = !!(e && e.target && e.target.closest && e.target.closest('.db-row-main'));
+          var twice = onName && last && last.id === r.id && now - last.at < 450;
+          M.lastRowClick = twice ? null : { id: r.id, at: now };
           M.state.selected = r.id;
           M.state.projectSel = null;
           M.state.subSel = null;
           M.state.docOpen = false;
           M.render();
+          if (twice) { M.renameCard(r); return; }
           // On a phone the pane is above the list: bring it into view.
           if (global.matchMedia && global.matchMedia('(max-width: 760px)').matches) M.els.main.scrollTop = 0;
         },
@@ -600,8 +628,30 @@
       var list = M.triageListEl(q, sel.id);
       M.els.main.appendChild(M.splitPage(
         S.h('div', { class: 'db-split-l', 'data-keep': 'list' }, [M.pageHead('Triage', '', S.h('div', { class: 'db-head-tools' }, [M.columnsButton(), M.treeToggle(), M.allToggle(), global.TriageDocUI ? M.docButton() : null, S.h('span', { class: 'db-badge', text: String(q.length) })])), list]),
-        S.h('div', { class: 'db-split-r', 'data-keep': 'pane' }, [pane])
+        S.h('div', { class: 'db-split-r', 'data-keep': 'pane' }, [M.cardPager(q, sel), pane])
       ));
+    };
+    /** Phones only (see .db-pager): the list is far below the card, so previous / next live above it. */
+    M.cardPager = function cardPager(q, sel) {
+      var order = M.triageOrder(q);
+      var at = order.indexOf(sel);
+      if (order.length < 2 || at < 0) return null;
+      function step(by, label, iconName) {
+        var target = order[at + by];
+        return S.h('button', {
+          class: 'db-icon-btn',
+          type: 'button',
+          title: label,
+          'aria-label': label,
+          disabled: target ? null : 'disabled',
+          onclick: function () { M.applyFocus({ kind: 'task', taskId: target.id }); },
+        }, [S.icon(iconName)]);
+      }
+      return S.h('div', { class: 'db-pager', role: 'group', 'aria-label': 'Cartes à trier' }, [
+        step(-1, 'Carte précédente', 'chevron-left'),
+        S.h('span', { class: 'db-pager-n', text: (at + 1) + ' / ' + order.length }),
+        step(1, 'Carte suivante', 'chevron-right'),
+      ]);
     };
     M.workList = function workList() {
       var lists = M.state.lists || [];
@@ -746,7 +796,7 @@
       var place = S.WO() && M.state.places ? M.state.places[row.id] : null;
       var label = place ? S.WO().placeLabel(place) : '';
       if (!label) return null;
-      var kids = [S.h('span', { text: label })];
+      var kids = [S.h('span', { class: 'db-place-t', text: label })];
       if (place.projectId && global.ProjectIcon) {
         var glyph = global.ProjectIcon.button({
           t: M.t,
@@ -760,7 +810,7 @@
         });
         if (glyph) kids.unshift(glyph);
       }
-      return S.h('span', { class: 'db-place' }, kids);
+      return S.h('span', { class: 'db-place', title: label }, kids);
     };
     M.metaSlots = function metaSlots(pairs) {
       pairs = pairs.filter(Boolean);

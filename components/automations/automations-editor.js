@@ -47,6 +47,7 @@
     sw.checked = w.enabled;
     sw.setAttribute('role', 'switch');
     sw.setAttribute('aria-label', 'Activer');
+    if (!w.enabled && M.blocker(w)) { sw.disabled = true; sw.title = M.blocker(w); }
     sw.addEventListener('change', ctx.toggle);
     bar.appendChild(sw);
     var need = ctx.server ? M.missing(ctx.state, w) : [];
@@ -302,7 +303,7 @@
       head.appendChild(el('strong', '', def.name));
       card.appendChild(head);
       var said = def.config.map(function (f) { return n.config[f.key]; }).filter(Boolean)[0];
-      if (def.config.length) card.appendChild(el('div', 'au-node-body' + (said ? '' : ' is-empty'), said || 'Cliquer pour ajouter…'));
+      if (def.config.length) card.appendChild(el('div', 'au-node-body' + (said ? '' : ' is-empty'), said || 'Ajouter : ' + String(def.config[0].label || 'valeur').toLowerCase()));
       var foot = el('div', 'au-node-foot');
       if (step) {
         foot.appendChild(ctx.icon(P.STATUS[step.status][0]));

@@ -56,6 +56,14 @@ describe('KanbanModel', () => {
     assert.equal(cols[2].total, 1);
   });
 
+  it('keeps a just-created card visible in a hidden completed column and under a search', () => {
+    const cols = KM.buildColumns(rows, lists, { hideDone: true, reveal: { d: true } });
+    assert.deepEqual(cols[2].cards.map((c) => c.id), ['d']);
+    assert.equal(cols[2].hidden, false);
+    const found = KM.buildColumns(rows, lists, { filter: 'alpha', reveal: { a: true } });
+    assert.deepEqual(found[1].cards.map((c) => c.id), ['a']);
+  });
+
   it('lists the target siblings without the moved card, by pos', () => {
     assert.deepEqual(KM.siblingsFor(rows, 'l2', 'a').map((r) => r.id), ['c']);
     assert.deepEqual(KM.siblingsFor(rows, 'l2', 'zzz').map((r) => r.id), ['c', 'a']);

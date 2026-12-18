@@ -582,6 +582,8 @@
       M.notifyLayout();
     };
     M.setError = function setError(msg) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant', title: 'Assistant indisponible' }); msg = ''; }
       if (!msg) {
         M.errorEl.hidden = true;
         M.errorEl.textContent = '';
@@ -592,6 +594,8 @@
       M.notifyLayout();
     };
     M.setSettingsStatus = function setSettingsStatus(msg, tone) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && tone === 'fail' && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant' }); msg = ''; }
       if (!msg) {
         M.settingsStatus.hidden = true;
         M.settingsStatus.textContent = '';
@@ -632,9 +636,9 @@
     };
     M.getAgentColorValue = function getAgentColorValue() {
       if (M.agentColorPicker && typeof M.agentColorPicker.getValue === 'function') {
-        return M.agentColorPicker.getValue() || M.agentIdentity.agentColor || 'orange';
+        return M.agentColorPicker.getValue() || M.agentIdentity.agentColor || 'blue';
       }
-      return M.agentIdentity.agentColor || 'orange';
+      return M.agentIdentity.agentColor || 'blue';
     };
     M.setAgentColorValue = function setAgentColorValue(color) {
       if (M.agentColorPicker && typeof M.agentColorPicker.setValue === 'function') {
@@ -663,7 +667,7 @@
       });
     };
     M.ensureAgentColorPicker = function ensureAgentColorPicker(selected) {
-      var initial = selected || M.agentIdentity.agentColor || 'orange';
+      var initial = selected || M.agentIdentity.agentColor || 'blue';
       if (
         M.agentColorPicker &&
         typeof M.agentColorPicker.setValue === 'function'
@@ -688,10 +692,10 @@
       M.agentColorPickerHost.textContent = initial;
       M.agentColorPicker = {
         getValue: function () {
-          return M.agentIdentity.agentColor || 'orange';
+          return M.agentIdentity.agentColor || 'blue';
         },
         setValue: function (color) {
-          M.agentColorPickerHost.textContent = color || 'orange';
+          M.agentColorPickerHost.textContent = color || 'blue';
         }
       };
       return M.agentColorPicker;
@@ -713,7 +717,7 @@
         (global.UserProfile && global.UserProfile.AGENT_FACE_LABELS) || {};
       var current = M.normalizeAgentFace(selected || M.agentIdentity.agentFace);
       var color = M.getAgentColorValue();
-      var aura = M.normalizeFaceAura(color) || 'orange';
+      var aura = M.normalizeFaceAura(color) || 'blue';
       M.agentFacePicker.replaceChildren();
       keys.forEach(function (key) {
         var label = labels[key] || key;
@@ -754,7 +758,7 @@
     M.syncAgentAvatarPreview = function syncAgentAvatarPreview() {
       if (!M.agentAvatarPreviewFaceHost) return;
       var color = M.getAgentColorValue();
-      var aura = M.normalizeFaceAura(color) || 'orange';
+      var aura = M.normalizeFaceAura(color) || 'blue';
       var style = M.normalizeAgentFace(M.agentIdentity.agentFace);
       var name =
         (M.agentNameInput && String(M.agentNameInput.value || '').trim()) ||
@@ -815,7 +819,7 @@
       M.agentIdentity = {
         agentName: p.agentName || '',
         agentPersonality: p.agentPersonality || '',
-        agentColor: p.agentColor || 'orange',
+        agentColor: p.agentColor || 'blue',
         agentFace: M.normalizeAgentFace(p.agentFace)
       };
       M.agentNameInput.value = M.agentIdentity.agentName;
@@ -869,7 +873,7 @@
       M.agentIdentity = {
         agentName: next.agentName || '',
         agentPersonality: next.agentPersonality || '',
-        agentColor: next.agentColor || 'orange',
+        agentColor: next.agentColor || 'blue',
         agentFace: M.normalizeAgentFace(next.agentFace)
       };
       M.agentNameInput.value = M.agentIdentity.agentName;
@@ -982,7 +986,8 @@
       // Empty CTA only for unset providers; chat history or a configured provider hide it.
       // (.tp-link { display:inline-block } would otherwise override the hidden attribute.)
       var configured = M.Agent.isConfigured(M.provider);
-      M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || configured);
+      M.chatPanel.classList.toggle('is-provider-pending', !!M.providerPending);
+      if (!M.providerPending) M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || configured);
       M.emptyConfigBtn.hidden = configured;
       M.settingsBtn.title = configured ? 'Param\u00e8tres' : 'Configurer l\'assistant';
       M.settingsBtn.setAttribute(

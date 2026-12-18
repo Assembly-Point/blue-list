@@ -55,13 +55,13 @@
     { key: 'assistant', label: 'Assistant', icon: 'message-chatbot', page: './assistant.html' },
     { key: 'settings', label: 'Paramètres', icon: 'settings', page: './settings.html', sections: [
       { key: 'appearance', label: 'Apparence', icon: 'brush' },
-      { key: 'language', label: 'Langue', icon: 'language' },
+      { key: 'language', label: 'Langue de l’IA', icon: 'language' },
       { key: 'tasks', label: 'Tâches', icon: 'checkbox' },
       { key: 'people', label: 'Profil et annuaires', icon: 'user' },
       { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
       { key: 'developer', label: 'Développeur', icon: 'code' },
       // Only the open app (bluelist.io/app) saves to Google Drive.
-      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'security', label: 'Sécurité', icon: 'shield' }, { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }, { key: 'trello', label: 'Trello', icon: 'brand-trello' }] : []),
+      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'notifications', label: 'Notifications', icon: 'bell' }, { key: 'security', label: 'Sécurité', icon: 'shield' }, { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }, { key: 'trello', label: 'Trello', icon: 'brand-trello' }] : []),
     ] },
   ];
 

@@ -72,3 +72,14 @@ test('a rule of the first version becomes a wired workflow', () => {
 test('a broken store loads as empty', () => {
   assert.deepEqual(M.load({ getItem: () => '{' }), { connections: {}, workflows: [] });
 });
+
+test('a new automation is a draft that cannot be switched on until it has a trigger and an action', () => {
+  const draft = M.create();
+  assert.equal(draft.enabled, false);
+  assert.match(M.blocker(draft), /déclencheur/);
+  const trigger = M.create({ nodes: [['telegram.in']] });
+  assert.match(M.blocker(trigger), /action/);
+  const full = M.create({ nodes: [['telegram.in'], ['card.create']] });
+  assert.equal(M.blocker(full), '');
+  assert.equal(M.create(M.TEMPLATES[0]).enabled, true);
+});

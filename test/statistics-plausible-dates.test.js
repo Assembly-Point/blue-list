@@ -52,3 +52,15 @@ describe('StatisticsInsights ages', () => {
     assert.equal(r.oldest.length, 0);
   });
 });
+
+describe('cards without a creation date', () => {
+  it('counts them so the page can say its created figures leave them out', () => {
+    loadComponent('statistics/statistics-model.js');
+    loadComponent('statistics/statistics-insights.js');
+    const now = Date.now();
+    const real = Math.floor((now - 3 * 86400000) / 1000).toString(16).padStart(8, '0') + '0'.repeat(16);
+    const cards = [{ id: real, done: false }, { id: 'card101', done: true, doneAt: now }, { id: 'ffffffff' + '0'.repeat(16), done: false }];
+    assert.equal(global.StatisticsModel.build(cards, '12w', now).unknownCreated, 2);
+    assert.equal(global.StatisticsInsights.compute(cards, now).unknownCreated, 2);
+  });
+});

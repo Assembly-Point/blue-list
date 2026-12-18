@@ -86,7 +86,7 @@
     return list.length;
   }
 
-  var api = { capture: capture, play: play, shifts: shifts, MS: MS };
+  var api = { capture: capture, play: play, shifts: shifts, still: still, MS: MS };
   global.Flip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

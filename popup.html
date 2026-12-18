@@ -22,7 +22,8 @@
   <link rel="stylesheet" href="./components/goals/goals-ui.css?v=elev-dark-1" />
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-2" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css?v=memory-settings-1" />
@@ -137,6 +138,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
@@ -149,7 +152,8 @@
   <script src="./components/shared/spellcheck.js?v=spellcheck-4"></script>
   <script src="./components/shared/desc-meta.js?v=desc-meta-1"></script>
   <script src="./components/outlook/outlook-sync.js?v=desc-meta-1"></script>
-  <script src="./components/shared/timers.js?v=1"></script>
+  <script src="./components/shared/notify-client.js?v=1"></script>
+  <script src="./components/shared/timers.js?v=1-tm1"></script>
   <script src="./components/agent/agent-guides.js?v=guide-4"></script>
   <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
   <script src="./components/agent/agent-connect.js?v=connect-1"></script>
@@ -6311,7 +6315,7 @@
           })
           .catch(function (err) {
             console.error('objectif create failed', err);
-            window.alert((err && err.message) || 'Création impossible');
+            window.TpErrors.notify((err && err.message) || 'Création impossible', { title: 'Création impossible', err: err });
           })
           .then(function () {
             btn.disabled = false;
@@ -6424,7 +6428,7 @@
               })
               .catch(function (err) {
                 console.error('setCardProjectId failed', err);
-                window.alert((err && err.message) || 'Liaison impossible');
+                window.TpErrors.notify((err && err.message) || 'Liaison impossible', { title: 'Liaison impossible', err: err });
                 return refreshObjectifData();
               });
             return;
@@ -6438,7 +6442,7 @@
             })
             .catch(function (err) {
               console.error('setCardProjectId failed', err);
-              window.alert((err && err.message) || 'Liaison impossible');
+              window.TpErrors.notify((err && err.message) || 'Liaison impossible', { title: 'Liaison impossible', err: err });
               return refreshObjectifData();
             });
         });

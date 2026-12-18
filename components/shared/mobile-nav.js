@@ -159,7 +159,9 @@
     sheet.appendChild(card);
 
     function closeSheet() {
+      var hadFocus = !sheet.hidden && sheet.contains(doc.activeElement);
       sheet.hidden = true;
+      if (hadFocus) more.focus({ preventScroll: true });
       editing = false;
       more.setAttribute('aria-expanded', 'false');
     }
@@ -300,7 +302,11 @@
       sheet.hidden = !sheet.hidden;
       if (sheet.hidden) editing = false;
       more.setAttribute('aria-expanded', String(!sheet.hidden));
-      if (!sheet.hidden) render();
+      if (!sheet.hidden) {
+        render();
+        var first = sheet.querySelector('.mn-row');
+        if (first) first.focus({ preventScroll: true });
+      }
     });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     render();

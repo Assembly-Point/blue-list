@@ -22,10 +22,8 @@
   /* The theme sets `.tp-page` padding with a stronger selector: repeat the class so the bar never covers the bottom. */
   body.has-mobile-nav,
   html body.has-mobile-nav.tp-page.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
-  /* The new-card button floats above the bar. */
-  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + 12px); }
-  /* The floating + covers the last row: the scroll area ends above it (48px button, 12px inset, 16px air). */
-  html body.has-mobile-nav.tp-page.has-mobile-nav:has(.lk-new) { padding-bottom: calc(var(--mn-h) + 76px); }
+  /* The new-card button floats above the bar and the composer; the content reaches down to the composer (no reserved band). */
+  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + var(--ad-dock-h, 0px) + 12px); }
   /* Demo visitors get a floating sign-in pill top right (work-account.js): keep the view name and history clear of it. */
   body.has-mobile-nav:has(.wk-acct.is-floating) .vt-bar { padding-right: 60px; }
   /* Notched phones: the top bar and the floating account pill clear the status bar (needs viewport-fit=cover). */
@@ -107,16 +105,29 @@
   /* The keyboard is up, or a full-height panel is open: the bar steps aside. */
   html:has(input:focus, textarea:focus, [contenteditable='true']:focus) .mn-bar { display: none; }
   html:has(input:focus, textarea:focus, [contenteditable='true']:focus) body.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: 0; }
-  html:has(.tf-panel) .mn-bar,
+  html:has(.tf-panel:not(.is-empty)) .mn-bar, /* an empty docked panel is hidden on a phone and must not take the bar with it */
   html:has(.kb-detail:not([hidden])) .mn-bar,
   html:has(.gantt-card-overlay) .mn-bar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .mn-card { animation: none; } }
 
+/* Landscape phone (about 340 to 430 px tall): every fixed band costs rows, so each one gets thinner. The bar keeps
+   its icons and drops the names (the active slot is still coloured, the name is in the top bar), the top bar loses
+   its padding and the sides clear the notch. The + button and the composer are in view-shell.css and assistant-dock.css. */
+@media (max-width: 760px) and (max-height: 500px) {
+  html { --mn-h: calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .mn-label { display: none; }
+  .mn-item .ti { padding: 2px 14px; }
+  .mn-bar { padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: max(4px, env(safe-area-inset-right, 0px)); }
+  body.has-mobile-nav .vt-bar { min-height: 40px; }
+  html body.has-mobile-nav.has-mobile-nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .mn-card { max-height: 92dvh; }
+}
+
 /* Phone: toolbars are one swipeable row, never four wrapped rows that eat the screen (Gantt). The row scrolls
    sideways; scrollbars are hidden (view-shell.css), so the scroll is the swipe itself. */
-@media (max-width: 600px) {
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   .tb-bar, .gantt-toolbar, .kb-bar, .mm-bar, .jy-bar, .dc-toolbar {
     flex-wrap: nowrap !important; height: auto !important; max-height: none !important;
     overflow-x: auto !important; overflow-y: hidden !important; row-gap: 0; scrollbar-width: none;

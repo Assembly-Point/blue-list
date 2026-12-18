@@ -67,6 +67,7 @@
   <script src="./components/statut/statut-trello.js"></script>
   <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/search-scope.js"></script>
   <script src="./components/shared/side-nav.js"></script>
   <script src="./components/shared/ui-fix-prompt.js"></script>
   <script src="./components/shared/flip.js"></script>
@@ -98,6 +99,12 @@
   <div id="app">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('automations');</script>
   </div>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/command-palette.js"></script>
+  <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/settings-index.js"></script>
+  <script src="./components/shared/quick-find.js"></script>
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'automations' });
     // No cards to read yet: draw at once, the handshake only sets the Trello theme.
@@ -105,8 +112,6 @@
     PriorityTrello.initIframePage(function () {});
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>
-  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
-  <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

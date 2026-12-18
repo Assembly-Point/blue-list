@@ -30,7 +30,7 @@ async function post(fetcher, url, body, headers = {}) {
 }
 
 /** `secrets(provider)` gives the decrypted connection or null; `rest` is the board (Trello-like REST). */
-export function handlersFor({ model, secrets, rest, boardId, fetcher = fetch }) {
+export function handlersFor({ model, secrets, rest, boardId, notify, fetcher = fetch }) {
   const text = (inputs, config) => model.fill(config.text, inputs.text);
   const need = async (provider) => {
     const found = await secrets(provider);
@@ -75,6 +75,14 @@ export function handlersFor({ model, secrets, rest, boardId, fetcher = fetch }) 
       const answer = (await res.json()).choices?.[0]?.message?.content;
       if (!answer) throw new Error('Réponse vide');
       return { answer: String(answer).trim() };
+    },
+    /** Through the account's own notification channels (Settings > Notifications). */
+    async 'notify.send'(inputs, config) {
+      if (!notify) throw new PermanentError('Notifications indisponibles');
+      const [title, ...rest] = text(inputs, config).trim().split('\n');
+      if (!title) throw new PermanentError('Message vide');
+      await notify({ kind: 'automation', title, body: rest.join('\n'), url: '/app/automations' });
+      return {};
     },
     async 'telegram.send'(inputs, config) {
       const { token, chat } = await need('telegram');

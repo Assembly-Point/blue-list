@@ -108,6 +108,7 @@
   /* ── App ──────────────────────────────────────────────────────────── */
 
   var SORT_KEY = 'keep-sort';
+  var STASH_KEY = 'keep-drafts';
 
   function loadSort() {
     try {
@@ -356,6 +357,8 @@
     }
 
     async function runSync() {
+      // A note being composed is already on the device: a pass now would swap its id and the next autosave would duplicate it.
+      if (ui.composing && ui.composing.draftId) return;
       if (ui.status === 'syncing') { sync.run(); return; }
       setStatus('syncing', await store.pending());
       var res = await sync.run();
@@ -406,10 +409,12 @@
       if (ui.composing) { ui.composing.ed.focusBody(); return; }
       var n = KM().blank('');
       n.id = '';
-      var ed = buildEditor(n, null);
+      var d = { ed: null, box: null, draftId: '', saved: '', pending: Promise.resolve() };
+      var ed = buildEditor(n, function () { scheduleDraft(); });
+      d.ed = ed;
       if (asList) ed.setBody('- [ ] ' + (text || ''));
       else if (text) ed.setBody(text);
-      ui.composing = { ed: ed, box: null };
+      ui.composing = d;
       renderComposer();
       global.setTimeout(function () { ed.focusBody(); }, 0);
     }
@@ -435,20 +440,56 @@
       return box;
     }
 
+    /* Drafts: what is typed is written to the device after a short pause, so a reload or a closed tab loses nothing. */
+    var DRAFT_MS = 800;
+    var draftTimer = 0;
+
+    function scheduleDraft() {
+      global.clearTimeout(draftTimer);
+      draftTimer = global.setTimeout(flushDrafts, DRAFT_MS);
+    }
+
+    /** Writes the open composer and note dialog to the device without closing them. */
+    function flushDrafts() {
+      global.clearTimeout(draftTimer);
+      var c = ui.composing;
+      if (c) {
+        var next = Object.assign({}, c.ed.getNote());
+        if (KM().draftDue(next, c.saved)) {
+          if (c.draftId) next.id = c.draftId; else delete next.id;
+          var snap = KM().snapshot(next);
+          c.pending = c.pending.then(function () { return sync.save(next); }).then(function (rec) { c.draftId = rec.id; c.saved = snap; }, function () {});
+        }
+      }
+      var d = ui.dialog;
+      if (d) {
+        var cur = Object.assign({}, d.ed.getNote());
+        var curSnap = KM().snapshot(cur);
+        if (curSnap !== (d.saved || KM().snapshot(d.original))) {
+          d.saved = curSnap;
+          sync.save(cur).catch(function () { d.saved = ''; });
+        }
+      }
+    }
+
     function closeComposer(save) {
       var d = ui.composing;
       if (!d) return;
+      global.clearTimeout(draftTimer);
+      clearStash();
       ui.composing = null;
-      if (save) {
-        var next = d.ed.getNote();
-        // A titled list with no items yet is still a note: only a body that is just an empty "- [ ]" is nothing.
-        var items = KM().serializeLines(KM().parseLines(next.body)).trim();
-        if (String(next.title || '').trim() || (items && items !== '- [ ]')) {
-          delete next.id;
-          saveNote(next);
-        }
-      }
       renderComposer();
+      if (!save) return;
+      var next = Object.assign({}, d.ed.getNote());
+      // The last autosave may still be running: wait for it so the note keeps one id.
+      d.pending.then(function () {
+        if (KM().hasContent(next)) {
+          if (d.draftId) next.id = d.draftId; else delete next.id;
+          return KM().snapshot(next) === d.saved && d.draftId ? (reload(), queueSync()) : saveNote(next);
+        }
+        // Emptied after an autosave: the draft goes away instead of staying as a blank note.
+        if (d.draftId) return sync.remove(d.draftId).then(reload);
+      });
     }
 
     /* grid */
@@ -484,7 +525,26 @@
       eyeBtn.classList.toggle('is-empty', !count);
     }
 
+    // Every redraw (a drag, a pin, a new sort, a resize that changes the columns) glides the cards that moved to their new place.
+    var FLIP_CARDS = { selector: '.k-card[data-id]', key: function (node) { return node.getAttribute('data-id'); } };
+    function scrollParent(node) {
+      for (var p = node.parentElement; p; p = p.parentElement) {
+        var oy = global.getComputedStyle(p).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+      }
+      return document.scrollingElement;
+    }
     function drawGrid() {
+      var flip = global.Flip && ui.loaded ? global.Flip.capture(gridArea, FLIP_CARDS) : null;
+      // The rebuild empties the grid first, which can reset the scroll and would skew the glide.
+      var scroller = flip ? scrollParent(gridArea) : null;
+      var top = scroller ? scroller.scrollTop : 0;
+      paintGrid();
+      if (!flip) return;
+      if (scroller) scroller.scrollTop = top;
+      global.Flip.play(gridArea, FLIP_CARDS, flip);
+    }
+    function paintGrid() {
       if (global.ViewTabs && global.ViewTabs.showSection) {
         global.ViewTabs.showSection(sectionKey(), ui.loaded && {
           pinned: ui.notes.filter(function (n) { return n.pin && !n.arch; }).length,
@@ -552,7 +612,7 @@
       var c = el('article', 'k-card' + (done ? ' is-done' : '') + (n.hide ? ' is-hidden' : ''), { 'data-color': n.color || '', tabindex: '0', 'data-id': n.id });
       if (canDrag) bindReorder(c, n);
       c.appendChild(btn(n.pin ? 'pin-filled' : 'pin', n.pin ? 'Désépingler' : 'Épingler', function () {
-        saveNote(Object.assign({}, n, { pin: !n.pin }));
+        togglePin(n);
       }, 'k-pin' + (n.pin ? ' is-on' : '')));
       if (n.title) c.appendChild(el('h3', 'k-card-title', { text: n.title }));
       var body = el('div', 'k-card-body dc-editor k-rich-view');
@@ -726,6 +786,22 @@
       });
     }
 
+    /** Pins or unpins at once; the toast (Ctrl+Z) takes it back as one step, flag and place in the manual order together. */
+    function togglePin(n) {
+      var was = !!n.pin;
+      var at = groupOf(n).map(function (x) { return x.id; }).indexOf(n.id);
+      saveNote(Object.assign({}, n, { pin: !was }));
+      showToast(was ? 'Note désépinglée' : 'Note épinglée', function () {
+        store.get(n.id).then(function (rec) { return rec && saveNote(Object.assign({}, rec, { pin: was })); }).then(function () {
+          var plan = at >= 0 ? KM().reorderPlan(groupOf(Object.assign({}, n, { pin: was })), n.id, at) : [];
+          if (!plan.length) return;
+          return Promise.all(plan.map(function (ch) {
+            return store.get(ch.id).then(function (rec) { return sync.save(Object.assign({}, rec, { ord: ch.ord })); });
+          })).then(reload).then(queueSync);
+        });
+      });
+    }
+
     /** Hides a note from the grid (or shows it again) at once; the toast takes it back. */
     function hideNote(n) {
       var was = !!n.hide;
@@ -777,7 +853,7 @@
           action: function () { setProgress(n, done ? 0 : 100); },
         },
         { sep: true },
-        { id: 'pin', label: n.pin ? 'Désépingler' : 'Épingler', icon: n.pin ? 'pin-filled' : 'pin', action: function () { saveNote(Object.assign({}, n, { pin: !n.pin })); } },
+        { id: 'pin', label: n.pin ? 'Désépingler' : 'Épingler', icon: n.pin ? 'pin-filled' : 'pin', action: function () { togglePin(n); } },
         {
           id: 'color',
           label: 'Couleur',
@@ -819,7 +895,7 @@
     function openDialog(n) {
       closeDialog(true);
       var original = Object.assign({}, n);
-      var ed = buildEditor(n, null);
+      var ed = buildEditor(n, function () { scheduleDraft(); });
       var shade = el('div', 'k-shade');
       var box = el('div', 'k-dialog', { role: 'dialog', 'aria-modal': 'true', 'data-color': n.color || '' });
 
@@ -876,12 +952,50 @@
       var d = ui.dialog;
       if (!d) return;
       ui.dialog = null;
+      clearStash();
       d.shade.remove();
       if (global.ItemUrl) global.ItemUrl.clear('note', d.original.id);
       if (!save) return;
       var next = d.ed.getNote();
-      if (KM().snapshot(next) === KM().snapshot(d.original)) return;
+      if (KM().snapshot(next) === (d.saved || KM().snapshot(d.original))) { if (d.saved) { reload(); queueSync(); } return; }
       saveNote(next);
+    }
+
+    // A closing tab or Trello popup may never fire a click: write the drafts as soon as the page is hidden. The device
+    // database answers too late for an unloading page, so a synchronous copy goes to localStorage and is replayed on the next load.
+    function stashDrafts() {
+      var list = [];
+      if (ui.composing) {
+        var c = Object.assign({}, ui.composing.ed.getNote());
+        if (KM().hasContent(c)) { if (ui.composing.draftId) c.id = ui.composing.draftId; else delete c.id; list.push(c); }
+      }
+      if (ui.dialog) list.push(Object.assign({}, ui.dialog.ed.getNote()));
+      try {
+        if (list.length) global.localStorage.setItem(STASH_KEY, JSON.stringify(list));
+        else global.localStorage.removeItem(STASH_KEY);
+      } catch (e) { /* private mode or full: the database write below still runs */ }
+    }
+    function clearStash() { try { global.localStorage.removeItem(STASH_KEY); } catch (e) { /* nothing stored */ } }
+    function onHide() { stashDrafts(); flushDrafts(); }
+    global.addEventListener('pagehide', onHide);
+    global.addEventListener('beforeunload', stashDrafts);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) onHide(); else clearStash(); });
+
+    /** Replays what a closed page had no time to save. */
+    async function recoverStash() {
+      var list = [];
+      try {
+        list = JSON.parse(global.localStorage.getItem(STASH_KEY) || '[]');
+        global.localStorage.removeItem(STASH_KEY);
+      } catch (e) { return; }
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i];
+        if (!n || !KM().hasContent(n)) continue;
+        var rec = n.id ? await store.get(n.id) : null;
+        if (rec && KM().snapshot(rec) === KM().snapshot(n)) continue;
+        if (!rec) delete n.id;
+        await sync.save(n);
+      }
     }
 
     document.addEventListener('keydown', function (e) {
@@ -901,7 +1015,7 @@
     if (global.ViewTabs && global.ViewTabs.onSection) global.ViewTabs.onSection(setSection);
     setSection(new URLSearchParams((global.location && global.location.search) || '').get('section') || '', true);
     renderComposer();
-    reload().then(function () {
+    recoverStash().catch(function () {}).then(reload).then(function () {
       if (global.ItemUrl) global.ItemUrl.restore('note', function (id) {
         var note = ui.notes.filter(function (n) { return n.id === id; })[0];
         if (!note) return false;

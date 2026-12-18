@@ -52,7 +52,7 @@ describe('Dashboard card menu', () => {
     [
       'accept', 'backlog', 'reference', 'waiting', 'wait:Paul', 'wait:', 'someday', 'cancel',
       'due', 'plan:' + today, 'vague:eventuellement',
-      'priority', 'urgency', 'urg:vite', 'estimate', 'est:30', 'progress', 'desc', 'blocked',
+      'rename', 'priority', 'urgency', 'urg:vite', 'estimate', 'est:30', 'progress', 'desc', 'blocked',
       'open-card', 'open-document', 'open-trello', 'copy-link',
       'move', 'list:l0', 'new-card', 'archive',
     ].forEach((k) => {

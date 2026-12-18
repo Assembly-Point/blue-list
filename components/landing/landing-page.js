@@ -87,9 +87,18 @@
     history.replaceState(null, '', url);
   }
 
+  var TITLES = { fr: 'Blue List · Projets, notes et tâches', en: 'Blue List · Projects, notes and tasks' };
+
   function setLang(next) {
     lang = next;
     document.documentElement.lang = lang;
+    document.title = TITLES[lang] || document.title;
+    // The legal pages read the language from the address: keep the choice on the links to them.
+    document.querySelectorAll('footer a[href$=".html"]').forEach(function (a) {
+      var raw = (a.getAttribute('href') || '').split('?')[0];
+      if (!/^\.\/[\w-]+\.html$/.test(raw)) return;
+      a.setAttribute('href', lang === 'en' ? raw + '?lang=en' : raw);
+    });
     document.querySelectorAll('[data-lang]').forEach(function (el) { el.hidden = el.getAttribute('data-lang') !== lang; });
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === lang));

@@ -12,6 +12,12 @@
   P.list.push({
     define: function (M) {
     M.toast = function toast(msg, kind) {
+      if (msg && kind === 'error' && global.TpErrors) {
+        // A failure gets the shared error panel (cause, fix, copy, ignore), not a line of text.
+        M.els.toast.hidden = true;
+        global.TpErrors.notify(msg);
+        return;
+      }
       M.els.toast.textContent = msg;
       M.els.toast.className = 'en-toast' + (kind ? ' en-toast--' + kind : '');
       M.els.toast.hidden = false;
@@ -729,7 +735,7 @@
         trigger = S.h(
           'button',
           { class: 'en-ctl en-ref-btn is-empty', type: 'button', 'aria-label': aria, 'aria-haspopup': 'dialog', onclick: openPicker },
-          [S.h('span', { text: 'Cliquer pour ajouter…' }), S.icon('search')]
+          [S.h('span', { text: 'Choisir une entité' }), S.icon('search')]
         );
         return trigger;
       }

@@ -97,7 +97,7 @@
 }
 .tri-desc-rich.is-blank { position: relative; }
 .tri-desc-rich.is-blank::before {
-  content: 'Cliquer pour ajouter…';
+  content: 'Ajouter une description…';
   position: absolute;
   left: 0;
   top: 0;
@@ -453,7 +453,11 @@
 /* The pane gets narrower than the screen: the labels move above their choices. */
 @container (max-width: 520px) {
   .tri { padding: 14px 16px 0; }
-  .tri-decide { margin: 0 -16px; padding: 10px 16px 12px; }
+  /* One row that scrolls sideways: the bar stays small and the card keeps the screen. */
+  .tri-decide { margin: 0 -16px; padding: 8px 16px 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tri-decide .tri-group, .tri-decide .tri-group--do { flex-wrap: nowrap; flex: none; flex-basis: auto; }
+  .tri-decide .tri-act { order: 0; margin-left: 0; }
+  .tri-decide kbd { display: none; }
   .tri-prop { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .tri-more { grid-column: 1; } /* column 2 would squeeze the label out of an expandable row */
   .tri-seg { flex-wrap: wrap; }
