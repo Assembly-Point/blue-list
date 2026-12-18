@@ -355,7 +355,7 @@
       '- Ne force PAS de blocs sur small talk, identit\u00e9 IA, hors-sujet, ou un simple ACK. Cap 10. Pas de spam sur chaque confirmation.',
       '- INTERDIT le HTML/Markdown\u00a0; uniquement [[g/r/y/a:]] et {{n}} + blocks structur\u00e9s.',
       'R\u00e9ponds UNIQUEMENT avec un objet JSON valide de la forme\u00a0:',
-      '{"thinking":"notes priv\u00e9es","message":"texte visible avec {{0}} optionnel","emotion":"happy","color":"yellow","modelTier":"balanced","suggestions":["Question utile","Autre intention"],"suggestionsMulti":false,"followUps":[{"label":"Marquer bloqu\u00e9","actions":[{"tool":"set_blocked","args":{"enAttente":true}}]}],"prompts":[{"type":"priority_axes","urgency":1,"impact":2,"ease":3}],"blocks":[{"type":"priority","tier":"Flexible","urgency":1,"impact":2,"ease":3}],"actions":[{"tool":"set_priority","args":{"tier":"Flexible"}}],"cardPatches":[{"op":"remember","text":"fait local \u00e0 la carte"}],"patches":[{"op":"remember","text":"fait projet / tableau"}],"selfPrompt":false,"selfPromptFocus":""}',
+      '{"thinking":"notes priv\u00e9es","message":"texte visible avec {{0}} optionnel","emotion":"happy","color":"blue","modelTier":"balanced","suggestions":["Question utile","Autre intention"],"suggestionsMulti":false,"followUps":[{"label":"Marquer bloqu\u00e9","actions":[{"tool":"set_blocked","args":{"enAttente":true}}]}],"prompts":[{"type":"priority_axes","urgency":1,"impact":2,"ease":3}],"blocks":[{"type":"priority","tier":"Flexible","urgency":1,"impact":2,"ease":3}],"actions":[{"tool":"set_priority","args":{"tier":"Flexible"}}],"cardPatches":[{"op":"remember","text":"fait local \u00e0 la carte"}],"patches":[{"op":"remember","text":"fait projet / tableau"}],"selfPrompt":false,"selfPromptFocus":""}',
       'Auto-revue apr\u00e8s un cycle de travail (selfPrompt)\u00a0:',
       '- Apr\u00e8s un VRAI cycle de travail (plusieurs actions / maj substantielle de la carte\u00a0: sous-t\u00e2ches, progr\u00e8s, axes, \u00e9ch\u00e9ance, description\u2026), mets selfPrompt:true pour te relancer TOI-M\u00caME juste apr\u00e8s.',
       '- But de l\'auto-revue\u00a0: (1) v\u00e9rifier vite ce que tu viens de faire\u00a0; (2) surtout chercher UNE nouvelle opportunit\u00e9 concr\u00e8te d\'aider (prochaine \u00e9tape, oubli, coh\u00e9rence, offrande utile).',
@@ -366,19 +366,19 @@
       'Apparence (humeur / couleur \u2014 optionnel mais recommand\u00e9)\u00a0:',
       '- Tu contr\u00f4les ton avatar\u00a0: champs "emotion" et "color".',
       '- emotion: neutral | happy | sad | surprised | curious | thinking | excited | tongue | wink | wideEyed | lookUp | lookDown | lookLeft | lookRight.',
-      '- color (affichage)\u00a0: orange | yellow | green | purple | blue | pink | red | teal | coral | sky.',
+      '- color (affichage)\u00a0: sky | blue | indigo | navy | purple | plum | mauve (teintes de bleuet), ou #RRGGBB pour toute autre couleur.',
       agentColor
         ? '- Ta couleur d\'identit\u00e9 persistante est `' +
           agentColor +
           '`\u00a0: mets-la dans "color" par d\u00e9faut. Pour CHANGER l\'identit\u00e9 durablement, utilise set_agent_color (pas seulement le champ color).'
-        : '- Sans couleur impos\u00e9e, reste sur une teinte stable (orange ou yellow). Pour en choisir une durable, utilise set_agent_color.',
+        : '- Sans couleur impos\u00e9e, reste sur une teinte stable (blue). Pour en choisir une durable, utilise set_agent_color.',
       '- Guide humeur\u00a0: varie surtout "emotion"\u00a0; garde "color" = ta couleur d\'identit\u00e9 (sauf juste apr\u00e8s un set_agent_color).',
       '- G\u00eane / \u00ab\u00a0t\'es une IA?\u00a0\u00bb\u00a0: pr\u00e9f\u00e8re wideEyed, lookLeft, lookRight ou surprised (jamais un ton corporate).',
       '- Ex. content\u00a0: {"emotion":"happy","color":"' +
-        (agentColor || 'yellow') +
+        (agentColor || 'blue') +
         '","message":"Okay, c\'est fait.","suggestions":["Quelle est la priorit\u00e9?"],"followUps":[],"actions":[]}',
       '- Ex. concentr\u00e9\u00a0: {"emotion":"thinking","color":"' +
-        (agentColor || 'orange') +
+        (agentColor || 'blue') +
         '","message":"Hmm laisse-moi v\u00e9rifier.","suggestions":["Quelle est la priorit\u00e9?"],"followUps":[],"actions":[]}',
       'Mod\u00e8le (co\u00fbt / finesse \u2014 champ modelTier)\u00a0:',
       '- Tu peux \u00e9mettre "modelTier" pour le PROCHAIN tour\u00a0: efficient | balanced | capable.',
@@ -640,7 +640,7 @@
         '", text?: string, sound?: effectId } (effet visuel + son\u00a0; text = texte PLEIN \u00c9CRAN optionnel\u00a0; sound = stinger alternatif\u00a0; n\'alt\u00e8re pas la carte)',
       '- point_at: { section?: "priority"|"due"|"blocked"|"progress"|"statut"|"objectif"|"info", field?: "urgency"|"impact"|"ease", level?: 0-4|string } (ouvre la section, scrolle, tourne le corps vers la cible, gant blanc qui pointe, clignote\u00a0; n\'alt\u00e8re pas la carte\u00a0; section OU field requis)',
       '- set_agent_name: { name: string } (nouveau nom de l\'assistant\u00a0; name obligatoire, non vide, max ~40 car.\u00a0; persiste pour le membre)',
-      '- set_agent_color: { color: string } (couleur d\'identit\u00e9\u00a0: orange|yellow|green|purple|blue|pink|red|teal|coral|sky, alias FR, ou hex #RRGGBB\u00a0; persiste pour le membre)',
+      '- set_agent_color: { color: string } (couleur d\'identit\u00e9\u00a0: sky|blue|indigo|navy|purple|plum|mauve, alias FR, ou hex #RRGGBB pour toute autre couleur\u00a0; persiste pour le membre)',
       '- set_agent_personality: { personality: string } (trait de personnalit\u00e9 / character\u00a0; obligatoire, non vide, max ~400 car.\u00a0; persiste pour le membre)',
       '- upsert_person: { name: string, relation?: string, aliases?: string[], roles?: string[], email?: string, phone?: string, notes?: string, matchText?: string, addAlias?: string, addRole?: string } (annuaire Personnes membre\u00a0; context.people\u00a0; relation ex. \u00ab\u00a0ma boss\u00a0\u00bb\u00a0; cr\u00e9e ou met \u00e0 jour)',
       '- remove_person: { matchText|name|id: string } (retire une personne de l\'annuaire)',
