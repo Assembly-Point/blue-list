@@ -4,6 +4,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Assistant : la page ne saute plus au chargement (le menu de gauche, la boîte de recherche et le message d’accueil restent en place) et le titre « Assistant » en double disparaît : il ne reste que « Par où commencer ? ».
+- Téléphone : la barre d'outils du Tableau, du Gantt, du Kanban et de la Mindmap n'est plus coupée, ce qui ne tient pas passe dans un bouton « … » (en bleu quand un filtre ou une option y est active).
+- Nouvelles cartes : l’IA complète en arrière-plan chaque carte créée (fautes du titre, description, sous-tâches dans l’ordre, impact, facilité, urgence, durée, échéance déduite), sans toucher ce que vous avez rempli ; Annuler dans le message remet la carte comme avant. Se désactive dans Paramètres > Assistant.
+- API pour ChatGPT : une clé secrète (page /app/api/v1/key, aussi sur /work et /life) permet à un GPT de lire, chercher, créer, déplacer, terminer et archiver vos tâches. Schéma OpenAPI à importer : /app/api/v1/openapi.json.
 - Barre de progression : aussi sur téléphone, dans l’en-tête de chaque vue, avec l’étoile des points.
 - Mindmap : la barre « Nouvelle carte » repose en petit bouton + et s’ouvre au clic, sur téléphone le + rond suffit (la légende n’est plus qu’une pastille), et les champs vides du panneau disent « Ajouter une personne », « Ajouter un lieu », « Ajouter une étiquette ». Parcours : ouverture à 65 % au moins, colonnes de gauche en tête, bord droit estompé quand la carte continue.
 - Clavier : une vue chargée en arrière-plan ne vole plus le focus pendant que vous tapez (la recherche ne perd plus de lettres dans les premières secondes).
