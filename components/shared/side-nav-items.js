@@ -125,30 +125,53 @@
       change(function (p) { p.order = mergeOrder(p.order, moveId(siblings, id, target, after)); });
     }
 
-    function wire(el) {
-      if (el.snActs) return;
-      var info = function () { return rows(nav).filter(function (r) { return r.el === el; })[0]; };
-      var box = doc.createElement('span');
-      box.className = 'sn-acts';
-      var home = null;
-      var eye = box.appendChild(act('eye', '', function () {
-        var id = info().id;
-        change(function (p) {
-          var h = (p.hidden || []).filter(function (k) { return k !== id; });
-          if (h.length === (p.hidden || []).length) h.push(id);
-          p.hidden = h;
-        });
-      }));
+    function rowOf(el) {
+      return rows(nav).filter(function (r) { return r.el === el; })[0];
+    }
+
+    /** The row's choices live in the "..." menu: the shared context menu, so it looks and behaves like every other menu. */
+    function openMenu(el, anchor) {
+      var CM = global.ContextMenu;
+      var row = rowOf(el);
+      if (!CM || !row) return;
+      var id = row.id;
+      var own = (load().hidden || []).indexOf(id) >= 0;
+      var items = [];
       // A folding header (Avancé) has no page, so it cannot be the home.
       if (el.href) {
-        home = box.appendChild(act('home', '', function () {
-          var id = info().id;
-          VT.setHome(VT.home() === id ? '' : id);
-          apply();
-        }));
+        var isHome = VT.home() === id;
+        items.push({
+          id: 'home',
+          label: isHome ? 'Retirer l’accueil' : 'Définir comme accueil',
+          icon: 'home',
+          action: function () { VT.setHome(isHome ? '' : id); apply(); },
+        });
       }
+      items.push({
+        id: 'hide',
+        label: own ? 'Afficher' : 'Masquer',
+        icon: own ? 'eye' : 'eye-off',
+        action: function () {
+          change(function (p) {
+            var h = (p.hidden || []).filter(function (k) { return k !== id; });
+            if (h.length === (p.hidden || []).length) h.push(id);
+            p.hidden = h;
+          });
+        },
+      });
+      var rect = anchor.getBoundingClientRect();
+      CM.show({ clientX: rect.left, clientY: rect.bottom }, items);
+    }
+
+    function wire(el) {
+      if (el.snActs) return;
+      var info = function () { return rowOf(el); };
+      var box = doc.createElement('span');
+      box.className = 'sn-acts';
+      var more = box.appendChild(act('more', '', function () { openMenu(el, more); }));
+      paint(more, 'dots', 'Plus d’options');
       el.appendChild(box);
-      el.snActs = { home: home, eye: eye };
+      el.snActs = { more: more };
 
       el.draggable = true;
       el.addEventListener('dragstart', function (e) {
@@ -212,8 +235,6 @@
         r.el.classList.toggle('sn-is-hidden', gone[r.id] && !showHidden);
         r.el.classList.toggle('sn-is-dim', gone[r.id] && showHidden);
         r.el.classList.toggle('sn-is-home', r.id === homeId);
-        if (r.el.snActs.home) paint(r.el.snActs.home, 'home', r.id === homeId ? 'Retirer l’accueil' : 'Définir comme accueil');
-        paint(r.el.snActs.eye, own ? 'eye' : 'eye-off', own ? 'Afficher' : 'Masquer');
       });
       if (!count) showHidden = false;
       paintFooter(count, prefs);

@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Menu latéral : le bouton « ... » de chaque ligne ouvre un menu pour définir la page d’accueil ou masquer la ligne, à la place des deux boutons.
 - Parcours et Mindmap : la recherche garde chaque lettre tapée vite (accents, curseur et Échap compris, et plus de gel de la carte en tapant longtemps), et la barre « Nouvelle carte » de Parcours repose aussi en petit bouton +.
 - Recherche : Ctrl+K ouvre la recherche globale aussi dans Historique, Performance, Console, Statistiques et Automatisations (avec le champ « Chercher » en haut), et dans Notes il va à la barre de recherche de la page. Sur très petit téléphone, « Se connecter » de la démo devient une icône.
 - Partager : un lien public de votre avancement (projets, tâches et sous-tâches choisis) s’ouvre comme une note, avec un cercle de progression par tâche et, en haut au milieu, une barre globale avec le temps restant. Bouton Partager dans les outils de chaque vue.
