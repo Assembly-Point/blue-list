@@ -752,27 +752,36 @@
 
     function renderBuildInfo(builtAt) {
       const el = document.getElementById('buildInfo');
-      const parts = [];
-      if (BuildVersion.version) parts.push('v' + BuildVersion.version);
-      parts.push(BuildVersion.updatedLabel(builtAt), BuildVersion.formatUtc(builtAt));
-      el.textContent = parts.join(' · ');
-      const sha = BuildVersion.commit;
-      if (/^[0-9a-f]{7,40}$/i.test(sha)) {
+      const part = (cls, icon, text) => {
+        const span = document.createElement('span');
+        span.className = 'tp-build-part ' + cls;
+        if (icon) span.innerHTML = '<i class="ti ti-' + icon + '" aria-hidden="true"></i>';
+        span.append(text);
+        return span;
+      };
+      const link = (href, icon, text, title) => {
         const a = document.createElement('a');
-        a.href = 'https://github.com/Assembly-Point/blue-list/commit/' + sha;
+        a.className = 'tp-build-part tp-build-link';
+        a.href = href;
         a.target = '_blank';
         a.rel = 'noopener';
-        a.textContent = sha.slice(0, 7);
-        el.append(' · ', a);
+        a.title = title;
+        a.innerHTML = '<i class="ti ti-' + icon + '" aria-hidden="true"></i>';
+        a.append(text);
+        return a;
+      };
+      const ago = BuildVersion.relativeAgo(builtAt);
+      const age = part('tp-build-age', 'clock', ago === 'à l\u2019instant' || ago === "à l'instant" ? 'Mis à jour à l\u2019instant' : 'Mis à jour ' + ago);
+      age.title = BuildVersion.formatUtc(builtAt);
+      const parts = [];
+      if (BuildVersion.version) parts.push(part('tp-build-ver', 'tag', 'Version ' + BuildVersion.version));
+      parts.push(age);
+      const sha = BuildVersion.commit;
+      if (/^[0-9a-f]{7,40}$/i.test(sha)) {
+        parts.push(link('https://github.com/Assembly-Point/blue-list/commit/' + sha, 'git-commit', sha.slice(0, 7), 'Voir le changement'));
       }
-      if (BuildVersion.runUrl) {
-        const run = document.createElement('a');
-        run.href = BuildVersion.runUrl;
-        run.target = '_blank';
-        run.rel = 'noopener';
-        run.textContent = 'déploiement';
-        el.append(' · ', run);
-      }
+      if (BuildVersion.runUrl) parts.push(link(BuildVersion.runUrl, 'rocket', 'Déploiement', 'Voir le déploiement'));
+      el.replaceChildren(...parts);
     }
 
     async function loadBuildInfo() {
