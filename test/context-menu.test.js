@@ -509,6 +509,17 @@ describe('ContextMenu', () => {
     });
     assert.ok(msg.some((i) => i.id === 'feedback-up'));
     assert.ok(msg.some((i) => i.id === 'copy'));
+    assert.ok(!msg.some((i) => i.id === 'retry'), 'only the person’s own messages can be sent again');
+    let retried = 0;
+    const mine = ContextMenu.buildAgentMessageItems({
+      role: 'user',
+      canCopy: true,
+      onEditResume() {},
+      onRetry: () => { retried += 1; },
+      onCopy() {},
+    });
+    mine.find((i) => i.id === 'retry').action();
+    assert.equal(retried, 1);
   });
 
   it('buildAgentChatItems opens and archives a conversation, or restores an archived one', () => {

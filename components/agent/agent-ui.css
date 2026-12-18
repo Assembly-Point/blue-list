@@ -927,6 +927,7 @@ body.tp-page--priority.tp-page--assistant {
 
 /* Pencil / copy on user messages (show on hover). */
 .tp-page--priority .agent-msg-edit,
+.tp-page--priority .agent-msg-retry,
 .tp-page--priority .agent-msg--user > .agent-msg-copy {
   display: inline-flex;
   align-items: center;
@@ -954,6 +955,8 @@ body.tp-page--priority.tp-page--assistant {
 
 .tp-page--priority .agent-msg--user:hover > .agent-msg-edit,
 .tp-page--priority .agent-msg--user:focus-within > .agent-msg-edit,
+.tp-page--priority .agent-msg--user:hover > .agent-msg-retry,
+.tp-page--priority .agent-msg--user:focus-within > .agent-msg-retry,
 .tp-page--priority .agent-msg--user:hover > .agent-msg-copy,
 .tp-page--priority .agent-msg--user:focus-within > .agent-msg-copy {
   max-width: 26px;
@@ -964,6 +967,8 @@ body.tp-page--priority.tp-page--assistant {
 
 .tp-page--priority .agent-msg-edit:hover,
 .tp-page--priority .agent-msg-edit:focus-visible,
+.tp-page--priority .agent-msg-retry:hover,
+.tp-page--priority .agent-msg-retry:focus-visible,
 .tp-page--priority .agent-msg--user > .agent-msg-copy:hover,
 .tp-page--priority .agent-msg--user > .agent-msg-copy:focus-visible {
   opacity: 1;
@@ -2395,6 +2400,10 @@ body.tp-page--priority.tp-page--assistant {
 html[data-color-mode='dark'] .tp-page--priority .agent-msg--user .agent-msg-bubble {
   background: color-mix(in srgb, #fff 10%, var(--tp-elev-2, #282e33));
   border: none;
+}
+
+.tp-page--priority .agent-msg--user.is-queued > .agent-msg-retry {
+  display: none;
 }
 
 .tp-page--priority .agent-msg--user.is-queued {

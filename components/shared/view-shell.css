@@ -362,10 +362,16 @@ html:has(body.tp-page--journey) body {
     min-width: 0;
     width: 100%;
   }
-  .hp-drawer {
-    height: 38%;
-    min-height: 140px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+  .hp-overlay {
+    padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .hp-drawer .hp-head {
+    flex-wrap: wrap;
+  }
+  .hp-overlay .hp-drawer .hp-search {
+    order: 5;
+    flex: 1 1 100%;
+    margin-left: 0;
   }
   .tb-drawer {
     height: 36%;

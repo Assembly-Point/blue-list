@@ -266,3 +266,26 @@ test('"+" button: detach removes it and its timers', () => {
   assert.equal(env.button(), undefined);
   assert.equal(env.timers.count(), 0);
 });
+
+/* ── HistoryPanel popup ─────────────────────────────────────────────── */
+
+test('history: opens as a centered dialog over a backdrop, and the backdrop or Escape closes it', () => {
+  const { doc, hp } = panel();
+  hp.record({ type: 'edit', title: 'Écrire' });
+  hp.open();
+  const overlay = byClass(doc.body, 'hp-overlay')[0];
+  assert.ok(overlay, 'the popup is on the page');
+  assert.equal(overlay.parentNode, doc.body, 'it sits over the whole screen, not inside a view');
+  assert.equal(overlay.hidden, false);
+  const dialog = byClass(overlay, 'hp-drawer')[0];
+  assert.equal(dialog.getAttribute('role'), 'dialog');
+  assert.match(textOf(dialog), /Écrire/);
+  byClass(overlay, 'hp-backdrop')[0].fire('click');
+  assert.equal(hp.isOpen(), false);
+  assert.equal(overlay.hidden, true);
+  hp.toggleDrawer();
+  assert.equal(hp.isOpen(), true);
+  assert.equal(byClass(doc.body, 'hp-overlay').length, 1, 'reopening reuses the same popup');
+  overlay.fire('keydown', { key: 'Escape' });
+  assert.equal(hp.isOpen(), false);
+});

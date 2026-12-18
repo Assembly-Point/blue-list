@@ -1090,6 +1090,15 @@
           if (typeof opts.onEditResume === 'function') opts.onEditResume();
         },
       });
+      if (typeof opts.onRetry === 'function') {
+        items.push({
+          id: 'retry',
+          label: 'R\u00e9essayer',
+          action: function () {
+            opts.onRetry();
+          },
+        });
+      }
     }
     items.push({
       id: 'copy',

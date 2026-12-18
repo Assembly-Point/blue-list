@@ -389,6 +389,14 @@
       );
     };
     M.openDrawer = function openDrawer(kind, minLevel, force) {
+      // History is the shared popup in every view; this drawer keeps only the Sheet's Logs and Activités.
+      if (kind === 'history') {
+        if (M.state.drawer === 'history') M.state.drawer = null;
+        M.renderDrawer();
+        M.renderBar();
+        M.HP.open();
+        return;
+      }
       M.state.drawer = M.state.drawer === kind && !minLevel && !force ? null : kind;
       if (minLevel) M.journal.minLevel = minLevel;
       M.renderDrawer();
@@ -893,7 +901,6 @@
         if (badge) { badge.hidden = !n; badge.textContent = String(Math.min(n, 99)); }
       },
       repaint: function () { if (M.state.drawer === 'history') M.renderDrawer(); },
-      openOwn: function () { M.openDrawer('history', null, true); },
     });
     document.addEventListener('click', function () {
       if (M.state.menuOpen) {
