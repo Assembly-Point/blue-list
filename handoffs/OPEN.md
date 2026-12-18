@@ -77,6 +77,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 
 - 2026-12-18 claude: Gantt toolbar is cut off on a phone (sort, filters, completed toggle hidden, no hint it scrolls): belongs to the shared toolbar in components/shared/page-toolbar.css, left to the shell work; wrap or fade the `.pt-bar` overflow there.
 - Phone header: breadcrumb (.vt-iso-label) overlaps the "Se connecter" pill at 390 px when a task is open (kanban); shell header fix, not the task sheet.
+- iPhone landscape layout (2026-12-18) only seen in Playwright touch emulation: open bluelist.io/app on the iPhone in landscape (Gantt, Kanban, Dashboard) and check the safe areas and the one-line composer.
 
 - Mindmap still says "Cliquer pour ajouter…" for empty property rows (components/mindmap/mindmap-ui-edge.js:1002, class mm-empty): reword with + or pencil per AGENTS.md once the mindmap agent is done.
 - Tableau: Ctrl+C / Ctrl+V only checked with synthetic clipboard events (headless Edge fires none for real keys); try the real keys in a headed browser, Tableau and Kanban.

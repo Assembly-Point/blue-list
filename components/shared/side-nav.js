@@ -37,6 +37,9 @@
     return { closed: false, width: clampWidth(width + step) };
   }
 
+  /** Landscape phone: short and touch. Same query as the short-screen rules in mobile-nav.css and assistant-dock.css. */
+  var SHORT_TOUCH = '(max-height: 500px) and (pointer: coarse)';
+
   function read(key) {
     try { return global.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -48,7 +51,11 @@
   function apply() {
     var html = global.document.documentElement;
     html.style.setProperty('--sn-open-w', clampWidth(read(WIDTH_KEY)) + 'px');
-    html.classList.toggle('sn-closed', read(CLOSED_KEY) === '1');
+    // A landscape phone wider than 761 px gets the side panel too: there it starts as the icon rail, so the view
+    // keeps its width. The person's own open or closed choice always wins.
+    var stored = read(CLOSED_KEY);
+    var shortTouch = !!(global.matchMedia && global.matchMedia(SHORT_TOUCH).matches);
+    html.classList.toggle('sn-closed', stored === '1' || (stored == null && shortTouch));
     html.classList.toggle('tp-hide-keys', read(KEYS_KEY) === '0');
   }
 
@@ -388,6 +395,9 @@
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
+    // Turning the phone changes the short-screen default (icon rail in landscape).
+    var shortTouch = global.matchMedia && global.matchMedia(SHORT_TOUCH);
+    if (shortTouch && typeof shortTouch.addEventListener === 'function') shortTouch.addEventListener('change', apply);
   }
 
   var VT = global.ViewTabs;
