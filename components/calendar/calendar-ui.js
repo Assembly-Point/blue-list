@@ -63,6 +63,7 @@
     var temp = 0;
     var pending = global.CalendarPending.create();
     var scrolled = 0;
+    var dockScroll = 0;
 
     root.textContent = '';
     var view = el('div', 'cal');
@@ -78,7 +79,7 @@
     view.appendChild(notice);
     view.appendChild(main);
     root.appendChild(view);
-    if (global.TaskFocus) global.TaskFocus.dock('Cliquer une tâche');
+    if (global.TaskFocus) global.TaskFocus.dock('Cliquer une tâche', dayPanel);
 
     function visible() { return M.visibleDays(state.mode, state.day); }
 
@@ -128,6 +129,16 @@
       syncUrl();
       render();
       loadAgenda();
+    }
+
+    /**
+     * A click on a month cell: the day's hours show in the right panel (a task opened there gives way).
+     * Narrow screens have no panel, so the day opens in the day view instead.
+     */
+    function selectDay(day) {
+      var wide = !global.matchMedia || global.matchMedia('(min-width: 900px)').matches;
+      go(day, wide ? undefined : 'day');
+      if (global.TaskFocus && global.TaskFocus.currentId()) global.TaskFocus.close();
     }
 
     function loadAgenda() {
@@ -464,10 +475,12 @@
       var height = stage.clientHeight || 600;
       var ctx = {
         days: days, items: items(), today: today, month: state.day.slice(0, 7),
+        selected: state.day,
         maxLanes: Math.max(2, Math.floor((height / (days.length / 7) - 36) / LANE_PX)),
         open: openItem, menu: menu,
         create: function (day, min) { popup(day, min, null); },
         goDay: function (day) { go(day, 'day'); },
+        select: selectDay,
         createRange: function (range) { popup(range.startDay, range.startMin, null, range); },
         change: change,
         settled: renderStage,
@@ -480,10 +493,45 @@
       if (hours) hours.scrollTop = scrolled || 7 * global.CalendarGrid.HOUR_PX;
     }
 
+    /**
+     * The right panel shows the selected day's hours (month view) until a task is opened in it.
+     * Other views keep the task hint there.
+     */
+    function dayPanel() {
+      if (state.mode !== 'month') return null;
+      var box = el('div', 'cal-dock');
+      box.appendChild(el('div', 'cal-dock-head', cap(fmt(state.day, { weekday: 'long', day: 'numeric', month: 'long' }))));
+      var ctx = {
+        days: [state.day], items: items(), today: today, month: state.day.slice(0, 7),
+        selected: state.day,
+        open: openItem, menu: menu,
+        create: function (day, min) { popup(day, min, null); },
+        goDay: function (day) { go(day, 'day'); },
+        select: selectDay,
+        createRange: function (range) { popup(range.startDay, range.startMin, null, range); },
+        change: change,
+        settled: renderDock,
+      };
+      var grid = global.CalendarGrid.time(ctx);
+      global.CalendarDrag.attach(grid, ctx);
+      box.appendChild(grid);
+      var hours = grid.querySelector('.cal-hours');
+      if (hours) hours.scrollTop = dockScroll || 7 * global.CalendarGrid.HOUR_PX;
+      return box;
+    }
+
+    function renderDock() {
+      if (!global.TaskFocus || global.CalendarDrag.active()) return;
+      var old = global.document.querySelector('.tf-panel.is-empty .cal-hours');
+      if (old) dockScroll = old.scrollTop;
+      global.TaskFocus.refreshDock();
+    }
+
     function render() {
       renderTop();
       renderSide();
       renderStage();
+      renderDock();
       say(state.notice);
     }
 

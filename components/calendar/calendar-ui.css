@@ -58,6 +58,10 @@ html[data-color-mode] body.tp-page.tp-page--calendar, body.tp-page--calendar { m
 .cal-cell { grid-row: 1 / 40; display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--cal-line); cursor: pointer; }
 .cal-cell:first-child { border-left: 0; }
 .cal-cell.is-drop, .cal-allday-cell.is-drop { background: color-mix(in srgb, var(--cal-accent) 22%, transparent); }
+.cal-cell.is-selected { background: color-mix(in srgb, var(--cal-accent) 12%, transparent); }
+/* The day's hours in the right panel (calendar-ui.js dayPanel): the hours scroll inside the panel. */
+.cal-dock { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-right: 8px; }
+.cal-dock-head { padding: 4px 8px 8px; font-weight: 600; color: var(--tp-text); }
 .cal-cell.is-out .cal-num { color: var(--cal-muted); }
 .cal-dow { font-size: 0.7rem; font-weight: 500; color: var(--cal-muted); margin-top: 4px; line-height: 1.2; }
 .cal .cal-num { white-space: nowrap; min-width: 24px; height: 24px; margin-top: 4px; padding: 0 6px; border-radius: 13px; font-size: 0.8rem; }
