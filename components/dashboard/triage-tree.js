@@ -11,7 +11,7 @@
  *                 'sub'     { key, taskId, text, done, blocked, linked, depth, open, kids }
  *   TriageTree.render(built, ctx) -> DocumentFragment
  *     ctx: { taskEl(row) -> element (the existing Triage row), toggle(key), select(taskId),
- *            selectSub(node), selectedKey,
+ *            selectSub(node), selectedKey, subProgress(card, node),
  *            pickIcon(node, icon), selectProject(projectId), selectedProject, setProgress(node, pct) }
  *   TriageTree.pinAdd(row, info, ctx) / addField(node, ctx)  the left count, and the "+" that replaces it
  *     adding: 't:id' | 's:id:path' | { key, mode: 'task'|'sub' }  'task' inserts a sibling card
@@ -65,6 +65,7 @@
 
         text: it.text,
         done: isDone(it),
+        progress: typeof it.progress === 'number' ? Math.max(0, Math.min(100, Math.round(it.progress))) : it.done ? 100 : 0,
         blocked: it.blocked === true && !isDone(it),
         linked: !!it.linkedCardId,
         count: Array.isArray(it.items) ? it.items.length : 0,
@@ -655,7 +656,8 @@
     return newEl;
   }
 
-  function subEl(n, ctx) {
+  /** A subtask line has its own bar; `card` is the task row it belongs to. A linked card's progress is read-only. */
+  function subEl(n, ctx, card) {
     var cls = 'db-row tt-sub' + (n.done ? ' is-done' : '') + (n.blocked ? ' is-blocked' : '');
     var row = el('div', cls, { role: 'treeitem', 'aria-level': String(n.depth + 1), 'data-key': n.key, 'data-task': n.taskId });
     if (n.kids) row.setAttribute('aria-expanded', String(n.open));
@@ -675,7 +677,8 @@
       if (typeof ctx.selectSub === 'function') ctx.selectSub(n);
       else ctx.select(n.taskId);
     });
-    row.appendChild(colsEl(null, ctx, { blank: true }));
+    var live = card && !n.linked && n.id && typeof ctx.subProgress === 'function' ? ctx.subProgress(card, n) : null;
+    row.appendChild(colsEl(n, ctx, { sub: true, live: live }));
     return row;
   }
 
@@ -699,13 +702,28 @@
     return cellLabel(row, key);
   }
 
+  // Empty cells say what they add (plus) or what to choose (pencil), keyed by the edit they open.
+  var EMPTY_CELL = {
+    places: { text: 'Ajouter un lieu', icon: 'plus' },
+    desc: { text: 'Ajouter une description', icon: 'plus' },
+    estimate: { text: 'Ajouter une estimation', icon: 'plus' },
+    due: { text: 'Choisir une échéance', icon: 'pencil' },
+    priority: { text: 'Choisir une priorité', icon: 'pencil' },
+  };
+
   function editButton(key, row, ctx, text) {
     var empty = !text;
+    var spec = EMPTY_CELL[COLUMNS[key] && COLUMNS[key].edit] || { text: 'Ajouter', icon: 'plus' };
     var b = el('button', 'tt-cell' + (empty ? ' is-empty' : ''), {
       type: 'button',
-      title: empty ? 'Cliquer pour ajouter…' : text,
+      title: empty ? spec.text : text,
     });
-    b.textContent = empty ? 'Cliquer pour ajouter…' : text;
+    if (empty) {
+      b.appendChild(icon(spec.icon));
+      b.appendChild(el('span', null, { text: spec.text }));
+    } else {
+      b.textContent = text;
+    }
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       if (typeof ctx.edit === 'function') ctx.edit(row, key, b);
@@ -714,7 +732,7 @@
   }
 
   function emptyPriority(row, ctx) {
-    var b = el('button', 'tt-cell is-empty', { type: 'button', title: 'Cliquer pour ajouter…', 'aria-label': 'Cliquer pour ajouter…' });
+    var b = el('button', 'tt-cell is-empty', { type: 'button', title: EMPTY_CELL.priority.text, 'aria-label': EMPTY_CELL.priority.text });
     b.appendChild(icon('flag'));
     b.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -729,6 +747,10 @@
     var w = widthOf(ctx && ctx.widths, key);
     var cell = el('span', 'tt-col' + (index % 2 ? ' is-alt' : '') + (w <= COLLAPSED + 2 ? ' is-collapsed' : ''), { 'data-col': key });
     sizeEl(cell, w);
+    if (opts.sub) {
+      if (key === 'progress') cell.appendChild(progressEl(row.progress, opts.live || { blocked: !!row.blocked }));
+      return cell;
+    }
     if (opts.blank || !row) return cell;
     if (key === 'progress') {
       var popts = opts.project
@@ -1015,11 +1037,13 @@
   function render(built, ctx) {
     var frag = document.createDocumentFragment();
     frag.appendChild(colHead(ctx));
+    var card = null;
     built.nodes.forEach(function (n) {
+      if (n.kind === 'task') card = n.row;
       if (n.kind === 'project') frag.appendChild(projectEl(n, ctx));
       else if (n.kind === 'task') frag.appendChild(decorateTask(ctx.taskEl(n.row), n, ctx));
       else if (n.kind === 'add') frag.appendChild(addEl(n, ctx));
-      else frag.appendChild(subEl(n, ctx));
+      else frag.appendChild(subEl(n, ctx, card));
     });
     return frag;
   }

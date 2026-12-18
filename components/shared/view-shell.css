@@ -232,10 +232,6 @@ html:has(body.tp-page--journey) body {
   padding-right: max(8px, env(safe-area-inset-right, 0px));
   padding-top: env(safe-area-inset-top, 0px);
 }
-.ad-dock {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
 /* ── Tabs: same size on/off so a tap never moves the next one ─────── */
 .vt-tab.is-on {
   font-weight: 500;
@@ -354,8 +350,6 @@ html:has(body.tp-page--journey) body {
   .tb-count,
   .kb-count,
   .mm-count,
-  .tb-status:not(.is-error),
-  .kb-status:not(.is-error),
   .ad-dock-hint {
     display: none;
   }
@@ -366,10 +360,16 @@ html:has(body.tp-page--journey) body {
     min-width: 0;
     width: 100%;
   }
-  .hp-drawer {
-    height: 38%;
-    min-height: 140px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+  .hp-overlay {
+    padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .hp-drawer .hp-head {
+    flex-wrap: wrap;
+  }
+  .hp-overlay .hp-drawer .hp-search {
+    order: 5;
+    flex: 1 1 100%;
+    margin-left: 0;
   }
   .tb-drawer {
     height: 36%;
@@ -777,7 +777,7 @@ html:has(body.tp-page--journey) body {
     opacity: 0.55;
   }
   .kb-chip--empty {
-    opacity: 0.45;
+    opacity: 0.45; /* no hover on touch: keep the empty slots tappable */
   }
   .tp-context-menu-item,
   .tbm-item,
@@ -1004,6 +1004,12 @@ html:has(body.tp-page--journey) body {
 }
 /* A text field has focus (the keyboard is up): step aside. */
 .lk-new.is-hidden { display: none !important; }
+/* Landscape phone: the button shares the folded composer's row, on its right (assistant-dock.css leaves it that
+   room), instead of hanging over the view. !important: linear-keys.js writes the bottom inline. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .lk-new { width: 44px; height: 44px; font-size: 22px; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important; }
+  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h, 0px) + 6px) !important; }
+}
 /* A full-height panel is open (task panel, Kanban detail, Gantt card): the button would float over it. Its own rule, so a
    browser without :has() only drops this one and keeps the plain overlap. */
 html:has(.tf-panel) .lk-new,
@@ -1077,7 +1083,7 @@ body { overscroll-behavior: none; }
   .gantt-toolbar .gantt-btn,
   .hp-toolbar-btn {
     box-sizing: border-box;
-    height: 28px;
+    height: 32px;
     padding-top: 0;
     padding-bottom: 0;
     display: inline-flex;
@@ -1087,7 +1093,7 @@ body { overscroll-behavior: none; }
   .tb-bar .tb-btn--icon,
   .kb-bar .kb-btn--icon,
   .gantt-toolbar .gantt-btn--icon {
-    min-width: 28px;
+    min-width: 32px;
     padding-left: 6px;
     padding-right: 6px;
     justify-content: center;
@@ -1108,7 +1114,7 @@ body { overscroll-behavior: none; }
   .gantt-toolbar .gantt-btn .ti,
   .hp-toolbar-btn .ti,
   .mm-bar .mm-tool .ti {
-    font-size: 16px;
+    font-size: 20px;
   }
   .dc-toolbar { gap: 1px; }
   .dc-toolbar .dc-tb { min-width: 28px; height: 28px; padding: 0 4px; border-radius: 4px; }
@@ -1126,3 +1132,33 @@ body { overscroll-behavior: none; }
     min-width: 28px;
   }
 }
+
+/* Keyboard shortcut cheat sheet (LinearKeys, "?") */
+.lk-help { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.4); }
+.lk-help-box { min-width: 280px; max-width: 90vw; padding: 16px 18px; border-radius: 12px; background: var(--tp-surface, #1d2125); color: var(--tp-text, #dee4ea); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+.lk-help-box { max-height: 86vh; overflow-y: auto; outline: none; }
+.lk-help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.lk-help-title { font-weight: 600; }
+.lk-help-x { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--tp-text-muted, inherit); cursor: pointer; }
+.lk-help-x:hover { background: var(--tp-surface-hover, rgba(255, 255, 255, 0.08)); color: var(--tp-text, inherit); }
+.lk-help-group { margin: 10px 0 2px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted, inherit); }
+.lk-help-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 6px 0; }
+.lk-help-row kbd { min-width: 22px; padding: 2px 7px; text-align: center; border-radius: 5px; font: inherit; font-size: 12px; background: var(--tp-surface-hover, rgba(255, 255, 255, 0.08)); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); }
+
+/* ── Phone: an open card is a sheet over a grayed view; a tap on the gray closes it (task-focus.js, Kanban detail). */
+.card-back { display: none; }
+@media (max-width: 760px) {
+  .card-back { position: fixed; inset: 0; z-index: 46; background: rgba(9, 30, 66, 0.45); }
+  div.card-back { display: block; }
+  .kb-detail[hidden] + .card-back { display: none; }
+  html body .tf-panel,
+  html body .kb-detail:not([hidden]) {
+    position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 0 0; z-index: 47;
+    width: auto; border: 0; border-radius: 16px 16px 0 0; background: var(--tp-surface);
+  }
+}
+
+/* Shared "waiting for the server" spinner (put it on an icon). */
+.tp-spin { display: inline-block; animation: tp-spin 0.9s linear infinite; }
+@keyframes tp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tp-spin { animation-duration: 2.4s; } }

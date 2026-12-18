@@ -46,7 +46,7 @@ Le script (reprenable : l’état est dans `workers/trello-sheet-sync/.setup-sta
 6. enregistre le webhook Trello et lance la première synchronisation ;
 7. génère un **code de connexion** (copié dans le presse-papiers).
 
-Ensuite, dans Trello : **Paramètres du Cerveau → Google Sheets** (ou le bouton *Connecter Google Sheets* de la vue Table)
+Ensuite, dans Trello : **Paramètres de Blue List → Google Sheets** (ou le bouton *Connecter Google Sheets* de la vue Table)
 → collez le code → **Connecter**.
 
 ## Colonnes personnalisables
@@ -59,7 +59,7 @@ Bouton **Colonnes** de la vue Table : cocher/décocher et réordonner. Le même 
 | Catégorie | ⇄ | champ personnalisé texte « Catégorie » (créé au besoin ; nécessite le Power-Up *Custom Fields*) |
 | Objet | ⇄ | titre de la carte |
 | Statut | ⇄ | liste de la carte ; menu déroulant dans le Sheet |
-| Description | ⇄ | partie visible seulement ; les métadonnées cachées de Cerveau sont préservées |
+| Description | ⇄ | partie visible seulement ; les métadonnées cachées de Blue List sont préservées |
 | Urgence, Impact et besoin, Priorité, Palier, Progrès | Trello → Sheet | calculés par le Power-Up dans le navigateur, poussés quand la vue Table est ouverte |
 | Échéance, Carte | Trello → Sheet | lecture seule |
 
@@ -93,7 +93,7 @@ Le niveau enregistré (défaut `INFO`) se règle dans la vue Table → *Logs* �
 
 Quand un changement non permis est détecté (par exemple quelqu’un renomme « Objet » en « Titre ! »), le Worker
 restaure l’en-tête et les données, écrit une entrée `CRITICAL` (avec l’auteur) et la vue Table affiche une bannière rouge :
-« Quelque chose s’est produit dans le Google Sheet — j’ai dû restaurer. » Le bouton *Compris* l’acquitte.
+« Quelque chose s’est produit dans le Google Sheet: j’ai dû restaurer. » Le bouton *Compris* l’acquitte.
 
 Le Sheet lui-même avertit aussi avant la modification : les en-têtes, la colonne A et les colonnes en lecture seule sont des
 plages protégées en mode avertissement (« vous êtes sur le point de modifier une partie de la feuille qui ne devrait pas l’être »).

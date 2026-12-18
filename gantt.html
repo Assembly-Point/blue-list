@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
     (function () {
       try {
-        var m = localStorage.getItem('trello-priority-powerup/color-mode');
+        var m = localStorage.getItem('trello-priority-powerup/theme-mode');
+        if (m !== 'dark' && m !== 'light') m = localStorage.getItem('trello-priority-powerup/color-mode');
         if (m !== 'dark' && m !== 'light') return;
         var root = document.documentElement;
         root.setAttribute('data-color-mode', m);
@@ -23,10 +25,11 @@
     html[data-color-mode="dark"] { background: #1d2125; color-scheme: dark; }
     html[data-color-mode="light"] { color-scheme: light; }
   </style>
-  <title>Gantt</title>
+  <title>Blue List · Gantt</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
@@ -34,19 +37,26 @@
   <link rel="stylesheet" href="./components/shared/effects.css" />
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-3" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
-  <link rel="stylesheet" href="./components/shared/assistant-dock.css?v=dock-8" />
+  <link rel="stylesheet" href="./components/shared/assistant-dock.css?v=dock-10" />
   <link rel="stylesheet" href="./components/gantt/gantt-ui.css?v=block-1" />
   <link rel="stylesheet" href="./components/shared/icon-pick.css?v=icon-1" />
   <link rel="stylesheet" href="./components/gantt/gantt-filters.css?v=gantt-filters-1" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
+  <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
+ <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <link rel="stylesheet" href="./components/shared/history-panel.css" />
   <link rel="stylesheet" href="./components/shared/card-fields.css" />
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <link rel="stylesheet" href="./components/shared/progress-ring.css" />
+  <link rel="stylesheet" href="./components/share/share-dialog.css" />
+  <link rel="stylesheet" href="./components/shared/card-entities.css" />
   <link rel="stylesheet" href="./components/shared/card-quick.css?v=dock-5" />
   <link rel="stylesheet" href="./components/shared/task-focus.css?v=focus-1" />
   <link rel="stylesheet" href="./components/shared/add-row.css" />
@@ -54,9 +64,11 @@
   <link rel="stylesheet" href="./components/shared/view-shell.css?v=phone-3" />
   <script src="./components/shared/brand.js"></script>
   <script src="./components/shared/hide-done.js"></script>
+  <script src="./components/shared/pending-ops.js"></script>
   <script src="./components/shared/rest-config.js"></script>
   <script src="./components/shared/debug-log.js"></script>
   <script src="./components/shared/trello-confirm.js"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
@@ -154,6 +166,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
@@ -168,6 +182,8 @@
   <script src="./components/agent/memory-ui.js"></script>
   <script src="./components/agent/agent-stats.js?v=stats-1"></script>
   <script src="./components/agent/agent-guides.js?v=guide-4"></script>
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
   <script src="./components/agent/agent-ui-btn.js"></script>
   <script src="./components/agent/agent-ui-agent.js"></script>
   <script src="./components/agent/agent-ui-play.js"></script>
@@ -175,20 +191,40 @@
   <script src="./components/agent/agent-ui-listen.js"></script>
   <script src="./components/agent/agent-ui-suggestion.js"></script>
   <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
   <script src="./components/agent/agent-ui-lane.js"></script>
   <script src="./components/agent/agent-ui.js"></script>
   <script src="./components/agent/assistant-mount.js"></script>
-  <script src="./components/shared/assistant-dock.js?v=dock-8"></script>
+  <script src="./components/shared/assistant-dock-prefs.js"></script>
+  <script src="./components/shared/assistant-dock-settings.js"></script>
+  <script src="./components/shared/assistant-composer.js"></script>
+  <script src="./components/shared/assistant-dock.js?v=dock-10"></script>
   <script src="./components/kanban/kanban-ai.js?v=ai-6"></script>
   <script src="./components/shared/isolation.js"></script>
-  <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/item-url.js"></script>
+  <script src="./components/shared/view-tabs.js?v=nav-1"></script>
+  <script src="./components/shared/search-scope.js"></script>
+  <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
+  <script src="./components/shared/flip.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
+ <script src="./components/shared/mobile-nav.js"></script>
+  <script src="./components/share/share-model.js"></script>
+  <script src="./components/share/share-dialog.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/page-toolbar.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
+  <script src="./components/shared/view-jump.js?v=jump-1"></script>
   <script src="./components/shared/view-shell.js?v=narrow-2"></script>
   <script src="./components/shared/progress-ring.js"></script>
-  <script src="./components/shared/timers.js?v=1"></script>
-  <script src="./components/shared/card-fields.js?v=imp-1"></script>
+  <script src="./components/shared/notify-client.js?v=1"></script>
+  <script src="./components/shared/timers.js?v=1-tm1"></script>
+  <script src="./components/shared/timer-section.js?v=1"></script>
+  <script src="./components/shared/card-fields.js?v=imp-1-tm1"></script>
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/command-palette.js"></script>
   <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/settings-index.js"></script>
   <script src="./components/shared/quick-find.js"></script>
   <script src="./components/shared/quick-parse.js"></script>
   <script src="./components/shared/new-card.js"></script>
@@ -203,7 +239,8 @@
   <script src="./components/shared/work-os.js?v=icon-1"></script>
   <script src="./components/gantt/gantt-filters.js?v=search-1"></script>
   <script src="./components/shared/history-panel.js"></script>
-  <script src="./components/shared/card-quick.js?v=pdec-1"></script>
+  <script src="./components/shared/card-entities.js"></script>
+  <script src="./components/shared/card-quick.js?v=task-1-tm1"></script>
   <script src="./components/shared/task-focus.js?v=focus-1"></script>
   <script src="./components/gantt/gantt-ui-bar.js"></script>
   <script src="./components/gantt/gantt-ui-project.js"></script>
@@ -211,11 +248,20 @@
   <script src="./components/gantt/gantt-ui-row.js"></script>
   <script src="./components/gantt/gantt-ui-chart.js"></script>
   <script src="./components/gantt/gantt-ui.js"></script>
-  <link rel="stylesheet" href="./components/shared/skeleton.css" />
-  <script src="./components/shared/skeleton.js"></script>
+  <link rel="stylesheet" href="./components/shared/skeleton.css?v=task-1" />
+  <script src="./components/shared/skeleton.js?v=task-1"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="stylesheet" href="./components/shared/page-toolbar.css" />
 </head>
 <body class="tp-page tp-page--gantt">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Gantt view -->
   <div id="ganttMount">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('gantt');</script>
   </div>
@@ -233,5 +279,6 @@
       ViewTabs.highlightFromUrl(function (id) { return '.gantt-row[data-card-id="' + id + '"]'; });
     });
   </script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

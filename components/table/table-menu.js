@@ -393,5 +393,54 @@
     global.addEventListener('resize', active.onResize);
   }
 
-  global.TableMenu = { show: show, hide: hide };
+  /** Checkbox shared by Table rows and Kanban cards: onPick(event) toggles or extends the selection. */
+  function selectBox(checked, label, onPick) {
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'sel-box';
+    box.checked = !!checked;
+    box.title = label;
+    box.setAttribute('aria-label', label);
+    box.addEventListener('click', function (e) {
+      e.stopPropagation(); // never opens, sorts or edits what holds the box
+      onPick(e);
+    });
+    return box;
+  }
+  /** Toolbar group for a selection; actions are ready-made buttons of the hosting view. */
+  function bulkBar(count, actions) {
+    var bar = document.createElement('span');
+    bar.className = 'tb-bulk';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'S\u00e9lection');
+    var n = document.createElement('span');
+    n.className = 'tb-bulk-n';
+    n.textContent = count + (count > 1 ? ' s\u00e9lectionn\u00e9es' : ' s\u00e9lectionn\u00e9e');
+    bar.appendChild(n);
+    actions.forEach(function (a) { bar.appendChild(a); });
+    return bar;
+  }
+
+  /**
+   * Delete or Backspace on a selection of the view rooted at `root`. `remove(target)` returns true
+   * when it had something to remove. Typing, open menus and pickers keep the key.
+   */
+  function onDeleteKey(root, remove) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!root.getClientRects().length) return; // the view is not on screen
+      var t = e.target;
+      // A selection checkbox keeps the focus after a pick; every other field is typing.
+      if (t.closest && t.closest('input:not(.sel-box), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"]')) return;
+      if (t !== document.body && !root.contains(t)) return;
+      if ((global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen())) return;
+      if (active || document.querySelector('.tp-context-menu')) return;
+      if (!remove(t)) return;
+      e.preventDefault();
+      e.stopPropagation(); // before the view's own keys (the Table clears a cell)
+    }, true);
+  }
+
+  global.TableMenu = { selectBox: selectBox, bulkBar: bulkBar, show: show, hide: hide, onDeleteKey: onDeleteKey };
 })(typeof window !== 'undefined' ? window : this);

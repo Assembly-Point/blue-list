@@ -16,7 +16,7 @@ body.tp-page--gantt #ganttMount {
 }
 
 .gantt-root {
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--tp-font);
   font-size: 13px;
   background: var(--tp-surface);
 }
@@ -132,25 +132,45 @@ body.tp-page--gantt #ganttMount {
 .gantt-timeline-scroll {
   background: var(--tp-surface);
 }
+/* Divider between the task list and the calendar: a visible grip so it reads as draggable.
+   The grip is a pill centred on the line; hover and drag only change its colour. The 1px line
+   keeps the hit area of ::after (set in gantt-ui.css). */
 .gantt-splitter {
   width: 1px;
   background: var(--tp-border);
   box-shadow: 0 0 0 2px transparent;
 }
-.gantt-splitter:hover {
+.gantt-splitter::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 4px;
+  height: 36px;
+  margin: -18px 0 0 -1.5px;
+  border-radius: 2px;
+  background: var(--tp-text-subtle, #44546f);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.gantt-splitter:hover,
+.gantt-splitter.is-dragging {
   background: var(--tp-primary);
   box-shadow: 0 0 0 2px var(--tp-primary);
 }
+.gantt-splitter:hover::before,
+.gantt-splitter.is-dragging::before {
+  background: var(--tp-primary);
+  opacity: 1;
+}
 .gantt-task-name {
   font-size: 13px;
-  /* A long name wraps on two lines (fits the 40px row) instead of being cut after a few words. */
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  /* One line, always: a wrapped name made the row jump between heights. The full name is in the
+     button's title tooltip. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.2;
-  overflow-wrap: anywhere;
 }
 .gantt-section-title {
   font-weight: 600;
@@ -165,8 +185,24 @@ body.tp-page--gantt #ganttMount {
 .gantt-bar-label {
   text-shadow: none;
 }
+/* Today: a solid red line with a small marker that points at today's column in the header. */
 .gantt-today-line {
-  opacity: 0.7;
+  width: 0;
+  background: none;
+  border-left: 2px solid var(--tp-danger-text);
+  opacity: 1;
+}
+.gantt-today-line::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--tp-danger-text);
+  pointer-events: none;
 }
 
 /* Popovers share the table menu chrome */
@@ -250,7 +286,9 @@ body.tp-page--gantt #ganttMount {
   letter-spacing: 0;
   color: var(--tp-text-subtle);
 }
+/* The column name keeps its whole word; the small sort icon beside it is what gives way. */
 .gantt-label-cell--header .gantt-header-title {
+  flex: none;
   font-size: 12px;
   font-weight: 700;
   color: var(--tp-text-subtle);
@@ -274,6 +312,13 @@ body.tp-page--gantt #ganttMount {
   text-transform: none;
   color: var(--tp-text);
 }
+/* Section rows (empty or not) are one task row high, like every other row (S.ROW_H = 40px in
+   gantt-ui.js). Their content never makes a group band taller than the rows around it. */
+.gantt-row--section {
+  height: 40px !important;
+  min-height: 0;
+  overflow: hidden;
+}
 .gantt-section-title {
   font-weight: 700;
 }
@@ -296,12 +341,6 @@ body.tp-page--gantt #ganttMount {
 }
 
 /* Today: dashed reference line */
-.gantt-today-line {
-  width: 0;
-  background: none;
-  border-left: 2px dashed var(--tp-danger-text);
-  opacity: 0.8;
-}
 
 /* "Nouvelle carte" row closing the list: plus in the checkbox column, text aligned with the task names. */
 .gantt-row--add {
@@ -320,4 +359,131 @@ body.tp-page--gantt #ganttMount {
   max-width: 420px;
   margin: 12px auto 0;
   text-align: left;
+}
+
+/* The time strip keeps a clean background (day separators only): off-hours tint the rows. */
+.gantt-timeline--timed.gantt-timeline--week .gantt-timeline-header {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(var(--gantt-day-w) - 1px),
+    var(--gantt-grid-line) calc(var(--gantt-day-w) - 1px),
+    var(--gantt-grid-line) var(--gantt-day-w)
+  );
+  background-size: var(--gantt-day-w) 100%;
+}
+
+.gantt-twist[aria-expanded='true'] .ti {
+  transform: rotate(90deg);
+}
+
+/* Unavailable row actions are hidden, not ghosted: the button keeps its grid cell so the
+   other actions stay in their columns. */
+.gantt-action-btn.is-disabled,
+.gantt-action-btn:disabled {
+  visibility: hidden;
+}
+
+/* Label of a bar too short for it: drawn just right of the bar, in the normal text colour. */
+.gantt-bar.has-outside-label {
+  overflow: visible;
+}
+.gantt-bar-label.is-outside {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  margin-left: 10px;
+  max-width: 240px;
+  flex: none;
+  padding: 0;
+  color: var(--tp-text);
+  text-shadow: none;
+  text-align: left;
+}
+
+/* Arrow at the visible edge of a bar that runs past the range. Left is set in JS. */
+.gantt-bar-clip {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1;
+  color: inherit;
+}
+
+/* Weekend column behind the bars (drawn in gantt-ui-chart.js, one per Saturday and Sunday). */
+.gantt-weekend-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--tp-text) 4%, transparent);
+  pointer-events: none;
+}
+
+/* Phone: the task name gets the room. The progress and priority icons drop out (the row menu and
+   the detail panel still show them); the row actions stay. `!important` overrides the width that
+   gantt-ui-chart.js sets inline, and the label column keeps about 60% of the width. A landscape phone (wider
+   than 640 px but short, with touch) gets the same columns: the desktop ones left the name a few letters. */
+@media (max-width: 640px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  .gantt-labels {
+    width: 60% !important;
+  }
+  .gantt-label-cell {
+    grid-template-columns: 22px minmax(0, 1fr) 94px;
+  }
+  .gantt-detail-icons {
+    display: none;
+  }
+}
+
+/* Day scale: a hour label squeezed into a night column overflows into its empty neighbours. */
+.gantt-timeline-header--day .gantt-col-head--spill {
+  overflow: visible;
+  text-overflow: clip;
+  text-align: left;
+  padding-left: 3px;
+}
+
+/* Keyboard focus on a bar or on the column splitter. */
+.gantt-bar:focus-visible,
+.gantt-splitter:focus-visible {
+  outline: 2px solid var(--tp-primary, #0c66e4);
+  outline-offset: 2px;
+}
+
+/* One 40px row from 1000px up: tighter groups first, then the period caption, then captions on buttons. */
+@media (min-width: 1000px) {
+  .pt-bar.pt-bar.gantt-toolbar,
+  .gantt-toolbar .pt-left,
+  .gantt-toolbar .pt-right { flex-wrap: nowrap; }
+  .gantt-toolbar .pt-left { flex: 0 1 auto; margin-right: auto; }
+  .gantt-toolbar .pt-right { flex: none; }
+  .gantt-toolbar .gantt-tb-group { padding: 0 8px; }
+  .gantt-toolbar .gantt-title { padding: 0 8px; margin-right: 0; }
+}
+@media (min-width: 1000px) and (max-width: 1300px) {
+  .gantt-toolbar .gantt-title { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1150px) {
+  .gantt-toolbar .gantt-period-label { display: none; }
+  .gantt-toolbar .gantt-zoom-step { display: none; }
+}
+
+/* Bar states: completed is grayed and not bold, blocked is red. The colours set inline on a bar give way. */
+.gantt-bar.is-done {
+  background-color: color-mix(in srgb, var(--tp-text) 18%, var(--tp-surface)) !important;
+  color: var(--tp-text-subtle) !important;
+  font-weight: 400;
+  box-shadow: none;
+}
+.gantt-bar.is-done .gantt-bar-label {
+  text-shadow: none;
+}
+.gantt-bar.is-blocked {
+  background-color: var(--tp-danger, #c9372c) !important;
+  color: #fff !important;
 }

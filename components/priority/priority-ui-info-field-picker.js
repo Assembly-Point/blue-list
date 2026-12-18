@@ -92,7 +92,7 @@
         clearBtn.type = 'button';
         clearBtn.className = 'tg-node-clear';
         clearBtn.setAttribute('aria-label', 'Retirer : ' + name);
-        clearBtn.textContent = '×';
+        clearBtn.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
         clearBtn.disabled = M.placesBusy;
         clearBtn.addEventListener('click', function (event) {
           event.preventDefault();

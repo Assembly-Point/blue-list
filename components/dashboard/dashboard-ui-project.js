@@ -23,6 +23,8 @@
       return M.state.filter && S.TM() ? S.TM().filterRows(M.state.rows, M.state.filter) : M.state.rows;
     };
     M.setStatus = function setStatus(msg, kind, keepMs, action) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && kind === 'error' && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; kind = ''; }
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.els.status.className = 'db-status' + (kind ? ' is-' + kind : '');
@@ -126,16 +128,24 @@
           n ? S.h('span', { class: 'sp-count db-badge', text: String(n) }) : null,
         ]));
       });
+      if (global.ViewTabs) global.ViewTabs.showSection(M.state.section, c);
     };
     M.buildSide = function buildSide() {
       M.els.side.appendChild(global.SidePanel.head({
         title: 'Dashboard',
         actions: [{ icon: 'plus', title: 'Nouvelle carte', accent: true, onclick: function () { M.createCard(); } }],
       }));
-      M.els.side.appendChild(global.SidePanel.search(M.els.filter));
       M.els.side.appendChild(M.els.nav);
       global.SidePanel.resizable(M.els.side, 'dashboard');
     };
+    /** The open section lives in the URL, so a link restores it. */
+    M.urlSection = function urlSection() {
+      var u = new URL(global.location.href);
+      if (u.searchParams.get('section') === M.state.section) return;
+      u.searchParams.set('section', M.state.section);
+      global.history.replaceState(global.history.state, '', u.href);
+    };
+    if (global.ViewTabs) global.ViewTabs.onSection(function (key) { M.go(key); });
     M.go = function go(key) {
       M.state.section = key;
       M.render();
@@ -176,7 +186,7 @@
         return {
           id: 'est:' + m,
           label: m ? S.DM().formatMinutes(m) : 'Non estimée',
-          icon: m ? 'clock' : 'clock-off',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
           checked: (row.estimate || 0) === m,
           action: function () { M.setEstimate(row, m); },
         };
@@ -193,13 +203,13 @@
           e.stopPropagation();
           M.estimateMenu(row, chip);
         },
-      }, [S.icon('clock'), document.createTextNode(empty ? 'Estimer…' : S.DM().formatMinutes(row.estimate))]);
+      }, [S.icon('clock'), S.h('span', { class: 'db-chip-t', text: empty ? 'Estimer…' : S.DM().formatMinutes(row.estimate) })]);
       return chip;
     };
     M.menuChip = function menuChip(cls, title, iconName, text, buildItems) {
       var kids = [];
       if (iconName) kids.push(S.icon(iconName));
-      kids.push(document.createTextNode(text));
+      kids.push(S.h('span', { class: 'db-chip-t', text: text }));
       var chip = S.h('button', {
         class: 'db-chip db-chip--btn' + (cls ? ' ' + cls : ''),
         type: 'button',
@@ -420,7 +430,16 @@
     M.exitComplete = function exitComplete(row, done) {
       row.dueDone = !!done;
       M.write(S.DT().complete(M.t, row, M.state.lists, !!done));
-      M.setStatus(done ? '« ' + row.name + ' » terminée' : '« ' + row.name + ' » rouverte', 'ok');
+      if (done) {
+        // One click completes: give the same way back as the other quick decisions.
+        var undo = function () {
+          if (M.state.undo !== undo) return;
+          M.state.undo = null;
+          M.exitComplete(row, false);
+        };
+        M.state.undo = undo;
+        M.setStatus('« ' + row.name + ' » terminée', 'ok', 8000, { label: 'Annuler', run: undo });
+      } else M.setStatus('« ' + row.name + ' » rouverte', 'ok');
       M.render();
     };
     M.exitArchive = function exitArchive(row) {
@@ -506,6 +525,34 @@
           return CT.saveCardCompletionById(M.t, row.id, CT.applyItemProgress(data || { items: [] }, itemId, done ? 100 : 0));
         });
       }, { ok: 'Enregistré' });
+    };
+    // Duration of one subtask; the card total follows the sum of its subtasks.
+    M.setSubEstimate = function setSubEstimate(row, itemId, minutes) {
+      var CT = global.CompletionTrello;
+      if (!CT || !CT.applyItemEstimate) return M.setStatus('Éditeur d’estimation indisponible', 'error');
+      var local = CT.applyItemEstimate({ items: row.items || [] }, itemId, minutes || null, { lock: true });
+      row.items = local.items;
+      if (CT.computeEstimatedTotal) row.estimate = CT.computeEstimatedTotal(local) || 0;
+      M.refreshRow(row);
+      M.save(row, function () {
+        return CT.getCardCompletionById(M.t, row.id).then(function (data) {
+          return CT.saveCardCompletionById(M.t, row.id, CT.applyItemEstimate(data || { items: [] }, itemId, minutes || null, { lock: true }));
+        });
+      }, { ok: 'Enregistré' });
+    };
+    M.subEstimateMenu = function subEstimateMenu(row, item, anchor, onDone) {
+      var CM = global.ContextMenu;
+      if (!CM || typeof CM.show !== 'function' || !anchor) return;
+      var r = anchor.getBoundingClientRect();
+      CM.show({ clientX: r.left, clientY: r.bottom + 4 }, S.QUICK_ESTIMATES.map(function (m) {
+        return {
+          id: 'est:' + m,
+          label: m ? S.DM().formatMinutes(m) : 'Non estimée',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
+          checked: (item.estimatedMinutes || 0) === m,
+          action: function () { M.setSubEstimate(row, item.id, m); if (onDone) onDone(); },
+        };
+      }));
     };
     M.exitBlocked = function exitBlocked(row) {
       var on = !row.blocked;
@@ -662,6 +709,7 @@
       if (id === 'reopen') return M.exitComplete(row, false);
       if (id === 'archive') return M.exitArchive(row);
       if (id === 'blocked') return M.exitBlocked(row);
+      if (id === 'rename') return M.renameCard(row, anchor);
       if (id === 'priority' || id === 'progress') return M.openEditor(row, id, anchor);
       if (id === 'desc') {
         if (M.state.section === 'triage' && row && M.state.selected === row.id && !M.pickedProject()) {
@@ -912,7 +960,7 @@
         return {
           id: 'est:' + m,
           label: m ? S.DM().formatMinutes(m) : 'Non estimée',
-          icon: m ? 'clock' : 'clock-off',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
           checked: cur === m,
           action: function () { onPick(m); },
         };
@@ -1150,7 +1198,7 @@
     },
     run: function (M) {
     M.state = {
-      section: 'triage',
+      section: 'today',
       lists: [],
       rows: [],
       projects: [],
@@ -1178,7 +1226,7 @@
       me: null, // the viewer as a person (PeopleBoardModel.meOf): my row of the Orchestrateur
       teamRaw: null, // { members, catalog }: who can be handed a card (see teamList)
       teamAt: 0,
-      filter: '', // side-panel search: narrows every section
+      filter: global.SearchScope ? global.SearchScope.get() : '', // the shared search text (top bar): narrows every section
       docOpen: false, // the Document pane (paste text and images, get tasks) replaces the card pane of the Triage
       triageTree: !global.TriageTree || global.TriageTree.prefs.treeOn(), // projects > tasks > subtasks, or the flat list
       triageFold: global.TriageTree ? global.TriageTree.prefs.collapsed() : {}, // folded lines of the tree (keys of TriageTree)
@@ -1196,22 +1244,21 @@
     M.els = {
       side: S.h('nav', { class: 'sp db-side', 'aria-label': 'Dashboard' }),
       nav: S.h('div', { class: 'db-nav-list' }),
-      filter: S.h('input', { type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher les cartes', autocomplete: 'off' }),
       main: S.h('main', { class: 'db-main' }),
       status: S.h('div', { class: 'db-status' }),
     };
     M.shell = S.h('div', { class: 'db-root', tabindex: '-1' }, [M.els.side, S.h('div', { class: 'db-col' }, [M.els.main, M.els.status])]);
-    M.filterTimer = null;
-    M.els.filter.addEventListener('input', function () {
-      clearTimeout(M.filterTimer);
-      M.filterTimer = setTimeout(function () {
-        M.state.filter = M.els.filter.value;
-        M.render();
-      }, 120);
-    });
+    // A view kept hidden never took focus (its frame is inert); it takes it when shown.
+    global.addEventListener('viewstack:shown', function () { var a = document.activeElement; if (!a || a === document.body) M.shell.focus({ preventScroll: true }); });
     M.root.appendChild(M.shell);
     M.queues = {};
     M.buildSide();
+    if (global.SearchScope) {
+      global.SearchScope.subscribe(function (q) {
+        M.state.filter = q;
+        M.render();
+      });
+    }
     M.people = [];
     M.projectDocs = Object.create(null);
     M.projectDocMiss = Object.create(null);

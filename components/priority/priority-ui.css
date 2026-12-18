@@ -1,15 +1,15 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --surface-0:   #F7F6F3;
-  --surface-1:   #EFEDE8;
-  --surface-2:   #FFFFFF;
-  --border:      rgba(0,0,0,0.08);
-  --text-primary:   #1A1917;
-  --text-secondary: #6B6860;
-  --text-muted:     #A09D97;
+  --surface-0: var(--tp-bg, #ffffff);
+  --surface-1: var(--tp-surface-subtle, #f1f2f4);
+  --surface-2: var(--tp-surface, #ffffff);
+  --border: var(--tp-border, #091e4224);
+  --text-primary: var(--tp-text, #172b4d);
+  --text-secondary: var(--tp-text-subtle, #44546f);
+  --text-muted: var(--tp-text-muted, #626f86);
   --radius:      8px;
-  --font-sans:   -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: var(--tp-font, 'Lexend', system-ui, sans-serif);
   --font-mono:   "SF Mono", "Fira Code", ui-monospace, monospace;
   --focus-ring:  rgba(0, 0, 0, 0.12);
   --focus-ring-strong: rgba(0, 0, 0, 0.15);
@@ -60,21 +60,13 @@
   --due-band-far-fill: #F0F1F4;
   --due-band-far-text: #44546F;
   --due-band-far-muted: #626F86;
-  --surface-hover: #F7F6F3;
+  --surface-hover: var(--tp-surface-hover, #091e420f);
+ --due-accent: var(--tp-primary, #0c66e4);
+ --due-accent-text: var(--tp-primary-text, #ffffff);
 }
 
 /* Trello iframe — light/dark via html[data-color-mode] (see trello-theme.css) */
 html[data-color-mode="light"] {
-  --surface-0: transparent;
-  --surface-1: #f1f2f4;
-  --surface-2: #ffffff;
-  --border: #091e4224;
-  --text-primary: #172b4d;
-  --text-secondary: #44546f;
-  --text-muted: #626f86;
-  --surface-hover: #091e420f;
-  --due-accent: #0c66e4;
-  --due-accent-text: #ffffff;
   --blocked-accent: #AE2E24;
   --blocked-text: #5D1A1A;
   --blocked-muted-text: #6E2424;
@@ -107,15 +99,6 @@ html[data-color-mode="light"] {
 
 html[data-color-mode="dark"] {
   /* Match trello-theme DN charcoal (neutral, no blue cast) */
-  --surface-0: var(--tp-elev-0, #1d2125);
-  --surface-1: var(--tp-elev-1, #22272b);
-  --surface-2: var(--tp-elev-2, #282e33);
-  --border: rgba(255, 255, 255, 0.12);
-  --text-primary: #f7f8f9;
-  --text-secondary: #9fadbc;
-  --text-muted: #8c9bab;
-  --due-accent: #579dff;
-  --due-accent-text: var(--tp-elev-0, #1d2125);
   --focus-ring: rgba(255, 255, 255, 0.28);
   --focus-ring-strong: rgba(255, 255, 255, 0.4);
   --modal-backdrop: rgba(0, 0, 0, 0.55);
@@ -163,7 +146,6 @@ html[data-color-mode="dark"] {
   --due-band-far-fill: #252a2f;
   --due-band-far-text: #B6C2CF;
   --due-band-far-muted: #8B98A8;
-  --surface-hover: rgba(255, 255, 255, 0.08);
 }
 
 /* Dark mode — prevent opacity stacking from dimming white text */
@@ -856,8 +838,6 @@ body {
 .overview-motifs-label {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--blocked-accent, #ae2e24) 70%, var(--text-muted));
   margin-right: 2px;
 }
@@ -1209,8 +1189,6 @@ html[data-color-mode='dark'] .overview-composer-input {
   white-space: nowrap;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -3131,8 +3109,6 @@ html[data-color-mode='dark'] .overview-composer-input {
   flex: 0 0 auto;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-secondary, #5e6c84);
 }
 
@@ -3273,8 +3249,6 @@ html[data-color-mode='dark'] .overview-composer-input {
 .pg-node-kind {
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--tg-accent);
 }
 
@@ -3566,8 +3540,6 @@ button.pg-node-name:hover {
 .info-place-editor-label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -5621,8 +5593,6 @@ button.pg-node-name:hover {
 .statut-group-label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--tp-text-muted, var(--text-muted, #626f86));
   margin-bottom: 4px;
 }
@@ -5814,8 +5784,6 @@ button.pg-node-name:hover {
   background: transparent;
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
   opacity: 0.85;
 }
@@ -7244,9 +7212,7 @@ html[data-color-mode="dark"] .due-date-time-clock {
   height: 22px;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.02em;
   color: var(--text-muted);
-  text-transform: uppercase;
 }
 
 .due-date-grid {
@@ -8555,16 +8521,6 @@ body.help-modal-open {
   }
 }
 
-.heat-top {
-  margin-bottom: 10px;
-}
-
-.heat-top-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
 .heat-badge-num {
   display: flex;
   align-items: center;
@@ -8654,11 +8610,10 @@ body.help-modal-open {
 
 .heat-score-info {
   margin: 0;
-  padding: 0;
-  width: 20px;
+  padding: 0 6px;
   height: 20px;
   border: 1.5px solid currentColor;
-  border-radius: 50%;
+  border-radius: 10px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -8845,8 +8800,8 @@ body.help-modal-open {
   color: var(--text-secondary, #5e6c84);
 }
 
-.heat-score-info-wrap:hover .heat-score-tooltip,
-.heat-score-info-wrap:focus-within .heat-score-tooltip,
+.heat-badge:hover .heat-score-info-wrap:not(.is-dismissed) .heat-score-tooltip,
+.heat-badge:focus-within .heat-score-info-wrap:not(.is-dismissed) .heat-score-tooltip,
 .heat-score-info-wrap.is-open .heat-score-tooltip {
   visibility: visible;
   opacity: 1;
@@ -8909,6 +8864,11 @@ html[data-color-mode="dark"] .heat-score-tooltip {
     animation: none !important;
   }
 }
+
+.heat-panel > .heat-head:has(+ .heat-why) { margin-bottom: 6px; }
+.heat-why { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 10px; font-size: 12px; line-height: 1.4; color: var(--text-secondary, #5e6c84); }
+.heat-why[hidden] { display: none; }
+.heat-why b { font-weight: 600; color: var(--text-primary, #172b4d); }
 
 .heat-tier-desc-subtitle {
   display: block;
@@ -9916,8 +9876,6 @@ html[data-color-mode="dark"] .calc-rsm-marker-core {
   padding: 0 2px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-muted, var(--text-secondary));
 }
 
@@ -10582,3 +10540,12 @@ html[data-color-mode="dark"] .calc-rsm-marker-core {
 .info-route-choose-btn:focus-visible {
   opacity: 1;
 }
+
+/* Impact and Facilité: digit and icon buttons in place of the slider, on their own line. */
+.field-head:has(.level-picker) { flex-wrap: wrap; }
+.field-slider:has(.level-picker) { flex-basis: 100%; }
+.level-picker { display: flex; flex: 1; gap: 2px; min-width: 0; }
+.level-pick { flex: 1 1 0; min-width: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 38px; padding: 2px 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0.6; cursor: pointer; }
+.level-pick .ti { font-size: 14px; }
+.level-pick:hover { opacity: 1; background: rgba(127, 127, 127, 0.18); }
+.level-pick[aria-checked="true"] { opacity: 1; background: #0c66e4; color: #fff; }

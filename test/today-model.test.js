@@ -578,8 +578,24 @@ describe('TodayModel', () => {
       return false;
     }
 
-    it('starts with every widget, the clock beside the list, and nothing on top of anything', () => {
-      const board = L().defaults();
+    // A full board, to exercise the moves: hello and weather on top, the list column, the clock beside it.
+    function full() {
+      const items = [{ id: 'hello', c: 0, r: 0, w: 7, h: 16 }, { id: 'weather', c: 7, r: 0, w: 5, h: 16 }];
+      let r = 16;
+      [['focus', 11], ['late', 16], ['tasks', 16], ['week', 14], ['sugg', 12], ['review', 12]].forEach(([id, h]) => {
+        items.push({ id, c: 0, r, w: 7, h });
+        r += h;
+      });
+      items.push({ id: 'plan', c: 7, r: 16, w: 5, h: r - 16 });
+      return L().normalize({ v: 2, titles: {}, items });
+    }
+
+    it('starts with the list of the day only', () => {
+      assert.deepEqual(ids(L().defaults()), ['tasks']);
+    });
+
+    it('keeps a full board with nothing on top of anything', () => {
+      const board = full();
       assert.deepEqual(ids(board).sort(), ['focus', 'hello', 'late', 'plan', 'review', 'sugg', 'tasks', 'weather', 'week']);
       const week = item(board, 'week');
       const tasks = item(board, 'tasks');
@@ -628,7 +644,7 @@ describe('TodayModel', () => {
     });
 
     it('closes a widget and lets the one under it move up', () => {
-      const board = L().defaults();
+      const board = full();
       const tasksR = item(board, 'tasks').r;
       const late = item(board, 'late');
       const closed = L().close(board, 'late');
@@ -640,7 +656,7 @@ describe('TodayModel', () => {
     });
 
     it('opens a closed widget without covering the others', () => {
-      const closed = L().close(L().defaults(), 'review');
+      const closed = L().close(full(), 'review');
       const opened = L().open(closed, 'review');
       assert.ok(item(opened, 'review'));
       assert.equal(overlaps(opened.items), false);
@@ -651,7 +667,7 @@ describe('TodayModel', () => {
     it('adds the week recap once to a board saved before it, and keeps it closed', () => {
       const legacy = {
         titles: {},
-        items: L().defaults().items.filter((it) => it.id !== 'week'),
+        items: full().items.filter((it) => it.id !== 'week'),
       };
       const migrated = L().normalize(legacy);
       const week = item(migrated, 'week');
@@ -666,7 +682,7 @@ describe('TodayModel', () => {
     });
 
     it('gives the width it takes to the widget on its right', () => {
-      const board = L().defaults();
+      const board = full();
       const grown = L().resize(board, 'hello', 9, null);
       assert.equal(item(grown, 'hello').w, 9);
       assert.equal(item(grown, 'weather').w, 3);
@@ -678,7 +694,7 @@ describe('TodayModel', () => {
     });
 
     it('pushes the widget below when one grows taller', () => {
-      const board = L().defaults();
+      const board = full();
       const suggR = item(board, 'sugg').r;
       const taller = L().resize(board, 'tasks', null, item(board, 'tasks').h + 6);
       assert.equal(item(taller, 'tasks').h, item(board, 'tasks').h + 6);
@@ -688,7 +704,7 @@ describe('TodayModel', () => {
     });
 
     it('moves a widget and keeps the board free of overlaps', () => {
-      const board = L().defaults();
+      const board = full();
       const moved = L().move(board, 'focus', 7, 0);
       const focus = item(moved, 'focus');
       assert.equal(focus.c + focus.w <= 12, true);
@@ -696,7 +712,7 @@ describe('TodayModel', () => {
     });
 
     it('renames a widget and forgets a name that is blank or the original', () => {
-      const named = L().rename(L().defaults(), 'plan', '  Horloge  ');
+      const named = L().rename(full(), 'plan', '  Horloge  ');
       assert.equal(L().label(named, 'plan'), 'Horloge');
       assert.equal(L().label(L().rename(named, 'plan', 'Planning'), 'plan'), 'Planning');
       assert.equal(L().label(L().rename(named, 'plan', '   '), 'plan'), 'Planning');
@@ -705,7 +721,7 @@ describe('TodayModel', () => {
     });
 
     it('stacks the open widgets on a narrow screen without saving that', () => {
-      const board = L().defaults();
+      const board = full();
       const stacked = L().present(board, true);
       let r = 0;
       stacked.forEach((it) => {
@@ -714,7 +730,7 @@ describe('TodayModel', () => {
         assert.equal(it.r, r);
         r += it.h;
       });
-      assert.equal(L().same(board, L().defaults()), true);
+      assert.equal(L().same(board, full()), true);
       assert.deepEqual(L().present(board, false).map((it) => it.id), board.items.map((it) => it.id));
     });
   });

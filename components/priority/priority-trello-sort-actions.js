@@ -28,6 +28,7 @@
 
   // from other parts (functions, resolved at call time)
   function addCardLabel() { return S.addCardLabel.apply(this, arguments); }
+  function restGetCardJson() { return S.restGetCardJson.apply(this, arguments); }
   function addCardMember() { return S.addCardMember.apply(this, arguments); }
   function applyColorMode() { return S.applyColorMode.apply(this, arguments); }
   function brandAppName() { return S.brandAppName.apply(this, arguments); }
@@ -192,8 +193,23 @@
     });
   }
 
+  // A view opened directly on bluelist.io has no Trello around it, so the handshake can never finish.
+  // The same view without Trello lives under /app/. Returns '' when the page must stay where it is.
+  var APP_VIEWS = /^\/(dashboard|gantt|table|kanban|mindmap|journey|docs|entities|notes|assistant|statistics|automations|settings)(\.html)?$/;
+  function standaloneAppUrl(win) {
+    var loc = win && win.location;
+    if (!loc || loc.hostname !== 'bluelist.io' || win.parent !== win) return '';
+    if (!APP_VIEWS.test(loc.pathname)) return '';
+    return '/app' + loc.pathname + (loc.search || '') + (loc.hash || '');
+  }
+
   // Shared iframe bootstrap: DOM-ready client + post-handshake callback.
   function initIframePage(onReady) {
+    var appUrl = standaloneAppUrl(global);
+    if (appUrl) {
+      global.location.replace(appUrl);
+      return new Promise(function () {});
+    }
     dbgLog('iframe.init.start');
     return createIframeClientDeferred().then(function (t) {
       dbgLog('iframe.client.ready');
@@ -844,6 +860,12 @@
       return { ok: false, reason: 'no-card', changed: false };
     }
 
+    // Every view creates its tasks here, so this is where the background planner hears about them.
+    // `plan: false` for cards that are not new tasks of their own (a subtask promoted to a card).
+    if (options.plan !== false && global.TaskPlanner && typeof global.TaskPlanner.schedule === 'function') {
+      global.TaskPlanner.schedule(t, String(created.id));
+    }
+
     return {
       ok: true,
       changed: true,
@@ -1379,6 +1401,7 @@
     restClientOptions: restClientOptions,
     iframeClientOptions: iframeClientOptions,
     restPutCard: restPutCard,
+    restGetCardJson: restGetCardJson,
     readCardIdAndListId: readCardIdAndListId,
     resolveCurrentCardId: resolveCurrentCardId,
     readPowerUpArg: readPowerUpArg,
@@ -1390,6 +1413,7 @@
     createIframeClient: createIframeClient,
     createIframeClientDeferred: createIframeClientDeferred,
     initIframePage: initIframePage,
+    standaloneAppUrl: standaloneAppUrl,
     runWhenIframeReady: runWhenIframeReady,
     syncIframeTheme: syncIframeTheme,
     COLOR_MODE_STORAGE_KEY: COLOR_MODE_STORAGE_KEY,
@@ -1418,6 +1442,7 @@
   S.getCardNeighborhood = getCardNeighborhood;
   S.indexByPos = indexByPos;
   S.initIframePage = initIframePage;
+  S.standaloneAppUrl = standaloneAppUrl;
   S.isLikelyRestToken = isLikelyRestToken;
   S.isPluginDataConflict = isPluginDataConflict;
   S.isRestAuthorized = isRestAuthorized;

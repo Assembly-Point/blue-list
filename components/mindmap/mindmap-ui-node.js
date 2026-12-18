@@ -18,6 +18,8 @@
       ]);
     };
     M.setStatus = function setStatus(text, kind, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; kind = ''; }
       M.state.status = text || '';
       M.state.statusKind = kind || '';
       M.state.statusOpen = kind === 'ok' ? openHistory || null : null;
@@ -76,15 +78,21 @@
       });
     };
     M.renderBar = function renderBar() {
-      var filter = S.h('input', {
-        class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', value: M.state.filter,
-        'aria-label': 'Rechercher',
-      });
-      filter.addEventListener('input', function () {
-        M.state.filter = filter.value;
-        clearTimeout(filter._t);
-        filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
-      });
+      // One input node for the life of the view: re-rendering the bar re-attaches it, so fast typing keeps its value
+      // and caret, and the shared search listener is bound once.
+      var filter = M.filterEl;
+      if (!filter) {
+        filter = M.filterEl = S.h('input', {
+          class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher',
+        });
+        filter.addEventListener('input', function () {
+          M.state.filter = filter.value;
+          clearTimeout(filter._t);
+          filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
+        });
+        if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      }
+      if (filter.value !== M.state.filter) filter.value = M.state.filter;
       var tasks = M.state.graph.nodes.filter(function (n) { return n.kind === 'task'; }).length;
       var kids = [
         S.h('span', { class: 'mm-search tp-search' }, [S.icon('search'), filter]),
@@ -167,14 +175,14 @@
           title: 'Trello doit être autorisé pour lire et enregistrer les objectifs',
           onclick: function () { M.authorizeGoals(); },
         }, [S.icon('key'), 'Autoriser Trello']) : null,
-        S.h('span', { class: 'mm-spacer' }),
       ];
+      var right = [];
       if (M.state.status) {
         var statusKids = M.state.statusKind === 'busy' ? [S.h('i', { class: 'ti ti-loader-2 mm-spin', 'aria-hidden': 'true' }), M.state.status] : [M.state.status];
         if (M.state.statusOpen) statusKids = [S.h('button', { class: 'hp-status-link', title: 'Ouvrir l’historique', onclick: M.state.statusOpen }, [M.state.status])];
-        kids.push(S.h('span', { class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
+        right.push(S.h('span', { role: 'status', 'aria-live': 'polite', class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
       }
-      kids.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
+      right.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
       var doneCount = M.state.records.filter(function (r) { return S.MM().isClosed(r); }).length;
       var hdTool = M.tool(M.HD.icon(M.state.hideDone), M.HD.label(M.state.hideDone, doneCount), {
         pressed: M.state.hideDone,
@@ -183,33 +191,71 @@
         onclick: function () { M.HD.set(!M.state.hideDone); },
       });
       if (M.HD.decorate) M.HD.decorate(hdTool, M.state.hideDone, doneCount).classList.add('mm-tool--hd');
-      kids.push(S.h('div', { class: 'mm-tools', role: 'group', 'aria-label': 'Affichage' }, [
-        hdTool,
-        M.toolSep(),
-        M.tool('zoom-out', 'Dézoomer', { toggle: false, onclick: function () { M.zoomBy(1 / 1.25); } }),
-        S.h('button', {
-          class: 'mm-tool mm-tool--zoom mm-zoom',
-          type: 'button',
-          title: 'Zoom 100 %',
-          'aria-label': 'Zoom 100 %',
-          onclick: function () { M.zoomBy(1 / M.state.view.k); },
-        }, [Math.round(M.state.view.k * 100) + ' %']),
-        M.tool('zoom-in', 'Zoomer', { toggle: false, onclick: function () { M.zoomBy(1.25); } }),
-        M.toolSep(),
-        M.tool('focus-2', 'Recentrer', { toggle: false, onclick: M.fit }),
-        M.tool('layout-grid', 'Réorganiser', { toggle: false, onclick: function () { M.rebuild({ relayout: true, fresh: true }); } }),
-        M.tool('refresh', 'Actualiser', { toggle: false, onclick: function () { M.reload().then(M.loadGoals); } }),
-      ]));
-      M.els.bar.textContent = '';
-      kids.forEach(function (k) { if (k) M.els.bar.appendChild(k); });
+      right.push(hdTool, '|', M.tool('refresh', 'Actualiser', { toggle: false, onclick: function () { M.reload().then(M.loadGoals); } }), 'history');
+      kids.push(M.tool('layout-grid', 'Réorganiser', { toggle: false, onclick: function () { M.rebuild({ relayout: true, fresh: true }); } }));
+      window.PageToolbar.arrange(M.els.bar, kids, right);
       if (document.activeElement === document.body && M.state.filter) {
         // keep typing flow after a re-render triggered by the filter
         var f = M.els.bar.querySelector('.mm-filter');
         if (f) { f.focus(); var l = f.value.length; f.setSelectionRange(l, l); }
       }
     };
+    /**
+     * A re-layout moves nodes: ease them from where they were to where they now are, redrawing the links every frame.
+     * Nodes are SVG groups placed by their own transform, so this tweens the coordinates instead of using Flip.
+     * A press on the canvas snaps to the end so a drag never fights the animation.
+     * Returns null (nothing to animate) or a function that starts it; call that after M.fit, which must measure the final positions.
+     */
+    M.glideNodes = function glideNodes(prev) {
+      M.endGlide();
+      if (!prev || !global.Flip || global.Flip.still()) return null; // no helper or reduced motion: no animation
+      var moved = [];
+      M.state.graph.nodes.forEach(function (n) {
+        var p = prev[n.id];
+        if (p && (Math.abs(p.x - n.x) > 0.5 || Math.abs(p.y - n.y) > 0.5)) moved.push({ n: n, x0: p.x, y0: p.y, x1: n.x, y1: n.y });
+      });
+      if (!moved.length || moved.length > 150) return null;
+      var start = null;
+      var done = false;
+      function put(t) {
+        var e = 1 - Math.pow(1 - t, 3);
+        moved.forEach(function (m) { m.n.x = m.x0 + (m.x1 - m.x0) * e; m.n.y = m.y0 + (m.y1 - m.y0) * e; });
+        M.positionAll();
+      }
+      function finish() {
+        if (done) return;
+        done = true;
+        M.svg.removeEventListener('pointerdown', finish, true);
+        M.glide = null;
+        put(1);
+      }
+      function frame(now) {
+        if (done) return;
+        if (start === null) start = now;
+        var t = Math.min(1, (now - start) / 320);
+        if (t >= 1) return finish();
+        put(t);
+        global.requestAnimationFrame(frame);
+      }
+      return function begin() {
+        M.glide = finish;
+        M.svg.addEventListener('pointerdown', finish, true);
+        put(0);
+        global.requestAnimationFrame(frame);
+      };
+    };
+    M.endGlide = function endGlide() { if (M.glide) M.glide(); };
+    /** Nodes that were not on the map before fade in, so a new card does not just appear. */
+    M.fadeInNew = function fadeInNew(prev) {
+      if (!prev || !Object.keys(prev).length || !global.Flip || global.Flip.still()) return;
+      M.state.graph.nodes.forEach(function (n) {
+        var g = M.nodeEls[n.id];
+        if (!prev[n.id] && g && g.animate) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      });
+    };
     M.rebuild = function rebuild(opts) {
       opts = opts || {};
+      M.endGlide();
       M.parkOrbit();
       var prev = Object.create(null);
       M.state.graph.nodes.forEach(function (n) { if (isFinite(n.x)) prev[n.id] = { x: n.x, y: n.y }; });
@@ -223,7 +269,7 @@
         else anyNew = true;
       });
       if (opts.relayout && M.state.layout === 'tree') {
-        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 280 });
+        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 200 });
         M.separate(g.nodes);
       } else if (opts.relayout || anyNew) {
         if (!opts.relayout) M.placeNearNeighbours(g);
@@ -254,7 +300,17 @@
       M.renderBar();
       M.renderGraph();
       M.renderPanel();
-      if (opts.relayout || !opts.keepView) M.fit();
+      var begin = opts.relayout ? M.glideNodes(prev) : null;
+      M.fadeInNew(prev);
+      if (opts.relayout || !opts.keepView) M.fit(begin ? true : undefined); // the view glides along with the nodes
+      if (begin) begin();
+      if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
+        global.ItemUrl.restore(kind, function (id) {
+          var nodeId = kind === 'task' ? 't:' + id : id;
+          if (!M.nodeById(nodeId)) return false;
+          M.select(nodeId);
+        });
+      });
     };
     M.measure = function measure(n) {
       var rec = n.rec || {};
@@ -329,7 +385,9 @@
     M.facing = function facing(a, b) {
       var dx = b.x - a.x;
       var dy = b.y - a.y;
-      var horizontal = Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2);
+      // side by side (clear gap between the boxes): always leave by the facing sides, so a link never loops out of the bottom and back
+      var apart = Math.abs(dx) - (a.w + b.w) / 2 > 12;
+      var horizontal = apart || Math.abs(dx) / ((a.w + b.w) / 2) >= Math.abs(dy) / ((a.h + b.h) / 2);
       if (horizontal) return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
       return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
     };
@@ -464,7 +522,7 @@
       });
       if (n.kind === 'goal') {
         var gt = S.s('text', { class: 'mm-sub mm-level', x: x0 + 12, y: y0 + n.headH + 16 });
-        gt.textContent = lv ? lv.label.toUpperCase() : '';
+        gt.textContent = lv ? lv.label : '';
         g.appendChild(gt);
       } else if (n.bodyH) {
         var by = y0 + n.headH;
@@ -486,7 +544,7 @@
             ring.setAttribute('height', 14);
             if (rec.blocked) {
               var ringTitle = S.s('title');
-              ringTitle.textContent = 'Bloqué — cliquer pour débloquer';
+              ringTitle.textContent = 'Bloqué, cliquer pour débloquer';
               ring.appendChild(ringTitle);
               ring.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
               ring.addEventListener('click', function (ev) {
@@ -568,10 +626,47 @@
     M.positionAll = function positionAll() {
       M.state.graph.nodes.forEach(M.positionNode);
       M.state.graph.edges.forEach(M.positionEdge);
+      M.spreadWires();
     };
     M.positionNode = function positionNode(n) {
       var g = M.nodeEls[n.id];
       if (g) g.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')');
+    };
+    /** The square path around the cards, or null when the curve crosses none. */
+    M.routeWire = function routeWire(a, b) {
+      var hidden = M.groupsShown() ? M.state.scene.hidden : {};
+      var ends = {};
+      var boxes = [];
+      M.state.graph.nodes.forEach(function (n) {
+        if (hidden[n.id] && n !== a && n !== b) return;
+        var box = { x: n.x - n.w / 2, y: n.y - n.h / 2, w: n.w, h: n.h };
+        if (n === a) ends.a = box;
+        if (n === b) ends.b = box;
+        boxes.push(box);
+      });
+      return ends.a && ends.b ? global.GraphRoute.route(ends.a, ends.b, boxes) : null;
+    };
+    /** Pull the routed wires apart where they run on top of each other or of a curve. */
+    M.spreadWires = function spreadWires() {
+      var hidden = M.groupsShown() ? M.state.scene.hidden : {};
+      var routed = [];
+      var wires = [];
+      M.state.graph.edges.forEach(function (e) {
+        var ref = M.edgeEls[e.id];
+        if (!ref || hidden[e.from] || hidden[e.to]) return;
+        if (ref.route) routed.push(ref);
+        else wires = wires.concat(ref.solid || []);
+      });
+      var fixed = wires.length;
+      var out = global.GraphRoute.spread(wires.concat(routed.map(function (ref) { return { pts: ref.route.pts }; })));
+      routed.forEach(function (ref, i) {
+        var d = global.GraphRoute.draw(ref.route, out[fixed + i]);
+        if (ref.line) ref.line.setAttribute('d', d.line);
+        if (ref.glow) ref.glow.setAttribute('d', d.line);
+        if (ref.hit) ref.hit.setAttribute('d', d.hit);
+        if (ref.arrow) ref.arrow.setAttribute('d', d.arrow);
+        M.seatDash(ref.line);
+      });
     };
     M.positionEdge = function positionEdge(e) {
       var ref = M.edgeEls[e.id];
@@ -581,29 +676,34 @@
       if (!ref || !a || !b) return;
       if (ref.label) ref.label.textContent = read.text;
       if (ref.title) ref.title.textContent = read.text;
+      var around = M.routeWire(a, b);
       var sides = M.facing(a, b);
-      var p1 = M.anchor(a, sides[0]);
-      var p2 = M.anchor(b, sides[1]);
-      // the wire stops just outside each card so the pin and arrowhead stay visible
-      p1.x += p1.nx * S.PIN_GAP; p1.y += p1.ny * S.PIN_GAP;
-      p2.x += p2.nx * S.PIN_GAP; p2.y += p2.ny * S.PIN_GAP;
+      var p1 = around ? around.p1 : M.anchor(a, sides[0]);
+      var p2 = around ? around.p2 : M.anchor(b, sides[1]);
+      // the wire stops just outside each card so the pin and arrowhead stay visible (a routed one already does)
+      if (!around) {
+        p1.x += p1.nx * S.PIN_GAP; p1.y += p1.ny * S.PIN_GAP;
+        p2.x += p2.nx * S.PIN_GAP; p2.y += p2.ny * S.PIN_GAP;
+      }
       var dist = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
       var join = M.arrowJoin(p2, dist);
       var base = join.base;
       var room = Math.max(0, dist - 12);
       var neckLen = Math.min(16, room * 0.35);
       var end = base;
-      if (ref.neck && neckLen >= 6) {
+      if (ref.neck && neckLen >= 6 && !around) {
         var sx = base.x + base.nx * neckLen;
         var sy = base.y + base.ny * neckLen;
         ref.neck.setAttribute('display', '');
         ref.neck.setAttribute('d', 'M' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' L' + base.x.toFixed(1) + ',' + base.y.toFixed(1));
         end = { x: sx, y: sy, nx: base.nx, ny: base.ny };
       } else if (ref.neck) ref.neck.setAttribute('display', 'none');
-      var d = M.wirePath(p1, end);
+      ref.route = around; // a routed wire is painted again by spreadWires, with the others
+      ref.solid = around ? null : global.GraphRoute.stubs(p1, p2);
+      var d = around ? global.GraphRoute.draw(around, around.pts).line : M.wirePath(p1, end);
       if (ref.line) ref.line.setAttribute('d', d);
       if (ref.glow) ref.glow.setAttribute('d', d);
-      if (ref.hit) ref.hit.setAttribute('d', M.wirePath(p1, p2));
+      if (ref.hit) ref.hit.setAttribute('d', around ? global.GraphRoute.draw(around, around.pts).hit : M.wirePath(p1, p2));
       if (ref.arrow) ref.arrow.setAttribute('d', join.d);
       M.seatDash(ref.line);
       // sit the phrase nearer the object, off the wire, so several links from one node don't share one spot
@@ -724,6 +824,7 @@
         ref.label.classList.toggle('is-shown', (!!focus || chosen) && lit);
         M.positionEdge(e);
       });
+      M.spreadWires();
       M.drawSelectionBox();
       M.drawHandles();
     };
@@ -738,6 +839,8 @@
         });
       }
       M.poseGen++;
+      // the cards being dragged are drawn above all the others, so one never slides under a neighbour
+      nodes.forEach(function (m) { var el = M.nodeEls[m.id]; if (el && el.parentNode) el.parentNode.appendChild(el); });
       if (M.orbitFrame) clearInterval(M.orbitFrame);
       var hold = null;
       if (M.state.rest) {
@@ -792,6 +895,7 @@
           if (M.poseTargets) M.poseTargets[o.n.id] = { x: o.n.x, y: o.n.y };
         });
         M.state.graph.edges.forEach(function (e) { if (ids[e.from] || ids[e.to]) M.positionEdge(e); });
+        M.spreadWires();
         M.drawSelectionBox();
         M.drawHulls();
       };
@@ -828,6 +932,7 @@
           rect.removeEventListener('pointercancel', up);
           M.gGuides.textContent = '';
           if (!moved) M.select(null);
+          else { M.state.graph.edges.forEach(M.positionEdge); M.spreadWires(); }
         }
         rect.addEventListener('pointermove', move);
         rect.addEventListener('pointerup', up);
@@ -905,6 +1010,8 @@
           g.removeEventListener('pointercancel', up);
           M.gGuides.textContent = '';
           if (!moved) { if (modKey && !M.state.relink && !M.state.linkFrom) M.toggleMulti(n); else M.onNodeClick(n); return; }
+          M.state.graph.edges.forEach(M.positionEdge);
+          M.spreadWires();
           if (me && me.altKey && M.state.selectedGroup) {
             var sel = M.groupById(M.state.selectedGroup);
             if (sel && sel.members.indexOf(n.id) >= 0) M.removeNodeFromGroup(M.state.selectedGroup, n);
@@ -1085,7 +1192,7 @@
     M.HD = global.HideDone;
     M.state = {
       records: [],
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: M.HD.get(),
       show: { depends: true, by: true, at: true, goals: true },
       goals: { nodes: [], links: [] },
@@ -1138,7 +1245,7 @@
     M.els = {
       bar: S.h('div', { class: 'mm-bar', role: 'toolbar', 'aria-label': 'Outils' }),
       hint: S.h('div', { class: 'mm-hint', hidden: true }),
-      canvas: S.h('div', { class: 'mm-canvas' }),
+      canvas: S.h('div', { class: 'mm-canvas gc-surface' }),
       panel: S.h('aside', { class: 'mm-panel', hidden: true }),
       composer: S.h('form', { class: 'mm-composer', hidden: true }),
     };
@@ -1169,8 +1276,9 @@
     if (global.AddRow) {
       // New tasks land in the middle of what is on screen, fanned out so several do not stack.
       M.added = 0;
-      M.els.canvas.appendChild(global.AddRow.line({
+      var addLine = global.AddRow.line({
         float: true,
+        rest: true,
         onSubmit: function (title, input) {
           var r = M.els.canvas.getBoundingClientRect();
           var k = M.state.view.k || 1;
@@ -1178,15 +1286,34 @@
           M.createTaskAt(null, '', { x: (r.width / 2 - M.state.view.x) / k + fan, y: (r.height / 2 - M.state.view.y) / k + fan }, title);
           input.value = '';
         },
-      }));
+      });
+      M.els.canvas.appendChild(addLine);
     }
-    M.els.canvas.appendChild(S.h('div', { class: 'mm-legend' }, [
+    M.zoomTools = global.GraphCanvas.zoomTools({
+      zoomBy: function (f) { M.zoomBy(f); },
+      reset: function () { M.zoomBy(1 / M.state.view.k); },
+      fit: function () { M.fit(true, true); },
+    });
+    M.els.canvas.appendChild(M.zoomTools.el);
+    // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).
+    var legend = S.h('div', { class: 'mm-legend' }, [
+      S.h('button', {
+        class: 'mm-legend-toggle', type: 'button', title: 'Légende', 'aria-label': 'Légende', 'aria-expanded': 'true',
+        onclick: function (ev) {
+          var folded = legend.classList.toggle('is-folded');
+          ev.currentTarget.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        },
+      }, [S.icon('info-circle')]),
       M.legendItem('serves', 'Contribue à'),
       M.legendItem('depends', 'Dépend de'),
       M.legendItem('sub', 'Sous-tâche'),
       M.legendItem('by', 'Est fait par'),
       M.legendItem('at', 'Est fait à'),
-    ]));
+    ]);
+    M.els.canvas.appendChild(legend);
+    // folded by default: the map keeps the room, the toggle opens it
+    legend.classList.add('is-folded');
+    legend.firstChild.setAttribute('aria-expanded', 'false');
     M.root.appendChild(S.h('div', { class: 'mm-root', tabindex: '-1' }, [M.els.bar, M.els.hint, M.els.canvas]));
     }
   });

@@ -45,6 +45,11 @@ for (const page of files.filter((f) => f.endsWith('.html'))) {
     if (!fs.existsSync(abs)) problems.push(`${rel(page)}: missing file ${url}`);
     srcs.push(abs);
   }
+  // A page that opens the task panel must load its field scripts, or people, places and labels vanish from the panel.
+  const has = (name) => srcs.some((s) => s.endsWith(path.join('components', 'shared', name)));
+  for (const ext of ['js', 'css']) {
+    if (has(`card-quick.${ext}`) && !has(`card-entities.${ext}`)) problems.push(`${rel(page)}: loads card-quick.${ext} without card-entities.${ext}`);
+  }
   for (const mf of manifests) {
     const want = mf.data.parts.map((p) => path.join(mf.dir, p));
     const at = want.map((w) => srcs.indexOf(w));
@@ -71,6 +76,13 @@ if (process.argv.includes('--update-baseline')) {
     if (!(f in base)) problems.push(`${f}: ${n} lines, over the ${MAX_LINES} limit. Split it into smaller files.`);
     else if (n > base[f]) problems.push(`${f}: grew from ${base[f]} to ${n} lines. Split it instead of adding to it.`);
   }
+}
+
+// No all caps in the app (owner's rule): labels keep sentence case.
+const styled = require('child_process').execSync('git ls-files components workers/trello-sheet-sync/src "*.html"', { cwd: path.join(__dirname, '..') }).toString().split(/\r?\n/);
+for (const f of styled) {
+  if (!/\.(css|html|js)$/.test(f) || !fs.existsSync(path.join(__dirname, '..', f))) continue;
+  if (/text-transform\s*:\s*uppercase|small-caps/i.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))) problems.push(`${f}: all caps (text-transform: uppercase) is not allowed, use sentence case.`);
 }
 
 if (problems.length) {

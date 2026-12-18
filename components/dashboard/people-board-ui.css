@@ -1,10 +1,13 @@
 /* People rows under the Orchestrateur. Same columns as the row above (the grid template and the scroll are copied by JS). */
 /* My row keeps room to work: the people list gives way first. */
-.db-page--board:has(.pb-people) .db-board { min-height: 220px; }
+/* The day columns take the height they need; the people rows take the rest of the page (078). */
+.db-page--board:has(.pb-people) .db-board { flex: 0 1 auto; min-height: 220px; }
 .pb-people {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: 46%;
+  max-height: none;
+  /* Bottom padding clears the assistant composer, which covers the page's bottom edge (080). */
+  padding-bottom: calc(var(--ad-dock-h, 0px) + 8px);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -97,9 +100,6 @@
   .pb-people { max-height: none; overflow: visible; }
   .pb-row { flex-direction: column; max-height: none; }
   .pb-row .pb-who { flex: none; width: auto; margin-right: 0; padding-right: 8px; border-right: 0; border-radius: 0; }
-  .pb-days { display: flex; padding-left: 0; }
-  .pb-row .pb-days .pb-cell { flex: 0 0 200px; min-height: 64px; }
-}
-@media (max-width: 640px) {
-  .pb-row .pb-days .pb-cell { flex-basis: min(280px, calc(100vw - 80px)); }
+  .pb-days { display: flex; flex-direction: column; padding-left: 0; }
+  .pb-row .pb-days .pb-cell { flex: none; min-height: 40px; }
 }

@@ -1,15 +1,17 @@
 # Guides you through adding a sign-in address (redirect URI) to your Google OAuth client, then checks it worked.
 # Google has no API for this, so the one click-through in the Cloud Console stays manual; this script does the rest.
-#   .\scripts\add-redirect-uri.ps1            (for /life)
-#   .\scripts\add-redirect-uri.ps1 -App work
+#   .\setup\add-redirect-uri.ps1            (for /life)
+#   .\setup\add-redirect-uri.ps1 -App work
+#   .\setup\add-redirect-uri.ps1 -App app    (bluelist.io/app)
 param(
-  [ValidateSet('life', 'work')][string]$App = 'life',
-  [string]$Site = 'https://alderoberge.com'
+  [ValidateSet('life', 'work', 'app')][string]$App = 'life',
+  [string]$Site = ''
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
 
+if (-not $Site) { $Site = if ($App -eq 'app') { 'https://bluelist.io' } else { 'https://alderoberge.com' } }
 $Uri = "$Site/$App/api/auth/google/callback"
 $StartUrl = "$Site/$App/api/auth/google"
 $Console = 'https://console.cloud.google.com/apis/credentials'
@@ -85,5 +87,5 @@ for ($i = 1; $i -le 5; $i++) {
     exit 0
   }
 }
-Write-Host "Still not accepted. Re-run: .\scripts\add-redirect-uri.ps1 -App $App" -ForegroundColor Yellow
+Write-Host "Still not accepted. Re-run: .\setup\add-redirect-uri.ps1 -App $App" -ForegroundColor Yellow
 exit 1

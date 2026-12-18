@@ -128,6 +128,17 @@ describe('Notes model (Keep clone)', () => {
     assert.notEqual(KM.snapshot({ ...note, ord: 1 }), KM.snapshot(note));
   });
 
+  it('autosaves a composed draft only when it has content and changed since the last save', () => {
+    const blank = KM.blank('');
+    assert.equal(KM.draftDue(blank, KM.snapshot(blank)), false);
+    assert.equal(KM.draftDue({ ...blank, body: '- [ ] ' }, ''), false);
+    const typed = { ...blank, body: 'Ma note unique' };
+    assert.equal(KM.draftDue(typed, KM.snapshot(blank)), true);
+    assert.equal(KM.draftDue(typed, KM.snapshot(typed)), false);
+    assert.equal(KM.draftDue({ ...typed, body: 'Ma note unique et plus' }, KM.snapshot(typed)), true);
+    assert.equal(KM.draftDue({ ...blank, title: 'Titre seul' }, ''), true);
+  });
+
   it('sorts pinned first, then new notes (no ord) newest first, then by ord', () => {
     const sorted = KM.sortNotes([
       { id: 'o2', pin: false, ord: 2048, updatedAt: '2026-01-09' },
@@ -153,5 +164,15 @@ describe('Notes model (Keep clone)', () => {
     assert.deepEqual(plan.map((c) => c.id).sort(), ['a', 'b', 'c']);
     assert.deepEqual(plan.map((c) => c.ord).sort((x, y) => x - y), [1024, 2048, 3072]);
     assert.deepEqual(KM.reorderPlan(g(1024), 'zzz', 0), []);
+  });
+  it('words the date line from the active sort, relative to now', () => {
+    const now = Date.parse('2026-12-16T12:00:00Z');
+    const n = { id: 'a', updatedAt: '2026-12-16T09:00:00Z' };
+    assert.equal(KM.dateStamp(n, 'updated-desc', now), 'Modifiée il y a 3 h');
+    assert.equal(KM.dateStamp({ id: 'a', updatedAt: '2026-12-01T12:00:00Z' }, 'updated-asc', now), 'Modifiée il y a 15 j');
+    assert.equal(KM.dateStamp({ id: 'a', updatedAt: '2025-12-01T12:00:00Z' }, 'updated-asc', now), 'Modifiée il y a 1 an');
+    assert.equal(KM.dateStamp({ id: 'local-' + now.toString(36).padStart(8, '0') }, 'created-desc', now + 5 * 60000), 'Créée il y a 5 min');
+    assert.equal(KM.dateStamp(n, 'title', now), '');
+    assert.equal(KM.dateStamp(n, 'manual', now), '');
   });
 });

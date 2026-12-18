@@ -74,6 +74,17 @@
     return serializeLines(open.concat(done, tail));
   }
 
+  /**
+   * Body shown on a card: the card already shows the title, so a first heading that repeats it
+   * (`# Titre` or `## Titre`, same text once folded) is dropped. Other headings stay.
+   */
+  function bodyWithoutTitle(body, title) {
+    var raw = String(body == null ? '' : body).replace(/\r\n?/g, '\n');
+    var m = /^#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*(\n|$)/.exec(raw);
+    if (!m || !fold(title) || fold(m[1]) !== fold(title)) return raw;
+    return raw.slice(m[0].length).replace(/^\n+/, '');
+  }
+
   /** No indented list line: moving done items below the open ones cannot break a nested list. */
   function isFlatList(body) {
     return !/^\s+(?:[-*+]|\d+\.)\s/m.test(String(body || ''));
@@ -171,6 +182,17 @@
     return !String(note.title || '').trim() && !String(note.body || '').trim();
   }
 
+  /** A composed note worth keeping: a title, or items. A body that is only an empty "- [ ]" is nothing. */
+  function hasContent(note) {
+    var items = serializeLines(parseLines(note.body)).trim();
+    return !!(String(note.title || '').trim() || (items && items !== '- [ ]'));
+  }
+
+  /** Whether an autosave of a draft is due: something worth keeping that differs from the last saved snapshot. */
+  function draftDue(note, lastSnapshot) {
+    return hasContent(note) && snapshot(note) !== lastSnapshot;
+  }
+
   /** Pinned first; then notes with no position yet (new ones, most recent first); then the dragged order (ord). */
   /** When a note was created: a Trello id starts with its creation time (hex seconds), a local id carries it in base 36. */
   function createdMs(note) {
@@ -184,6 +206,32 @@
   function updatedMs(note) {
     var u = Date.parse(note && note.updatedAt);
     return isNaN(u) ? 0 : u;
+  }
+
+  /** "il y a 3 h", "il y a 2 j", "il y a 1 an": how long ago `ms` was. */
+  function agoLabel(ms, now) {
+    var s = Math.max(0, Math.round(((now == null ? Date.now() : now) - ms) / 1000));
+    if (s < 60) return "à l\u2019instant";
+    var min = Math.floor(s / 60);
+    if (min < 60) return 'il y a ' + min + ' min';
+    var h = Math.floor(min / 60);
+    if (h < 24) return 'il y a ' + h + ' h';
+    var d = Math.floor(h / 24);
+    if (d < 30) return 'il y a ' + d + ' j';
+    var mo = Math.floor(d / 30.44);
+    if (mo < 12) return 'il y a ' + mo + ' mois';
+    var y = Math.floor(d / 365.25);
+    return 'il y a ' + y + (y > 1 ? ' ans' : ' an');
+  }
+
+  /** The date line a card shows for the active sort: created or edited, relative to now. '' when the sort is not a date one. */
+  function dateStamp(note, mode, now) {
+    var created = mode === 'created-desc' || mode === 'created-asc';
+    var edited = mode === 'updated-desc' || mode === 'updated-asc';
+    if (!created && !edited) return '';
+    var ms = created ? createdMs(note) : updatedMs(note);
+    if (!ms) return '';
+    return (created ? 'Créée ' : 'Modifiée ') + agoLabel(ms, now);
   }
 
   var SORTS = [
@@ -286,6 +334,7 @@
     sinkDone: sinkDone,
     toggleItem: toggleItem,
     isFlatList: isFlatList,
+    bodyWithoutTitle: bodyWithoutTitle,
     parseFlags: parseFlags,
     flagString: flagString,
     fromDoc: fromDoc,
@@ -293,7 +342,11 @@
     propsFor: propsFor,
     blank: blank,
     isEmpty: isEmpty,
+    hasContent: hasContent,
+    draftDue: draftDue,
     sortNotes: sortNotes,
+    agoLabel: agoLabel,
+    dateStamp: dateStamp,
     SORTS: SORTS,
     createdMs: createdMs,
     reorderPlan: reorderPlan,

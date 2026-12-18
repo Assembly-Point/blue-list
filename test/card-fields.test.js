@@ -62,7 +62,15 @@ test('formatLines numbers lists and only touches the selected lines', () => {
 test('ViewTabs.hrefFor keeps the Trello iframe context (search + hash)', () => {
   const loc = { href: 'https://x.github.io/app/table.html?a=1#%7B%22ctx%22%3A1%7D', search: '?a=1', hash: '#%7B%22ctx%22%3A1%7D' };
   assert.equal(VT.hrefFor('./gantt.html', loc), 'https://x.github.io/app/gantt.html?a=1#%7B%22ctx%22%3A1%7D');
-  assert.deepEqual([...VT.VIEWS.map((v) => v.key)], ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'keep', 'entities']);
+});
+
+// Adding a view must not break this test (a frozen full list failed CI when About was added):
+// check the core views keep their order and every key is unique; the next test checks each page.
+test('ViewTabs keeps the core views in order with unique keys', () => {
+  const keys = [...VT.VIEWS.map((v) => v.key)]; // copy out of the sandbox realm for deepEqual
+  assert.equal(new Set(keys).size, keys.length, 'view keys are unique');
+  const core = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'docs'];
+  assert.deepEqual(keys.filter((k) => core.includes(k)), core);
 });
 
 test('every ViewTabs view page uses the shared tab strip (no page can lose a tab)', () => {

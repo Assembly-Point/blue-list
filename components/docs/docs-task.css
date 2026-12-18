@@ -14,9 +14,26 @@
 .dc-sec-label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--tp-text-muted);
+}
+.dc-sec-head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--tp-text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.dc-sec-head:hover,
+.dc-sec-head:hover .dc-sec-label {
+  color: var(--tp-text);
 }
 .dc-sec-toggle {
   margin-left: auto;
@@ -34,4 +51,15 @@
 .dc-sec-toggle:hover {
   background: var(--tp-surface-hover);
   color: var(--tp-text);
+}
+/* A section's create and menu buttons show on hover, like a row's. */
+.dc-sec .dc-item-more {
+  opacity: 0;
+}
+.dc-sec:hover .dc-item-more,
+.dc-sec:focus-within .dc-item-more {
+  opacity: 1;
+}
+.dc-item-add {
+  margin-right: -4px;
 }

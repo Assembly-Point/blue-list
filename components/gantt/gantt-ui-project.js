@@ -12,7 +12,6 @@
   P.list.push({
     define: function (M) {
     M.renderToolbar = function renderToolbar() {
-      M.toolbar.innerHTML = '';
       if (M.state.filterMenuOutsideHandler) {
         document.removeEventListener(
           'pointerdown',
@@ -57,7 +56,26 @@
         zoom.appendChild(btn);
       });
       viewGroup.appendChild(zoom);
-      M.toolbar.appendChild(viewGroup);
+
+      var stepper = S.el('div', 'gantt-zoom-step gantt-segmented');
+      [
+        { dir: -1, label: 'D\u00e9zoomer', icon: 'ti-zoom-out' },
+        { dir: 1, label: 'Zoomer', icon: 'ti-zoom-in' },
+      ].forEach(function (spec) {
+        var stepBtn = S.el('button', 'gantt-btn gantt-btn--icon', {
+          type: 'button',
+          title: spec.label,
+        });
+        stepBtn.setAttribute('aria-label', spec.label);
+        var stepIcon = S.el('i', 'ti ' + spec.icon);
+        stepIcon.setAttribute('aria-hidden', 'true');
+        stepBtn.appendChild(stepIcon);
+        stepBtn.addEventListener('click', function () {
+          M.zoomStep(spec.dir);
+        });
+        stepper.appendChild(stepBtn);
+      });
+      viewGroup.appendChild(stepper);
 
       var navGroup = tbGroup();
       var nav = S.el('div', 'gantt-nav gantt-segmented');
@@ -70,10 +88,15 @@
       prev.addEventListener('click', function () {
         M.nudgePeriod(-1);
       });
-      var today = S.el('button', 'gantt-btn', { type: 'button', text: "Aujourd'hui" });
+      var today = S.el('button', 'gantt-btn', { type: 'button', title: "Revenir à aujourd'hui" });
       var todayIcon = S.el('i', 'ti ti-circle-dot');
       todayIcon.setAttribute('aria-hidden', 'true');
-      today.insertBefore(todayIcon, today.firstChild);
+      today.appendChild(todayIcon);
+      today.appendChild(
+        S.el('span', 'gantt-period-label', {
+          text: M.model.periodLabel(M.state.viewMode, M.model.parseIsoDate(M.state.anchor)),
+        })
+      );
       today.addEventListener('click', function () {
         M.state.anchor = M.model.toIsoDate(new Date());
         M.state.spanBefore = 0;
@@ -94,7 +117,6 @@
       nav.appendChild(today);
       nav.appendChild(next);
       navGroup.appendChild(nav);
-      M.toolbar.appendChild(navGroup);
 
       var title = S.el('div', 'gantt-title');
       var r = M.range();
@@ -133,7 +155,6 @@
           ' \u2013 ' +
           r.end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
       }
-      M.toolbar.appendChild(title);
 
       var displayGroup = tbGroup();
       var GF = global.GanttFilters;
@@ -165,7 +186,6 @@
             M.onSortChanged();
           },
         });
-        displayGroup.appendChild(M.sortPanel.wrap);
 
         M.filterPanel = GF.createFilterPanel({
           getCriteria: function () {
@@ -186,9 +206,7 @@
           getCounts: M.taskCounts,
           onReset: M.resetAllFilters,
         });
-        displayGroup.appendChild(M.filterPanel.wrap);
       }
-      M.toolbar.appendChild(displayGroup);
       M.renderSummaryBar();
 
       filters = tbGroup();
@@ -308,6 +326,7 @@
         ],
       });
 
+      var moreWrap = null;
       if (GF && typeof GF.createPopover === 'function') {
         var toolsPop = GF.createPopover({
           className: 'gantt-pop--menu',
@@ -339,13 +358,12 @@
           });
           toolsPop.pop.appendChild(secEl);
         });
-        filters.appendChild(toolsPop.wrap);
+        moreWrap = toolsPop.wrap;
       }
 
       var refresh = M.makeIconBtn('gantt-btn gantt-btn--icon', 'ti-reload', 'Actualiser', function () {
         M.reload();
       });
-      filters.appendChild(refresh);
       var HD = global.HideDone;
       if (HD) {
         var hdBtn = M.makeIconBtn(
@@ -363,8 +381,9 @@
         filters.appendChild(hdBtn);
         M.refreshHideDoneBtn();
       }
-      if (M.histBtn) filters.appendChild(M.histBtn);
-      M.toolbar.appendChild(filters);
+      global.PageToolbar.arrange(M.toolbar,
+        [viewGroup, '|', navGroup, title, '|', GF ? M.sortPanel.wrap : null],
+        [GF ? M.filterPanel.wrap : null, filters, '|', refresh, 'history', moreWrap]);
     };
     M.openGoogleSheetsSync = function openGoogleSheetsSync() {
       var url =
@@ -747,10 +766,8 @@
       var at = M.sortKeyIndex(mode);
       if (at === -1) return null;
       var dir = M.state.sortKeys[at].dir;
-      var ind = S.el('span', 'gantt-sort-indicator', {
-        text: dir === 'asc' ? '▲' : '▼',
-        'aria-hidden': 'true',
-      });
+      var ind = S.el('span', 'gantt-sort-indicator', { 'aria-hidden': 'true' });
+      ind.appendChild(S.el('i', 'ti ti-chevron-' + (dir === 'asc' ? 'up' : 'down')));
       if (M.state.sortKeys.length > 1) {
         ind.appendChild(
           S.el('sup', 'gantt-sort-level', { text: String(at + 1) })
@@ -798,7 +815,7 @@
       } else {
         M.state.expanded[nodeId] = !M.state.expanded[nodeId];
       }
-      M.renderChart();
+      M.renderChart({ flip: true });
     };
     M.closeCardOverlay = function closeCardOverlay(opts) {
       opts = opts || {};

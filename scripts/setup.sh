@@ -7,7 +7,7 @@
 # Missing options are asked interactively.
 set -euo pipefail
 
-UPSTREAM="AldeRoberge/trello-priority-powerup"
+UPSTREAM="Assembly-Point/blue-list"
 APP_NAME=""; OWNER=""; REPO=""; AUTHOR=""; APP_KEY=""; SKIP_WAIT=0
 
 while [ $# -gt 0 ]; do
@@ -60,8 +60,8 @@ LOGIN="$(gh api user --jq .login)"
 ok "Connecté à GitHub en tant que $LOGIN"
 
 step 2 "Vos choix"
-[ -n "$APP_NAME" ] || APP_NAME="$(ask "Nom de l'application" "Trello Cerveau")"
-[ -n "$REPO" ]     || REPO="$(ask "Nom du dépôt GitHub" "trello-priority-powerup")"
+[ -n "$APP_NAME" ] || APP_NAME="$(ask "Nom de l'application" "Blue List")"
+[ -n "$REPO" ]     || REPO="$(ask "Nom du dépôt GitHub" "blue-list")"
 [ -n "$OWNER" ]    || OWNER="$LOGIN"
 if [ "$OWNER" != "$LOGIN" ]; then
   warn "Le dépôt sera créé sous votre compte connecté ($LOGIN), pas sous '$OWNER'."
@@ -79,7 +79,7 @@ if [ "$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')" = "$HOST" ]; then
 else
   PAGES_URL="https://$HOST/$REPO/"
 fi
-CONNECTOR_URL="${PAGES_URL}index.html"
+CONNECTOR_URL="${PAGES_URL}connector.html"
 echo "    Application : $APP_NAME"
 echo "    Dépôt       : $OWNER/$REPO"
 echo "    Site        : $PAGES_URL"

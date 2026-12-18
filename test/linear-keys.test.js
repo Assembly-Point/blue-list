@@ -29,6 +29,8 @@ test('other keys and modifier combinations are not shortcuts', () => {
   assert.equal(LK.actionFor({ key: 's', ctrlKey: true }), null);
   assert.equal(LK.actionFor({ key: 'c', metaKey: true }), null);
   assert.equal(LK.actionFor({ key: 'd', shiftKey: true }), null);
+  assert.equal(LK.actionFor({ key: 'P', shiftKey: true }), 'priority');
+  assert.equal(LK.actionFor({ key: 'P', shiftKey: true, ctrlKey: true }), null);
   assert.equal(LK.actionFor({ key: 'p', altKey: true }), null);
   assert.equal(LK.actionFor(null), null);
 });
@@ -36,4 +38,10 @@ test('other keys and modifier combinations are not shortcuts', () => {
 test('urgency labels map to picker ids', () => {
   assert.equal(LK.LABEL_TO_ID.Vite, 'vite');
   assert.equal(LK.LABEL_TO_ID['Au plus vite'], 'au-plus-vite');
+});
+
+test('"?" opens the shortcut help, with or without Shift', () => {
+  assert.equal(LK.actionFor({ key: '?' }), 'help');
+  assert.equal(LK.actionFor({ key: '?', shiftKey: true }), 'help');
+  assert.equal(LK.actionFor({ key: '?', ctrlKey: true }), null);
 });

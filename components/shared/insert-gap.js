@@ -155,20 +155,22 @@
     return out;
   }
 
-  function sameHit(a, b) {
-    return !!(a && b && a.index === b.index && Math.abs(a.seam - b.seam) < 0.5);
+  // The + slides under the pointer, kept whole inside the row.
+  function followX(x, left, right) {
+    var half = 11;
+    if (right - left < half * 2) return (left + right) / 2;
+    return Math.max(left + half, Math.min(right - half, x));
   }
 
-  function placeButton(w, hit) {
+  function placeButton(w, hit, x) {
     var btn = w.btn;
     var a = hit.above;
     var b = hit.below;
     var box = a || b;
     if (!box) return;
-    var x = a && b
-      ? (Math.min(a.left, b.left) + Math.max(a.right, b.right)) / 2
-      : (box.left + box.right) / 2;
-    btn.style.left = x + 'px';
+    var left = a && b ? Math.min(a.left, b.left) : box.left;
+    var right = a && b ? Math.max(a.right, b.right) : box.right;
+    btn.style.left = followX(x, left, right) + 'px';
     btn.style.top = hit.seam + 'px';
     btn.style.display = '';
     btn.hidden = false;
@@ -186,8 +188,7 @@
         ? splitAt(rows, x, y, w.opts.slack)
         : gapAt(rows, x, y, w.opts.slack);
     if (!hit) { hide(w); return; }
-    if (sameHit(w.hit, hit)) return;
-    placeButton(w, hit);
+    placeButton(w, hit, x);
   }
 
   function onMove(w, e) {
@@ -339,6 +340,8 @@
     var w = { container: container, opts: opts, btn: btn, hit: null, composing: false, compose: null };
     btn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openCompose(w); });
+    // The + covers part of the seam: keep following while the pointer is on it.
+    btn.addEventListener('pointermove', function (e) { onMove(w, e); });
     btn.addEventListener('pointerleave', function (e) {
       if (e.relatedTarget && container.contains(e.relatedTarget)) return;
       hide(w);
@@ -354,5 +357,5 @@
     return { detach: function () { detach(w); } };
   }
 
-  global.InsertGap = { watch: watch, gapAt: gapAt, underAt: underAt, splitAt: splitAt };
+  global.InsertGap = { watch: watch, gapAt: gapAt, underAt: underAt, splitAt: splitAt, followX: followX };
 })(typeof window !== 'undefined' ? window : global);

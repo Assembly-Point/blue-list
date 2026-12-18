@@ -277,7 +277,7 @@
         ok: false,
         tool: tool,
         error:
-          'Couleur invalide (orange|yellow|\u2026|sky ou #RRGGBB)'
+          'Couleur invalide (sky|blue|\u2026|mauve ou #RRGGBB)'
       };
     }
     var beforeAgentColor = '';
@@ -298,7 +298,7 @@
         'Changement de couleur \u00e9chou\u00e9';
       if (recolorReason === 'empty-color' || recolorReason === 'invalid-color') {
         recolorReason =
-          'Couleur invalide (orange|yellow|\u2026|sky ou #RRGGBB)';
+          'Couleur invalide (sky|blue|\u2026|mauve ou #RRGGBB)';
       }
       return { ok: false, tool: tool, error: recolorReason };
     }

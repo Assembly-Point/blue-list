@@ -60,6 +60,7 @@
   function parseTime() { return S.parseTime.apply(this, arguments); }
   function priorityKey() { return S.priorityKey.apply(this, arguments); }
   function rangeDayCount() { return S.rangeDayCount.apply(this, arguments); }
+  function periodLabel() { return S.periodLabel.apply(this, arguments); }
   function realFracToVisual() { return S.realFracToVisual.apply(this, arguments); }
   function relativeDayKey() { return S.relativeDayKey.apply(this, arguments); }
   function relativeDayLabel() { return S.relativeDayLabel.apply(this, arguments); }
@@ -72,6 +73,7 @@
   function shiftIntervalMs() { return S.shiftIntervalMs.apply(this, arguments); }
   function snapDate() { return S.snapDate.apply(this, arguments); }
   function snapDateTime() { return S.snapDateTime.apply(this, arguments); }
+  function stepInterval() { return S.stepInterval.apply(this, arguments); }
   function sortFieldDefaultDir() { return S.sortFieldDefaultDir.apply(this, arguments); }
   function sortTreeRoots() { return S.sortTreeRoots.apply(this, arguments); }
   function sortTreeRootsMulti() { return S.sortTreeRootsMulti.apply(this, arguments); }
@@ -497,6 +499,7 @@
     addDays: addDays,
     dayDiff: dayDiff,
     relativeDayLabel: relativeDayLabel,
+    periodLabel: periodLabel,
     relativeDayKey: relativeDayKey,
     startOfWeek: startOfWeek,
     endOfWeek: endOfWeek,
@@ -523,6 +526,7 @@
     OFF_HOURS_VISUAL_SHARE: OFF_HOURS_VISUAL_SHARE,
     snapDate: snapDate,
     snapDateTime: snapDateTime,
+    stepInterval: stepInterval,
     shiftInterval: shiftInterval,
     shiftIntervalMs: shiftIntervalMs,
     resizeInterval: resizeInterval,

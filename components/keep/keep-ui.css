@@ -1,16 +1,14 @@
-/* Notes app, Google Keep look. Self-contained: no Google font, works offline. Colours follow Keep's palette. */
+/* Notes page: app tokens (trello-theme.css); only the note colours are its own. */
 :root {
-  color-scheme: light dark;
-  --k-bg: #ffffff;
-  --k-surface: #ffffff;
-  --k-text: #202124;
-  --k-muted: #5f6368;
-  --k-border: #dadce0;
-  --k-hover: rgba(32, 33, 36, 0.08);
-  --k-search: #f1f3f4;
-  --k-nav-on: #feefc3;
-  --k-logo: #fbbc04;
-  --k-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+  --k-bg: var(--tp-surface);
+  --k-surface: var(--tp-surface);
+  --k-text: var(--tp-text);
+  --k-muted: var(--tp-text-muted);
+  --k-border: var(--tp-border);
+  --k-hover: var(--tp-surface-hover);
+  --k-search: var(--tp-surface-subtle);
+  --k-nav-on: color-mix(in srgb, var(--tp-primary) 14%, transparent);
+  --k-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   --k-yellow: #fff8b8;
   --k-green: #e2f6d3;
   --k-blue: #d4e4ed;
@@ -19,24 +17,13 @@
   --k-gray: #e9e6e1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --k-bg: #202124;
-    --k-surface: #202124;
-    --k-text: #e8eaed;
-    --k-muted: #9aa0a6;
-    --k-border: #5f6368;
-    --k-hover: rgba(232, 234, 237, 0.08);
-    --k-search: #525355;
-    --k-nav-on: #41331c;
-    --k-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-    --k-yellow: #7c4a03;
-    --k-green: #264d3b;
-    --k-blue: #256377;
-    --k-pink: #77172e;
-    --k-purple: #472e5b;
-    --k-gray: #4b443a;
-  }
+:root[data-color-mode="dark"] {
+  --k-yellow: #7c4a03;
+  --k-green: #264d3b;
+  --k-blue: #256377;
+  --k-pink: #77172e;
+  --k-purple: #472e5b;
+  --k-gray: #4b443a;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +32,7 @@ html, body {
   margin: 0;
   background: var(--k-bg);
   color: var(--k-text);
-  font: 14px/1.43 Roboto, 'Google Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 14px/1.43 var(--tp-font, Lexend, system-ui, sans-serif);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -67,9 +54,6 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 }
 
 .k-brand { display: flex; align-items: center; flex: none; }
-.k-logo { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; }
-.k-logo .ti { font-size: 30px; color: var(--k-logo); }
-.k-logo-name { font-size: 22px; font-weight: 400; color: var(--k-text); letter-spacing: 0.01em; }
 
 .k-pill {
   flex: 1;
@@ -128,12 +112,12 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 
 /* body: drawer beside the content (on narrow screens the drawer slides over it) */
 .k-body { display: flex; align-items: stretch; min-height: calc(100vh - 64px); }
-.k-content { flex: 1; min-width: 0; }
+.k-content { flex: 1; min-width: 0; overflow-x: clip; }
 
 .k-drawer {
-  flex: 0 0 280px;
-  width: 280px;
-  margin-left: -280px;
+  flex: 0 0 var(--k-drawer-w, 280px);
+  width: var(--k-drawer-w, 280px);
+  margin-left: calc(-1 * var(--k-drawer-w, 280px));
   padding: 8px 0 16px;
   display: flex;
   flex-direction: column;
@@ -151,7 +135,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   height: 48px;
   padding: 0 24px;
   border: 0;
-  border-radius: 0 24px 24px 0;
+  border-radius: 0 10px 10px 0;
   background: transparent;
   color: var(--k-text);
   font: inherit;
@@ -165,6 +149,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-nav-item:hover { background: var(--k-hover); }
 .k-nav-item.is-on { background: var(--k-nav-on); }
 .k-nav-foot { margin-top: auto; color: var(--k-muted); }
+
+/* Wide screens: the side panel holds Notes, Épinglées and Archive. */
+@media (min-width: 761px) {
+  .has-side-nav .k-drawer, .has-side-nav .k-menu-btn { display: none; }
+}
 
 .k-main { padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
 
@@ -202,35 +191,17 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-dot[data-color='purple'] { background: var(--k-purple); }
 .k-dot[data-color='gray'] { background: var(--k-gray); }
 
-/* composer: "Prendre une note…" bar, folds open into the editor */
+/* composer: the new note editor, opened from the search pill */
 .k-composer-slot { max-width: 600px; margin: 16px auto 32px; }
+.k-composer-slot[hidden] { display: none; }
 
 .k-composer {
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  padding-right: 4px;
   border: 1px solid var(--k-border);
   border-radius: 8px;
   background: var(--k-surface);
   box-shadow: var(--k-shadow);
 }
 
-.k-composer-take {
-  flex: 1;
-  min-width: 0;
-  height: 46px;
-  padding: 0 16px;
-  border: 0;
-  background: transparent;
-  color: var(--k-muted);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.k-composer.is-open { display: block; padding: 0; }
 .k-composer.is-open .k-editor { padding-top: 14px; }
 
 /* colours (cards, composer, dialog) */
@@ -277,10 +248,10 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-close { margin-left: auto; padding: 8px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--k-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .k-close:hover { background: var(--k-hover); }
 
-/* section labels and masonry grid (cards are 240px wide, like Keep) */
-.k-section { margin: 8px 0 8px 8px; color: var(--k-muted); font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; }
+/* section labels and masonry grid (cards are 240px wide) */
+.k-section { margin: 8px 0 8px 8px; color: var(--k-muted); font-size: 11px; font-weight: 500;}
 .k-grid { display: flex; align-items: flex-start; gap: 12px; }
-.k-col { flex: 0 0 240px; min-width: 0; }
+.k-col { flex: 0 1 240px; min-width: 0; }
 
 .k-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 96px 0; color: var(--k-muted); opacity: 0.5; }
 .k-empty .ti { font-size: 96px; }
@@ -309,6 +280,8 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-pin { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; opacity: 0; }
 .k-card:hover .k-pin, .k-card:focus-within .k-pin, .k-pin.is-on { opacity: 1; }
 
+.k-card-date { margin-top: 8px; font-size: 11px; opacity: 0.6; }
+
 .k-card-foot {
   display: flex;
   align-items: center;
@@ -324,9 +297,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 /* note dialog */
 .k-shade { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; background: rgba(0, 0, 0, 0.5); overflow-y: auto; }
 .k-dialog { width: 100%; max-width: 600px; border-radius: 8px; background: var(--k-surface); box-shadow: var(--k-shadow); }
-.k-top { display: flex; justify-content: flex-end; padding: 6px 8px 0; }
+.k-dialog { position: relative; }
+.k-top { position: absolute; top: 6px; right: 8px; z-index: 1; display: flex; justify-content: flex-end; padding: 0; }
 .k-top .k-btn { width: 36px; height: 36px; font-size: 20px; }
-.k-dialog .k-editor { padding-top: 12px; }
+.k-dialog .k-editor { padding-top: 8px; padding-bottom: 20px; }
+.k-dialog .k-title { padding-right: 40px; }
 .k-dialog .k-text { min-height: 120px; }
 
 /* connect screen */
@@ -358,8 +333,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 
 @media (max-width: 520px) {
   .k-header { padding-right: 8px; }
-  .k-logo-name { display: none; }
-  .k-col { flex: 1 1 0; }
+    .k-col { flex: 1 1 0; }
   .k-grid { gap: 8px; }
   .k-card { margin-bottom: 8px; }
   .k-composer-slot { margin: 8px 0 16px; }
@@ -397,13 +371,13 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   -webkit-box-decoration-break: clone;
 }
 .k-rich-wrap { display: flex; flex-direction: column; }
-.k-rtools { display: flex; flex-wrap: wrap; gap: 0; margin: 4px -8px 0; opacity: 0.55; transition: opacity 0.15s ease; }
-.k-rich-wrap:focus-within .k-rtools { opacity: 1; }
-.k-rtool { width: 32px; height: 32px; font-size: 17px; }
+/* the formatting bar is a working tool: full contrast at rest, 28px targets (titles are set in the markup) */
+.k-rtools { display: flex; flex-wrap: wrap; gap: 0; margin: 4px -8px 0; }
+.k-rtool { width: 28px; height: 28px; font-size: 17px; color: var(--k-text); }
 .k-composer .k-rich.dc-editor { min-height: 60px; }
 
 /* progress ring: fixed spot bottom right of the card (the footer reserves the room), quiet until it means something */
-.k-ring { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--k-muted); opacity: 0.45; cursor: pointer; touch-action: none; transition: opacity 0.15s ease, background-color 0.15s ease; }
+.k-ring { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--k-muted); opacity: 0; cursor: pointer; touch-action: none; transition: opacity 0.15s ease, background-color 0.15s ease; }
 .k-ring.has-pct, .k-card:hover .k-ring, .k-card:focus-within .k-ring { opacity: 0.9; }
 .k-ring:hover, .k-ring:focus-visible, .k-ring.is-dragging { opacity: 1; background: var(--k-hover); outline: 0; }
 .k-ring .pg-ring { width: 20px; height: 20px; }
@@ -416,7 +390,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 /* drag to reorder: a thin marker between cards, nothing moves while hovering */
 .k-grid-area { position: relative; }
 .k-card.is-dragging { opacity: 0.4; }
-.k-drop-mark { position: absolute; z-index: 3; height: 3px; border-radius: 2px; background: var(--k-logo); pointer-events: none; }
+.k-drop-mark { position: absolute; z-index: 3; height: 3px; border-radius: 2px; background: var(--tp-primary); pointer-events: none; }
 .k-drop-mark[hidden] { display: none; }
 
 /* assistant: sparkle in the search pill (always there, quieter until there is a question) and the answer strip */
@@ -427,13 +401,16 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-ai > .ti { flex: none; margin-top: 1px; font-size: 18px; }
 .k-ai.is-quiet { background: var(--k-search); color: var(--k-muted); }
 .k-ai-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.k-ai-setup { flex: none; margin: -3px 0; padding: 4px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--k-text); font: inherit; font-weight: 600; cursor: pointer; }
+.k-ai-setup:hover { background: var(--k-nav-on); }
+.k-ai.is-quiet { align-items: center; }
 .k-ai-close { width: 28px; height: 28px; flex: none; margin: -3px 0; font-size: 16px; }
 .k-spin { animation: k-spin 1s linear infinite; }
 @keyframes k-spin { to { transform: rotate(360deg); } }
 
 /* undo toast */
-.k-toast { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; min-height: 48px; border-radius: 6px; background: #323232; color: #fff; font-size: 14px; box-shadow: var(--k-shadow); }
-.k-toast-undo { height: 32px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #fbbc04; font: inherit; font-weight: 500; cursor: pointer; }
+.k-toast { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 2000; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; min-height: 48px; border-radius: 6px; background: #323232; color: #fff; font-size: 14px; box-shadow: var(--k-shadow); }
+.k-toast-undo { height: 32px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #9ec5ff; font: inherit; font-weight: 500; cursor: pointer; }
 .k-toast-undo:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* toolbar above the grid: sort menu and show/hide hidden notes */

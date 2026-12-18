@@ -11,7 +11,10 @@
 
   P.list.push({
     define: function (M) {
-    M.renderChart = function renderChart() {
+    // Opening or closing a group: the rows below glide, the rows that appear fade in (both panes, matched by data-row-key).
+    M.FLIP_ROWS = { selector: '.gantt-row[data-row-key]', key: function (el) { return el.getAttribute('data-row-key'); } };
+    M.renderChart = function renderChart(opts) {
+      var flip = opts && opts.flip && global.Flip ? global.Flip.capture(M.body, M.FLIP_ROWS) : null;
       M.clearNowTip();
       var restoreLeft = M.state.pendingScrollLeft;
       M.state.pendingScrollLeft = null;
@@ -27,10 +30,10 @@
         );
         restoreLeft = Math.max(0, pf.off + fx - pf.vx);
       }
-      if (restoreLeft == null) {
-        var prevScroll = M.body.querySelector('.gantt-timeline-scroll');
-        if (prevScroll) restoreLeft = prevScroll.scrollLeft;
-      }
+      var prevScroll = M.body.querySelector('.gantt-timeline-scroll');
+      if (restoreLeft == null && prevScroll) restoreLeft = prevScroll.scrollLeft;
+      // Editing a row redraws the chart: the list stays where it was instead of jumping back to the top.
+      var restoreTop = prevScroll ? prevScroll.scrollTop : 0;
 
       M.body.innerHTML = '';
       if (M.state.loading) {
@@ -38,7 +41,7 @@
         return;
       }
       if (M.state.error) {
-        M.body.appendChild(S.el('div', 'gantt-empty is-error', { text: M.state.error }));
+        M.body.appendChild(global.TpErrors.block('Impossible de charger le Gantt', M.state.loadError || M.state.error, M.reload));
         return;
       }
 
@@ -54,6 +57,26 @@
       timelineCol.style.setProperty('--gantt-day-w', colW + 'px');
       timelineCol.style.width = M.state.timelineWidth + 'px';
       timelineCol.classList.add('gantt-timeline--' + M.state.viewMode);
+
+      // Weekends (week and month views, one column per day): a light band behind each Saturday
+      // and Sunday column. Rows have opaque backgrounds, so the band is a child of each row, first
+      // in order, which keeps it under the bars and above the row fill.
+      var weekendCols = [];
+      if ((M.state.viewMode === 'week' || M.state.viewMode === 'month') && r.columns) {
+        r.columns.forEach(function (col, ci) {
+          if (col.start instanceof Date && (col.start.getDay() === 0 || col.start.getDay() === 6)) {
+            weekendCols.push(ci);
+          }
+        });
+      }
+      var appendWeekendBands = function (rowEl) {
+        weekendCols.forEach(function (ci) {
+          var band = S.el('div', 'gantt-weekend-band');
+          band.style.left = ci * colW + 'px';
+          band.style.width = colW + 'px';
+          rowEl.insertBefore(band, rowEl.firstChild);
+        });
+      };
 
       // Paint morning / night on timed views via CSS (row backgrounds are opaque,
       // so absolute overlays behind them are invisible). Off-hours are time-warped
@@ -144,7 +167,9 @@
 
       var headerIcons = S.el('div', 'gantt-detail-icons gantt-detail-icons--header');
       [
-        { cls: 'is-blocked', sortable: false },
+        // Every header icon carries its name as a tooltip: the bare dot and "%" are not
+        // self-explanatory on their own.
+        { cls: 'is-blocked', sortable: false, name: 'Bloqu\u00e9' },
         {
           cls: 'is-priority',
           sortable: true,
@@ -169,12 +194,15 @@
             if (ind) slot.appendChild(ind);
           },
         },
-        { cls: 'is-due', sortable: false },
+        { cls: 'is-due', sortable: false, name: '\u00c9ch\u00e9ance' },
       ].forEach(function (spec) {
         var slot = S.el('span', 'gantt-detail-slot ' + spec.cls);
         if (spec.sortable) {
           if (typeof spec.content === 'function') spec.content(slot);
           M.bindSortableHeader(slot, spec.mode, spec.label);
+        } else if (spec.name) {
+          slot.title = spec.name;
+          slot.setAttribute('aria-label', spec.name);
         }
         headerIcons.appendChild(slot);
       });
@@ -188,8 +216,12 @@
         headerTimeline.classList.add('gantt-timeline-header--day');
       }
       headerTimeline.style.width = M.state.timelineWidth + 'px';
+      var hourX = 0; // where the next hour column starts (px), to keep squeezed night hours from piling up
+      var lastHourLabelX = -1e9;
       r.columns.forEach(function (col) {
         var headClass = 'gantt-col-head';
+        // Week columns read as a stack: the day name over its date.
+        if (M.state.viewMode === 'week') headClass += ' gantt-col-head--stacked';
         if (col.relative === 'today') headClass += ' is-today';
         else if (col.relative === 'tomorrow') headClass += ' is-tomorrow';
         else if (col.relative === 'yesterday') headClass += ' is-yesterday';
@@ -228,6 +260,14 @@
           var hourDays = Math.max(1, Math.round(r.columns.length / 24));
           cell.style.width = Math.max(0, ((v1 - v0) / hourDays) * 100) + '%';
           cell.style.flex = '0 0 auto';
+          // A label is only drawn when it has room; the hour stays in the tooltip.
+          var hourW = ((v1 - v0) / hourDays) * M.state.timelineWidth;
+          if (hourX - lastHourLabelX < 30) cell.textContent = '';
+          else {
+            lastHourLabelX = hourX;
+            if (hourW < 28) cell.classList.add('gantt-col-head--spill'); // its neighbours are empty: let it overflow
+          }
+          hourX += hourW;
         } else {
           cell.style.width = 100 / r.columns.length + '%';
         }
@@ -307,6 +347,7 @@
           );
           sectionLabelRow.style.height = S.ROW_H + 'px';
           sectionLabelRow.setAttribute('data-section-key', M.sectionDropKey(row));
+          sectionLabelRow.setAttribute('data-row-key', 'l:' + row.id);
           if (row.sectionKey === 'project' && row.projectId) {
             sectionLabelRow.setAttribute('data-iso-project', row.projectId);
             sectionLabelRow.setAttribute('data-iso-label', row.name || '');
@@ -314,11 +355,11 @@
           var sectionCell = S.el('div', 'gantt-label-cell gantt-label-cell--section');
           var sectionTwist = S.el('button', 'gantt-twist gantt-section-twist', {
             type: 'button',
-            text: sectionOpen ? '\u25be' : '\u25b8',
             title: sectionOpen
               ? 'Replier la section'
               : 'D\u00e9plier la section',
           });
+          sectionTwist.appendChild(S.el('i', 'ti ti-chevron-right', { 'aria-hidden': 'true' }));
           sectionTwist.setAttribute(
             'aria-expanded',
             sectionOpen ? 'true' : 'false'
@@ -348,6 +389,10 @@
               className: 'ip-glyph',
               onChoose: function (next) { M.saveProjectIcon(row.projectId, next); },
             }));
+          }
+          var stateIcon = { started: 'half', pending: 'circle', blocked: 'player-pause' }[row.sectionKey];
+          if (stateIcon) {
+            sectionCell.appendChild(S.el('i', 'ti ti-' + stateIcon + ' gantt-section-icon', { 'aria-hidden': 'true' }));
           }
           sectionCell.appendChild(sectionTitle);
           M.projectSectionMeta(row).forEach(function (node) { sectionCell.appendChild(node); });
@@ -436,7 +481,9 @@
           );
           sectionTimeRow.style.height = S.ROW_H + 'px';
           sectionTimeRow.style.width = M.state.timelineWidth + 'px';
+          appendWeekendBands(sectionTimeRow);
           sectionTimeRow.setAttribute('data-section-key', M.sectionDropKey(row));
+          sectionTimeRow.setAttribute('data-row-key', 'r:' + row.id);
           M.appendProjectSpan(sectionTimeRow, row);
           timelineCol.appendChild(sectionTimeRow);
           return;
@@ -449,6 +496,7 @@
             (M.state.selected[row.id] ? ' is-selected' : '')
         );
         labelRow.style.height = S.ROW_H + 'px';
+        labelRow.setAttribute('data-row-key', 'l:' + row.id);
         if (row.kind === 'card' && row.cardId) {
           labelRow.setAttribute('data-card-id', row.cardId);
           labelRow.setAttribute('data-iso-card', row.cardId);
@@ -494,8 +542,10 @@
             (M.state.expanded[row.id] == null && row.depth === 0);
           var twist = S.el('button', 'gantt-twist', {
             type: 'button',
-            text: isOpen ? '\u25be' : '\u25b8',
           });
+          twist.appendChild(S.el('i', 'ti ti-chevron-right', { 'aria-hidden': 'true' }));
+          twist.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          twist.setAttribute('aria-label', isOpen ? 'Replier' : 'D\u00e9plier');
           twist.addEventListener('click', function (e) {
             e.stopPropagation();
             M.toggleExpand(row.id);
@@ -603,8 +653,17 @@
               editable: M.canEditSubtask(row),
               done: !!row.done,
               deleteLabel: deleteLabel,
+              canAddSubtask: M.canAddSubtask(row),
+              onAddSubtask: function () {
+                // After the menu closes, so focus stays in the new field.
+                setTimeout(function () { M.startAddSubtask(row, labelCell); }, 0);
+              },
               onOpen: function () {
                 if (row.cardId) M.openCard(row.cardId, row.name);
+              },
+              onRename: function () {
+                // After the menu closes, so focus stays in the field.
+                setTimeout(function () { M.startInlineRename(row, nameBtn); }, 0);
               },
               onToggleSelect: function () {
                 M.toggleSelected(row.id, !M.state.selected[row.id]);
@@ -661,6 +720,8 @@
         );
         timeRow.style.height = S.ROW_H + 'px';
         timeRow.style.width = M.state.timelineWidth + 'px';
+        timeRow.setAttribute('data-row-key', 'r:' + row.id);
+        appendWeekendBands(timeRow);
         if (labelRow.getAttribute('data-iso-card')) timeRow.setAttribute('data-iso-card', labelRow.getAttribute('data-iso-card'));
         if (labelRow.getAttribute('data-iso-sub')) timeRow.setAttribute('data-iso-sub', labelRow.getAttribute('data-iso-sub'));
 
@@ -676,13 +737,21 @@
           if (geo && geo.visible) {
             hasVisibleBar = true;
             var bar = S.el('div', 'gantt-bar');
-            if (M.isDatable(row)) bar.classList.add('is-editable');
+            if (M.isDatable(row)) {
+              bar.classList.add('is-editable');
+              bar.setAttribute('data-bar-row', row.id);
+              bar.setAttribute('aria-label', M.barAriaLabel(row, interval));
+              bar.tabIndex = -1;
+            }
             bar.style.left = geo.left + 'px';
             bar.style.width = geo.width + 'px';
             bar.style.backgroundColor = row.color || 'var(--tp-primary, #0c66e4)';
             var barText = S.barTextColor(row.color);
             if (barText) bar.style.color = barText;
             if (row.category) bar.setAttribute('data-category', row.category);
+            // Completed is grayed and not bold; blocked is red (the row carries the "II").
+            if (row.done) bar.classList.add('is-done');
+            else if (row.blocked || row.category === 'blocked') bar.classList.add('is-blocked');
             bar.title =
               (row.name || '') +
               ' \u00b7 ' +
@@ -691,10 +760,31 @@
                 ? '\nCliquer pour modifier \u00b7 glisser pour d\u00e9placer'
                 : '');
 
-            var label = S.el('span', 'gantt-bar-label', {
-              text: M.formatBarLabel(row, interval),
-            });
+            var labelText = M.formatBarLabel(row, interval);
+            var label = S.el('span', 'gantt-bar-label', { text: labelText });
+            // A short bar cannot hold its label (it would cut to "8h 30..."): the label then sits
+            // just right of the bar, in the text colour. The width is estimated (about 7px a
+            // character at 12px bold, plus the padding), which is enough to decide.
+            if (labelText && labelText.length * 7 + 28 > geo.width) {
+              label.classList.add('is-outside');
+              bar.classList.add('has-outside-label');
+            }
             bar.appendChild(label);
+
+            // A bar that starts or ends outside the visible range gets an arrow at the visible
+            // edge; its tooltip gives the real start or end date.
+            if (geo.clippedLeft || geo.clippedRight) {
+              var clip = S.el('span', 'gantt-bar-clip gantt-bar-clip--' + (geo.clippedLeft ? 'start' : 'end'));
+              clip.innerHTML = '<i class="ti ' + (geo.clippedLeft ? 'ti-chevron-left' : 'ti-chevron-right') + '" aria-hidden="true"></i>';
+              if (geo.clippedLeft) {
+                clip.style.left = Math.max(0, -geo.left) + 4 + 'px';
+                clip.title = 'Commence le ' + M.model.toIsoDate(interval.start) + ' (avant la p\u00e9riode affich\u00e9e)';
+              } else {
+                clip.style.left = M.state.timelineWidth - geo.left - 18 + 'px';
+                clip.title = 'Se termine le ' + M.model.toIsoDate(interval.end) + ' (apr\u00e8s la p\u00e9riode affich\u00e9e)';
+              }
+              bar.appendChild(clip);
+            }
 
             if (M.isDatable(row)) {
               bar.appendChild(M.makeBarEdge('start', interval));
@@ -716,6 +806,7 @@
               });
               bar.appendChild(clearBtn);
               M.bindBarDrag(bar, row, interval);
+              M.bindBarKeys(bar, row);
               if (
                 global.ContextMenu &&
                 typeof global.ContextMenu.bind === 'function' &&
@@ -757,6 +848,7 @@
       var addRow = M.buildAddRow();
       if (addRow) {
         labelsCol.appendChild(addRow.label);
+        appendWeekendBands(addRow.time);
         timelineCol.appendChild(addRow.time);
       }
 
@@ -776,13 +868,17 @@
       M.body.appendChild(chart);
       // Apply the restored scroll now (not only next frame) so a zoom does not flash.
       if (restoreLeft != null && isFinite(restoreLeft)) scroll.scrollLeft = restoreLeft;
+      if (restoreTop > 0) {
+        scroll.scrollTop = restoreTop;
+        labelsCol.scrollTop = scroll.scrollTop;
+      }
       M.bindHourScale(scroll, timelineCol, headerTimeline, r, mapOpts);
       M.bindWeekScale(scroll, timelineCol, headerTimeline, r);
       if (nowMarker) M.bindNowLineTip(scroll, timelineCol, nowMarker, r, mapOpts);
 
       labelsCol.style.width = S.clampLabelsWidth(M.state.labelsWidth, chart) + 'px';
-      M.state.labelsWidth = S.clampLabelsWidth(M.state.labelsWidth, chart);
       M.bindLabelsSplitter(splitter, labelsCol, chart, scroll);
+      if (flip) global.Flip.play(M.body, M.FLIP_ROWS, flip, { enter: true });
 
       // Keep task list and calendar rows aligned while scrolling.
       var syncingScroll = false;
@@ -845,6 +941,16 @@
       }
       var spanReady = false;
       var spanLeft = scroll.scrollLeft;
+      // The "today" button names the period on screen ("Semaine prochaine"), following the scroll.
+      function syncPeriodLabel() {
+        var label = M.toolbar.querySelector('.gantt-period-label');
+        if (!label || !scroll.clientWidth) return;
+        var x = scroll.scrollLeft;
+        var todayVisible = todayLineX != null && todayLineX >= x && todayLineX <= x + scroll.clientWidth;
+        var centre = M.model.xToDateTime(x + scroll.clientWidth / 2, r, M.state.timelineWidth, mapOpts);
+        label.textContent = M.model.periodLabel(M.state.viewMode, todayVisible ? new Date() : centre);
+      }
+      scroll.addEventListener('scroll', syncPeriodLabel);
       scroll.addEventListener('scroll', function () {
         var left = scroll.scrollLeft;
         var delta = left - spanLeft;
@@ -890,6 +996,10 @@
         if (restoreLeft != null && isFinite(restoreLeft)) {
           scroll.scrollLeft = restoreLeft;
         }
+        if (restoreTop > 0 && scroll.scrollTop !== restoreTop) {
+          scroll.scrollTop = restoreTop;
+          labelsCol.scrollTop = scroll.scrollTop;
+        }
         var avail = M.availableTimelineWidth(scroll);
         var nextW = M.chartTimelineWidth(avail);
         if (!M.state.widthMeasured || Math.abs(nextW - M.state.timelineWidth) > 2) {
@@ -911,6 +1021,8 @@
         }
         spanReady = true;
         spanLeft = scroll.scrollLeft;
+        syncPeriodLabel();
+        M.syncBarTabStops();
       });
     };
     M.render = function render() {
@@ -1008,6 +1120,10 @@
           M.renderBulkBar();
           if (quiet) M.renderChart();
           else M.render();
+          if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+            if (!M.state.cardsById[id]) return false;
+            M.openCard(id, M.state.cardsById[id].name);
+          });
           global.Skeleton.remember('gantt', { groups: (M.state.tree || []).map(function (s) { return (s.children || []).length; }) });
           M.refreshFilterUi();
           return Promise.all([M.refreshOutlookConnected(), M.refreshRestAuthorized()]).then(function (res) {
@@ -1024,10 +1140,11 @@
         })
         .catch(function (err) {
           M.state.loading = false;
+          M.state.loadError = err;
           M.state.error =
             'Impossible de charger le Gantt\u00a0: ' +
             (err && err.message ? err.message : String(err));
-          M.setStatus(M.state.error, true);
+          M.setStatus(''); // the chart area shows the error panel
           M.render();
         });
     };
@@ -1086,6 +1203,18 @@
         },
         lists: function () { return M.state.boardLists || []; },
         isBusy: function () { return !!M.state.miniPopover || !!document.querySelector('.gantt-card-overlay'); },
+        setBlocked: function (row, on) {
+          M.setStatus('Enregistrement…');
+          return global.GanttTrello.setCardBlocked(M.t, row.id, on).then(function (res) {
+            if (res && res.ok === false) throw new Error('Blocage impossible');
+            M.record({ type: 'edit', key: 'blocked', label: 'Blocage', targetId: row.id, title: row.name, before: on ? 'Non' : 'Bloqué', after: on ? 'Bloqué' : 'Non', beforeVal: !on, afterVal: on });
+            row.blocked = on;
+            M.setStatus(on ? 'Carte bloquée' : 'Carte débloquée');
+            M.refreshBoardQuiet();
+          }).catch(function (err) {
+            M.setStatus('Erreur : ' + (err && err.message ? err.message : err), true);
+          });
+        },
         setStatus: function (row, list) {
           M.setStatus('Enregistrement…');
           var before = { listId: row.listId, blocked: !!row.blocked };

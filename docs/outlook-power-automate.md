@@ -10,7 +10,7 @@ Pour les modifications ensuite → un **2ᵉ flux planifié** (récurrence).
 
 ---
 
-## Flux A — Nouvelle carte → événement Outlook
+## Flux A: Nouvelle carte → événement Outlook
 
 ### 1. Créer le flux
 
@@ -81,13 +81,13 @@ concat(
 )
 ```
 
-Cerveau masquera cette ligne dans le popup (**Afficher les métadonnées masquées**).
+Blue List masquera cette ligne dans le popup (**Afficher les métadonnées masquées**).
 
 ### 6. Enregistrer et activer
 
 ---
 
-## Flux B — Mise à jour continue (dates / titre)
+## Flux B: Mise à jour continue (dates / titre)
 
 Trello n’envoie pas « carte modifiée » à Automate. Ce flux **regarde le tableau régulièrement** et pousse les changements vers Outlook.
 
@@ -133,14 +133,14 @@ Toujours **avant** toute Condition / Appliquer à chaque :
 
 ---
 
-**Branche Si non** (pas encore d’événement) — comme Flux A :
+**Branche Si non** (pas encore d’événement): comme Flux A :
 
 1. **Créer un événement (V4)**  
    - Début : `formatDateTime(items('Appliquer_à_chaque')?['due'], 'yyyy-MM-dd')`  
    - Fin : `formatDateTime(addDays(items('Appliquer_à_chaque')?['due'], 1), 'yyyy-MM-dd')`  
    - Objet : nom de la carte courante  
 2. **Définir la variable** `EventId` = Id (contenu dynamique)  
-3. **Mettre à jour une carte** — description :
+3. **Mettre à jour une carte**: description :
 
 ```text
 concat(
@@ -152,13 +152,13 @@ concat(
 )
 ```
 
-(Adaptez `Appliquer_à_chaque` au nom exact de votre boucle — visible dans le code peek / contenu dynamique.)
+(Adaptez `Appliquer_à_chaque` au nom exact de votre boucle: visible dans le code peek / contenu dynamique.)
 
 ---
 
-**Branche Si oui** (événement déjà lié) — **mettre à jour Outlook** :
+**Branche Si oui** (événement déjà lié): **mettre à jour Outlook** :
 
-1. **Composer** (Compose) nommé `ParsedEventId` — expression pour extraire l’id :
+1. **Composer** (Compose) nommé `ParsedEventId`: expression pour extraire l’id :
 
 ```text
 trim(
@@ -209,15 +209,15 @@ Test : changez l’échéance d’une carte déjà liée → attendez le prochai
 | Référence non valide à `Créer_un_événement` | Variable `EventId` + contenu dynamique, pas `body('Créer_un_événement')` à la main |
 | `date-time` vs `date-no-tz` | `formatDateTime(..., 'yyyy-MM-dd')` |
 | Champ `Null` | Calendrier non choisi, ou `due` vide, ou Id d’événement vide |
-| Rien ne se passe si j’ajoute l’échéance après | Normal pour Flux A — utiliser Flux B |
+| Rien ne se passe si j’ajoute l’échéance après | Normal pour Flux A: utiliser Flux B |
 
 ---
 
-## Ce que Cerveau fait / ne fait pas
+## Ce que Blue List fait / ne fait pas
 
 | | |
 |--|--|
 | **Power Automate** | Crée/met à jour Outlook et écrit `[outlook-event-id]: …` |
-| **Cerveau** | Masque cette métadonnée dans le popup |
+| **Blue List** | Masque cette métadonnée dans le popup |
 
 Gantt **Connecter Outlook** = autre chemin (Graph / Entra), pas requis pour Automate.

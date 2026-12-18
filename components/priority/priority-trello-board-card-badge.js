@@ -141,17 +141,22 @@
     if (S.boardContextInflight) return S.boardContextInflight;
 
     S.boardContextInflight = (async function () {
-      var settings = await getMatrixSettings(t);
+      // Each catalog is its own board key: read them together so boot waits
+      // for one round-trip instead of seven in a row.
+      var results = await Promise.all([
+        getMatrixSettings(t),
+        getBoardFormula(t),
+        getBoardColorScheme(t),
+        getCustomTaskTypes(t),
+        getMemberRoleCatalog(t),
+        getCustomAssigneeCatalog(t),
+        getPlaceCatalog(t)
+      ]);
+      var settings = results[0];
       var PU = priorityUI();
       if (PU && PU.setMatrixSettings) {
         PU.setMatrixSettings(settings);
       }
-      await getBoardFormula(t);
-      await getBoardColorScheme(t);
-      await getCustomTaskTypes(t);
-      await getMemberRoleCatalog(t);
-      await getCustomAssigneeCatalog(t);
-      await getPlaceCatalog(t);
       S.boardContextAt = Date.now();
       return settings;
     })().finally(function () {
@@ -448,7 +453,7 @@
       return cfg.appName.trim();
     }
     var PU = priorityUI();
-    return (PU && PU.DEFINE_PRIORITY_LABEL) || 'Trello Cerveau';
+    return (PU && PU.DEFINE_PRIORITY_LABEL) || 'Blue List';
   }
 
   function definePriorityLabel() {

@@ -17,7 +17,9 @@ function load(saved) {
     getAttribute: (k) => (k in attrs ? attrs[k] : null),
     removeAttribute: (k) => { delete attrs[k]; },
   };
+  const listeners = {};
   const win = {
+    addEventListener: (n, f) => { listeners[n] = f; },
     document: { documentElement: root },
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
   };
@@ -25,7 +27,7 @@ function load(saved) {
     fs.readFileSync(path.join(__dirname, '..', 'components', 'shared', 'theme.js'), 'utf8'),
     vm.createContext({ window: win })
   );
-  return { Theme: win.Theme, attrs, root, store };
+  return { Theme: win.Theme, attrs, root, store, listeners };
 }
 
 const STYLE = 'trello-priority-powerup/theme-style';
@@ -63,4 +65,28 @@ test('setStyle applies at once; only classic dark keeps the inline page backgrou
   assert.equal(attrs['data-theme'], 'sauge');
   assert.equal(root.style.backgroundColor, '');
   assert.ok(Theme.THEMES.length >= 4);
+});
+
+test('a saved green style goes back to blue once, and can be picked again', () => {
+  const first = load({ [STYLE]: 'sauge' });
+  assert.equal(first.Theme.style(), 'classique');
+  assert.equal(first.attrs['data-theme'], undefined);
+  first.Theme.setStyle('sauge');
+  assert.equal(load(first.store).Theme.style(), 'sauge');
+});
+
+test('a page Trello does not drive gets a colour mode, so the chosen style applies', () => {
+  const { attrs } = load();
+  assert.equal(attrs['data-color-mode'], 'light');
+});
+
+test('a mode saved by another frame is applied here at once', () => {
+  const { attrs, store, listeners } = load();
+  assert.equal(attrs['data-color-mode'] === 'dark', false);
+  store[MODE] = 'dark';
+  listeners.storage({ key: MODE });
+  assert.equal(attrs['data-color-mode'], 'dark');
+  store[STYLE] = 'cristal';
+  listeners.storage({ key: STYLE });
+  assert.ok(attrs['data-theme']);
 });

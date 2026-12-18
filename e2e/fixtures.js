@@ -139,6 +139,13 @@ exports.test = base.test.extend({
     const app = new App(page, context, server, problems, testInfo);
     const local = server.url;
 
+    // Past the first launch, so a spec lands on the page it opens (test/first-run.test.js covers the first one).
+    await context.addInitScript(() => {
+      try {
+        localStorage.setItem('tp-onboarded', '1');
+      } catch (e) { /* storage unavailable */ }
+    });
+
     // The app's TpDebug.error() prints only the error name unless debug logging is on; keep the
     // message / stack on a console.debug line so a failure says what actually broke.
     await context.addInitScript(() => {
@@ -213,6 +220,7 @@ exports.test = base.test.extend({
       if (status < 400) return;
       const u = res.url();
       if (u.indexOf(local) !== 0) return;
+      if (status === 401 && pathOf(u) === '/app/api/me') return; // signed out: the expected answer
       const req = res.request();
       const label = req.method() + ' ' + pathOf(u) + ' → ' + status;
       if (u.indexOf(local + '/__fake/1/') === 0) {

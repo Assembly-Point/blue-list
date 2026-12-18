@@ -70,8 +70,6 @@
 .tp-page--priority .agent-block-label {
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--tp-text-subtle, #626f86);
   margin-bottom: 4px;
 }

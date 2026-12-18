@@ -30,7 +30,7 @@ const CONFIG = '_Config';
 const QUEUE = '_Queue';
 const ALL_TABS = [TASKS, LOGS, ACTIVITIES, STATE, CONFIG, QUEUE];
 const HIDDEN_TABS = [STATE, CONFIG, QUEUE];
-const CFG_KEYS = ['columns', 'logLevel', 'layout', 'lock', 'dirty', 'driveVersion', 'recentWrites', 'alertsAckAt', 'sheetTheme'];
+const CFG_KEYS = ['columns', 'logLevel', 'layout', 'lock', 'dirty', 'driveVersion', 'recentWrites', 'alertsAckAt', 'sheetTheme', 'formatVersion'];
 const MAX_JOURNAL_ROWS = 3000;
 const LEASE_MS = 90_000;
 const MAX_PASSES = 3;
@@ -146,15 +146,22 @@ async function relayout(env, columns, oldKeys, oldRows) {
 const rgb = (r, g, b) => ({ red: r, green: g, blue: b });
 const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
 
+// Bump when the look of the tabs changes: the next sync repaints sheets styled by an older version.
+const FORMAT_VERSION = '2';
+
 export const parseTheme = (v) => (str(v).toLowerCase() === 'dark' ? 'dark' : 'light');
 
 // The dark palette is the Power-Up's own (components/shared/trello-theme.css, Trello dark mode).
 const PALETTES = {
   light: {
-    font: 'Arial',
+    font: 'Lexend',
     bg: hex('#ffffff'),
-    text: hex('#000000'),
-    headers: { tasks: rgb(0.95, 0.95, 0.96), logs: rgb(0.9, 0.93, 0.98), acts: rgb(0.9, 0.96, 0.92) },
+    text: hex('#1f2933'),
+    line: hex('#e4e7eb'),
+    headerLine: hex('#c3ccd6'),
+    band: hex('#f8fafc'),
+    tab: hex('#579dff'),
+    headers: { tasks: hex('#eef2f7'), logs: hex('#e6eef9'), acts: hex('#e6f4ec') },
     gradient: [rgb(1, 1, 1), rgb(0.34, 0.73, 0.55)],
     levels: {
       CRITICAL: [rgb(0.75, 0.12, 0.1), rgb(1, 1, 1)],
@@ -170,6 +177,8 @@ const PALETTES = {
     bg: hex('#1d2125'),
     text: hex('#f7f8f9'),
     line: hex('#38414a'),
+    headerLine: hex('#5a6773'),
+    band: hex('#22272b'),
     tab: hex('#579dff'),
     headers: { tasks: hex('#2c333a'), logs: hex('#2c333a'), acts: hex('#2c333a') },
     gradient: [hex('#22272b'), hex('#1f7a68')],
@@ -192,14 +201,23 @@ async function applyFormatting(env, columns, lists, meta, themeName) {
   const logs = sheetOf(meta, LOGS);
   const acts = sheetOf(meta, ACTIVITIES);
   const baseText = { foregroundColor: pal.text, fontFamily: pal.font, fontSize: 10 };
-  const headerFmt = (sheetId, color) => ({
-    repeatCell: {
-      range: { sheetId, startRowIndex: 0, endRowIndex: 1 },
-      cell: { userEnteredFormat: { textFormat: { ...baseText, bold: true }, backgroundColor: color, verticalAlignment: 'MIDDLE' } },
-      fields: 'userEnteredFormat(textFormat,backgroundColor,verticalAlignment)',
+  // Header row: bold on a tinted band, a little taller, with a firmer line under it.
+  const headerFmt = (sheetId, color) => [
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 0, endRowIndex: 1 },
+        cell: { userEnteredFormat: { textFormat: { ...baseText, bold: true }, backgroundColor: color, verticalAlignment: 'MIDDLE' } },
+        fields: 'userEnteredFormat(textFormat,backgroundColor,verticalAlignment)',
+      },
     },
-  });
-  // Whole tab (rows and columns beyond the data too): background, text color, font, row lines.
+    {
+      updateDimensionProperties: { range: { sheetId, dimension: 'ROWS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: 36 }, fields: 'pixelSize' },
+    },
+    {
+      updateBorders: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 26 }, bottom: { style: 'SOLID_MEDIUM', colorStyle: { rgbColor: pal.headerLine } } },
+    },
+  ];
+  // Whole tab (rows and columns beyond the data too): background, text color, font, soft row lines, no grid.
   const baseFmt = (sheetId) => [
     {
       repeatCell: {
@@ -210,16 +228,15 @@ async function applyFormatting(env, columns, lists, meta, themeName) {
     },
     {
       updateSheetProperties: {
-        properties: { sheetId, gridProperties: { hideGridlines: dark }, ...(dark ? { tabColorStyle: { rgbColor: pal.tab } } : {}) },
-        fields: 'gridProperties.hideGridlines,tabColorStyle', // light: tabColorStyle omitted = cleared
+        properties: { sheetId, gridProperties: { hideGridlines: true }, tabColorStyle: { rgbColor: pal.tab } },
+        fields: 'gridProperties.hideGridlines,tabColorStyle',
       },
     },
     {
       updateBorders: {
         range: { sheetId, startRowIndex: 0, endRowIndex: 6000, startColumnIndex: 0, endColumnIndex: 26 },
-        ...(dark
-          ? { innerHorizontal: { style: 'SOLID', colorStyle: { rgbColor: pal.line } }, bottom: { style: 'SOLID', colorStyle: { rgbColor: pal.line } } }
-          : { innerHorizontal: { style: 'NONE' }, bottom: { style: 'NONE' } }),
+        innerHorizontal: { style: 'SOLID', colorStyle: { rgbColor: pal.line } },
+        bottom: { style: 'SOLID', colorStyle: { rgbColor: pal.line } },
       },
     },
   ];
@@ -237,11 +254,34 @@ async function applyFormatting(env, columns, lists, meta, themeName) {
     const sheetId = tasks.properties.sheetId;
     const at = (key) => columns.indexOf(key) + 1; // 0-based sheet column index
     const range = (key) => ({ sheetId, startRowIndex: 1, endRowIndex: 5000, startColumnIndex: at(key), endColumnIndex: at(key) + 1 });
-    req.push(...baseFmt(sheetId), freeze(sheetId), headerFmt(sheetId, pal.headers.tasks));
+    req.push(...baseFmt(sheetId), freeze(sheetId), ...headerFmt(sheetId, pal.headers.tasks));
+    // Every other row gets a faint tint. Added first so it stays the lowest rule: the progress gradient and the completed gray win.
+    req.push({
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 1, endRowIndex: 5000, startColumnIndex: 1, endColumnIndex: columns.length + 1 }],
+          booleanRule: { condition: { type: 'CUSTOM_FORMULA', values: [{ userEnteredValue: '=ISEVEN(ROW())' }] }, format: { backgroundColor: pal.band } },
+        },
+      },
+    });
     // Validation is rebuilt from scratch too: after a column move or insert, the old Statut list would stay on another column (e.g. Objet).
     req.push({ setDataValidation: { range: { sheetId, startRowIndex: 1, endRowIndex: 5000, startColumnIndex: 0, endColumnIndex: 26 } } });
     req.push({ updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 0, endIndex: 1 }, properties: { hiddenByUser: true }, fields: 'hiddenByUser' } });
-    for (const [key, px] of [['name', 420], ['desc', 420], ['category', 220], ['statut', 130]]) if (at(key) > 0) req.push(width(sheetId, at(key), px));
+    const widths = { name: 420, desc: 420, category: 220, statut: 150, urgency: 90, impact: 130, priority: 90, tier: 90, progress: 90, due: 110, link: 90 };
+    for (const [key, px] of Object.entries(widths)) if (at(key) > 0) req.push(width(sheetId, at(key), px));
+    // Numbers, dates and links sit in the middle of their column, header included.
+    for (const key of ['urgency', 'impact', 'priority', 'tier', 'progress', 'due', 'link']) {
+      if (at(key) > 0) {
+        req.push({
+          repeatCell: {
+            range: { sheetId, startRowIndex: 0, startColumnIndex: at(key), endColumnIndex: at(key) + 1 },
+            cell: { userEnteredFormat: { horizontalAlignment: 'CENTER' } },
+            fields: 'userEnteredFormat.horizontalAlignment',
+          },
+        });
+      }
+    }
     for (const [key, max] of [['priority', 10], ['progress', 100]]) {
       if (at(key) > 0) {
         req.push({
@@ -318,7 +358,7 @@ async function applyFormatting(env, columns, lists, meta, themeName) {
   });
   if (logs) {
     const id = logs.properties.sheetId;
-    req.push(...baseFmt(id), freeze(id), headerFmt(id, pal.headers.logs));
+    req.push(...baseFmt(id), freeze(id), ...headerFmt(id, pal.headers.logs));
     [[0, 130], [1, 90], [2, 160], [3, 520], [4, 220], [5, 110], [6, 220], [7, 220], [8, 150]].forEach(([c, px]) => req.push(width(id, c, px)));
     req.push(
       levelRule(id, 'CRITICAL', true, false),
@@ -332,7 +372,7 @@ async function applyFormatting(env, columns, lists, meta, themeName) {
   }
   if (acts) {
     const id = acts.properties.sheetId;
-    req.push(...baseFmt(id), freeze(id), headerFmt(id, pal.headers.acts));
+    req.push(...baseFmt(id), freeze(id), ...headerFmt(id, pal.headers.acts));
     [[0, 130], [1, 170], [2, 110], [3, 130], [4, 260], [5, 110], [6, 240], [7, 240], [8, 90]].forEach(([c, px]) => req.push(width(id, c, px)));
     req.push({ addProtectedRange: { protectedRange: { range: { sheetId: id }, warningOnly: true, description: "Historique généré automatiquement." } } });
   }
@@ -457,7 +497,7 @@ async function syncOnce(env, cfg, opts, journal, boot) {
   const wanted = headerRow(columns);
 
   const { meta, missing } = boot || (await ensureTabs(env));
-  let needFormat = !!opts.forceFormat || missing.length > 0;
+  let needFormat = !!opts.forceFormat || missing.length > 0 || cfg.formatVersion !== FORMAT_VERSION;
   if (missing.length) {
     if (!layout) journal.log('INFO', 'SETUP', `Onglets créés : ${missing.join(', ')}`);
     else {
@@ -496,7 +536,10 @@ async function syncOnce(env, cfg, opts, journal, boot) {
     columns.includes('category') ? trello.getCategoryField(env, true) : Promise.resolve(null),
   ]);
   const cards = await trello.getCards(env, categoryField && categoryField.id);
-  if (needFormat) await applyFormatting(env, columns, lists, meta, cfg.sheetTheme);
+  if (needFormat) {
+    await applyFormatting(env, columns, lists, meta, cfg.sheetTheme);
+    if (cfg.formatVersion !== FORMAT_VERSION) await setConfig(env, 'formatVersion', FORMAT_VERSION);
+  }
 
   const state = await readState(env);
   const plan = planSync({ keys: columns, cards, lists, rows, state, timeZone: tz, sheetUser });

@@ -210,8 +210,9 @@
         value,
       ]);
     };
-    M.emptyBtn = function emptyBtn(text, run) {
-      return S.h('button', { class: 'dc-prop-empty', type: 'button', onclick: run }, [text]);
+    /** A quiet empty value that says what it adds or sets; `ico` is "plus" only when it creates something, else "pencil". */
+    M.emptyBtn = function emptyBtn(text, run, ico) {
+      return S.h('button', { class: 'dc-prop-empty', type: 'button', onclick: run }, ico ? [S.icon(ico), ' ' + text] : [text]);
     };
     M.plusBtn = function plusBtn(label, run) {
       return S.h('button', {
@@ -222,7 +223,7 @@
     M.endList = function endList(value, key, add) {
       var bits = S.h('div', { class: 'dc-prop-bits' });
       while (value.firstChild) bits.appendChild(value.firstChild);
-      // An empty row already says "Cliquer pour ajouter…": no second "+" next to it.
+      // An empty row already says what it adds: no second "+" next to it.
       var empty = bits.querySelector('.dc-prop-empty, .dc-tag-input.is-empty');
       if (add && !empty) bits.appendChild(add);
       value.appendChild(bits);
@@ -298,7 +299,7 @@
         box.appendChild(S.h('button', {
           class: 'dc-chip-x', type: 'button', 'aria-label': 'Retirer',
           onclick: function (e) { e.stopPropagation(); opts.onRemove(); },
-        }, ['×']));
+        }, [S.h('i', { class: 'ti ti-x' })]));
       }
       return box;
     };
@@ -720,7 +721,7 @@
     };
     M.paintLabelBag = function paintLabelBag(labels) {
       M.els.props.appendChild(M.propRow('tags', 'Étiquettes', function (v) {
-        if (!labels.length) v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openLabelPicker(e.currentTarget); }));
+        if (!labels.length) v.appendChild(M.emptyBtn('Ajouter une étiquette', function (e) { M.openLabelPicker(e.currentTarget); }, 'plus'));
         labels.forEach(function (l) {
           v.appendChild(M.chip(l.name || 'Étiquette', {
             color: l.color,
@@ -747,7 +748,7 @@
           var text = raw ? fc.pretty(raw) : '';
           var fromLabel = !M.nativeText(field) && fc.valueOn(field, M.state.face.labels || []);
           if (!text) {
-            v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openField(field, e.currentTarget); }));
+            v.appendChild(M.emptyBtn('Choisir une valeur', function (e) { M.openField(field, e.currentTarget); }, 'pencil'));
           } else {
             v.appendChild(M.chip(text, {
               onClick: function (e) { M.openField(field, e.currentTarget); },
@@ -869,7 +870,38 @@
         M.paintProps();
       });
     };
+    // A task's page shows the shared task editor on the right (the same one as the Dashboard and the Mindmap).
+    M.paintTaskPanel = function paintTaskPanel() {
+      var aside = M.els.task;
+      var sub = M.state.current && M.state.current.subject;
+      var id = sub && sub.k === 'task' && !(M.state.face && M.state.face.missing) ? sub.id : '';
+      var ok = !!(id && global.TaskPanel && global.TriageUI && global.DashboardTrello);
+      if (!ok) {
+        if (M.taskPanel) { M.taskPanel.destroy(); M.taskPanel = null; }
+        M.taskPanelId = '';
+        aside.hidden = true;
+        aside.textContent = '';
+        M.shell.classList.remove('has-taskpanel');
+        return;
+      }
+      M.shell.classList.add('has-taskpanel');
+      if (M.taskPanel && M.taskPanelId === id) return;
+      if (M.taskPanel) M.taskPanel.destroy();
+      aside.hidden = false;
+      M.taskPanelId = id;
+      M.taskPanel = global.TaskPanel.fill(aside, {
+        t: M.t,
+        cardId: id,
+        container: aside,
+        key: 'docs',
+        onChange: function () {
+          clearTimeout(M.taskPanelTimer);
+          M.taskPanelTimer = setTimeout(function () { if (M.taskPanelId === id) M.loadFace(); }, 1500);
+        },
+      });
+    };
     M.paintProps = function paintProps() {
+      M.paintTaskPanel();
       var active = document.activeElement;
       if (active && M.els.props.contains(active) && active.tagName === 'INPUT') return;
       M.els.props.textContent = '';
@@ -883,7 +915,7 @@
       var sub = cur.kind === 'task' ? null : cur.subject;
       if (cur.kind !== 'task' && !sub) {
         M.els.props.appendChild(M.propRow('link', 'Lié à', function (v) {
-          v.appendChild(M.emptyBtn('Cliquer pour lier…', function (e) { M.openLinkPicker(e.currentTarget); }));
+          v.appendChild(M.emptyBtn('Choisir un élément', function (e) { M.openLinkPicker(e.currentTarget); }, 'pencil'));
         }));
       } else if (sub && sub.k !== 'project' && sub.k !== 'day') {
         var face = M.state.face;
@@ -907,7 +939,7 @@
           var people = (M.state.face.members || []).map(function (m) {
             return { id: m.id, name: m.name || M.memberName(m.id) };
           }).concat(M.customAssignees());
-          if (!people.length) v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openPeoplePicker(e.currentTarget); }));
+          if (!people.length) v.appendChild(M.emptyBtn('Ajouter une personne', function (e) { M.openPeoplePicker(e.currentTarget); }, 'plus'));
           people.forEach(function (m) {
             v.appendChild(M.chip(m.name || M.memberName(m.id), {
               onClick: function (e) { M.openPeoplePicker(e.currentTarget); },
@@ -921,7 +953,7 @@
           var due = M.dueLabel(M.state.face.due);
           v.appendChild(due
             ? S.h('button', { class: 'dc-prop-text', type: 'button', onclick: function (e) { M.editDue(e.currentTarget); } }, [due])
-            : M.emptyBtn('Cliquer pour ajouter…', function (e) { M.editDue(e.currentTarget); }));
+            : M.emptyBtn('Choisir une échéance', function (e) { M.editDue(e.currentTarget); }, 'pencil'));
         }));
       } else if (cur.kind !== 'task' && (!sub || sub.k === 'entity')) {
         if (sub && M.state.face && M.state.face.aliases && M.state.face.aliases.length) {
@@ -932,7 +964,7 @@
         }
         M.els.props.appendChild(M.propRow('users', 'Personnes', function (v) {
           var people = M.pageProps().people;
-          if (!people.length) v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function (e) { M.openPeoplePicker(e.currentTarget); }));
+          if (!people.length) v.appendChild(M.emptyBtn('Ajouter une personne', function (e) { M.openPeoplePicker(e.currentTarget); }, 'plus'));
           people.forEach(function (id) {
             v.appendChild(M.chip(M.memberName(id), {
               onClick: function (e) { M.openPeoplePicker(e.currentTarget); },
@@ -957,7 +989,7 @@
         var input = S.h('input', {
           class: 'dc-tag-input' + (tags.length ? '' : ' is-empty'),
           type: 'text',
-          placeholder: tags.length ? '' : 'Cliquer pour ajouter…',
+          placeholder: tags.length ? '' : 'Ajouter un mot-clé',
           'aria-label': 'Mot-clé',
           maxlength: '20',
           onkeydown: function (e) {
@@ -998,7 +1030,7 @@
           ]));
         });
         if (!M.childFolders().length && !M.childDocs().length) {
-          v.appendChild(M.emptyBtn('Cliquer pour ajouter…', function () { M.newDoc(null, null, null, cur.id); }));
+          v.appendChild(M.emptyBtn('Ajouter un document', function () { M.newDoc(null, null, null, cur.id); }, 'plus'));
         }
         M.endList(v, 'docs', M.plusBtn('Nouveau sous-document', function () { M.newDoc(null, null, null, cur.id); }));
       }));
@@ -1044,6 +1076,7 @@
       if (old) M.els.page.replaceChild(ed, old);
       else M.els.page.appendChild(ed);
       M.editor = ed;
+      ed.classList.toggle('dc-day', !!(doc.subject && doc.subject.k === 'day'));
       doc.savedCover = doc.cover || null;
       M.paintCover();
       M.attachEditor(ed);
@@ -1063,6 +1096,13 @@
       M.loadFace();
     };
     M.attachEditor = function attachEditor(ed) {
+      /* the generated-page warning has a × drawn in its right margin (CSS); clicking there closes it for good */
+      ed.addEventListener('click', function (e) {
+        var bq = ed.classList.contains('dc-day') && e.target && e.target.closest && e.target.closest('blockquote[data-callout="warning"]');
+        if (!bq || e.clientX < bq.getBoundingClientRect().right - 32) return;
+        bq.remove();
+        M.onEdit();
+      });
       ed.addEventListener('input', M.onInput);
       ed.addEventListener('keydown', M.onKeydown);
       ed.addEventListener('paste', M.onPaste);

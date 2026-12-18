@@ -105,6 +105,7 @@
     if (!current) return;
     var c = current;
     current = null;
+    if (c.sizer) c.sizer.disconnect();
     document.removeEventListener('keydown', c.onKey, true);
     document.removeEventListener('pointerdown', c.onOutside, true);
     if (c.api && typeof c.api.destroy === 'function') {
@@ -124,7 +125,8 @@
     var head = el('div', 'cf-pop-head');
     head.appendChild(el('div', 'cf-pop-title', { text: title }));
     if (opts.cardName) head.appendChild(el('div', 'cf-pop-card', { text: opts.cardName }));
-    var x = el('button', 'cf-pop-close', { type: 'button', title: 'Fermer', 'aria-label': 'Fermer', text: '×' });
+    var x = el('button', 'cf-pop-close', { type: 'button', title: 'Fermer', 'aria-label': 'Fermer' });
+    x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
     x.addEventListener('click', close);
     head.appendChild(x);
     var body = el('div', 'cf-pop-body');
@@ -159,6 +161,14 @@
     }, 0);
     current = c;
     position(pop, opts.anchor);
+    if (global.ResizeObserver) {
+      // Editors grow after mounting (e.g. turning the deadline on): slide up so nothing falls below the screen.
+      c.sizer = new global.ResizeObserver(function () {
+        var over = pop.getBoundingClientRect().bottom - (document.documentElement.clientHeight - 8);
+        if (over > 1) pop.style.top = Math.max(8, Math.round(pop.getBoundingClientRect().top - over)) + 'px';
+      });
+      c.sizer.observe(pop);
+    }
     return c;
   }
 
@@ -210,7 +220,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -220,6 +231,7 @@
     var GT = global.GanttTrello;
     if (!PT || !ui || typeof ui.mountMiniDue !== 'function') return o.onError && o.onError('Éditeur d’échéance indisponible');
     var c = shell('Échéance', o);
+    c.pop.classList.add('cf-pop--due');
     var ld = loading(c);
     PT.getCardInputsById(o.t, o.cardId)
       .then(function (inputs) {
@@ -250,7 +262,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -304,7 +317,8 @@
         });
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -331,7 +345,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -612,6 +627,12 @@
 
   var ESTIMATE_CHOICES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 0];
 
+  /** The icon of a duration, wherever it is offered: the usual presets have their own. */
+  var ESTIMATE_ICONS = { 5: 'bolt', 15: 'rabbit', 30: 'biceps', 60: 'clock', 120: 'hourglass' };
+  function estimateIcon(min) {
+    return ESTIMATE_ICONS[min] || 'clock';
+  }
+
   /** 90 → "1 h 30", 45 → "45 min", 120 → "2 h". */
   function formatMinutes(min) {
     min = Math.round(min || 0);
@@ -632,7 +653,7 @@
       return {
         id: 'est:' + m,
         label: m ? formatMinutes(m) : 'Non estimée',
-        icon: m ? 'clock' : 'clock-off',
+        icon: m ? estimateIcon(m) : 'clock-off',
         checked: Math.round(o.minutes || 0) === m,
         action: function () {
           Promise.resolve(CT.getCardCompletionById(o.t, o.cardId))
@@ -655,61 +676,20 @@
     CM.show({ clientX: r.left, clientY: r.bottom + 4 }, items);
   }
 
+  /** The same Minuteur section as the task card (TimerSection); the popover just hosts it. */
   function openTimer(o) {
-    var TM = global.Timers;
-    if (!TM) return o.onError && o.onError('Minuteur indisponible');
+    if (!global.TimerSection || !global.Timers) return o.onError && o.onError('Minuteur indisponible');
     var c = shell('Minuteur', o);
-    var running = null;
-    var input = el('input', 'cf-timer-input', { type: 'text', placeholder: '2 h 30', 'aria-label': 'Durée' });
-    var row = el('div', 'cf-timer-presets');
-    var status = el('div', 'cf-timer-status');
-    var cancelBtn = el('button', 'cf-timer-cancel', { type: 'button', text: 'Annuler le minuteur' });
-
-    function paint() {
-      status.textContent = running ? 'Sonne dans ' + TM.formatRemaining(Date.parse(running.endsAt) - Date.now()) : '';
-      status.hidden = !running;
-      cancelBtn.hidden = !running;
-    }
-    function start(minutes) {
-      if (!minutes) {
-        input.classList.add('is-invalid');
-        return;
-      }
-      TM.askPermission();
-      TM.set(o.t, { id: o.cardId, name: o.cardName }, minutes).then(function () {
-        c.saved('timer');
-        close();
-      }, c.fail);
-    }
-    TM.PRESETS.forEach(function (p) {
-      var b = el('button', 'cf-timer-chip', { type: 'button', text: p[0] });
-      b.addEventListener('click', function () { start(p[1]); });
-      row.appendChild(b);
+    var section = global.TimerSection.mount(c.body, {
+      t: o.t,
+      cardId: o.cardId,
+      cardName: o.cardName,
+      onError: c.fail,
+      onChange: function () { c.saved('timer'); },
+      onComplete: global.CardQuick && global.CardQuick.completeCard ? function () { return global.CardQuick.completeCard(o.t, o.cardId).then(function () { c.saved('progress'); }); } : null,
     });
-    input.addEventListener('input', function () { input.classList.remove('is-invalid'); });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        start(TM.parseDuration(input.value));
-      }
-    });
-    cancelBtn.addEventListener('click', function () {
-      TM.cancel(o.t, o.cardId).then(function () {
-        c.saved('timer');
-        close();
-      }, c.fail);
-    });
-    c.body.appendChild(row);
-    c.body.appendChild(input);
-    c.body.appendChild(status);
-    c.body.appendChild(cancelBtn);
-    paint();
     position(c.pop, o.anchor);
-    input.focus();
-    TM.list(o.t).then(function (all) {
-      running = all.filter(function (x) { return x.cardId === o.cardId && !x.firedAt; })[0] || null;
-      paint();
-    });
+    return section;
   }
 
   var OPENERS = { progress: openProgress, priority: openPriority, due: openDue, blocked: openBlocked, desc: openDesc, estimate: openEstimate, timer: openTimer };
@@ -730,6 +710,7 @@
     isOpen: function () { return !!current; },
     KINDS: Object.keys(OPENERS),
     formatMinutes: formatMinutes,
+    estimateIcon: estimateIcon,
     wrapSelection: wrapSelection,
     formatLines: formatLines,
     insertLines: insertLines,

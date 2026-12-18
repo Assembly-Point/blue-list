@@ -692,6 +692,7 @@
           }, [S.icon(iconName), S.h('span', { text: label })]);
         };
         M.pop = S.h('div', { class: 'dc-pop dc-menu', role: 'menu' }, [
+          taskItem('plus', 'Nouveau sous-document', function () { M.newDoc(null, null, null, docId); }),
           taskItem('download', 'Télécharger (.md)', function () { M.exportDoc(docId, 'download'); }),
           taskItem('clipboard', 'Copier en Markdown', function () { M.exportDoc(docId, 'copy'); }),
           S.h('div', { class: 'dc-menu-sep' }),
@@ -727,7 +728,7 @@
           : null,
         item('download', 'Télécharger (.md)', function () { M.exportDoc(docId, 'download'); }),
         item('clipboard', 'Copier en Markdown', function () { M.exportDoc(docId, 'copy'); }),
-        !asFolder && M.state.idx.parents && M.state.idx.parents[docId] && M.state.docs.some(function (x) { return x.id === M.state.idx.parents[docId]; })
+        !asFolder && M.state.idx.parents && M.state.idx.parents[docId] && (M.taskParentOf(docId) || M.state.docs.some(function (x) { return x.id === M.state.idx.parents[docId]; }))
           ? item('arrow-bar-up', 'Sortir du document parent', function () { M.unnestDoc(docId); })
           : null,
         asFolder ? null : item('folder-share', 'Déplacer vers un dossier…', function () {
@@ -741,7 +742,7 @@
         S.h('div', { class: 'dc-menu-sep' }),
         asFolder
           ? (asFolder.archived
-            ? item('archive-off', 'Restaurer', function () { M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, asFolder.id); }, 'Dossier restauré.'); })
+            ? item('archive-off', 'Restaurer', function () { M.restoreFolder(asFolder.id); })
             : item('archive', 'Archiver…', function () { M.deleteFolder(asFolder.id); }, true))
           : (M.state.idx.archived && M.state.idx.archived[docId]
             ? item('archive-off', 'Restaurer', function () { M.restoreDoc(docId); })

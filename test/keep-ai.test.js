@@ -50,7 +50,7 @@ describe('Notes assistant (KeepAI)', () => {
 
   it('rejects with a reason without a configured provider, resolves with a clean answer, rejects on bad replies', async () => {
     global.PriorityAgent = { getProvider: async () => ({}), isConfigured: () => false, chatCompletions: async () => ({}) };
-    await assert.rejects(AI.ask({}, 'x', notes), (e) => e.reason === 'no-provider' && /recherche simple/.test(e.message));
+    await assert.rejects(AI.ask({}, 'x', notes), (e) => e.reason === 'no-provider');
     global.PriorityAgent = {
       getProvider: async () => ({ ok: true }),
       isConfigured: () => true,

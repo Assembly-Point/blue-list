@@ -1,6 +1,6 @@
 /*
- * Role: screen of the Notes app, laid out like Google Keep: header with logo and search pill, navigation drawer (Notes, Archive),
- * "Prendre une note…" composer above a masonry grid of cards, note editor dialog. Rich content like Documents. Everything is
+ * Role: screen of the Notes app, header with one search and new-note field, navigation drawer on phones (Notes, Épinglées, Archive),
+ * composer above a masonry grid of cards, note editor dialog. Rich content like Documents. Everything is
  * written to the device first (KeepSync.save) and sent to Trello in the background, so it works offline. DOM only, no Trello
  * calls except through KeepSync. Exposes window.KeepUI.mount(root).
  */
@@ -10,7 +10,7 @@
   var KM = function () { return global.KeepModel; };
   var POLL_MS = 10000;
   var DRAWER_WIDE = 960;
-  // Names and colours follow Google Keep's palette (values live in keep-ui.css).
+  // Note colour names (values live in keep-ui.css).
   var COLOR_LABEL = { yellow: 'Sable', green: 'Menthe', blue: 'Brume', pink: 'Corail', purple: 'Crépuscule', gray: 'Argile' };
 
   function el(tag, cls, attrs) {
@@ -108,6 +108,7 @@
   /* ── App ──────────────────────────────────────────────────────────── */
 
   var SORT_KEY = 'keep-sort';
+  var STASH_KEY = 'keep-drafts';
 
   function loadSort() {
     try {
@@ -120,7 +121,7 @@
     var sync = deps.sync;
     var store = deps.store;
     var ui = {
-      notes: [], query: '', archive: false, status: 'idle', composing: null, dialog: null,
+      notes: [], query: '', archive: false, pinnedOnly: false, status: 'idle', composing: null, dialog: null,
       ai: null, hidden: {}, dragId: null, undo: null, showHidden: false, sort: loadSort(),
       drawer: (global.innerWidth || 1200) >= DRAWER_WIDE,
     };
@@ -132,47 +133,44 @@
     /* header: menu, logo, search pill, sync status */
     var header = el('header', 'k-header');
     var menuBtn = btn('menu-2', 'Menu principal', function () { setDrawer(!ui.drawer); }, 'k-menu-btn');
-    var logo = el('div', 'k-logo');
-    logo.appendChild(el('i', 'ti ti-bulb-filled', { 'aria-hidden': 'true' }));
-    logo.appendChild(el('span', 'k-logo-name', { text: 'Keep' }));
     var brand = el('div', 'k-brand');
     brand.appendChild(menuBtn);
-    brand.appendChild(logo);
     var pill = el('div', 'k-pill');
     pill.appendChild(icon('search'));
-    var search = el('input', 'k-search', { type: 'search', placeholder: 'Rechercher', 'aria-label': 'Rechercher' });
+    var search = el('input', 'k-search', { type: 'search', placeholder: 'Rechercher ou prendre une note…', 'aria-label': 'Rechercher ou prendre une note' });
     var askBtn = btn('sparkles', 'Demander à l’assistant', function () { askAssistant(); }, 'k-ask');
     var clear = btn('x', 'Effacer la recherche', function () {
-      search.value = '';
-      ui.query = '';
-      ui.ai = null;
-      clear.hidden = true;
-      askBtn.classList.remove('is-ready');
-      drawAi();
-      drawGrid();
+      resetSearch();
       search.focus();
     }, 'k-clear');
+    var newNote = btn('edit', 'Nouvelle note (Maj+Entrée)', function () {}, 'k-new');
+    var newList = btn('checkbox', 'Nouvelle liste', function () {}, 'k-new');
+    // Stopped here: the outside-click handler would close the composer this click opens.
+    newNote.addEventListener('click', function (e) { e.stopPropagation(); takeNote(false); });
+    newList.addEventListener('click', function (e) { e.stopPropagation(); takeNote(true); });
     clear.hidden = true;
     var statusEl = el('span', 'k-status');
     pill.appendChild(search);
     pill.appendChild(askBtn);
     pill.appendChild(clear);
+    pill.appendChild(newNote);
+    pill.appendChild(newList);
     pill.appendChild(statusEl);
     header.appendChild(brand);
     header.appendChild(pill);
 
-    /* drawer: Notes and Archive (+ sign out) */
+    /* drawer (phones; wide screens have these in the side panel): Notes, Épinglées, Archive (+ sign out) */
     var body = el('div', 'k-body');
     var drawer = el('nav', 'k-drawer', { 'aria-label': 'Navigation des notes' });
     var navs = [
-      { archive: false, btn: navItem('bulb', 'Notes') },
-      { archive: true, btn: navItem('archive', 'Archive') },
+      { key: '', btn: navItem('notes', 'Notes') },
+      { key: 'pinned', btn: navItem('pin', 'Épinglées') },
+      { key: 'archive', btn: navItem('archive', 'Archive') },
     ];
     navs.forEach(function (it) {
       it.btn.addEventListener('click', function () {
-        ui.archive = it.archive;
         if ((global.innerWidth || 1200) < DRAWER_WIDE) setDrawer(false);
-        draw();
+        setSection(it.key);
       });
       drawer.appendChild(it.btn);
     });
@@ -198,12 +196,15 @@
     toolbar.appendChild(eyeBtn);
     sortBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      openSort(sortBtn);
+    });
+    function openSort(anchor) {
       if (!global.ContextMenu || typeof global.ContextMenu.show !== 'function') return;
-      var r = sortBtn.getBoundingClientRect();
+      var r = anchor.getBoundingClientRect();
       global.ContextMenu.show({ clientX: r.left, clientY: r.bottom + 4 }, KM().SORTS.map(function (s) {
         return { id: 'sort-' + s.id, label: s.label, icon: s.icon, checked: ui.sort === s.id, action: function () { setSort(s.id); } };
       }));
-    });
+    }
     eyeBtn.addEventListener('click', function () {
       ui.showHidden = !ui.showHidden;
       drawGrid();
@@ -225,6 +226,17 @@
     }
     setDrawer(ui.drawer);
 
+    // Phones: the Keep layout, with the menu button inside the search pill.
+    var phone = global.KeepPhone ? global.KeepPhone.mount({
+      root: root, pill: pill, button: btn, openSort: openSort,
+      redraw: function () { drawGrid(); },
+      create: function (asList) { openComposer(asList); },
+    }) : null;
+    if (phone) {
+      var pillMenu = btn('menu-2', 'Menu principal', function () { setDrawer(!ui.drawer); }, 'k-phone k-menu-btn');
+      pill.insertBefore(pillMenu, pill.firstChild);
+    }
+
     search.addEventListener('input', function () {
       ui.query = search.value;
       ui.ai = null;
@@ -236,12 +248,32 @@
     search.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        askAssistant();
+        if (e.shiftKey) takeNote(false);
+        else askAssistant();
       } else if (e.key === 'Escape' && (ui.query || ui.ai)) {
         e.stopPropagation();
         clear.click();
       }
     });
+
+    function resetSearch() {
+      search.value = '';
+      ui.query = '';
+      ui.ai = null;
+      clear.hidden = true;
+      askBtn.classList.remove('is-ready');
+      drawAi();
+      drawGrid();
+    }
+
+    /** A new note from the search field: what was typed there becomes its text. */
+    function takeNote(asList) {
+      var typed = search.value.trim();
+      if (ui.composing) { ui.composing.ed.focusBody(); return; }
+      if (typed) resetSearch();
+      if (ui.archive || ui.pinnedOnly) setSection('');
+      openComposer(asList, typed);
+    }
 
     /* assistant: Enter asks, the answer strip sits above the ranked notes; typing or clearing goes back to the plain filter */
     function askAssistant() {
@@ -259,12 +291,21 @@
       }, function (err) {
         if (ui.ai !== mine) return;
         mine.status = 'error';
+        mine.setup = !!err && err.reason === 'no-provider';
         mine.answer = (err && err.message) || 'Assistant indisponible : recherche simple.';
       }).then(function () {
         if (ui.ai !== mine) return;
         drawAi();
         drawGrid();
       });
+    }
+
+    function openAiSettings() {
+      var url = new URL(global.ViewTabs.hrefFor('./settings.html', global.location));
+      url.searchParams.set('section', 'assistant');
+      url.searchParams.set('open', 'assistantPrefSection');
+      url.searchParams.set('connect', '1'); // Settings scrolls to the AI provider card
+      global.location.assign(url.href);
     }
 
     function drawAi() {
@@ -276,6 +317,11 @@
       strip.appendChild(icon(a.status === 'busy' ? 'loader-2' : 'sparkles'));
       if (a.status === 'busy') strip.firstChild.classList.add('k-spin');
       strip.appendChild(el('span', 'k-ai-text', { text: a.status === 'busy' ? 'Je cherche…' : a.answer || (a.ids && a.ids.length ? '' : 'Aucune note ne correspond.') }));
+      if (a.setup) {
+        var setup = el('button', 'k-ai-setup', { type: 'button', text: 'Configurer' });
+        setup.addEventListener('click', openAiSettings);
+        strip.appendChild(setup);
+      }
       strip.appendChild(btn('x', 'Fermer la réponse', function () { ui.ai = null; drawAi(); drawGrid(); }, 'k-ai-close'));
       aiSlot.appendChild(strip);
     }
@@ -305,11 +351,14 @@
 
     async function reload() {
       ui.notes = await store.visible();
+      ui.loaded = true;
       drawGrid();
       setStatus(ui.status === 'offline' ? 'offline' : 'idle', await store.pending());
     }
 
     async function runSync() {
+      // A note being composed is already on the device: a pass now would swap its id and the next autosave would duplicate it.
+      if (ui.composing && ui.composing.draftId) return;
       if (ui.status === 'syncing') { sync.run(); return; }
       setStatus('syncing', await store.pending());
       var res = await sync.run();
@@ -328,34 +377,44 @@
       queueSync();
     }
 
+    function sectionKey() { return ui.archive ? 'archive' : ui.pinnedOnly ? 'pinned' : ''; }
+
+    /** Switches between all notes, pinned and archived; ?section= keeps it across reloads and links. */
+    function setSection(key, silent) {
+      ui.archive = key === 'archive';
+      ui.pinnedOnly = key === 'pinned';
+      if (!silent && global.history && global.location) {
+        var url = new URL(global.location.href);
+        if (key) url.searchParams.set('section', key);
+        else url.searchParams.delete('section');
+        global.history.replaceState(null, '', url.href);
+      }
+      draw();
+    }
+
     function draw() {
-      navs.forEach(function (it) { it.btn.classList.toggle('is-on', it.archive === ui.archive); });
-      composerSlot.hidden = ui.archive;
+      navs.forEach(function (it) { it.btn.classList.toggle('is-on', it.key === sectionKey()); });
+      composerSlot.hidden = !ui.composing || ui.archive || ui.pinnedOnly;
       drawGrid();
     }
 
-    /* composer: "Prendre une note…" folds open in place, into the same editor as a note */
+    /* composer: opened from the search field, the same editor as a note */
     function renderComposer() {
       composerSlot.textContent = '';
-      if (ui.composing) {
-        composerSlot.appendChild(composingBox(ui.composing));
-        return;
-      }
-      var bar = el('div', 'k-composer');
-      var take = el('button', 'k-composer-take', { type: 'button', text: 'Prendre une note…' });
-      take.addEventListener('click', function () { openComposer(false); });
-      bar.appendChild(take);
-      bar.appendChild(btn('checkbox', 'Nouvelle liste', function () { openComposer(true); }));
-      composerSlot.appendChild(bar);
+      composerSlot.hidden = !ui.composing;
+      if (ui.composing) composerSlot.appendChild(composingBox(ui.composing));
     }
 
-    function openComposer(asList) {
+    function openComposer(asList, text) {
       if (ui.composing) { ui.composing.ed.focusBody(); return; }
       var n = KM().blank('');
       n.id = '';
-      var ed = buildEditor(n, null);
-      if (asList) ed.setBody('- [ ] ');
-      ui.composing = { ed: ed, box: null };
+      var d = { ed: null, box: null, draftId: '', saved: '', pending: Promise.resolve() };
+      var ed = buildEditor(n, function () { scheduleDraft(); });
+      d.ed = ed;
+      if (asList) ed.setBody('- [ ] ' + (text || ''));
+      else if (text) ed.setBody(text);
+      ui.composing = d;
       renderComposer();
       global.setTimeout(function () { ed.focusBody(); }, 0);
     }
@@ -363,6 +422,7 @@
     function composingBox(d) {
       var box = el('div', 'k-composer is-open', { 'data-color': d.ed.getNote().color || '' });
       d.box = box;
+      box.appendChild(btn('arrow-left', 'Retour', function () { closeComposer(true); }, 'k-phone k-back'));
       box.appendChild(d.ed.el);
       var bar = el('div', 'k-bar');
       var host = el('span', 'k-palette-host');
@@ -380,27 +440,63 @@
       return box;
     }
 
+    /* Drafts: what is typed is written to the device after a short pause, so a reload or a closed tab loses nothing. */
+    var DRAFT_MS = 800;
+    var draftTimer = 0;
+
+    function scheduleDraft() {
+      global.clearTimeout(draftTimer);
+      draftTimer = global.setTimeout(flushDrafts, DRAFT_MS);
+    }
+
+    /** Writes the open composer and note dialog to the device without closing them. */
+    function flushDrafts() {
+      global.clearTimeout(draftTimer);
+      var c = ui.composing;
+      if (c) {
+        var next = Object.assign({}, c.ed.getNote());
+        if (KM().draftDue(next, c.saved)) {
+          if (c.draftId) next.id = c.draftId; else delete next.id;
+          var snap = KM().snapshot(next);
+          c.pending = c.pending.then(function () { return sync.save(next); }).then(function (rec) { c.draftId = rec.id; c.saved = snap; }, function () {});
+        }
+      }
+      var d = ui.dialog;
+      if (d) {
+        var cur = Object.assign({}, d.ed.getNote());
+        var curSnap = KM().snapshot(cur);
+        if (curSnap !== (d.saved || KM().snapshot(d.original))) {
+          d.saved = curSnap;
+          sync.save(cur).catch(function () { d.saved = ''; });
+        }
+      }
+    }
+
     function closeComposer(save) {
       var d = ui.composing;
       if (!d) return;
+      global.clearTimeout(draftTimer);
+      clearStash();
       ui.composing = null;
-      if (save) {
-        var next = d.ed.getNote();
-        // A titled list with no items yet is still a note: only a body that is just an empty "- [ ]" is nothing.
-        var items = KM().serializeLines(KM().parseLines(next.body)).trim();
-        if (String(next.title || '').trim() || (items && items !== '- [ ]')) {
-          delete next.id;
-          saveNote(next);
-        }
-      }
       renderComposer();
+      if (!save) return;
+      var next = Object.assign({}, d.ed.getNote());
+      // The last autosave may still be running: wait for it so the note keeps one id.
+      d.pending.then(function () {
+        if (KM().hasContent(next)) {
+          if (d.draftId) next.id = d.draftId; else delete next.id;
+          return KM().snapshot(next) === d.saved && d.draftId ? (reload(), queueSync()) : saveNote(next);
+        }
+        // Emptied after an autosave: the draft goes away instead of staying as a blank note.
+        if (d.draftId) return sync.remove(d.draftId).then(reload);
+      });
     }
 
     /* grid */
     function emptyState() {
       var e = el('div', 'k-empty');
-      e.appendChild(icon(ui.archive ? 'archive' : ui.query ? 'search' : 'bulb'));
-      var txt = ui.archive ? 'Aucune note archivée' : ui.query ? 'Aucun résultat' : '';
+      e.appendChild(icon(ui.archive ? 'archive' : ui.query ? 'search' : ui.pinnedOnly ? 'pin' : 'notes'));
+      var txt = ui.archive ? 'Aucune note archivée' : ui.query ? 'Aucun résultat' : ui.pinnedOnly ? 'Aucune note épinglée' : '';
       if (txt) e.appendChild(el('p', '', { text: txt }));
       return e;
     }
@@ -429,7 +525,32 @@
       eyeBtn.classList.toggle('is-empty', !count);
     }
 
+    // Every redraw (a drag, a pin, a new sort, a resize that changes the columns) glides the cards that moved to their new place.
+    var FLIP_CARDS = { selector: '.k-card[data-id]', key: function (node) { return node.getAttribute('data-id'); } };
+    function scrollParent(node) {
+      for (var p = node.parentElement; p; p = p.parentElement) {
+        var oy = global.getComputedStyle(p).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+      }
+      return document.scrollingElement;
+    }
     function drawGrid() {
+      var flip = global.Flip && ui.loaded ? global.Flip.capture(gridArea, FLIP_CARDS) : null;
+      // The rebuild empties the grid first, which can reset the scroll and would skew the glide.
+      var scroller = flip ? scrollParent(gridArea) : null;
+      var top = scroller ? scroller.scrollTop : 0;
+      paintGrid();
+      if (!flip) return;
+      if (scroller) scroller.scrollTop = top;
+      global.Flip.play(gridArea, FLIP_CARDS, flip);
+    }
+    function paintGrid() {
+      if (global.ViewTabs && global.ViewTabs.showSection) {
+        global.ViewTabs.showSection(sectionKey(), ui.loaded && {
+          pinned: ui.notes.filter(function (n) { return n.pin && !n.arch; }).length,
+          archive: ui.notes.filter(function (n) { return n.arch; }).length,
+        });
+      }
       gridArea.textContent = '';
       drawToolbar();
       var visible = ui.notes.filter(function (n) { return !ui.hidden[n.id] && (ui.showHidden || !n.hide); });
@@ -442,7 +563,7 @@
         section('', ui.ai.ids.map(function (id) { return byId[id]; }).filter(Boolean), true);
         return;
       }
-      var list = KM().sortNotes(visible.filter(function (n) { return !!n.arch === ui.archive && KM().matches(n, ui.query); }), ui.sort);
+      var list = KM().sortNotes(visible.filter(function (n) { return !!n.arch === ui.archive && (!ui.pinnedOnly || n.pin) && KM().matches(n, ui.query); }), ui.sort);
       if (!list.length) {
         gridArea.appendChild(emptyState());
         return;
@@ -474,24 +595,30 @@
     }
 
     function columnCount() {
+      if (phone && phone.isList()) return 1;
       var w = gridArea.clientWidth || global.innerWidth || 360;
       return w <= 520 ? 2 : Math.max(1, Math.floor((w + 12) / 252));
     }
-    global.addEventListener('resize', function () {
+    function recount() {
       var n = columnCount();
       if (n !== lastCols && lastCols) { lastCols = n; drawGrid(); }
-    });
+    }
+    global.addEventListener('resize', recount);
+    // The side panel opening, closing or being dragged changes the width without a window resize.
+    if (global.ResizeObserver) new global.ResizeObserver(recount).observe(gridArea);
 
     function card(n, canDrag) {
       var done = KM().isDone(n);
       var c = el('article', 'k-card' + (done ? ' is-done' : '') + (n.hide ? ' is-hidden' : ''), { 'data-color': n.color || '', tabindex: '0', 'data-id': n.id });
       if (canDrag) bindReorder(c, n);
       c.appendChild(btn(n.pin ? 'pin-filled' : 'pin', n.pin ? 'Désépingler' : 'Épingler', function () {
-        saveNote(Object.assign({}, n, { pin: !n.pin }));
+        togglePin(n);
       }, 'k-pin' + (n.pin ? ' is-on' : '')));
       if (n.title) c.appendChild(el('h3', 'k-card-title', { text: n.title }));
       var body = el('div', 'k-card-body dc-editor k-rich-view');
-      if (String(n.body || '').trim()) global.KeepRich.renderInto(body, n.body);
+      // The heading that repeats the title is not shown twice; the checklist indexes still match the stored body.
+      var shown = KM().bodyWithoutTitle(n.body, n.title);
+      if (String(shown || '').trim()) global.KeepRich.renderInto(body, shown);
       body.addEventListener('click', function (e) {
         var li = e.target && e.target.tagName === 'LI' ? e.target : null;
         if (!li || !li.parentNode.classList.contains('dc-todo')) return;
@@ -502,6 +629,8 @@
         saveNote(Object.assign({}, n, { body: KM().isFlatList(next) ? KM().sinkDone(next) : next }));
       });
       c.appendChild(body);
+      var stamp = KM().dateStamp(n, ui.sort);
+      if (stamp) c.appendChild(el('div', 'k-card-date', { text: stamp }));
       c.appendChild(cardFoot(n));
       c.appendChild(ring(n));
       c.addEventListener('click', function () { openDialog(n); });
@@ -657,6 +786,22 @@
       });
     }
 
+    /** Pins or unpins at once; the toast (Ctrl+Z) takes it back as one step, flag and place in the manual order together. */
+    function togglePin(n) {
+      var was = !!n.pin;
+      var at = groupOf(n).map(function (x) { return x.id; }).indexOf(n.id);
+      saveNote(Object.assign({}, n, { pin: !was }));
+      showToast(was ? 'Note désépinglée' : 'Note épinglée', function () {
+        store.get(n.id).then(function (rec) { return rec && saveNote(Object.assign({}, rec, { pin: was })); }).then(function () {
+          var plan = at >= 0 ? KM().reorderPlan(groupOf(Object.assign({}, n, { pin: was })), n.id, at) : [];
+          if (!plan.length) return;
+          return Promise.all(plan.map(function (ch) {
+            return store.get(ch.id).then(function (rec) { return sync.save(Object.assign({}, rec, { ord: ch.ord })); });
+          })).then(reload).then(queueSync);
+        });
+      });
+    }
+
     /** Hides a note from the grid (or shows it again) at once; the toast takes it back. */
     function hideNote(n) {
       var was = !!n.hide;
@@ -708,7 +853,7 @@
           action: function () { setProgress(n, done ? 0 : 100); },
         },
         { sep: true },
-        { id: 'pin', label: n.pin ? 'Désépingler' : 'Épingler', icon: n.pin ? 'pin-filled' : 'pin', action: function () { saveNote(Object.assign({}, n, { pin: !n.pin })); } },
+        { id: 'pin', label: n.pin ? 'Désépingler' : 'Épingler', icon: n.pin ? 'pin-filled' : 'pin', action: function () { togglePin(n); } },
         {
           id: 'color',
           label: 'Couleur',
@@ -750,10 +895,12 @@
     function openDialog(n) {
       closeDialog(true);
       var original = Object.assign({}, n);
-      var ed = buildEditor(n, null);
+      var ed = buildEditor(n, function () { scheduleDraft(); });
       var shade = el('div', 'k-shade');
       var box = el('div', 'k-dialog', { role: 'dialog', 'aria-modal': 'true', 'data-color': n.color || '' });
 
+      // Fullscreen on a phone: a way back at the top left (hidden on wide screens, where the note floats over the list).
+      box.appendChild(btn('arrow-left', 'Retour', function () { closeDialog(true); }, 'k-phone k-back'));
       var top = el('div', 'k-top');
       var pinBtn = btn(n.pin ? 'pin-filled' : 'pin', n.pin ? 'Désépingler' : 'Épingler', function () {
         var pinned = !ed.getNote().pin;
@@ -777,11 +924,13 @@
       bar.appendChild(btn(n.arch ? 'archive-off' : 'archive', n.arch ? 'Désarchiver' : 'Archiver', function () {
         ui.dialog = null;
         shade.remove();
+        if (global.ItemUrl) global.ItemUrl.clear('note', original.id);
         archiveNote(Object.assign({}, ed.getNote(), { arch: !original.arch }), !!original.arch);
       }));
       bar.appendChild(btn('trash', 'Supprimer', function () {
         ui.dialog = null;
         shade.remove();
+        if (global.ItemUrl) global.ItemUrl.clear('note', original.id);
         deleteNote(original);
       }));
       var close = el('button', 'k-close', { type: 'button', text: 'Fermer' });
@@ -796,17 +945,57 @@
       shade.addEventListener('click', function (e) { if (e.target === shade && pressedShade) closeDialog(true); pressedShade = false; });
       document.body.appendChild(shade);
       ui.dialog = { shade: shade, ed: ed, original: original };
+      if (global.ItemUrl) global.ItemUrl.set('note', n.id, n.title || String(n.body || '').split('\n')[0]);
     }
 
     function closeDialog(save) {
       var d = ui.dialog;
       if (!d) return;
       ui.dialog = null;
+      clearStash();
       d.shade.remove();
+      if (global.ItemUrl) global.ItemUrl.clear('note', d.original.id);
       if (!save) return;
       var next = d.ed.getNote();
-      if (KM().snapshot(next) === KM().snapshot(d.original)) return;
+      if (KM().snapshot(next) === (d.saved || KM().snapshot(d.original))) { if (d.saved) { reload(); queueSync(); } return; }
       saveNote(next);
+    }
+
+    // A closing tab or Trello popup may never fire a click: write the drafts as soon as the page is hidden. The device
+    // database answers too late for an unloading page, so a synchronous copy goes to localStorage and is replayed on the next load.
+    function stashDrafts() {
+      var list = [];
+      if (ui.composing) {
+        var c = Object.assign({}, ui.composing.ed.getNote());
+        if (KM().hasContent(c)) { if (ui.composing.draftId) c.id = ui.composing.draftId; else delete c.id; list.push(c); }
+      }
+      if (ui.dialog) list.push(Object.assign({}, ui.dialog.ed.getNote()));
+      try {
+        if (list.length) global.localStorage.setItem(STASH_KEY, JSON.stringify(list));
+        else global.localStorage.removeItem(STASH_KEY);
+      } catch (e) { /* private mode or full: the database write below still runs */ }
+    }
+    function clearStash() { try { global.localStorage.removeItem(STASH_KEY); } catch (e) { /* nothing stored */ } }
+    function onHide() { stashDrafts(); flushDrafts(); }
+    global.addEventListener('pagehide', onHide);
+    global.addEventListener('beforeunload', stashDrafts);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) onHide(); else clearStash(); });
+
+    /** Replays what a closed page had no time to save. */
+    async function recoverStash() {
+      var list = [];
+      try {
+        list = JSON.parse(global.localStorage.getItem(STASH_KEY) || '[]');
+        global.localStorage.removeItem(STASH_KEY);
+      } catch (e) { return; }
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i];
+        if (!n || !KM().hasContent(n)) continue;
+        var rec = n.id ? await store.get(n.id) : null;
+        if (rec && KM().snapshot(rec) === KM().snapshot(n)) continue;
+        if (!rec) delete n.id;
+        await sync.save(n);
+      }
     }
 
     document.addEventListener('keydown', function (e) {
@@ -823,9 +1012,16 @@
       if (!document.hidden && !ui.dialog && !ui.composing && global.navigator.onLine !== false) runSync();
     }, POLL_MS);
 
-    draw();
+    if (global.ViewTabs && global.ViewTabs.onSection) global.ViewTabs.onSection(setSection);
+    setSection(new URLSearchParams((global.location && global.location.search) || '').get('section') || '', true);
     renderComposer();
-    reload().then(runSync);
+    recoverStash().catch(function () {}).then(reload).then(function () {
+      if (global.ItemUrl) global.ItemUrl.restore('note', function (id) {
+        var note = ui.notes.filter(function (n) { return n.id === id; })[0];
+        if (!note) return false;
+        openDialog(note);
+      });
+    }).then(runSync);
     return { reload: reload, sync: runSync };
   }
 

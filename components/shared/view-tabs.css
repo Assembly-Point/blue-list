@@ -1,4 +1,7 @@
 /* Project view tabs (Gantt / Tableau / Kanban / Documents) — shared top strip. */
+/* One box for every top-bar icon button (search, history, settings). */
+:root { --vt-btn: 32px; }
+@media (max-width: 760px), (pointer: coarse) { :root { --vt-btn: 36px; } }
 .vt-bar {
   position: relative;
   z-index: 4;
@@ -116,7 +119,7 @@ html body.tp-page--has-tabs {
 .vt-utils {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   margin-left: auto;
   padding-left: 8px;
   flex: none;
@@ -126,12 +129,19 @@ html body.tp-page--has-tabs {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: var(--vt-btn);
+  height: var(--vt-btn);
   border-radius: 6px;
   color: var(--tp-text-muted);
   text-decoration: none;
   cursor: pointer;
+}
+/* A button-made header icon (theme, search) must not show the browser border and grey fill. */
+button.vt-util {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
 }
 .vt-util:hover {
   color: var(--tp-text);
@@ -144,6 +154,22 @@ html body.tp-page--has-tabs {
 }
 .vt-util .ti {
   font-size: 18px;
+}
+.vt-dr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--tp-text-muted);
+  opacity: 0.8;
+}
+.vt-dr[hidden] { display: none; }
+.vt-dr .ti { font-size: 16px; flex: none; }
+@media (max-width: 760px) {
+  .vt-dr span { display: none; }
 }
 /* Search icon: touch has no Ctrl+F, so it shows on phones and touch screens only (a button, so reset the look). */
 .vt-util.vt-search {
@@ -188,3 +214,36 @@ html body.tp-page--has-tabs {
 .vt-docpop-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: transparent; }
 @media (max-width: 640px) { .vt-docpop { padding: 0; } .vt-docpop-card { border-radius: 0; } }
 html.is-embed #viewTabs, html.is-embed .vt-bar { display: none !important; } /* ?embed=1: the document alone */
+
+/* Back, forward, undo, redo, history (nav-tools.js). */
+.vt-hist { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+.vt-hist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: var(--vt-btn);
+  min-width: var(--vt-btn);
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.vt-hist-btn .ti { font-size: 18px; }
+.vt-hist-btn:hover:not(:disabled) { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.05)); }
+/* Unavailable (nothing to go back to, nothing to undo): dimmed, and no hover tint. */
+.vt-hist-btn:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 1500px) { .vt-hist-btn span { display: none; } }
+/* One Historique button: the strip's. */
+body:has(.vt-hist) .hp-toolbar-btn { display: none; }
+/* A phone has its own back gesture, and the tabs need the room. */
+@media (max-width: 640px) {
+  .vt-hist [data-nav="back"], .vt-hist [data-nav="forward"], .vt-hist [data-nav="undo"]:disabled, .vt-hist [data-nav="redo"]:disabled, .vt-hist [data-nav="history"]:disabled { display: none; }
+}
+
+/* Sub-section rows belong to the side panel; pages without side-nav.css (the card page) showed them as raw links. */
+.vt-sub:not(.has-side-nav .vt-sub) { display: none; }

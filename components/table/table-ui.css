@@ -1,4 +1,4 @@
-/* Table view — spreadsheet-like grid. Colors come from trello-theme.css (--tp-*). */
+/* Table view: spreadsheet-like grid. Colors come from trello-theme.css (--tp-*). */
 .tp-page--table,
 html[data-color-mode] .tp-page--table {
   height: 100vh;
@@ -117,8 +117,6 @@ html[data-color-mode] .tp-page--table {
 }
 .tb-menu-title {
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--tp-text-muted);
   margin: 2px 4px 6px;
 }
@@ -145,9 +143,24 @@ html[data-color-mode] .tp-page--table {
   cursor: default;
 }
 
+/* The filler (.tb-fill, rendered after the grid) takes the rest of the height, so a short list still
+   reaches the foot of the view and the horizontal scrollbar stays there. Its faint lines continue the rows. */
 .tb-wrap {
   flex: 1;
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.tb-wrap > .tb-grid {
+  flex: none;
+}
+.tb-fill {
+  flex: 1 0 0;
+  min-height: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 28px, var(--tp-border) 28px 29px);
+}
+@media (max-width: 760px) {
+  .tb-fill { display: none; }
 }
 
 .tb-loading {
@@ -183,6 +196,7 @@ html[data-color-mode] .tp-page--table {
   user-select: none;
 }
 
+.tb-grid th.tb-corner { z-index: 7; }
 .tb-corner,
 .tb-num {
   position: sticky;
@@ -305,28 +319,37 @@ textarea.tb-input {
 .tb-handle { display: inline-block; margin-right: 2px; opacity: 0.35; vertical-align: -2px; }
 .tb-handle.is-off { cursor: not-allowed; opacity: 0.15; }
 .tb-rownum { display: inline-block; min-width: 20px; text-align: right; }
+/* Fixed gutter: drag handle, row number, open, archive. The number never moves when a button appears. */
+.tb-num { font-variant-numeric: tabular-nums; }
 
 /* ── Subtasks (checklist items as child rows) ───────────────────── */
 /* Fixed width with or without subtasks, so the Objet text lines up on every row. */
+/* --tb-name-lead: the room the selection box and the fold slot take before a title (keep in step with
+   the sub-row padding in table-ui-statut.js). Titles wrap in the rest of the cell, so they never drop to a new line. */
+.tb-cell--name { --tb-name-lead: 64px; }
+@media (pointer: coarse) { .tb-cell--name { --tb-name-lead: 70px; } }
 .tb-subtoggle {
   display: inline-flex; align-items: center; justify-content: space-between; box-sizing: border-box;
-  width: 34px; height: 18px; margin-right: 2px; padding: 0 3px; border: 0; border-radius: 4px;
+  width: 40px; height: 18px; margin-right: 2px; padding: 0 3px; border: 0; border-radius: 4px;
   background: transparent; color: var(--tp-text-muted); font-size: 13px; line-height: 1; vertical-align: -3px; cursor: pointer;
 }
 .tb-subtoggle:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
 .tb-subtoggle.is-empty { cursor: default; }
-.tb-subcount { font-size: 11px; color: var(--tp-text-subtle); opacity: 0.6; margin-right: 1px; }
+.tb-subicon { font-size: 13px; }
+.tb-subcount { font-size: 11px; font-weight: 600; color: var(--tp-text-muted); margin-right: 1px; }
 .tb-sub td { font-size: 12.5px; }
 .tb-sub .tb-cell { cursor: default; }
 .tb-sub-indent { display: inline-block; }
 .tb-sub-icon { margin-right: 6px; font-size: 13px; color: var(--tp-text-subtle); vertical-align: -2px; }
 .tb-sub .tb-name { color: var(--tp-text-muted); }
 .tb-sub .tb-name.is-done { color: var(--tp-text-subtle); }
+/* Open and archive sit in a fixed gutter on every row: always drawn (never hidden, so nothing shifts),
+   muted until the row or the button is hovered. Only colour and background change on hover. */
 .tb-rowbtn {
-  border: 0; background: transparent; color: var(--tp-text-muted); cursor: pointer; padding: 2px 3px;
-  margin-left: 4px; border-radius: 4px; font-size: 15px; line-height: 1; visibility: hidden; vertical-align: -2px;
+  border: 0; background: transparent; color: var(--tp-text-subtle); cursor: pointer; padding: 2px 3px;
+  margin-left: 4px; border-radius: 4px; font-size: 15px; line-height: 1; vertical-align: -2px;
 }
-tr:hover .tb-rowbtn { visibility: visible; }
+tr:hover .tb-rowbtn { color: var(--tp-text-muted); }
 .tb-rowbtn:hover { background: var(--tp-surface-active); color: var(--tp-text); }
 .tb-rowbtn--danger:hover { color: var(--tp-danger-text); }
 .tb-num .ti-plus { font-size: 14px; }
@@ -374,7 +397,7 @@ tr:hover .tb-edit, .tb-cell.is-selected .tb-edit { visibility: visible; }
   border-radius: 8px; box-shadow: 0 10px 30px rgba(9, 30, 66, 0.35); font-size: 13px;
 }
 .tbm-title {
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tp-text-muted);
+  font-size: 11px;color: var(--tp-text-muted);
   padding: 5px 8px 3px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .tbm-sep { height: 1px; margin: 5px 2px; background: var(--tp-border); }
@@ -482,13 +505,26 @@ html[data-color-mode="dark"] .tb-alert-icon { color: var(--tp-danger-text); }
   background-color: var(--tp-surface-hover);
 }
 .tb-empty-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--tp-text-muted);
-  opacity: 0;
+  opacity: 0.55;
   font-size: 12px;
+  font-weight: 400;
 }
-.tb-cell--pop:hover .tb-empty-hint {
-  opacity: 1;
+.tb-empty-label { display: none; }
+.tb-cell--pop:hover .tb-empty-hint,
+.tb-cell--pop.is-selected .tb-empty-hint {
+  opacity: 0.9;
 }
+.tb-cell--pop:hover .tb-empty-label,
+.tb-cell--pop.is-selected .tb-empty-label { display: inline; }
+/* Completed: grayed and not bold, the heat fades; blocked ones keep their red. */
+.tb-grid tbody tr.is-done td:not(.tb-cell--priority):not(.tb-num) { color: var(--tp-text-muted); }
+.tb-grid tbody tr.is-done .tb-name,
+.tb-grid tbody tr.is-done .tb-num-strong { font-weight: 400; }
+.tb-grid tbody tr.is-done td.tb-cell--priority { color: var(--tp-text-muted); opacity: 0.6; }
 .tb-prog {
   display: inline-flex;
   align-items: center;
@@ -510,6 +546,12 @@ html[data-color-mode="dark"] .tb-alert-icon { color: var(--tp-danger-text); }
 }
 .tb-prog.is-done .tb-prog-bar i {
   background: var(--tp-success, #22a06b);
+}
+.tb-prog.is-blocked .tb-prog-bar i {
+  background: #e34935;
+}
+.tb-prog.is-done.is-blocked .tb-prog-bar i {
+  background: var(--tp-text-subtle);
 }
 .tb-cell--draggable .tb-prog-bar {
   position: relative;
@@ -659,16 +701,16 @@ body.tb-resizing {
    scrolls, so a row never loses its name. The hover tint is translucent, so it is layered over an
    opaque surface instead of replacing it (otherwise scrolled content shows through). Only when
    there is room: on a narrow modal a 380px frozen column would leave no space for the rest. */
-@media (min-width: 900px) {
+@media (min-width: 761px) {
   .tb-grid td.tb-cell--name {
     position: sticky;
-    left: 96px;
+    left: var(--tb-gutter, 96px);
     z-index: 3;
     background: var(--tp-surface);
     box-shadow: 1px 0 0 var(--tp-border);
   }
   .tb-grid th[data-key='name'] {
-    left: 96px;
+    left: var(--tb-gutter, 96px);
     z-index: 6; /* above the other headers, which would otherwise paint over its right half */
     box-shadow: 1px 0 0 var(--tp-border);
   }
@@ -719,9 +761,10 @@ body.tb-resizing {
 }
 /* The title is never cut: it wraps inside its column, next to the sub-task toggle, and the row grows. */
 .tb-grid td.tb-cell--name { white-space: normal; line-height: 1.35; padding-top: 4px; padding-bottom: 4px; }
-.tb-cell--name .tb-name { display: inline-block; max-width: calc(100% - 36px); vertical-align: top; overflow-wrap: anywhere; }
+/* The title shares its first line with the checkbox and the fold slot (phones: bigger checkbox, same rule). */
+.tb-cell--name .tb-name { display: inline-block; max-width: calc(100% - var(--tb-name-lead)); vertical-align: top; overflow-wrap: anywhere; }
 .tb-cell--name .tb-subtoggle { vertical-align: top; }
-.tb-cell--name .tb-step, .tb-cell--name .tb-place { margin-left: 36px; }
+.tb-cell--name .tb-step, .tb-cell--name .tb-place { margin-left: var(--tb-name-lead); }
 .tb-step { display: block; margin-top: 2px; font-size: 11px; line-height: 1.3; color: var(--tp-text-muted); overflow-wrap: anywhere; }
 .tb-step.is-missing { color: var(--tp-danger-text); }
 .tb-place { display: flex; align-items: flex-start; gap: 4px; margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--tp-text-muted); opacity: 0.7; overflow-wrap: anywhere; }
@@ -730,21 +773,23 @@ body.tb-resizing {
 .tb-cell.is-hard { font-weight: 600; }
 
 /* Project line spans the row and starts at the left. Priority, progress and the count stay on the right. */
-.tb-section td { border-bottom: 1px solid var(--tp-border); }
+.tb-section td { border-bottom: 1px solid var(--tp-border); overflow: visible; } /* a clipping cell would be the sticky scroll parent */
 .tb-section td:not(.tb-num) { padding: 0; background: var(--tp-surface-subtle); cursor: pointer; }
 .tb-section:hover td:not(.tb-num) { background: var(--tp-surface-hover); }
 .tb-section-in {
   display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 4px 12px 4px 8px; font-weight: 600;
 }
 .tb-section-id {
-  position: sticky; left: 0; display: flex; align-items: center; gap: 6px;
-  flex: 1; min-width: 0;
+  position: sticky; left: var(--tb-gutter, 96px); display: flex; align-items: center; gap: 6px;
+  flex: 0 1 auto; min-width: 0; /* shrink-wrapped so sticky can slide it along the wide band */
 }
 .tb-section-chev { width: 16px; flex: none; text-align: center; }
 .tb-section-in .ti { flex: none; font-size: 15px; color: var(--tp-text-muted); }
 .tb-section.is-free .tb-section-in { font-weight: 500; color: var(--tp-text-muted); }
 .tb-section-name { min-width: 0; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
-.tb-section-meta { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+/* The group band spans every column, so its count and progress would sit far right, off screen on a wide
+   table. Sticky to the right edge of the view keeps them in sight on desktop (phones already fit). */
+.tb-section-meta { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; position: sticky; right: 12px; }
 .tb-section-pri,
 .tb-section-prog { flex: none; display: inline-flex; align-items: center; justify-content: flex-end; box-sizing: border-box; font-variant-numeric: tabular-nums; }
 .tb-section-pri {
@@ -767,11 +812,57 @@ tr.is-drop-on td:not(.tb-num) { box-shadow: inset 0 0 0 2px var(--tp-primary); }
 /* Multi-selection (table-ui-multi.js): quiet tint over the whole row, the size never changes. */
 .tb-grid tbody tr.is-picked td { box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--tp-primary) 12%, transparent); }
 .tb-grid tbody tr.is-picked td.tb-num { color: var(--tp-text); }
+/* Selection box, same size as the Gantt one (Table rows and Kanban cards). */
+.sel-box { width: 16px; height: 16px; flex: none; margin: 1px 6px 0 0; padding: 0; cursor: pointer; vertical-align: top; }
+@media (pointer: coarse) { .sel-box { width: 22px; height: 22px; } }
 .tb-bulk { display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: 0; }
 .tb-bulk-n { font-size: 12px; color: var(--tp-text); white-space: nowrap; margin-right: 2px; }
 .tb-bulk .tb-btn:disabled { opacity: 0.45; cursor: default; }
 .tb-bulk .tb-btn:disabled:hover { background: transparent; }
+/* While rows are picked the bar must keep one line (the grid below never jumps): labels give way to icons. */
+@media (max-width: 1320px) {
+  .tb-bar:has(.tb-bulk) .pt-left .tb-btn > span,
+  .tb-bar:has(.tb-bulk) .tb-bulk .tb-btn span { display: none; }
+  .tb-bar:has(.tb-bulk) .tp-search { flex-basis: 150px; }
+}
+@media (max-width: 1100px) { .tb-bar:has(.tb-bulk) .tb-count { display: none; } }
+.tb-status { margin-left: 8px; }
 @media (max-width: 760px) {
   .tb-bulk-n { display: none; }
   .tb-bulk .tb-btn span { display: none; }
+}
+
+/* Phone: the grid becomes a card list. Per row: the name, then status, due date, score and progress in the same order. */
+@media (max-width: 760px) {
+  /* The status pill is a button of its own on phones; a caret beside it read as a stray arrow. */
+  .tb-caret { display: none; }
+  .tb-grid, .tb-grid tbody, .tb-grid tfoot { display: block; width: 100% !important; min-width: 0 !important; }
+  .tb-grid thead { display: none; }
+  .tb-grid tbody > tr:not(.tb-section) {
+    display: grid; grid-template-columns: 122px minmax(0, 1fr) 104px; align-items: center; gap: 6px 10px;
+    padding: 10px 14px 6px; border-bottom: 1px solid var(--tp-border); background: var(--tp-surface);
+  }
+  .tb-grid tbody > tr:where(:not(.tb-section):not(.tb-add-row)) > td {
+    display: none; position: static !important; width: auto !important; min-width: 0 !important; max-width: none !important;
+    padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+    height: auto !important; min-height: 28px;
+  }
+  .tb-grid tbody > tr > td.is-editing { display: block; grid-column: 1 / -1; }
+  .tb-wrap { padding-bottom: 72px; }
+  .tb-grid tbody > tr > td.tb-cell--name { display: block; grid-column: 1 / -1; height: auto !important; max-height: none !important; overflow: visible !important; font-size: 16px; line-height: 1.35; }
+  .tb-grid tbody > tr > td.tb-cell--pill,
+  .tb-grid tbody > tr > td.tb-cell--due,
+  .tb-grid tbody > tr > td.tb-cell--number.tb-cell--priority,
+  .tb-grid tbody > tr > td.tb-cell--progress { display: block; }
+  .tb-grid tbody > tr > td.tb-cell--progress { height: 24px !important; min-height: 0; grid-row: 3; grid-column: 1 / -1; min-width: 0 !important; overflow: hidden; }
+  .tb-grid tbody > tr > td.tb-cell--pill { grid-row: 2; grid-column: 1; }
+  .tb-grid tbody > tr > td.tb-cell--number.tb-cell--priority { grid-row: 2; grid-column: 2; justify-self: end; }
+  .tb-grid tbody > tr > td.tb-cell--due { grid-row: 2; grid-column: 3; justify-self: end; }
+  /* The row number only matters on a wide screen; a section header and the add row keep their layout. */
+  .tb-grid tbody > tr:where(:not(.tb-section):not(.tb-add-row)) > td.tb-num { display: none; }
+  .tb-grid tbody > tr.tb-section { display: block; }
+  .tb-grid tbody > tr.tb-section > td { display: block; width: auto !important; }
+  .tb-grid tbody > tr.tb-section > td.tb-num { display: none; }
+  .tb-grid tbody > tr.tb-add-row { grid-template-columns: auto 1fr; }
+  .tb-grid tbody > tr.tb-add-row > td { display: block; position: static !important; padding: 0 !important; border: 0 !important; }
 }

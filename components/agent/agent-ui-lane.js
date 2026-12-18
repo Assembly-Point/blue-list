@@ -17,6 +17,7 @@
       try {
         M.provider = await M.Agent.getProvider(M.t);
         M.savedProvider = M.Agent.normalizeProvider(M.provider);
+        M.providerPending = false;
         M.fillSettingsForm();
         if (global.UserProfile && typeof global.UserProfile.load === 'function') {
           try {
@@ -40,6 +41,12 @@
           } catch (profErr) {
             console.error('AgentUI load profile failed', profErr);
           }
+        }
+        if (M.options.settingsOnly) {
+          M.setSettingsOpen(true);
+          M.providerDetails.open = true;
+          M.markSettleReady();
+          return;
         }
         if (M.chats) await M.bootChats();
         if (M.Agent.isConfigured(M.provider)) {
@@ -73,6 +80,7 @@
         }
         var alignSettings = M.openMemoryOnSettings || (M.isProjectScope && M.needsMemoryAlign());
         if (M.preferComposer && M.Agent.isConfigured(M.provider)) alignSettings = false;
+        if (M.options.settingsHref) alignSettings = false;
         if (alignSettings) {
           M.setSettingsOpen(true);
           M.memoryDetails.open = true;
@@ -90,7 +98,52 @@
       } catch (err) {
         S.dbgError('agentUi', 'bootstrap.provider.end', err, { ok: false });
         console.error('AgentUI load provider failed', err);
+        // Provider unknown: show the connect card now instead of leaving the area empty.
+        if (M.providerPending) {
+          M.providerPending = false;
+          M.fillSettingsForm();
+        }
       }
+    };
+    M.connectProvider = async function connectProvider(presetId, apiKey) {
+      var preset = M.Agent.PRESETS[presetId];
+      var candidate = M.Agent.normalizeProvider({
+        preset: presetId,
+        apiKey: apiKey,
+        baseUrl: preset.baseUrl,
+        model: preset.model,
+        modelMode: M.modelModeSelect.value || M.provider.modelMode || 'auto'
+      });
+      // Tested before saving: a refused key never replaces the current one, and the card stays up with the reason.
+      var results = await M.Agent.runProviderTests(candidate);
+      var failed = results.filter(function (r) { return r.status === 'fail' && r.id !== 'json'; })[0];
+      if (failed) throw new Error(global.AgentConnect.explain(failed.detail, preset.label));
+      await M.persistProvider(M.Agent.markVerified(candidate));
+      M.setSettingsStatus('');
+      M.clearTestResults();
+      M.updateComposerEnabled();
+      M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || M.Agent.isConfigured(M.provider));
+      if (M.Agent.isConfigured(M.provider) && !M.history.length && !M.interviewBootstrapped && !M.options.settingsOnly) {
+        await M.bootstrapCardInterview();
+      }
+    };
+    M.mountConnectCards = function mountConnectCards() {
+      function card() {
+        return global.AgentConnect.create({
+          onConnect: M.connectProvider,
+          onAdvanced: function () {
+            M.setSettingsOpen(true);
+            M.openProviderFold();
+            if (!M.settingsPanel.hidden) advanced.open = true;
+          }
+        });
+      }
+      var advanced = S.el('details', 'agent-provider-advanced');
+      advanced.appendChild(S.el('summary', null, { text: 'Réglages avancés' }));
+      while (M.providerBody.firstChild) advanced.appendChild(M.providerBody.firstChild);
+      M.providerBody.appendChild(card());
+      M.providerBody.appendChild(advanced);
+      M.emptyState.replaceChild(card(), M.emptyConfigBtn);
     };
     M.persistProvider = async function persistProvider(next) {
       M.provider = M.Agent.normalizeProvider(next);
@@ -232,7 +285,11 @@
           await M.prepareTurnContext();
         } catch (prepErr) { /* keep cached context */ }
         M.markTurnPhase(row, 'send');
+        var chosen = M.dockComposer ? M.dockComposer.turnOptions() : {};
         var turn = await M.Agent.chatTurn(M.provider, snapshot, M.bridge, text, {
+          llm: chosen.llm,
+          access: chosen.access,
+          contextCards: chosen.contextCards,
           modelTier: tier || M.sessionModelTier,
           onDelta: function (visible) {
             M.markTurnPhase(row, 'read');
@@ -252,6 +309,7 @@
         });
         if (turn && turn.debug) M.pushDebugEntry(turn.debug);
         if (epoch !== M.laneEpoch) return;
+        if (M.dockComposer) turn.actions = M.dockComposer.allowedActions(chosen.access, turn.actions);
         if (!streamed) M.revealPendingBubble(bubble, turn.message, turn.blocks || []);
         else S.fillMessageContent(bubble, turn.message, turn.blocks || [], { streaming: false });
         M.endTurnStatus(row);
@@ -287,7 +345,7 @@
         if (epoch !== M.laneEpoch) return;
         S.dbgError('agentUi', 'lane.end', err, { lane: laneNo });
         if (row.parentNode) row.remove();
-        M.appendChatError((err && err.message) || 'Erreur de l\'assistant');
+        M.appendTurnError((err && err.message) || 'Erreur de l\'assistant', userRow, text);
       } finally {
         M.endTurnStatus(row);
         M.activeLaneCount = Math.max(0, M.activeLaneCount - 1);
@@ -357,9 +415,12 @@
       M.pending = true;
       M.updateComposerEnabled();
       var myGen = ++M.chatTurnGen;
+      M.apiTurnGen = myGen;
+      var priorHistory = M.history.slice(0, -1);
       var turnKind = 'chatTurn';
       S.dbgLog('agentUi', 'turn.start', { kind: turnKind });
       var thinking = M.appendPendingMessage();
+      M.decorateWait(thinking, userRow, silentUser ? null : msg);
       var bubble = thinking.querySelector('.agent-msg-bubble');
       var streamed = false;
       var queuedSelfPromptFocus = null;
@@ -367,33 +428,37 @@
         var apiMsg = msg;
         if (feedbackContext) {
           await M.persistUserCorrection(msg, feedbackContext.content);
-          if (myGen !== M.chatTurnGen) return;
+          if (M.turnStale(myGen)) return;
           apiMsg = M.buildCorrectionUserPayload(msg, feedbackContext.content);
         }
         var turn;
+        var boxOpts = M.dockComposer ? M.dockComposer.turnOptions() : {};
         if (
-          M.isProjectScope &&
+          M.isProjectScope && boxOpts.contextCards !== 0 &&
           typeof M.bridge.refreshBoardDigest === 'function'
         ) {
             try {
-              await M.bridge.refreshBoardDigest();
+              await M.bridge.refreshBoardDigest(boxOpts.contextCards);
             } catch (digestErr) {
               /* keep cached digest */
             }
-            if (myGen !== M.chatTurnGen) return;
+            if (M.turnStale(myGen)) return;
           }
           try {
             await M.prepareTurnContext();
           } catch (prepErr) { /* keep cached context */ }
-          if (myGen !== M.chatTurnGen) return;
+          if (M.turnStale(myGen)) return;
           M.markTurnPhase(thinking, 'send');
           turn = await M.Agent.chatTurn(
             M.provider,
-            M.history.slice(0, -1),
+            priorHistory,
             M.bridge,
             apiMsg,
             {
               modelTier: M.sessionModelTier,
+              llm: boxOpts.llm,
+              access: boxOpts.access,
+              contextCards: boxOpts.contextCards,
               onDelta: function (visible) {
                 M.markTurnPhase(thinking, 'read');
                 if (myGen !== M.chatTurnGen) return;
@@ -415,7 +480,8 @@
           );
         // Capture exchange even if this turn is superseded (edit/resume).
         if (turn && turn.debug) M.pushDebugEntry(turn.debug);
-        if (myGen !== M.chatTurnGen) return;
+        if (myGen !== M.chatTurnGen) return M.finishParkedTurn(myGen, turn, null);
+        if (M.dockComposer) turn.actions = M.dockComposer.allowedActions(boxOpts.access, turn.actions);
         if (bubble) {
           if (!streamed) {
             M.revealPendingBubble(bubble, turn.message, turn.blocks || []);
@@ -426,6 +492,8 @@
           }
         }
         M.endTurnStatus(thinking);
+        M.stopTurn = null; // the reply is in: nothing left to stop
+        if (M.syncStop) M.syncStop();
         thinking.classList.remove('is-pending', 'is-streaming');
         thinking.removeAttribute('aria-busy');
         thinking.removeAttribute('aria-label');
@@ -505,7 +573,7 @@
           });
           M.appendActionResultBlocks(applied || { results: [] }, turn.context);
           M.setAssistantFaceEmotion(thinking, applied && applied.ok ? 'happy' : 'sad', {
-            color: turn.color || (applied && applied.ok ? 'yellow' : 'orange')
+            color: turn.color || 'blue'
           });
           if (M.interviewActive) M.interviewPriorityTrusted = true;
           M.muteListening();
@@ -522,7 +590,7 @@
           if (emptyClaim || hasDropped) {
             if (emptyClaim && !hasDropped) {
               M.setAssistantFaceEmotion(thinking, 'surprised', {
-                color: turn.color || 'orange'
+                color: turn.color || 'blue'
               });
             }
             M.appendChangeRecap(
@@ -606,13 +674,13 @@
         });
       } catch (err) {
         if (err && err.debug) M.pushDebugEntry(err.debug);
-        if (myGen !== M.chatTurnGen) return;
+        if (myGen !== M.chatTurnGen) return M.finishParkedTurn(myGen, null, err);
         S.dbgError('agentUi', 'turn.end', err, { ok: false, kind: turnKind });
         M.stopThinkingMotions();
         thinking.classList.remove('is-pending', 'is-streaming');
         var errText = (err && err.message) || 'Erreur de l\'assistant';
         if (thinking && thinking.parentNode) thinking.remove();
-        M.appendChatError(errText);
+        M.appendTurnError(errText, userRow, silentUser ? null : msg);
         M.setError('');
         M.refreshSuggestions({ animate: true });
         M.scrollMessagesToBottom();
@@ -654,7 +722,7 @@
       M.sendUserMessage(fu.label);
     };
     M.onSend = function onSend() {
-      if (M.pending) return;
+      if (M.dockComposer && M.dockComposer.submitFiles()) return;
       var typed = (M.input.value || '').trim();
       var selected = M.getSelectedSuggestionTexts();
       var msg = selected.length
@@ -662,7 +730,9 @@
         : typed;
       M.stopSuggestionConfirmTimer();
       M.clearSendConfirmCountdown();
+      if (msg && M.editing && M.submitEdit(msg)) return;
       M.sendUserMessage(msg, { fromComposer: true });
+      M.saveDraft();
     };
     },
     run: function (M) {
@@ -739,6 +809,14 @@
       M.setSettingsOpen(true);
       M.openProviderFold();
     });
+    if (global.AgentConnect) M.mountConnectCards();
+    if (M.options.settingsOnly && /[?&]connect=1/.test(global.location.search)) {
+      // After SettingsNav has scrolled to the card that holds it.
+      global.setTimeout(function () {
+        M.openProviderFold();
+        M.providerDetails.scrollIntoView({ block: 'start' });
+      }, 800);
+    }
     M.saveBtn.addEventListener('click', function () {
       M.saveSettings();
     });
@@ -776,7 +854,7 @@
       var nextColor =
         global.UserProfile && global.UserProfile.pickRandomAgentColor
           ? global.UserProfile.pickRandomAgentColor()
-          : 'orange';
+          : 'blue';
       M.setAgentColorValue(nextColor);
       if (global.UserProfile && global.UserProfile.pickAgentNameForColor) {
         M.agentNameInput.value = global.UserProfile.pickAgentNameForColor(nextColor);
@@ -798,8 +876,11 @@
     M.input.addEventListener('input', function () {
       M.refreshComposerTypingGaze();
       M.cancelSuggestionConfirmOnComposerInput();
+      M.saveDraft();
     });
+    M.restoreDraft();
     M.input.addEventListener('keydown', function (e) {
+      if (e.isComposing || M.onRecallKey(e)) return;
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         M.onSend();
@@ -812,6 +893,8 @@
     });
     M.fillAgentColorSelect(M.agentIdentity.agentColor);
     M.syncAgentAvatarPreview();
+    // The first fill runs before the saved provider is read: it must not flash the connect card (agent-ui-agent.js fillSettingsForm).
+    M.providerPending = !!M.t;
     M.fillSettingsForm();
     M.ensureProviderLoaded();
     M.updateComposerEnabled();

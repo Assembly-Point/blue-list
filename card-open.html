@@ -2,14 +2,16 @@
 <html lang="fr" data-build-watch="off">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cerveau</title>
+  <title>Blue List · Tâche</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"
+    href="./components/shared/vvd-icons.generated.css"
   />
   <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/priority/priority-ui.css" />
@@ -80,10 +82,7 @@
       width: 100%;
     }
     .tp-card-open-loading {
-      margin: 0;
-      padding: 8px 2px;
-      font-size: 12px;
-      color: var(--ds-text-subtle, #626f86);
+      width: 100%;
     }
     .tp-card-open-busy .overview-action-chip {
       pointer-events: none;
@@ -91,15 +90,26 @@
     }
   </style>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
+  <link rel="stylesheet" href="./components/shared/skeleton.css?v=task-1" />
+  <script src="./components/shared/skeleton.js?v=task-1"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page tp-card-open">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div class="tp-card-open-shell">
+    <!-- Card overview -->
     <div class="tp-card-open-overview" id="overviewMount">
-      <p class="tp-card-open-loading" id="overviewLoading">Chargement…</p>
+      <div class="tp-card-open-loading" id="overviewLoading"></div>
     </div>
   </div>
   <script>
@@ -109,17 +119,22 @@
       var appName =
         brand && typeof brand.getAppName === 'function'
           ? brand.getAppName()
-          : 'Trello Cerveau';
+          : 'Blue List';
 
       if (brand && typeof brand.applyDocumentTitle === 'function') {
-        brand.applyDocumentTitle(document);
+        brand.applyDocumentTitle(document, 'Tâche');
       } else {
-        document.title = appName;
+        document.title = appName + ' · Tâche';
       }
 
       var overviewMount = document.getElementById('overviewMount');
       var overviewLoading = document.getElementById('overviewLoading');
       var overviewUi = null;
+      var overviewLoader = window.Skeleton.task({ steps: [
+        { id: 'trello', label: 'Connexion à Trello' },
+        { id: 'card', label: 'Lecture de la priorité, du progrès et du statut' }
+      ] });
+      overviewLoading.appendChild(overviewLoader.el);
       var overviewRefreshChain = Promise.resolve();
       var overviewLiveSyncStarted = false;
       var overviewLiveSyncTimer = null;
@@ -458,7 +473,7 @@
           });
       }
 
-      // "Trello Cerveau · mis à jour il y a …"; the plain name when the build time is unknown.
+      // "Blue List · mis à jour il y a …"; the plain name when the build time is unknown.
       function modalTitle(t) {
         if (!window.BuildVersion || typeof BuildVersion.titleWithAge !== 'function') {
           return Promise.resolve(appName);
@@ -535,16 +550,13 @@
           typeof PriorityTrello.getCardOverviewSnapshot !== 'function'
         ) {
           if (overviewLoading) {
-            overviewLoading.textContent = '';
+            overviewLoader.stop();
             overviewLoading.hidden = true;
           }
           return Promise.resolve();
         }
 
-        if (overviewLoading) {
-          overviewLoading.textContent = 'Chargement de l\u2019aper\u00e7u\u2026';
-          overviewLoading.hidden = false;
-        }
+        overviewLoader.done('trello');
 
         overviewUi = PriorityUI.createOverviewField({
           el: overviewMount,
@@ -555,7 +567,7 @@
               openSection: section || 'overview'
             }).catch(function (err) {
               if (window.TpDebug) TpDebug.error('cardOpen', 'modal.jump', err);
-              else console.error('Cerveau modal open failed', err);
+              else console.error('Blue List modal open failed', err);
             });
           },
           onAction: function (actionId, payload) {
@@ -565,10 +577,7 @@
             resize(t);
           }
         });
-        if (overviewLoading) {
-          overviewLoading.textContent =
-            'R\u00e9cup\u00e9ration priorit\u00e9, progr\u00e8s et statut\u2026';
-        }
+        if (!overviewLoading.parentNode) overviewMount.appendChild(overviewLoading);
 
         return PriorityTrello.getCardOverviewSnapshot(t)
           .then(function (snap) {
@@ -580,7 +589,7 @@
           })
           .catch(function (err) {
             if (overviewLoading) {
-              overviewLoading.textContent = 'Aper\u00e7u indisponible';
+              overviewLoader.fail('card', 'Aper\u00e7u indisponible');
             }
             if (window.TpDebug) TpDebug.error('cardOpen', 'overview.load', err);
             else console.error('Card-back overview load failed', err);
@@ -616,7 +625,7 @@
               },
               function (err) {
                 if (window.TpDebug) TpDebug.error('cardOpen', 'modal.auto', err);
-                else console.error('Cerveau auto-open failed', err);
+                else console.error('Blue List auto-open failed', err);
                 resize(t);
               }
             );
@@ -625,5 +634,8 @@
       });
     })();
   </script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

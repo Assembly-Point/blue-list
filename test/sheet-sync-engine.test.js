@@ -454,4 +454,28 @@ describe('trello-sheet-sync engine (fakes)', () => {
     assert.equal(light[0].repeatCell.cell.userEnteredFormat.backgroundColor.red, 1);
     restore();
   });
+
+  it('the default light look is Lexend with the first row frozen on every tab', async () => {
+    await sync.runSync(env);
+    const fonts = google.requests.filter((r) => r.repeatCell && r.repeatCell.range.endRowIndex === undefined && r.repeatCell.cell.userEnteredFormat.textFormat);
+    assert.equal(fonts.length, 3);
+    assert.ok(fonts.every((r) => r.repeatCell.cell.userEnteredFormat.textFormat.fontFamily === 'Lexend'));
+    const frozen = google.requests.filter((r) => r.updateSheetProperties && r.updateSheetProperties.properties.gridProperties.frozenRowCount === 1);
+    assert.equal(frozen.length, 3);
+    restore();
+  });
+
+  it('repaints a sheet styled by an older look once, then leaves it alone', async () => {
+    await sync.runSync(env);
+    google.requests.length = 0;
+    await sync.runSync(env);
+    assert.equal(google.requests.some((r) => r.repeatCell), false);
+    await sync.setConfig(env, 'formatVersion', '1');
+    await sync.runSync(env);
+    assert.ok(google.requests.some((r) => r.repeatCell));
+    google.requests.length = 0;
+    await sync.runSync(env);
+    assert.equal(google.requests.some((r) => r.repeatCell), false);
+    restore();
+  });
 });

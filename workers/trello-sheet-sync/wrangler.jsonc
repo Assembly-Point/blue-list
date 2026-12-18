@@ -3,13 +3,15 @@
   "name": "trello-sheet-sync",
   "main": "src/index.js",
   "compatibility_date": "2026-09-18",
+  // Cost guard: a runaway request is stopped instead of billed (the paid plan default is 30 s).
+  "limits": { "cpu_ms": 5000 },
   "observability": { "enabled": true },
   // Sheet -> Trello direction: Google Sheets has no push, so the Worker polls once a minute.
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "TIMEZONE": "America/Toronto",
     // /work serves the Power-Up pages from GitHub Pages through this Worker
-    "WORK_ASSETS_ORIGIN": "https://alderoberge.github.io/trello-priority-powerup",
+    "WORK_ASSETS_ORIGIN": "https://bluelist.io",
     // /life: the home board (https://trello.com/b/oESYPwNf/home)
     "LIFE_BOARD_ID": "oESYPwNf"
   },
@@ -20,6 +22,9 @@
     { "pattern": "alderoberge.com/life", "zone_name": "alderoberge.com" },
     { "pattern": "alderoberge.com/life/*", "zone_name": "alderoberge.com" }
   ],
+  // The open app (bluelist.io/app) is reached through the site Worker "bluelist"; this binding lets it read the site's
+  // static files back from that Worker (a public fetch of bluelist.io from inside its own request loops).
+  "services": [{ "binding": "SITE", "service": "bluelist" }],
   // /work keeps the Power-Up data here (SQLite, no setup)
   "durable_objects": { "bindings": [{ "name": "WORK_STORE", "class_name": "WorkStore" }] },
   "migrations": [{ "tag": "work-store-v1", "new_sqlite_classes": ["WorkStore"] }]
@@ -32,6 +37,12 @@
   // Optional (scripts/setup-documents-drive.ps1): GOOGLE_DRIVE_FOLDER_ID = Drive folder that receives the Documents view as .md files
   // Optional, personal Gmail (no Shared Drive): GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET, GOOGLE_DRIVE_REFRESH_TOKEN
   // Optional (npm run secret:timer-email + a KV namespace TIMER_STATE): RESEND_API_KEY, TIMER_EMAIL_TO, TIMER_EMAIL_FROM = email when a card timer ends and no tab announced it
+  // Optional, notifications of the open app (docs/notifications.md). Web push needs nothing. Each channel appears in
+  //   Settings > Notifications only once its secrets are set (wrangler secret put <NAME>):
+  //   SENDGRID_API_KEY + NOTIFY_EMAIL_FROM (a sender verified in SendGrid) = email
+  //   TELEGRAM_BOT_TOKEN (from @BotFather) = the Blue List bot; its webhook is registered by itself
+  //   SIGNAL_API_URL + SIGNAL_NUMBER (+ SIGNAL_API_AUTH) = a signal-cli-rest-api server and its sender number
+  //   Gmail uses the Google sign-in client (scope gmail.send on the consent screen)
   // Optional (scripts/setup-keep.ps1, Google Workspace only): KEEP_USER_EMAIL = Workspace user whose Keep notes are synced
   //   (domain-wide delegation, scope keep), KEEP_LISTS = tracked note titles separated by | (default in src/keep.js)
   //   so files are created as the user (a service account has no storage quota)

@@ -759,8 +759,6 @@
   font-size: clamp(3.5rem, 22vw, 11rem);
   font-weight: 900;
   line-height: 0.9;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: #fff;
   word-break: break-word;
   opacity: 0;

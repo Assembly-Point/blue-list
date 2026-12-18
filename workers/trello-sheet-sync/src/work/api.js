@@ -6,6 +6,7 @@
 //   ANY  /sheet/..     the Google Sheet sync endpoints, authorised by the session instead of the shared secret
 //   GET  /changes      plugin-data entries changed since a time (so the Power-Up inside Trello can catch up)
 
+import { identityOf } from './native.js';
 import { SNAPSHOT_QUERY, bucketKey, bucketsFromPluginData, isAllowedTrelloPath, normalizeSnapshot, readFromSnapshot, sheetConnectionPatch } from './model.js';
 
 const TRELLO = 'https://api.trello.com';
@@ -21,8 +22,12 @@ export function jsonResponse(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
 }
 
-/** /life keeps its own data (another instance of the same Durable Object); /work keeps 'main'. */
+/** The open app (bluelist.io/app) keeps one board per Google account, with no Trello behind it. */
+export const isOpenApp = (env) => env.APP_NAME === 'app';
+
+/** /life keeps its own data (another instance of the same Durable Object); /work keeps 'main'; each /app account has its own. */
 export function storeOf(env) {
+  if (isOpenApp(env)) return env.WORK_STORE.get(env.WORK_STORE.idFromName(`app:${env.APP_USER.sub}`));
   return env.WORK_STORE.get(env.WORK_STORE.idFromName(env.APP_NAME === 'life' ? 'life' : 'main'));
 }
 
@@ -82,6 +87,10 @@ async function applySheetConnection(store, ctx, origin) {
 }
 
 export async function boot(env, user, origin) {
+  if (isOpenApp(env)) {
+    const me = await storeOf(env).boardMember(user);
+    return { user, board: identityOf(user).boardId, member: me.id, imported: 0 };
+  }
   const store = storeOf(env);
   const me = await getMe(env, store);
   const ctx = { board: env.TRELLO_BOARD_ID, member: me.id };
@@ -103,7 +112,7 @@ async function readJson(request) {
 export async function rpc(env, request) {
   const msg = await readJson(request);
   const store = storeOf(env);
-  const me = await getMe(env, store);
+  const me = isOpenApp(env) ? await store.boardMember(env.APP_USER) : await getMe(env, store);
   const ctx = { ...(msg.ctx || {}), board: env.TRELLO_BOARD_ID, member: me.id };
   const args = Array.isArray(msg.args) ? msg.args : [];
   try {
@@ -136,15 +145,17 @@ export async function rpc(env, request) {
         return { result: out };
       }
       case 'loadSecret': {
+        if (isOpenApp(env)) return { result: null }; // the open app keeps no secrets in the browser's reach
         const v = await store.getValue('secret', args[0]);
         return { result: v };
       }
       case 'storeSecret': {
+        if (isOpenApp(env)) return { result: null };
         await store.setValues('secret', { [args[0]]: args[1] });
         return { result: null };
       }
       default: {
-        const snap = await getSnapshot(env, store);
+        const snap = isOpenApp(env) ? normalizeSnapshot(await store.boardSnapshot(env.APP_USER)) : await getSnapshot(env, store);
         const result = readFromSnapshot(snap, msg.method, args, ctx, me);
         if (result === undefined) return { error: { name: 'NotImplemented', message: `t.${msg.method}() is not available in /work` } };
         return { result };
@@ -159,6 +170,7 @@ export async function rpc(env, request) {
 export async function proxyTrello(env, request, url, prefix) {
   const path = url.pathname.slice(prefix.length);
   if (!isAllowedTrelloPath(path)) return jsonResponse({ error: 'forbidden path' }, 403);
+  if (isOpenApp(env)) return nativeRest(env, request, url, path);
   const params = new URLSearchParams(url.search);
   params.delete('key');
   params.delete('token');
@@ -171,6 +183,30 @@ export async function proxyTrello(env, request, url, prefix) {
   const res = await fetch(`${trelloBase(env)}${path}?${params}`, { method: request.method, headers, body: hasBody ? await request.arrayBuffer() : undefined });
   if (hasBody || request.method === 'DELETE') await dropSnapshot(env);
   return new Response(res.body, { status: res.status, headers: { 'content-type': res.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
+}
+
+/** The Trello REST calls of the views, answered by the account's own board (the key and token do not exist here). */
+async function nativeRest(env, request, url, path) {
+  const params = Object.fromEntries(url.searchParams);
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const type = request.headers.get('content-type') || '';
+    const text = await request.text();
+    if (text && type.includes('json')) Object.assign(params, safeJson(text));
+    else if (text) Object.assign(params, Object.fromEntries(new URLSearchParams(text)));
+  }
+  delete params.key;
+  delete params.token;
+  const out = await storeOf(env).boardRest(env.APP_USER, request.method, path.replace(/^\/1/, ''), params);
+  return jsonResponse(typeof out.body === 'string' ? { message: out.body } : out.body, out.status);
+}
+
+function safeJson(text) {
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
 }
 
 export async function allData(env) {

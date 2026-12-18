@@ -72,6 +72,16 @@
         accent.style.background = sw[2];
         prev.appendChild(surface);
         prev.appendChild(accent);
+        // The chosen style gets a check mark, so the selection shows without relying on the thin ring alone.
+        if (on) {
+          var check = el('span', 'tp-theme-check');
+          check.setAttribute('aria-hidden', 'true');
+          var tick = document.createElement('i');
+          tick.className = 'ti ti-check';
+          check.appendChild(tick);
+          prev.appendChild(check);
+        }
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
         b.appendChild(prev);
         b.appendChild(el('span', '', t.label));
         b.addEventListener('click', function () {

@@ -16,7 +16,9 @@
       for (var i = 0; i < cards.length; i++) if (cards[i] && String(cards[i].id) === String(id)) return cards[i];
       return null;
     };
-    M.toast = function toast(text) {
+    M.toast = function toast(text, kind) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; }
       M.state.toast = text || '';
       var token = ++M.state.toastToken;
       M.paint();
@@ -37,6 +39,16 @@
         M.state.board = data || M.state.board;
         if (global.Isolation) global.Isolation.adopt(M.t, (M.state.board && M.state.board.cards) || [], M.state.board && M.state.board.goals);
         M.state.status = '';
+        M.state.loadError = null;
+        if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
+          global.ItemUrl.restore(kind, function (id) {
+            var goals = (M.state.board.goals && M.state.board.goals.nodes) || [];
+            if (!(kind === 'task' ? M.recOf(id) : goals.some(function (g) { return g.id === id; }))) return false;
+            M.state.selected = id;
+            M.state.focus = id;
+            M.state.scrollTo = id;
+          });
+        });
         if (!M.state.didHl && global.location) {
           var hl = new URLSearchParams(global.location.search).get('hl');
           if (hl && M.recOf(hl)) {
@@ -50,6 +62,7 @@
       } catch (e) {
         if (mine !== M.state.gen) return;
         M.state.status = 'Impossible de charger';
+        M.state.loadError = e;
       }
       if (mine === M.state.gen) {
         M.state.loading = false;
@@ -107,9 +120,11 @@
       }
       return true;
     };
-    M.remember = function remember(label, run) {
-      M.state.undo.push({ label: label, run: run });
+    // run undoes the change, redo (optional) does it again; a new change empties the redo stack
+    M.remember = function remember(label, run, redo) {
+      M.state.undo.push({ label: label, run: run, redo: redo });
       if (M.state.undo.length > 20) M.state.undo.shift();
+      M.state.redo = [];
     };
     M.complete = async function complete(id) {
       if (M.state.busy) return;
@@ -134,11 +149,14 @@
           if (typeof pt.restPutCard === 'function') {
             await pt.restPutCard(M.t, id, { dueComplete: beforeDue, idList: beforeList });
           }
+        }, async function () {
+          if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, next);
+          if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, body);
         });
         M.toast('Terminée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -153,11 +171,11 @@
         if (!(await M.authorize())) { M.toast('Autorisation requise'); M.state.busy = false; return; }
         var res = await gt.setCardBlocked(M.t, id, next);
         if (!res || res.ok === false) throw new Error('block');
-        M.remember(rec.name, async function () { await gt.setCardBlocked(M.t, id, !next); });
+        M.remember(rec.name, async function () { await gt.setCardBlocked(M.t, id, !next); }, async function () { await gt.setCardBlocked(M.t, id, next); });
         M.toast(next ? 'Bloquée' : 'Débloquée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -176,11 +194,11 @@
         M.remember(rec.name, async function () {
           await cq.setProgress(M.t, { id: id }, [], prev);
           if (moved && pt && typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, { idList: beforeList });
-        });
+        }, async function () { await cq.setProgress(M.t, rec, M.listsForNew(), pct); });
         M.toast(pct >= 100 ? 'Terminée' : 'Progrès ' + pct + ' %');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -193,11 +211,11 @@
       try {
         await tt.saveName(M.t, id, name);
         rec.name = name;
-        M.remember(name, async function () { await tt.saveName(M.t, id, before); });
+        M.remember(name, async function () { await tt.saveName(M.t, id, before); }, async function () { await tt.saveName(M.t, id, name); });
         M.toast('Renommée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -218,11 +236,11 @@
         await gg.save(M.t, { nodes: nodes, links: goals.links || [] });
         M.remember(name, async function () {
           await gg.save(M.t, { nodes: (nodes || []).map(function (g) { return g.id === id ? Object.assign({}, g, { name: before }) : g; }), links: goals.links || [] });
-        });
+        }, async function () { await gg.save(M.t, { nodes: nodes, links: goals.links || [] }); });
         M.toast('Renommé');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -237,11 +255,11 @@
         await tt.archiveCard(M.t, id);
         M.remember(rec.name, async function () {
           if (typeof tt.unarchiveCard === 'function') await tt.unarchiveCard(M.t, id);
-        });
+        }, async function () { await tt.archiveCard(M.t, id); });
         M.toast('Archivée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -265,11 +283,14 @@
         M.remember(rec.name, async function () {
           if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, prev);
           if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, { dueComplete: beforeDue, idList: beforeList });
+        }, async function () {
+          if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, next);
+          if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, body);
         });
         M.toast('Rouverte');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -294,12 +315,12 @@
         out = change(before);
         if (!out || !out.data) { M.state.busy = false; return null; }
         await ct.saveCardCompletionById(M.t, cardId, out.data);
-        M.remember(label, async function () { await ct.saveCardCompletionById(M.t, cardId, before); });
+        M.remember(label, async function () { await ct.saveCardCompletionById(M.t, cardId, before); }, async function () { await ct.saveCardCompletionById(M.t, cardId, out.data); });
         M.patchItems(cardId, out.data);
         M.toast(label);
       } catch (e) {
         out = null;
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
       if (out) M.reload();
@@ -308,6 +329,11 @@
     M.itemOf = function itemOf(n) {
       var rec = M.recOf(n.parent);
       var items = (rec && rec.items) || [];
+      if (n.parentItemId) {
+        for (var p = 0; p < items.length; p++) {
+          if (items[p] && String(items[p].id) === n.parentItemId) items = items[p].items || [];
+        }
+      }
       for (var i = 0; i < items.length; i++) if (items[i] && String(items[i].id) === n.itemId) return items[i];
       return null;
     };
@@ -315,17 +341,23 @@
       if (!n.itemId) return null;
       var done = n.state !== 'done';
       return M.editItems(n.parent, done ? 'Sous-tâche terminée' : 'Sous-tâche rouverte', function (data) {
-        return { data: S.CT().applyItemProgress(data, n.itemId, done ? 100 : 0) };
+        return { data: M.subProgress(data, n, done ? 100 : 0) };
       });
     };
     M.setSubProgress = function setSubProgress(n, pct) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, pct >= 100 ? 'Sous-tâche terminée' : 'Progrès ' + pct + ' %', function (data) {
-        return { data: S.CT().applyItemProgress(data, n.itemId, pct) };
+        return { data: M.subProgress(data, n, pct) };
       });
     };
+    /** A nested subtask is set through its parent item; a first-level one directly. */
+    M.subProgress = function subProgress(data, n, pct) {
+      return n.parentItemId
+        ? S.CT().applyChecklistItemProgress(data, n.parentItemId, n.itemId, pct)
+        : S.CT().applyItemProgress(data, n.itemId, pct);
+    };
     M.blockSub = function blockSub(n) {
-      if (!n.itemId || n.state === 'done') return null;
+      if (!n.itemId || n.parentItemId || n.state === 'done') return null;
       var next = n.state !== 'blocked';
       return M.editItems(n.parent, next ? 'Sous-tâche bloquée' : 'Sous-tâche débloquée', function (data) {
         return { data: S.CT().setItemBlocked(data, n.itemId, next) };
@@ -334,14 +366,25 @@
     M.renameSub = function renameSub(n, text) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, 'Renommée', function (data) {
-        return { data: S.CT().applyItemText(data, n.itemId, text) };
+        return { data: n.parentItemId ? S.CT().applyChecklistItemText(data, n.parentItemId, n.itemId, text) : S.CT().applyItemText(data, n.itemId, text) };
+      });
+    };
+    /** Moves a first-level subtask under a sibling (one level of nesting, as the card stores it). */
+    M.nestSub = function nestSub(n, target) {
+      var gt = S.GT();
+      if (!n.itemId || n.parentItemId || !target.itemId || target.parentItemId || target.parent !== n.parent || !gt) return null;
+      return M.editItems(n.parent, 'Sous-tâche déplacée', function (data) {
+        var item = (data.items || []).filter(function (i) { return i && i.id === n.itemId; })[0];
+        if (!item || item.linkedCardId || (item.items && item.items.length)) { M.toast('Impossible : elle contient déjà des sous-tâches'); return null; }
+        var added = S.CT().addChecklistItem(data, target.itemId, item.text, { progress: item.progress, estimatedMinutes: item.estimatedMinutes });
+        return added.item ? { data: gt.removeTopLevelItem(added.data, n.itemId) } : null;
       });
     };
     M.deleteSub = function deleteSub(n) {
       var gt = S.GT();
       if (!n.itemId || !gt || typeof gt.removeTopLevelItem !== 'function') return null;
-      return M.editItems(n.parent, 'Sous-tâche supprimée', function (data) {
-        return { data: gt.removeTopLevelItem(data, n.itemId) };
+      return M.editItems(n.parent, 'Sous-tâche archivée', function (data) {
+        return { data: n.parentItemId ? S.CT().removeChecklistItem(data, n.parentItemId, n.itemId) : gt.removeTopLevelItem(data, n.itemId) };
       });
     };
     M.setSubDue = function setSubDue(n, day) {
@@ -349,20 +392,20 @@
       var item = M.itemOf(n) || {};
       var parts = { startDate: item.startDate, startTime: item.startTime, dueDate: day, dueTime: day ? item.dueTime : '' };
       return M.editItems(n.parent, day ? 'Échéance réglée' : 'Échéance retirée', function (data) {
-        return { data: S.CT().applyItemDates(data, n.itemId, null, parts) };
+        return { data: n.parentItemId ? S.CT().applyItemDates(data, n.parentItemId, n.itemId, parts) : S.CT().applyItemDates(data, n.itemId, null, parts) };
       });
     };
     M.setSubEstimate = function setSubEstimate(n, minutes) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, minutes ? 'Effort réglé' : 'Effort retiré', function (data) {
-        return { data: S.CT().applyItemEstimate(data, n.itemId, minutes || null, { lock: true }) };
+        return { data: n.parentItemId ? S.CT().applyChecklistItemEstimate(data, n.parentItemId, n.itemId, minutes || null, { lock: true }) : S.CT().applyItemEstimate(data, n.itemId, minutes || null, { lock: true }) };
       });
     };
-    M.addSub = async function addSub(cardId, text) {
+    M.addSub = async function addSub(cardId, text, parentItemId) {
       var title = String(text || '').replace(/\s+/g, ' ').trim();
       if (!title) return null;
-      var out = await M.editItems(cardId, 'Sous-tâche ajoutée', function (data) {
-        var added = S.CT().addLocalItem(data, title);
+      var out = await M.editItems(cardId, parentItemId ? 'Sous-sous-tâche ajoutée' : 'Sous-tâche ajoutée', function (data) {
+        var added = parentItemId ? S.CT().addChecklistItem(data, parentItemId, title) : S.CT().addLocalItem(data, title);
         return added.item ? { data: added.data, item: added.item } : null;
       });
       return out;
@@ -372,6 +415,13 @@
       M.state.draftText = '';
       if (M.live && M.live.byPos['add:' + cardId]) M.paint();
       else M.selectNode(cardId, 'task');
+    };
+    /** Opens the field for a subtask under a subtask (one level, as the card stores it). */
+    M.startAddingUnder = function startAddingUnder(n) {
+      if (!n.itemId || n.parentItemId) return;
+      M.state.adding = 'sub:' + n.parent + ':' + n.itemId;
+      M.state.draftText = '';
+      M.paint();
     };
     M.openCard = function openCard(id) {
       var rec = M.recOf(id);
@@ -400,7 +450,7 @@
           if (!cardId || !goal || goal.kind === 'bucket') { M.reload(); return; }
           M.linkTask(cardId, goal.id).then(function () { M.reload(); }, function () { M.reload(); });
         },
-        onError: function () { M.toast('Pas créée'); },
+        onError: function () { M.toast('Pas créée', 'error'); },
       });
     };
     M.linkTask = function linkTask(cardId, goalId) {
@@ -420,7 +470,7 @@
     M.connectGoals = function connectGoals() {
       var gg = S.GG();
       if (!gg || typeof gg.authorize !== 'function') return;
-      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré'); });
+      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré', 'error'); });
     };
     M.undo = async function undo() {
       var entry = M.state.undo.pop();
@@ -428,10 +478,25 @@
       M.state.busy = true;
       try {
         await entry.run();
+        if (entry.redo) (M.state.redo = M.state.redo || []).push(entry);
         M.state.toast = '';
         await M.reload();
       } catch (e) {
-        M.toast('Pas annulé');
+        M.toast('Pas annulé', 'error');
+      }
+      M.state.busy = false;
+    };
+    M.redo = async function redo() {
+      var entry = (M.state.redo || []).pop();
+      if (!entry) return;
+      M.state.busy = true;
+      try {
+        await entry.redo();
+        M.state.undo.push(entry);
+        M.state.toast = '';
+        await M.reload();
+      } catch (e) {
+        M.toast('Pas rétabli', 'error');
       }
       M.state.busy = false;
     };
@@ -441,6 +506,11 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && !e.shiftKey && !typing) {
         e.preventDefault();
         M.undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !typing && (((e.key === 'z' || e.key === 'Z') && e.shiftKey) || e.key === 'y' || e.key === 'Y')) {
+        e.preventDefault();
+        M.redo();
         return;
       }
       if (e.key === '/' && !typing) {
@@ -474,14 +544,12 @@
         if (box) M.editName(box, n);
         return;
       }
+      // select at once; a second click on the same card within 400 ms renames it (the repaint swaps the node, so no dblclick event)
       M.pendingPick = {
         id: n.id,
-        timer: setTimeout(function () {
-          M.pendingPick = null;
-          if (n.kind === 'check') M.selectNode(n.parent, 'task');
-          else M.selectNode(n.id, n.kind === 'task' ? 'task' : 'project');
-        }, 260),
+        timer: setTimeout(function () { M.pendingPick = null; }, 400),
       };
+      M.inspect(n.kind === 'check' ? n.parent : n.id);
     };
     M.selectNode = function selectNode(id, zoom) {
       M.state.selected = id;
@@ -501,13 +569,16 @@
       var items = [
         { id: 'done', label: done ? 'Rouvrir' : 'Terminer', icon: done ? 'circle' : 'circle-check', action: function () { M.toggleSub(n); } },
       ];
-      if (!done) {
+      if (!done && !n.parentItemId) {
         items.push({
           id: 'block',
           label: n.state === 'blocked' ? 'Débloquer' : 'Bloquer',
           icon: 'player-pause',
           action: function () { M.blockSub(n); },
         });
+      }
+      if (!done && !n.parentItemId) {
+        items.push({ id: 'subsub', label: 'Nouvelle sous-tâche', icon: 'plus', action: function () { M.startAddingUnder(n); } });
       }
       items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', action: function () { M.editName(node, n); } });
       items.push({ sep: true });
@@ -529,14 +600,14 @@
       if (n.dueDate) dues.push({ id: 'dnone', label: 'Retirer la date', icon: 'calendar-off', action: function () { M.setSubDue(n, ''); } });
       items.push({ id: 'due', label: 'Échéance', icon: 'calendar-event', children: dues });
       var efforts = [5, 15, 30, 60, 120, 240].map(function (m) {
-        return { id: 'e' + m, label: S.JM().formatMinutes(m), icon: 'clock', checked: n.minutes === m, action: function () { M.setSubEstimate(n, m); } };
+        return { id: 'e' + m, label: S.JM().formatMinutes(m), icon: global.CardFields.estimateIcon(m), checked: n.minutes === m, action: function () { M.setSubEstimate(n, m); } };
       });
       if (n.minutes) efforts.push({ id: 'enone', label: 'Non estimée', icon: 'clock-off', action: function () { M.setSubEstimate(n, 0); } });
       items.push({ id: 'estimate', label: 'Effort', icon: 'clock', children: efforts });
       items.push({ sep: true });
       items.push({ id: 'open', label: 'Ouvrir la carte', icon: 'external-link', action: function () { M.openCard(n.parent); } });
       items.push({ sep: true });
-      items.push({ id: 'delete', label: 'Supprimer', icon: 'trash', danger: true, action: function () { M.deleteSub(n); } });
+      items.push({ id: 'delete', label: 'Archiver la sous-tâche', icon: 'archive', danger: true, action: function () { M.deleteSub(n); } });
       if (global.Isolation && n.parent && n.itemId) {
         items = items.concat(global.Isolation.menuItems({
           cardId: n.parent,
@@ -577,9 +648,11 @@
           items.push({ sep: true });
           ['priority', 'due', 'estimate', 'progress', 'blocked'].forEach(function (kind) {
             var labels = { priority: 'Priorité', due: 'Échéance', estimate: 'Effort', progress: 'Progrès', blocked: 'Blocage' };
+            var icons = { priority: 'flag', due: 'calendar', estimate: 'clock', progress: 'pie-chart', blocked: 'player-pause' };
             items.push({
               id: kind,
               label: labels[kind],
+              icon: icons[kind],
               action: function () { global.CardFields.open(kind, { t: M.t, cardId: id, anchor: anchor }); },
             });
           });
@@ -590,10 +663,10 @@
           label: 'Ouvrir dans',
           icon: 'app-window',
           children: [
-            { id: 'table', label: 'Tableau', action: function () { M.goView('./table.html', id); } },
-            { id: 'gantt', label: 'Gantt', action: function () { M.goView('./gantt.html', id); } },
-            { id: 'kanban', label: 'Kanban', action: function () { M.goView('./kanban.html', id); } },
-            { id: 'mindmap', label: 'Mindmap', action: function () { M.goView('./mindmap.html', id); } },
+            { id: 'table', label: 'Tableau', icon: 'table', action: function () { M.goView('./table.html', id); } },
+            { id: 'gantt', label: 'Gantt', icon: 'chart-gantt', action: function () { M.goView('./gantt.html', id); } },
+            { id: 'kanban', label: 'Kanban', icon: 'layout-kanban', action: function () { M.goView('./kanban.html', id); } },
+            { id: 'mindmap', label: 'Mindmap', icon: 'topology-star-3', action: function () { M.goView('./mindmap.html', id); } },
           ],
         });
       } else if (node.kind === 'goal') {
@@ -614,10 +687,21 @@
       if (items.length) global.ContextMenu.show(point, items);
     };
     M.paint = function paint() {
+      if (global.ItemUrl && !M.state.loading) {
+        var sel = M.state.selected;
+        var card = sel && M.recOf(sel);
+        var goal = sel && !card && ((M.state.board.goals && M.state.board.goals.nodes) || []).filter(function (g) { return g.id === sel; })[0];
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl(card ? 'task' : 'goal', card || goal ? sel : '', card ? card.name : goal && (goal.label || goal.name || goal.title));
+      }
       M.live = null;
       var search = M.container.querySelector('.jy-search');
+      var shown = M.container.querySelector('.jy-insp-scroll');
+      M.container.jyScroll = shown && M.state.selected === M.container.jyScrollId ? shown.scrollTop : 0;
+      M.container.jyScrollId = M.state.selected;
       var keepFocus = search && document.activeElement === search;
       var caret = keepFocus ? search.selectionStart : null;
+      var caretEnd = keepFocus ? search.selectionEnd : null;
       M.blurGuard = true;
       M.container.textContent = '';
       M.blurGuard = false;
@@ -627,7 +711,9 @@
         return;
       }
       if (M.state.status && empty) {
-        M.container.appendChild(S.el('div', 'jy-status', M.state.status));
+        M.container.appendChild(M.state.loadError
+          ? global.TpErrors.block('Impossible de charger le parcours', M.state.loadError, M.reload)
+          : S.el('div', 'jy-status', M.state.status));
         return;
       }
 
@@ -643,6 +729,7 @@
         now: now,
         hereId: here,
         adding: M.state.adding,
+        metaOf: function (n) { return n.kind === 'task' ? M.taskMeta(n) : S.countLabel(n.counts); },
       });
       var byPos = Object.create(null);
       view.nodes.forEach(function (n) {
@@ -664,18 +751,20 @@
       var body = S.el('div', 'jy-body');
       var stage = S.el('div', 'jy-stage');
       stage.appendChild(M.mapOf(graph, view, byPos));
-      stage.appendChild(M.detail(graph, full));
       body.appendChild(stage);
-      body.appendChild(M.queue(full, here));
+      var scrolled = M.container.jyScroll || 0;
+      var inspector = M.inspector(graph, full);
+      body.appendChild(inspector || M.queue(full, here));
       root.appendChild(body);
       M.container.appendChild(root);
+      if (inspector && scrolled) inspector.querySelector('.jy-insp-scroll').scrollTop = scrolled;
       global.Skeleton.remember('journey', { nodes: view.nodes.length, now: Math.min(full.now.length, 10), blocked: Math.min(full.blocked.length, 6) });
 
       if (keepFocus) {
         var again = M.container.querySelector('.jy-search');
         if (again) {
           again.focus();
-          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caret);
+          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caretEnd == null ? caret : caretEnd);
         }
       } else if (M.state.adding) {
         var draft = M.container.querySelector('.jy-add-input');
@@ -690,20 +779,50 @@
     };
     M.bar = function bar(graph) {
       var row = S.el('div', 'jy-bar');
-      var search = S.el('input', 'jy-search tp-search-input');
-      search.type = 'search';
-      search.placeholder = 'Rechercher…';
-      search.value = M.state.query;
-      search.setAttribute('aria-label', 'Rechercher');
-      search.addEventListener('input', function () {
-        M.state.query = search.value;
-        M.state.fitNext = true;
-        M.paint();
-      });
+      // One input node for the life of the view: a repaint re-attaches it, so the value, the caret, accents and
+      // composition in progress survive fast typing (a rebuilt input lost or reordered letters).
+      var search = M.searchEl;
+      if (!search) {
+        search = M.searchEl = S.el('input', 'jy-search tp-search-input');
+        search.type = 'search';
+        search.placeholder = 'Rechercher…';
+        search.setAttribute('aria-label', 'Rechercher');
+        search.addEventListener('input', function () {
+          if (search.dataset.composing === '1') return;
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('compositionstart', function () { search.dataset.composing = '1'; });
+        search.addEventListener('compositionend', function () {
+          search.dataset.composing = '0';
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && search.value) {
+            e.stopPropagation();
+            search.value = '';
+            if (global.SearchScope) global.SearchScope.set('', search);
+            M.state.query = '';
+            M.state.fitNext = true;
+            M.paint();
+          }
+        });
+      }
+      if (search.value !== M.state.query && search.dataset.composing !== '1') search.value = M.state.query;
+      if (global.SearchScope && !search.dataset.scoped) {
+        search.dataset.scoped = '1';
+        global.SearchScope.bind(search, function (q) {
+          M.state.query = q;
+          M.state.fitNext = true;
+          M.paint();
+        });
+      }
       var searchBox = S.el('label', 'tp-search');
       searchBox.appendChild(S.icon('search'));
       searchBox.appendChild(search);
-      row.appendChild(searchBox);
 
       var zoom = S.el('div', 'jy-zoom');
       zoom.setAttribute('role', 'group');
@@ -723,7 +842,6 @@
         });
         zoom.appendChild(b);
       });
-      row.appendChild(zoom);
 
       var eye = S.el('button', 'jy-iconbtn' + (M.state.hideDone ? '' : ' is-quiet'));
       eye.type = 'button';
@@ -733,7 +851,6 @@
         M.state.hideDone = global.HideDone ? global.HideDone.toggle() : !M.state.hideDone;
         M.paint();
       });
-      row.appendChild(eye);
 
       var tidy = S.el('button', 'jy-iconbtn' + (Object.keys(M.state.pos).length ? '' : ' is-quiet'));
       tidy.type = 'button';
@@ -741,30 +858,34 @@
       tidy.setAttribute('aria-label', 'Réorganiser');
       tidy.appendChild(S.icon('sitemap'));
       tidy.addEventListener('click', function () { M.resetPos(); });
-      row.appendChild(tidy);
 
+      var flag = null;
       if (M.state.authGoals === false) {
-        var flag = S.el('button', 'jy-iconbtn is-quiet');
+        flag = S.el('button', 'jy-iconbtn is-quiet');
         flag.type = 'button';
         flag.title = 'Objectifs';
         flag.appendChild(S.icon('flag-3'));
         flag.addEventListener('click', M.connectGoals);
-        row.appendChild(flag);
       }
 
+      // The crumb only shows while something is focused: its home icon goes back to the "Carte" zoom,
+      // so the word "Carte" is not repeated next to the zoom control (handoff 068).
       var crumb = S.el('div', 'jy-crumb');
-      var home = S.el('button', '', 'Carte');
-      home.type = 'button';
-      home.addEventListener('click', function () {
-        M.state.zoom = 'overview';
-        M.state.focus = null;
-        M.state.selected = null;
-        M.state.fitNext = true;
-        M.paint();
-      });
-      crumb.appendChild(home);
       var trailId = M.state.focus || M.state.selected;
       if (trailId && graph.byId[trailId]) {
+        var home = S.el('button', 'jy-crumb-home');
+        home.type = 'button';
+        home.title = 'Carte';
+        home.setAttribute('aria-label', 'Carte');
+        home.appendChild(S.icon('home'));
+        home.addEventListener('click', function () {
+          M.state.zoom = 'overview';
+          M.state.focus = null;
+          M.state.selected = null;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        crumb.appendChild(home);
         S.JM().chain(graph, trailId).forEach(function (step) {
           crumb.appendChild(S.el('span', '', '/'));
           var b = S.el('button', '', step.name);
@@ -773,14 +894,13 @@
           crumb.appendChild(b);
         });
       }
-      row.appendChild(crumb);
 
       var key = S.el('div', 'jy-key');
       key.appendChild(M.keyItem('', 'Contribue'));
       key.appendChild(M.keyItem('is-needs', 'Nécessite'));
       key.appendChild(M.keyItem('is-after', 'Ensuite'));
       key.appendChild(M.keyItem('is-cross', 'Aussi'));
-      row.appendChild(key);
+      window.PageToolbar.arrange(row, [searchBox, '|', zoom, tidy, flag, '|', crumb], [key, eye, 'history']);
       return row;
     };
     M.keyItem = function keyItem(cls, label) {
@@ -794,7 +914,7 @@
     M.mapOf = function mapOf(graph, view, byPos) {
       var gcm = M.GC();
       var wrap = S.el('div', 'jy-map');
-      var pct = S.el('span', 'jy-zoomtools-pct', M.state.view ? Math.round(M.state.view.k * 100) + ' %' : '100 %');
+      var zoom = null;
       var nodeEls = Object.create(null);
       var refs = Object.create(null);
       var handles = [];
@@ -802,7 +922,7 @@
         view: M.state.view || undefined,
         onView: function (v) {
           M.state.view = v;
-          pct.textContent = Math.round(v.k * 100) + ' %';
+          if (zoom) zoom.sync(v.k);
         },
         onBackground: function (target) {
           var w = target && target.closest && target.closest('.jy-wire');
@@ -819,19 +939,48 @@
         if (!a || !b) return;
         if (M.isTree(ref.e)) {
           var tw = gcm.treeWire(a, b);
+          ref.route = null;
+          ref.solid = [{ fixed: true, pts: tw.pts }];
           ref.line.setAttribute('d', tw.d);
           ref.hit.setAttribute('d', tw.d);
           ref.arrow.setAttribute('d', '');
           ref.ends = [tw.p1, tw.p2];
           return;
         }
+        var around = global.GraphRoute.route(a, b, Object.keys(byPos).map(function (k) { return byPos[k]; }));
+        if (around) {
+          ref.route = around; // painted by spreadWires, with the others
+          ref.ends = [around.p1, around.p2];
+          return;
+        }
+        ref.route = null;
         var w = gcm.wireBetween(a, b);
         var dist = Math.sqrt(Math.pow(w.p2.x - w.p1.x, 2) + Math.pow(w.p2.y - w.p1.y, 2));
+        ref.solid = global.GraphRoute.stubs(w.p1, w.p2);
         var j = gcm.arrowJoin(w.p2, dist);
         ref.line.setAttribute('d', gcm.wirePath(w.p1, { x: j.base.x, y: j.base.y, nx: j.base.nx, ny: j.base.ny }));
         ref.hit.setAttribute('d', w.d);
         ref.arrow.setAttribute('d', j.d);
         ref.ends = [w.p1, w.p2];
+      }
+
+      /** Draw the routed wires, pulled apart from each other and from the fixed ones. */
+      function spreadWires() {
+        var routed = [];
+        var wires = [];
+        Object.keys(refs).forEach(function (k) {
+          var ref = refs[k];
+          if (ref.route) routed.push(ref);
+          else wires = wires.concat(ref.solid || []);
+        });
+        var fixed = wires.length;
+        var out = global.GraphRoute.spread(wires.concat(routed.map(function (ref) { return { pts: ref.route.pts }; })));
+        routed.forEach(function (ref, i) {
+          var d = global.GraphRoute.draw(ref.route, out[fixed + i]);
+          ref.line.setAttribute('d', d.line);
+          ref.hit.setAttribute('d', d.hit);
+          ref.arrow.setAttribute('d', d.arrow);
+        });
       }
 
       view.edges.forEach(function (e) {
@@ -852,11 +1001,11 @@
         refs[e.id] = { e: e, g: g, hit: hit, line: line, arrow: arrow, ends: null };
         drawEdge(refs[e.id]);
       });
+      spreadWires();
 
-      function redrawAround(id) {
-        Object.keys(refs).forEach(function (k) {
-          if (nodeIds(refs[k].e).indexOf(id) >= 0) drawEdge(refs[k]);
-        });
+      function redrawAround() {
+        Object.keys(refs).forEach(function (k) { drawEdge(refs[k]); });
+        spreadWires();
         drawHandles();
       }
 
@@ -942,15 +1091,31 @@
         }
         if (n.kind === 'check') {
           // a subtask moves on its own (the card's drag takes it along); a click selects its card (a double-click renames it)
+          // dropping a first-level subtask on a sibling nests it under that one (as dropping a card on a goal sets its parent)
+          var subTarget = function (ev) {
+            if (n.parentItemId || !ev || !global.document) return null;
+            var els = global.document.elementsFromPoint(ev.clientX, ev.clientY);
+            for (var i = 0; i < els.length; i++) {
+              var hit = els[i].closest && els[i].closest('.jy-node.is-check:not(.is-add)');
+              var tn = hit && byPos[hit.getAttribute('data-id')];
+              if (tn && tn.id !== n.id && tn.kind === 'check' && tn.parent === n.parent && tn.itemId && !tn.parentItemId) return tn;
+            }
+            return null;
+          };
           gc.dragNode(node, {
             node: n,
-            onMove: function (x, y) {
+            onMove: function (x, y, ev) {
               node.style.left = x + 'px';
               node.style.top = y + 'px';
+              var tn = subTarget(ev);
+              mark(tn ? tn.id : null);
               redrawAround(n.id);
             },
-            onEnd: function (moved) {
+            onEnd: function (moved, ev) {
+              mark(null);
               if (!moved) return;
+              var into = subTarget(ev);
+              if (into) { M.nestSub(n, into); return; }
               var owner = byPos[n.parent];
               if (!owner) return;
               n.offX = n.x - owner.x;
@@ -993,21 +1158,20 @@
       });
       drawHandles();
 
-      var tools = S.el('div', 'jy-zoomtools gc-nodrag');
-      function tool(name, title, fn) {
-        var b = S.el('button', 'jy-zoomtools-btn');
-        b.type = 'button';
-        b.title = title;
-        b.setAttribute('aria-label', title);
-        b.appendChild(S.icon(name));
-        b.addEventListener('click', fn);
-        tools.appendChild(b);
-      }
-      tool('zoom-out', 'Dézoomer', function () { gc.zoomBy(1 / 1.25); });
-      tools.appendChild(pct);
-      tool('zoom-in', 'Zoomer', function () { gc.zoomBy(1.25); });
-      tool('focus-2', 'Tout voir', function () { M.fitNow(); });
-      wrap.appendChild(tools);
+      var tools = gcm.zoomTools({
+        zoomBy: function (f) { gc.zoomBy(f); },
+        reset: function () { gc.zoomBy(1 / gc.view.k); },
+        fit: function () { M.fitNow(true); },
+      });
+      zoom = tools;
+      tools.sync(gc.view.k);
+      wrap.appendChild(tools.el);
+      // double-click on empty canvas: type the new card right away
+      gc.el.addEventListener('dblclick', function (ev) {
+        if (ev.target.closest && ev.target.closest('.gc-node, .gc-nodrag, .jy-wire, button, input')) return;
+        var add = wrap.querySelector('.ar-input');
+        if (add) add.focus({ preventScroll: true });
+      });
 
       if (M.state.toast) {
         var tip = S.el('div', 'jy-toast');
@@ -1021,6 +1185,7 @@
       if (global.AddRow && M.openListId()) {
         wrap.appendChild(global.AddRow.line({
           float: true,
+          rest: true,
           onSubmit: function (title, input) { M.addTask(title, input); },
         }));
       }
@@ -1044,10 +1209,10 @@
         if (next) next.focus({ preventScroll: true });
       } catch (e) {
         input.disabled = false;
-        M.toast('Pas créée');
+        M.toast('Pas créée', 'error');
       }
     };
-    M.fitNow = function fitNow() {
+    M.fitNow = function fitNow(smooth) {
       if (!M.live || !M.live.view.nodes.length) return;
       var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
       M.live.view.nodes.forEach(function (n) {
@@ -1055,7 +1220,28 @@
         box.x1 = Math.max(box.x1, n.x + n.w); box.y1 = Math.max(box.y1, n.y + n.h);
       });
       var s = M.live.gc.size();
-      M.live.gc.setView(M.GC().fitView(box, s.w, s.h, 40, 1, 0.3));
+      var gc = M.live.gc;
+      // the floating "new card" box covers the bottom of the map: fit into what is left free
+      var add = document.querySelector('.jy-map .ar-line--float');
+      var bottom = 0;
+      if (add && add.offsetHeight) {
+        var mr = add.closest('.jy-map') ? add.closest('.jy-map').getBoundingClientRect() : null;
+        bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
+      }
+      var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
+      // opening a wide or tall route: stay readable (65 %), start at the top left so the goal and project columns lead,
+      // and let the rest run on to the right (the map edge fades); "Tout voir" still shows everything
+      var readable = 0.65;
+      if (!smooth) {
+        var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
+        if (kFit < readable) {
+          opts.minK = readable;
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 24) / readable };
+        }
+      }
+      var to = M.GC().fitViewIn(box, s.w, s.h, opts);
+      if (smooth) M.GC().glide(gc.view, to, gc.setView);
+      else gc.setView(to);
     };
     M.revealSmoothly = function revealSmoothly(gc, n) {
       var s = gc.size();
@@ -1120,7 +1306,7 @@
       var before = M.state.pos;
       M.state.pos = {};
       M.savePos();
-      M.remember('Disposition', async function () { M.state.pos = before; M.savePos(); });
+      M.remember('Disposition', async function () { M.state.pos = before; M.savePos(); }, async function () { M.state.pos = {}; M.savePos(); });
       M.state.fitNext = true;
       M.toast('Boîtes réorganisées');
     };
@@ -1162,11 +1348,13 @@
       zoom: 'overview',
       focus: null,
       selected: null,
-      query: '',
+      query: global.SearchScope ? global.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: global.HideDone ? global.HideDone.get() : true,
+      sideFolded: false, // the queue or inspector panel is folded to its rail (handoff 067)
       toast: '',
       toastToken: 0,
       undo: [],
+      redo: [],
       busy: false,
       loading: true,
       status: '',

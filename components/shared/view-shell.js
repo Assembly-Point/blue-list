@@ -316,6 +316,29 @@
     });
   }
 
+  /*
+   * Landmarks and headings, with no visual change: the view's mount is the page's main region (unless the page
+   * already has one), and every h1 after the first becomes a level-2 heading, so a page has one h1. Views render
+   * after boot, so an observer applies the same rules to what they add.
+   */
+  function markLandmarks(doc) {
+    if (!doc || !doc.body) return;
+    if (!doc.querySelector('main, [role="main"]')) {
+      var mount = doc.querySelector('body > [id$="Mount"]');
+      if (mount) mount.setAttribute('role', 'main');
+    }
+    var heads = doc.querySelectorAll('h1:not([role])');
+    for (var i = 1; i < heads.length; i++) {
+      heads[i].setAttribute('role', 'heading');
+      heads[i].setAttribute('aria-level', '2');
+    }
+  }
+  function watchLandmarks(doc) {
+    markLandmarks(doc);
+    if (!global.MutationObserver || !doc || !doc.body) return;
+    new global.MutationObserver(function () { markLandmarks(doc); }).observe(doc.body, { childList: true, subtree: true });
+  }
+
   function boot() {
     if (booted) return;
     var html = rootEl();
@@ -325,6 +348,7 @@
     var doc = global.document;
     if (doc) installLongPress(doc);
     if (doc) installTouchDragGuard(doc);
+    if (doc) watchLandmarks(doc);
     bindDocsScrim();
     collapseDocsOnce();
     if (global.visualViewport && typeof global.visualViewport.addEventListener === 'function') {

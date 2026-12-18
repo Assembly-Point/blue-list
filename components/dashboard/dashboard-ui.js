@@ -24,11 +24,7 @@
   var OWNER_TYPE = 'application/x-tp-owner';
   var ME = 'me'; // the key of my own row (PeopleBoardModel.ME)
 
-  var SECTIONS = [
-    { key: 'triage', label: 'Triage', icon: 'circle-arrow-down', hint: '1' },
-    { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '2' },
-    { key: 'today', label: 'Aujourd’hui', icon: 'sun', hint: '3' },
-  ];
+  var SECTIONS = global.ViewTabs ? global.ViewTabs.VIEWS[0].sections : [];
   var URGENCIES = global.DashboardModel.URGENCIES;
   var QUICK_ESTIMATES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 0];
   var DAYS_FR =['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -41,6 +37,7 @@
     month: 'calendar-month',
     year: 'calendar',
     years: 'calendar-stats',
+    decade: 'calendar-stats',
     vague: 'tilde',
   };
 
@@ -185,6 +182,7 @@
     if (row.due || row.dueVague) days.push({ id: 'plan:', label: 'Effacer la date', icon: 'calendar-off', danger: true });
     if (days.length) items.push({ id: 'due', label: 'Jour prévu', icon: 'calendar-event', group: 'Échéance', children: days });
 
+    items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', group: 'Modifier', hint: 'F2' });
     items.push({ id: 'priority', label: 'Priorité…', icon: 'flag', group: 'Modifier' });
     items.push({
       id: 'urgency',
@@ -204,7 +202,7 @@
         return {
           id: 'est:' + m,
           label: m && DM() ? DM().formatMinutes(m) : 'Non estimée',
-          icon: m ? 'clock' : 'clock-off',
+          icon: m ? global.CardFields.estimateIcon(m) : 'clock-off',
           checked: (row.estimate || 0) === m,
         };
       }),

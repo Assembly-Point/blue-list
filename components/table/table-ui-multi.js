@@ -28,7 +28,24 @@
       M.els.wrap.querySelectorAll('tbody tr[data-id]').forEach(function (tr) {
         tr.classList.toggle('is-picked', !!multi[tr.getAttribute('data-id')]);
       });
+      M.els.wrap.querySelectorAll('tbody tr[data-id] .sel-box').forEach(function (box) {
+        box.checked = !!multi[box.closest('tr').getAttribute('data-id')];
+      });
+      M.paintSelectAll();
       M.paintBulk();
+    };
+    M.paintSelectAll = function paintSelectAll() {
+      var all = M.els.wrap.querySelector('thead .sel-box');
+      if (!all) return;
+      var n = M.pickedRows().length;
+      all.checked = n > 0 && n === (M.state.order || []).length;
+      all.indeterminate = n > 0 && !all.checked;
+    };
+    M.pickAll = function pickAll(on) {
+      M.state.multi = Object.create(null);
+      M.state.multiAnchor = '';
+      if (on) (M.state.order || []).forEach(function (id) { M.state.multi[id] = true; });
+      M.paintPicks();
     };
     M.pickClick = function pickClick(row, e) {
       var id = row.id;
@@ -56,8 +73,7 @@
       if (!n) return null;
       var merge = S.btn('arrows-join', 'Fusionner', { title: 'Fusionner les cartes choisies avec l’IA', onclick: M.mergePicked });
       merge.disabled = n < 2;
-      return S.h('span', { class: 'tb-bulk', role: 'group', 'aria-label': 'Sélection' }, [
-        S.h('span', { class: 'tb-bulk-n', text: n + (n > 1 ? ' sélectionnées' : ' sélectionnée') }),
+      return global.TableMenu.bulkBar(n, [
         merge,
         S.btn('circle-check', null, { title: 'Terminer les cartes choisies', onclick: M.completePicked }),
         S.btn('archive', null, { title: 'Archiver les cartes choisies', onclick: M.archivePicked }),
@@ -72,7 +88,7 @@
       else if (old) old.parentNode.removeChild(old);
       else if (next) {
         var anchor = M.els.bar.querySelector('.tb-status');
-        if (anchor) M.els.bar.insertBefore(next, anchor);
+        if (anchor) anchor.parentNode.insertBefore(next, anchor); // PageToolbar nests the status in a group
         else M.els.bar.appendChild(next);
       }
     };
@@ -143,9 +159,20 @@
       M.pickClick(row, e);
     }, true);
     M.shell.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || e.target.closest('input,textarea') || !M.pickedRows().length) return;
+      if (e.key !== 'Escape' || e.target.closest('input:not(.sel-box),textarea') || !M.pickedRows().length) return;
       e.stopPropagation(); // keeps the task panel open
       M.clearPicks();
+    });
+    // Picked rows, else the row whose name cell is selected (other cells clear their value).
+    global.TableMenu.onDeleteKey(M.shell, function () {
+      if (!M.pickedRows().length) {
+        var sel = M.state.selected;
+        if (!sel || sel.key !== 'name' || M.state.editing || !M.findRow(sel.rowId)) return false;
+        M.state.multi[sel.rowId] = true;
+        M.state.selected = null;
+      }
+      M.archivePicked();
+      return true;
     });
     }
   });

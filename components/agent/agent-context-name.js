@@ -518,7 +518,7 @@
           })
         : [];
       var urgencyLvl = clampInt(state.urgency, 0, 4, 0);
-      var impactLvl = clampInt(state.impact, 0, 4, 0);
+      var impactLvl = clampInt(state.impact, 0, 10, 5);
       var easeLvl = clampInt(state.ease, 1, 5, 3);
       var taskTypes = normalizeAgentTaskTypes(state.taskTypes);
       ctx.taskTypes = taskTypes;
@@ -539,7 +539,7 @@
               ease: axisWord('ease', easeLvl)
             }
           : null,
-        // Impact reach = labels.impact (Personnel → Global).
+        // Impact reach = labels.impact (Zéro → Monde).
         impactReach: priorityEnabled ? axisWord('impact', impactLvl) || null : null,
         // Legacy Facilité field — prefer context.progress.estimatedTotalMinutes.
         estimatedDurationMinutes: null,

@@ -9,7 +9,7 @@
  * They stay visible (and restorable / deletable) in Trello's "Archived items".
  *
  * A task is also a document: the open board card itself. Its title is the card name and its body is
- * the visible description. Hidden Cerveau keys (Outlook id, lieu, …) stay in the same description;
+ * the visible description. Hidden Blue List keys (Outlook id, lieu, …) stay in the same description;
  * a `docrev` key in that block detects a newer save. Task cards are never packed with the document
  * meta block, which would drop those keys.
  *
@@ -528,6 +528,13 @@
     need(await ST().trelloRest(t, '/cards/' + enc(cardId), 'PUT', { closed: true }));
   }
 
+  /** Takes an archived task back onto the board (the undo of archiveTask). */
+  async function restoreTask(t, cardId) {
+    var cur = need(await ST().trelloRest(t, '/cards/' + enc(cardId) + '?fields=name'));
+    if (!cur || !isTaskName(cur.name)) throw fail('not-a-task');
+    need(await ST().trelloRest(t, '/cards/' + enc(cardId), 'PUT', { closed: false }));
+  }
+
   /**
    * When the card's visible description is empty, copy the linked page's text into it (hidden keys stay).
    * A description that already has text is left as it is.
@@ -632,7 +639,7 @@
     };
   }
 
-  /** Writes the visible description and keeps the hidden Cerveau block on the task card. */
+  /** Writes the visible description and keeps the hidden Blue List block on the task card. */
   async function saveCardDesc(t, cardId, visible) {
     var card = need(await ST().trelloRest(t, '/cards/' + enc(cardId) + '?fields=desc'));
     var next = joinVisible(card && card.desc, visible);
@@ -1069,7 +1076,7 @@
     }
     for (i = 0; i < done.length; i++) await setTaskDone(t, done[i], true);
     if (wanted.create.length) data = await table.load(t);
-    var next = DD.markdown(DD.build(data.rows, today), DD.notesOf(doc.body));
+    var next = DD.markdown(DD.build(data.rows, today), DD.notesOf(doc.body), { warning: DD.keepsWarning(doc.body) });
     var changed = next !== String(doc.body || '').replace(/\s+$/, '');
     if (changed) {
       doc.body = next;
@@ -1112,6 +1119,7 @@
     saveTask: saveTask,
     renameTask: renameTask,
     archiveTask: archiveTask,
+    restoreTask: restoreTask,
     adoptTaskPage: adoptTaskPage,
     loadCardFace: loadCardFace,
     saveCardDesc: saveCardDesc,

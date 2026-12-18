@@ -42,6 +42,14 @@
         M.closePreview();
       }, true);
       document.addEventListener('keydown', function (e) {
+        // Today has no selected row: F2 renames the one under the pointer.
+        if (e.key === 'F2' && M.api.section() === 'today' && M.ui.root && M.ui.root.isConnected) {
+          var hov = M.ui.root.querySelector('.td-task:hover');
+          var hovRow = hov && M.findRow(hov.getAttribute('data-card'));
+          var tag = (e.target && e.target.tagName) || '';
+          if (hovRow && tag !== 'INPUT' && tag !== 'TEXTAREA' && M.api.rename) { e.preventDefault(); M.api.rename(hovRow, hov); }
+          return;
+        }
         if (e.key !== 'Escape') return;
         if (global.CardFields && typeof global.CardFields.isOpen === 'function' && global.CardFields.isOpen()) return;
         if (M.ui.preview && !M.ui.preview.hold) { M.closePreview(); return; }
@@ -459,16 +467,20 @@
         ];
       });
     };
+    M.lateInList = function lateInList(day) {
+      return M.placed('late') ? [] : day.overdue;
+    };
     M.buildTasksBody = function buildTasksBody(day) {
-      var s = day.stats;
       var scroll = S.h('div', { class: 'td-scroll' });
-      var todayRows = day.planned.map(function (r) { return M.taskRow(r, 'today'); });
+      var todayRows = M.lateInList(day).map(function (r) { return M.taskRow(r, 'late'); })
+        .concat(day.planned.map(function (r) { return M.taskRow(r, 'today'); }));
       if (M.ui.showDone) day.done.forEach(function (r) { todayRows.push(M.taskRow(r, 'done')); });
       var rows = S.h('div', { class: 'td-rows' }, todayRows);
       if (!todayRows.length) {
         rows.appendChild(S.h('div', { class: 'td-empty' }, [
-          S.icon(s.total ? 'circle-check' : 'sun'),
-          S.h('p', { text: s.total ? 'Tout est fait.' : 'Rien de prévu aujourd’hui.' }),
+          // "Tout est fait." only when nothing is left: no overdue task waiting in its own widget
+          S.icon(day.done.length && !day.overdue.length ? 'circle-check' : 'sun'),
+          S.h('p', { text: day.done.length && !day.overdue.length ? 'Tout est fait.' : 'Rien de prévu aujourd’hui.' }),
           S.h('button', { class: 'db-btn', type: 'button', onclick: function () { M.api.go('orchestrator'); } }, [S.icon('calendar-event'), S.text('Ouvrir l’orchestrateur')]),
         ]));
       }
@@ -926,21 +938,6 @@
       if (smooth && el.scrollTo) el.scrollTo({ top: y, behavior: 'smooth' });
       else el.scrollTop = y;
     };
-    M.loadLayout = function loadLayout() {
-      if (M.ui.layout) return M.ui.layout;
-      var parsed = null;
-      var raw = S.recall(S.KEYS.layout);
-      if (raw) {
-        try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
-      }
-      M.ui.layout = S.TM().layout.normalize(parsed);
-      return M.ui.layout;
-    };
-    M.commitLayout = function commitLayout(next) {
-      M.ui.layout = S.TM().layout.normalize(next);
-      S.remember(S.KEYS.layout, JSON.stringify(M.ui.layout));
-      M.api.rerender();
-    };
     M.placed = function placed(id) {
       var items = M.ui.layout && M.ui.layout.items;
       if (!items) return null;
@@ -1122,7 +1119,10 @@
           e.stopPropagation();
           M.beginRename(id);
         });
-        var kids = [title];
+        var cat = S.TM().layout.widgets().filter(function (w) { return w.id === id; })[0];
+        var glyph = S.icon(cat.icon, 'td-widget-icon');
+        glyph.setAttribute('aria-hidden', 'true');
+        var kids = [glyph, title];
         if (opts.count != null) kids.push(S.h('span', { class: 'td-count', text: String(opts.count) }));
         kids.push(S.h('span', { class: 'td-spacer' }));
         (opts.extra || []).forEach(function (n) { if (n) kids.push(n); });
@@ -1167,22 +1167,15 @@
           },
         };
       });
-      if (!L.same(M.ui.layout, L.defaults())) {
-        items.push({ sep: true });
-        items.push({
-          id: 'layout:reset',
-          label: 'Disposition d’origine',
-          icon: 'rotate',
-          action: function () { M.commitLayout(L.defaults()); },
-        });
-      }
+      var reset = M.resetLayoutEntry();
+      if (reset) items.push({ sep: true }, reset);
       if (!global.ContextMenu) return;
       var rect = btn.getBoundingClientRect();
       global.ContextMenu.show({ clientX: rect.left, clientY: rect.top }, items);
     };
     M.buildBoard = function buildBoard(day) {
       var geoms = {};
-      S.TM().layout.present(M.loadLayout(), M.ui.narrow).forEach(function (it) { geoms[it.id] = it; });
+      S.TM().layout.present(M.ui.layout, M.ui.narrow).forEach(function (it) { geoms[it.id] = it; });
       var board = S.h('div', { class: 'td-board' });
       M.ui.boardEl = board;
       var s = day.stats;
@@ -1197,8 +1190,9 @@
       }
       if (geoms.tasks) {
         board.appendChild(M.widget('tasks', geoms.tasks, M.buildTasksBody(day), {
-          count: s.open,
-          extra: [M.hideDoneButton(s.done)],
+          count: day.planned.length + M.lateInList(day).length, // the rows this widget lists
+          // The date is a readout beside the list title, so the day is always visible (072).
+          extra: [S.h('span', { class: 'td-day-min', text: S.TM().dayTitle(M.ui.today) }), M.hideDoneButton(s.done)],
         }));
       }
       if (geoms.sugg) {
@@ -1230,18 +1224,6 @@
       });
       if (M.ui.planEl && M.ui.planScroll != null) M.ui.planScroll = M.ui.planEl.scrollTop;
     };
-    M.watchWidth = function watchWidth(container) {
-      if (M.ui.watched || !global.ResizeObserver) return;
-      M.ui.watched = true;
-      var ro = new ResizeObserver(function () {
-        var w = container.clientWidth || 0;
-        var narrow = w > 0 && w < 900;
-        if (narrow === M.ui.narrow || M.ui.widgetGesture || M.ui.editing) return;
-        M.ui.narrow = narrow;
-        if (M.ui.root && M.ui.root.isConnected && M.api.section() === 'today') M.api.rerender();
-      });
-      ro.observe(container);
-    };
     M.celebrate = function celebrate(day) {
       var open = day.stats.open;
       var was = M.ui.prevOpen;
@@ -1254,9 +1236,9 @@
       M.start();
       M.askName();
       M.captureScrolls();
+      M.measure(container.clientWidth || 0);
       M.loadLayout();
-      var width = container.clientWidth || 0;
-      if (width > 0) M.ui.narrow = width < 900;
+      M.pullLayout();
       var st = M.api.state();
       var now = new Date();
       M.ui.now = now;
@@ -1272,9 +1254,11 @@
       M.ui.blockById = {};
       day.blocks.forEach(function (b) { M.ui.blockById[b.id] = b; });
 
-      var page = S.h('div', { class: 'td-page' + (M.ui.narrow ? ' is-narrow' : '') + (M.ui.arrange ? ' is-arrange' : '') });
-      page.appendChild(M.buildBoard(day));
+      var page = S.h('div', { class: 'td-page' + (M.ui.narrow ? ' is-narrow' : '') + (M.ui.arrange ? ' is-arrange' : '') + (M.ui.framed ? ' is-framed' : '') });
+      var board = M.buildBoard(day);
+      page.appendChild(M.ui.framed ? M.frame(board) : board);
       page.appendChild(S.h('div', { class: 'td-board-tools' }, [
+        M.phoneButton(),
         S.h('button', {
           class: 'td-icon td-arrange' + (M.ui.arrange ? ' is-on' : ''),
           type: 'button',
@@ -1310,7 +1294,12 @@
       else if (M.ui.refocusAdd) {
         M.ui.refocusAdd = false;
         var add = page.querySelector('.td-add input');
-        if (add) add.focus({ preventScroll: true });
+        if (add) {
+          add.focus({ preventScroll: true });
+          // The card just created sits above the field: keep both in view.
+          add.scrollIntoView({ block: 'nearest' });
+          if (M.ui.listEl) M.ui.scrolls.tasks = M.ui.listEl.scrollTop;
+        }
       }
       M.celebrate(day);
       setTimeout(function () { S.WX().refresh(); }, 0);
@@ -1349,7 +1338,11 @@
       started: false,
       blockById: {},
       preview: null,
+      store: null,
+      pulled: false,
+      edited: false,
     };
+    M.readFrame();
     return { v: { render: M.render } };
     }
   });
