@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Description vide : le champ affiche « Ajouter une description… » au lieu de « Cliquer pour ajouter… ».
 - Documents : dans la liste, les documents et les dossiers glissent doucement quand on les déplace, qu'on change le tri ou qu'on ouvre un dossier.
 - Gantt : quand on ouvre ou ferme un groupe, les lignes glissent doucement et les nouvelles lignes apparaissent en fondu.
 - Menu latéral : les lignes glissent doucement quand on les déplace, les masque ou les affiche.

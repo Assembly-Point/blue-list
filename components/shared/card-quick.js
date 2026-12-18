@@ -618,7 +618,7 @@
         box.appendChild(body);
       } else {
         box.appendChild(ico('plus'));
-        box.appendChild(el('span', null, { text: 'Cliquer pour ajouter…' }));
+        box.appendChild(el('span', null, { text: 'Ajouter une description…' }));
       }
       box.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('a')) return; // links inside the text keep working
