@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Barre de recherche du haut : elle s’aligne sur les cartes du tableau de bord (même largeur) et occupe toute la largeur des autres pages.
+- Panneau de la carte : sur grand écran, la page se décale et se resserre au lieu de passer sous le panneau.
 
 ## 2026-12-17
 - Étiquettes : un bouton + à côté des étiquettes déjà choisies pour en ajouter une.

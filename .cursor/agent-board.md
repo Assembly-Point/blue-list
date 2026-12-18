@@ -1,4 +1,4 @@
-# Agent board
+﻿# Agent board
 
 Shared working-tree coordination. Claim files before editing; leave a short note for others.
 
@@ -133,3 +133,4 @@ Shared working-tree coordination. Claim files before editing; leave a short note
 | off-hours | (released) | Planning hatch: early morning, late afternoon, Friday from noon, weekends |
 | imp-click | (done) heat click writes the Importante preset | Clicking Imp saves impact, ease and empressement |
 | plan-pop | (released) | Planner click opens the card beside the block |
+| boot-perf | (released locally) | Card-open auto-opens modal without waiting for overview; popup finishBoot before assistant; parallel board catalogs |
