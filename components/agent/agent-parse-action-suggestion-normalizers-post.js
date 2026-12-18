@@ -324,7 +324,7 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       return 'set_agent_name: name requis';
     }
     if (action.tool === 'set_agent_color') {
-      return 'set_agent_color: color requis (orange|yellow|…|sky ou #RRGGBB)';
+      return 'set_agent_color: color requis (sky|blue|…|mauve ou #RRGGBB)';
     }
     if (action.tool === 'set_agent_personality') {
       return 'set_agent_personality: personality requis';

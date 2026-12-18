@@ -23,7 +23,7 @@
 .ob-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .ob-check input { margin-left: auto; width: 18px; height: 18px; accent-color: var(--tp-primary); }
 .ob-avatar { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.ob-avatar svg { width: 112px; height: 112px; border-radius: 50%; }
+.ob-avatar svg { width: 112px; height: 112px; }
 .ob-avatar .ob-field { width: 100%; max-width: 320px; }
 .ob-views { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .ob-view { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 8px; border: 0; border-radius: var(--tp-r-panel, 12px); background: var(--tp-surface-subtle); box-shadow: 0 0 0 1px var(--tp-border); color: var(--tp-text); font: inherit; cursor: pointer; }

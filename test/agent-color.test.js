@@ -20,15 +20,25 @@ describe('UserProfile agent colors', () => {
   });
 
   it('normalizes named colors and aliases', () => {
-    assert.equal(UserProfile.normalizeAgentColor('orange'), 'orange');
-    assert.equal(UserProfile.normalizeAgentColor('Jaune'), 'yellow');
-    assert.equal(UserProfile.normalizeAgentColor('doré'), 'yellow');
+    assert.equal(UserProfile.normalizeAgentColor('Indigo'), 'indigo');
+    assert.equal(UserProfile.normalizeAgentColor('bleuet'), 'blue');
+    assert.equal(UserProfile.normalizeAgentColor('nuit'), 'navy');
+  });
+
+  it('moves a colour stored before the blueberry palette to the nearest shade', () => {
+    assert.equal(UserProfile.normalizeAgentColor('orange'), 'blue');
+    assert.equal(UserProfile.normalizeProfile({ agentColor: 'coral' }).agentColor, 'mauve');
+  });
+
+  it('keeps a plain colour word that is not a shade as a custom colour', () => {
+    assert.equal(UserProfile.normalizeAgentColor('Jaune'), '#f5d76e');
+    assert.equal(UserProfile.isCustomAgentColor('doré'), true);
   });
 
   it('accepts custom hex and snaps exact preset mids to keys', () => {
     assert.equal(UserProfile.normalizeAgentColor('#a1b2c3'), '#a1b2c3');
     assert.equal(UserProfile.normalizeAgentColor('#ABC'), '#aabbcc');
-    assert.equal(UserProfile.normalizeAgentColor('#f5b58a'), 'orange');
+    assert.equal(UserProfile.normalizeAgentColor('#7391F2'), 'blue');
     assert.equal(UserProfile.isCustomAgentColor('#3366ff'), true);
     assert.equal(UserProfile.isCustomAgentColor('blue'), false);
   });
