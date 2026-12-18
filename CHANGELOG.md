@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Gantt, échelle Jour : les heures de nuit, très serrées, ne se chevauchent plus (« 0.1.2.3… »), seules celles qui ont la place s’affichent.
 - Tri : ajouter plusieurs sous-tâches de suite garde le curseur dans le champ, et les lettres du clavier ne déclenchent plus de décision juste après une saisie.
 - Aujourd’hui : le titre prend toute la largeur, le projet et l’objectif tiennent sur une ligne (texte complet au survol), « Terminer » propose « Annuler », F2 renomme la carte sous le pointeur et une nouvelle carte reste visible.
 - Tri : le volet d’une nouvelle carte repart du titre, et sur téléphone une barre ‹ 1 / 2 › change de carte et la barre de décision tient sur une ligne.

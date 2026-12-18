@@ -927,6 +927,13 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
   box-sizing: border-box;
 }
 
+.gantt-timeline-header--day .gantt-col-head--spill {
+  overflow: visible;
+  text-overflow: clip;
+  text-align: left;
+  padding-left: 3px;
+}
+
 .gantt-col-head.is-today {
   color: var(--tp-primary, #0c66e4);
   font-weight: 700;
