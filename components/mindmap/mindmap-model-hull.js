@@ -232,7 +232,8 @@
     var force = opts.force || {};
     groups.forEach(function (g) {
       var f = force[g.id];
-      g.open = f === 'open' ? true : f === 'closed' ? false : autoOpen(g, lens, band);
+      // A lone group never folds by itself: the whole map would be one empty bubble.
+      g.open = f === 'open' ? true : f === 'closed' ? false : groups.length === 1 || autoOpen(g, lens, band);
       g.hidden = false;
       byGroup[g.id] = g;
     });
