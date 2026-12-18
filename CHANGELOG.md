@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Application sur téléphone : le crochet vert et le x rouge de l'icône d'enregistrement deviennent un instant un bleuet, comme dans le logo, chaque fois que l'état change.
+- Raccourcis (touche ?) : une vraie fenêtre qui garde le focus et le rend à la fermeture, avec Cartes et Navigation (G puis T, G, K, M, D, O, Ctrl+K, Ctrl+Z, Ctrl+Maj+Z). La barre de progression ne prend plus une tâche à cause d'une synchronisation au chargement.
 - Kanban : en vue par projet, un projet glisse doucement vers sa nouvelle colonne, et les blocs glissent quand on en replie un.
 - Mises à jour : la barre de progression et les poignées des panneaux arrivent dès le déploiement, sans attendre une heure ni forcer le rechargement.
 - Téléphone à l’horizontale : toutes les vues retrouvent leurs lignes. La zone de saisie de l’assistant tient sur une ligne jusqu’au toucher, le bouton + se place à côté d’elle au lieu de couvrir l’en-tête, la barre du bas ne garde que ses icônes, les barres d’outils tiennent sur une ligne qu’on fait glisser, et sur les grands téléphones le menu de gauche devient une colonne d’icônes. Gantt : l’en-tête « Tâches » n’est plus coupé. Assistant : le modèle s’affiche par son nom (« GPT-5 mini ») au lieu de « openai/gpt-5-mini ».
