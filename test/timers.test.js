@@ -181,3 +181,25 @@ test('BlueNotify.send resolves and never delivers the same key twice', async () 
   assert.ok(Array.isArray(first.delivered));
   assert.deepEqual(second.delivered, []);
 });
+
+test('in the open app the server is asked to announce a running timer, and told when it is paused, resumed or stopped', async () => {
+  const t = fakeTrello();
+  const calls = [];
+  const real = global.BlueNotify;
+  global.BlueNotify = { remote: true, send: () => Promise.resolve({ delivered: [] }), schedule: (note, at) => { calls.push(['schedule', note.key, at, note.url]); return Promise.resolve(true); }, cancel: (key) => { calls.push(['cancel', key]); return Promise.resolve(true); } };
+  try {
+    const timer = await T.set(t, { id: 'c7', name: 'Lessive' }, 30);
+    assert.deepEqual(calls, [['schedule', 'timer:c7', Date.parse(timer.endsAt), '/app/popup?__card=c7']]);
+    await T.pause(t, 'c7');
+    assert.deepEqual(calls[1], ['cancel', 'timer:c7']);
+    const resumed = await T.resume(t, 'c7');
+    assert.deepEqual(calls[2].slice(0, 3), ['schedule', 'timer:c7', Date.parse(resumed.endsAt)]);
+    const longer = await T.extend(t, 'c7', 5);
+    assert.equal(calls[3][2], Date.parse(longer.endsAt));
+    await T.cancel(t, 'c7');
+    assert.deepEqual(calls[4], ['cancel', 'timer:c7']);
+    assert.equal(calls.length, 5);
+  } finally {
+    global.BlueNotify = real;
+  }
+});

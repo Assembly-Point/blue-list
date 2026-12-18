@@ -212,8 +212,46 @@
     return Promise.resolve(t.get('board', 'shared', KEY)).then(norm).then(remember);
   }
 
+  function noteFor(timer, url) {
+    return {
+      kind: 'timer',
+      title: 'Minuteur terminé : ' + (timer.title || 'carte'),
+      body: timer.label || '',
+      url: url,
+      key: 'timer:' + timer.cardId,
+      cardId: timer.cardId,
+    };
+  }
+
+  /**
+   * In the open app the server announces the end (push, email, Telegram...), even with every tab closed: each
+   * change made here plans the running timers again and takes back the ones paused, stopped or removed.
+   * A finished timer is left alone: the server is announcing it at that very moment.
+   */
+  function plan(before, map) {
+    var N = global.BlueNotify;
+    if (!N || !N.remote) return;
+    var now = Date.now();
+    Object.keys(map).forEach(function (cardId) {
+      var x = map[cardId];
+      var old = before[cardId];
+      var state = stateOf(x, now);
+      var was = old ? stateOf(old, now) : '';
+      if (state === 'running') {
+        if (was !== 'running' || old.id !== x.id || old.endsAt !== x.endsAt) N.schedule(noteFor(x, '/app/popup?__card=' + encodeURIComponent(cardId)), Date.parse(x.endsAt));
+      } else if (state === 'paused' && was !== 'paused') N.cancel('timer:' + cardId);
+    });
+    Object.keys(before).forEach(function (cardId) {
+      if (!map[cardId] && stateOf(before[cardId], now) === 'running') N.cancel('timer:' + cardId);
+    });
+  }
+
   function save(t, map) {
-    return Promise.resolve(t.set('board', 'shared', KEY, map)).then(function () { return remember(map); });
+    var before = cache || {};
+    return Promise.resolve(t.set('board', 'shared', KEY, map)).then(function () {
+      plan(before, map);
+      return remember(map);
+    });
   }
 
   function list(t) {
@@ -286,15 +324,11 @@
     announced[timer.id] = true;
     var AG = global.AgentGuides;
     if (AG && typeof AG.chime === 'function') AG.chime(true);
-    if (!global.BlueNotify) return;
-    global.BlueNotify.send({
-      kind: 'timer',
-      title: 'Minuteur terminé : ' + (timer.title || 'carte'),
-      body: timer.label || '',
-      url: timer.cardId ? '?task=' + encodeURIComponent(timer.cardId) : '',
-      key: timer.id,
-      cardId: timer.cardId,
-    }).catch(function () { /* delivery is best effort */ });
+    // In the open app the server already announces it at its time (see plan): the page only chimes and shows its toast.
+    if (!global.BlueNotify || global.BlueNotify.remote) return;
+    var note = noteFor(timer, timer.cardId ? '?task=' + encodeURIComponent(timer.cardId) : '');
+    note.key = timer.id;
+    global.BlueNotify.send(note).catch(function () { /* delivery is best effort */ });
   }
 
   function askPermission() {

@@ -5,7 +5,7 @@
 - **Finished at:** 2026-12-18 15:40
 
 ## Asked
-A rich notification system Blue List can use to reach the user: web push, email through SendGrid and Gmail, a Telegram bot, Signal. Reading taken: one server-side service for the open app (/app) that any feature calls, with a Settings section to connect channels and choose what goes where. A second ask came mid-task (a task timer with play, countdown, add time, complete): done in a parallel worktree, see `2026-12-18-*-claude-task-timer.md`, and wired to this system at the end.
+A rich notification system Blue List can use to reach the user: web push, email through SendGrid and Gmail, a Telegram bot, Signal. Reading taken: one server-side service for the open app (/app) that any feature calls, with a Settings section to connect channels and choose what goes where. A second ask came mid-task (a task timer with play, countdown, add time, complete): done in a parallel worktree, see `2026-12-18-1327-claude-card-timer.md`, and wired to this system at the end.
 
 ## Plan
 - [x] Worker: `src/work/notify/` (model, web push, channels, service, hub, account glue, routes)
@@ -36,7 +36,7 @@ A rich notification system Blue List can use to reach the user: web push, email 
 
 ## Retro
 - **Duration:** about 135 min.
-- **Verified how:** unit tests (notify-*.test.js, push decrypted with node crypto), `npm run check`, one render of Settings > Notifications at phone and desktop widths against a fake API. No real SendGrid, Gmail, Telegram, Signal or push service was called.
+- **Verified how:** unit tests (notify-*.test.js, push decrypted with node crypto), `npm run check`, Settings > Notifications looked at in a browser at 1280 and 390 px, dark and light, against a fake API (channels, Signal form, error line, options). No real SendGrid, Gmail, Telegram, Signal or push service was called.
 - **Wasted time on:** nothing.
 - **Faster next time:** a local wrangler recipe with a fake Google would let the routes be exercised end to end.
 - **Perfect?** no: the channels are untested against the real services, and the owner must add the secrets.
