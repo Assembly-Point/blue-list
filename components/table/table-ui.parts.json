@@ -5,6 +5,7 @@
   "parts": [
     "table-ui-statut.js",
     "table-ui-multi.js",
+    "table-ui-clip.js",
     "table-ui-section.js",
     "table-ui.js"
   ]

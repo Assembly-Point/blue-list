@@ -316,6 +316,7 @@
         nameEl.textContent = r.name || '';
         if (input.isConnected) input.replaceWith(nameEl);
         M.refreshRow(r);
+        if (nameEl.classList.contains('td-task-name')) M.render();
       }
       ['click', 'dblclick', 'mousedown', 'keyup'].forEach(function (ev) {
         input.addEventListener(ev, function (e) { e.stopPropagation(); });
@@ -333,7 +334,7 @@
     /** Rename where the card is shown: its line or plan card, else the title of the open pane. */
     M.renameCard = function renameCard(row, anchor) {
       if (!row) return;
-      var sel = '.db-row-name, .db-task-name';
+      var sel = '.db-row-name, .db-task-name, .td-task-name';
       var host = anchor && anchor.closest ? anchor.closest('[data-card]') : null;
       var nameEl = host && host.getAttribute('data-card') === row.id ? host.querySelector(sel) : null;
       if (!nameEl) {
@@ -627,8 +628,30 @@
       var list = M.triageListEl(q, sel.id);
       M.els.main.appendChild(M.splitPage(
         S.h('div', { class: 'db-split-l', 'data-keep': 'list' }, [M.pageHead('Triage', '', S.h('div', { class: 'db-head-tools' }, [M.columnsButton(), M.treeToggle(), M.allToggle(), global.TriageDocUI ? M.docButton() : null, S.h('span', { class: 'db-badge', text: String(q.length) })])), list]),
-        S.h('div', { class: 'db-split-r', 'data-keep': 'pane' }, [pane])
+        S.h('div', { class: 'db-split-r', 'data-keep': 'pane' }, [M.cardPager(q, sel), pane])
       ));
+    };
+    /** Phones only (see .db-pager): the list is far below the card, so previous / next live above it. */
+    M.cardPager = function cardPager(q, sel) {
+      var order = M.triageOrder(q);
+      var at = order.indexOf(sel);
+      if (order.length < 2 || at < 0) return null;
+      function step(by, label, iconName) {
+        var target = order[at + by];
+        return S.h('button', {
+          class: 'db-icon-btn',
+          type: 'button',
+          title: label,
+          'aria-label': label,
+          disabled: target ? null : 'disabled',
+          onclick: function () { M.applyFocus({ kind: 'task', taskId: target.id }); },
+        }, [S.icon(iconName)]);
+      }
+      return S.h('div', { class: 'db-pager', role: 'group', 'aria-label': 'Cartes à trier' }, [
+        step(-1, 'Carte précédente', 'chevron-left'),
+        S.h('span', { class: 'db-pager-n', text: (at + 1) + ' / ' + order.length }),
+        step(1, 'Carte suivante', 'chevron-right'),
+      ]);
     };
     M.workList = function workList() {
       var lists = M.state.lists || [];
@@ -773,7 +796,7 @@
       var place = S.WO() && M.state.places ? M.state.places[row.id] : null;
       var label = place ? S.WO().placeLabel(place) : '';
       if (!label) return null;
-      var kids = [S.h('span', { text: label })];
+      var kids = [S.h('span', { class: 'db-place-t', text: label })];
       if (place.projectId && global.ProjectIcon) {
         var glyph = global.ProjectIcon.button({
           t: M.t,
@@ -787,7 +810,7 @@
         });
         if (glyph) kids.unshift(glyph);
       }
-      return S.h('span', { class: 'db-place' }, kids);
+      return S.h('span', { class: 'db-place', title: label }, kids);
     };
     M.metaSlots = function metaSlots(pairs) {
       pairs = pairs.filter(Boolean);

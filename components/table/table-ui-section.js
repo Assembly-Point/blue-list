@@ -115,7 +115,9 @@
       var from = { listId: moved.listId, pos: moved.pos, statut: moved.statut };
       var pos = moved.pos;
       var listChanged = false;
-      if (M.canReorder()) {
+      // A drop between two groups never changes the Statut on its own: order only means something inside one Trello list.
+      var crossList = moved.listId !== targetRow.listId;
+      if (M.canReorder() && !crossList) {
         var siblings = M.state.rows
           .filter(function (r) { return r.listId === targetRow.listId && r.id !== moved.id; })
           .sort(function (a, b) { return a.pos - b.pos; });
@@ -138,7 +140,11 @@
         M.setStatus('Projets indisponibles', 'error');
         projectChanged = false;
       }
-      if (!projectChanged && !orderChanged) return M.renderGrid();
+      if (!projectChanged && !orderChanged) {
+        M.renderGrid();
+        if (crossList) M.setStatus('Statut inchangé (' + moved.statut + ') : l’ordre ne change qu’entre cartes du même statut', 'ok', 4000);
+        return;
+      }
       var nextGoals = null;
       if (projectChanged) {
         nextGoals = global.WorkOS.withTaskProject(M.state.goals, moved.id, nextProject || null);
@@ -160,7 +166,7 @@
       }
       Promise.all(jobs).then(function () {
         M.renderGrid({ flip: 'rows' }); // keeps gliding from where the rows are, instead of cutting the motion
-        M.setStatus(projectChanged ? (nextProject ? 'Projet enregistré' : 'Projet retiré') : 'Ordre enregistré', 'ok');
+        M.setStatus((projectChanged ? (nextProject ? 'Projet enregistré' : 'Projet retiré') : 'Ordre enregistré') + (projectChanged && orderChanged ? ' et ordre' : ''), 'ok');
         if (orderChanged) M.schedulePush();
       }, function (err) {
         M.fail(err);
@@ -389,6 +395,14 @@
       );
     };
     M.openDrawer = function openDrawer(kind, minLevel, force) {
+      // History is the shared popup in every view; this drawer keeps only the Sheet's Logs and Activités.
+      if (kind === 'history') {
+        if (M.state.drawer === 'history') M.state.drawer = null;
+        M.renderDrawer();
+        M.renderBar();
+        M.HP.open();
+        return;
+      }
       M.state.drawer = M.state.drawer === kind && !minLevel && !force ? null : kind;
       if (minLevel) M.journal.minLevel = minLevel;
       M.renderDrawer();
@@ -894,7 +908,6 @@
         if (badge) { badge.hidden = !n; badge.textContent = String(Math.min(n, 99)); }
       },
       repaint: function () { if (M.state.drawer === 'history') M.renderDrawer(); },
-      openOwn: function () { M.openDrawer('history', null, true); },
     });
     document.addEventListener('click', function () {
       if (M.state.menuOpen) {

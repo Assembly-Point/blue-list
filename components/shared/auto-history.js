@@ -11,6 +11,13 @@
   var MAX_BYTES = 40000;
   var SECRET = /secret|token|api_?key|password/i;
 
+  var MARK = '\uD83E\uDDE9'; // marks the closed Trello cards that hold an entity (entities-trello.js)
+
+  global.AutoHistory = global.AutoHistory || {};
+  global.AutoHistory.describe = function (change) { return describe(change); };
+  /** Pages register how to replay an entry of their own kind: handlers[kind](change, back) returns a promise. */
+  global.AutoHistory.handlers = global.AutoHistory.handlers || {};
+
   if (!global.HistoryPanel || !global.__WORK__ || global.__workOnChange) return;
 
   var page = global.location.pathname.split('/').pop().replace(/\.html$/, '');
@@ -22,8 +29,11 @@
   var HP = global.HistoryPanel.create({
     key: 'tp-auto-history:' + page + ':' + (global.__WORK__.board || ''),
     max: 60,
-    apply: function (entry, back) { return global.__workReplay(entry.change, back); },
-    canToggle: function () { return true; },
+    apply: function (entry, back) {
+      var own = entry.change && global.AutoHistory.handlers[entry.change.type];
+      return own ? own(entry.change, back) : global.__workReplay(entry.change, back);
+    },
+    canToggle: function (entry) { return !entry.noUndo; },
     verb: function (entry) { return entry.verb || 'modifié'; },
     // The page does not re-read the board on its own: draw it again.
     after: function () {
@@ -34,11 +44,28 @@
     },
   });
 
+  /** The name of an entity card, without the marker; null for any other card. */
+  function entityName(change) {
+    var name = String(change.name || '');
+    return name.indexOf(MARK) === 0 ? name.slice(MARK.length).trim() || 'Entité' : null;
+  }
+
+  /**
+   * Pure: what the history shows for one reported write. An entity is stored as a closed card, so its creation
+   * (a card, then a "closed" flip) must never read as an archive; only a real card closes with "archivée".
+   * Returns null for a write that means nothing to a person (the closed flip of an entity card).
+   */
   function describe(change) {
-    if (change.type === 'created') return { type: 'create', title: change.name || 'Carte', verb: 'créée' };
+    var ent = entityName(change);
+    if (change.type === 'created') return { type: 'create', title: ent || change.name || 'Carte', verb: 'créée', noUndo: !!ent };
     if (change.type === 'data') {
       var scope = change.scope === 'board' ? 'Réglages du tableau' : change.scope === 'member' ? 'Préférences' : change.name || 'Fiche de carte';
       return { type: 'edit', title: scope, verb: 'modifié' };
+    }
+    if (ent) {
+      var after = change.after || {};
+      if ('closed' in after && Object.keys(after).length === 1) return null;
+      return { type: 'edit', title: ent, verb: 'modifiée', noUndo: true };
     }
     var entry = { type: 'edit', title: change.name || 'Carte', verb: 'modifiée' };
     if ('closed' in change.after) {
@@ -74,7 +101,11 @@
       return;
     }
     var entry = describe(change);
+    if (!entry) return;
     entry.change = change;
     HP.record(entry);
   };
+
+  /** A page records an entry of its own kind (change.type names a handler), with an optional toast text. */
+  global.AutoHistory.record = function (entry) { return HP.record(entry); };
 })(typeof window !== 'undefined' ? window : this);

@@ -72,7 +72,10 @@
         return;
       }
       if (model) M.els.board.appendChild(M.lanesBoard(model));
-      else cols.forEach(function (c) { M.els.board.appendChild(M.column(c)); });
+      else {
+        cols.forEach(function (c) { M.els.board.appendChild(M.column(c)); });
+        if (!M.state.projects) M.els.board.appendChild(M.addColumnGhost());
+      }
       global.Skeleton.remember('kanban', { cols: cols.map(function (c) { return c.cards.length; }) });
       M.paintBulk();
       M.alignChips();
@@ -246,6 +249,79 @@
           if (made) made.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           M.setStatus('Carte créée dans « ' + list.name + ' »' + (q.dueDate ? ' · échéance ' + q.dueDate : ''), 'ok'); });
       });
+    };
+    /** Double-click a column name: edit it in place (Enter saves, Escape cancels, Ctrl+Z undoes). */
+    M.renameList = function renameList(list, nameEl) {
+      var head = nameEl && nameEl.closest('.kb-col-head');
+      if (!list || !head || nameEl.tagName === 'INPUT') return;
+      var input = S.h('input', { class: 'kb-col-name kb-col-name-edit', type: 'text', maxlength: '100', 'aria-label': 'Nom de la colonne' });
+      input.value = list.name || '';
+      var done = false;
+      function finish(save) {
+        if (done) return;
+        done = true;
+        head.setAttribute('draggable', 'true');
+        var prev = list.name || '';
+        var v = input.value.replace(/\s+/g, ' ').trim();
+        if (!save || !v || v === prev) { input.replaceWith(nameEl); return; }
+        list.name = v;
+        M.renderBoard();
+        M.setStatus('Enregistrement…', 'busy');
+        S.TT().renameList(M.t, list.id, v).then(function () {
+          M.record({ type: 'listname', label: 'Colonne', targetId: list.id, title: v, before: prev, after: v, beforeVal: prev, afterVal: v });
+          M.setStatus('Colonne renommée', 'ok');
+          return M.reload({ quiet: true });
+        }, function (err) {
+          list.name = prev;
+          M.renderBoard();
+          M.fail(err);
+        });
+      }
+      ['click', 'dblclick', 'mousedown', 'pointerdown', 'contextmenu'].forEach(function (type) {
+        input.addEventListener(type, function (e) { e.stopPropagation(); });
+      });
+      input.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', function () { finish(true); });
+      head.setAttribute('draggable', 'false');
+      nameEl.replaceWith(input);
+      input.focus();
+      input.select();
+    };
+    /** Trailing ghost column: type a name, Enter creates the list at the end of the board. */
+    M.addColumnGhost = function addColumnGhost() {
+      var ghost = S.h('button', { class: 'kb-add-col', type: 'button', title: 'Ajouter une colonne' }, [S.icon('plus'), S.h('span', { text: 'Ajouter une colonne' })]);
+      ghost.addEventListener('click', function () {
+        var input = S.h('input', { class: 'kb-add-col-input', type: 'text', maxlength: '100', 'aria-label': 'Nom de la colonne', placeholder: 'Nom de la colonne' });
+        var done = false;
+        function finish(save) {
+          if (done) return;
+          done = true;
+          var v = input.value.replace(/\s+/g, ' ').trim();
+          if (!save || !v) { input.replaceWith(ghost); return; }
+          input.disabled = true;
+          M.setStatus('Enregistrement…', 'busy');
+          S.TT().createList(M.t, v).then(function (res) {
+            if (res && res.id) M.record({ type: 'listcreate', label: 'Colonne', targetId: res.id, title: v, after: v });
+            M.setStatus('Colonne « ' + v + ' » créée', 'ok');
+            return M.reload({ quiet: true });
+          }).then(function () {
+            M.els.board.scrollLeft = M.els.board.scrollWidth;
+          }, function (err) { M.fail(err); M.renderBoard(); });
+        }
+        input.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', function () { finish(true); });
+        ghost.replaceWith(input);
+        input.focus();
+      });
+      return ghost;
     };
     M.writeProgress = function writeProgress(cardId, pct) {
       var CT = global.CompletionTrello;

@@ -849,6 +849,7 @@
       if (role === 'user') {
         M.attachUserResumeControl(row);
         M.attachMessageCopyControl(row);
+        M.attachUserRetryControl(row);
       } else if (role === 'assistant') {
         emotion =
           (meta && meta.emotion) ||
@@ -890,6 +891,9 @@
             canFeedback: canFeedback,
             onEditResume: function () {
               M.resumeFromUserMessage(row);
+            },
+            onRetry: function () {
+              M.retryFromUserMessage(row);
             },
             onCopy: function () {
               var text = M.messageBubblePlainText(row);
