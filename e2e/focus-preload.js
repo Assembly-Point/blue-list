@@ -47,7 +47,7 @@ async function run(browser, view, mode) {
     await page.keyboard.press('Control+k');
     await page.waitForTimeout(400);
     const k = await page.evaluate(() => document.activeElement.tagName);
-    if (k === 'IFRAME') problems.push('Ctrl+K left the focus in a hidden frame');
+    if (!/^(INPUT|TEXTAREA)$/.test(k)) problems.push('Ctrl+K did not reach a search field (' + k + ')');
     const frames = await page.evaluate(() => document.querySelectorAll('iframe.vs-frame').length);
     return { view, mode, problems, frames };
   } finally { await ctx.close(); }
