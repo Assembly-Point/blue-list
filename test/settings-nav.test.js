@@ -30,3 +30,12 @@ test('app-only groups fall back to appearance in the demo, where their cards sta
     globalThis.__WORK__ = previous;
   }
 });
+
+test('the old /profile, /backup and /saves links name a section and a card that exist', () => {
+  for (const [file, section] of [['profile.html', 'people'], ['backup.html', 'saves'], ['saves.html', 'saves']]) {
+    const src = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.ok(src.includes('section=' + section), file);
+    const card = (src.match(/#(\w+)'/) || [])[1];
+    assert.equal(Nav.groupOf(card), section, file);
+  }
+});

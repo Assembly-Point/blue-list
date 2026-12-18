@@ -354,6 +354,28 @@
     });
   }
 
+  /**
+   * deleteEntity plus what is needed to take it back: `before` holds the deleted entity and every entity the
+   * delete changed (its links and values), as they were.
+   * @returns {{entities: object[], before: object[]}}
+   */
+  function deleteEntityUndoable(schema, entities, id) {
+    var rest = deleteEntity(schema, entities, id);
+    var now = {};
+    rest.forEach(function (x) { now[x.id] = JSON.stringify(x); });
+    return {
+      entities: rest,
+      before: entities.filter(function (x) { return x.id === id || now[x.id] !== JSON.stringify(x); }),
+    };
+  }
+
+  /** Puts back what deleteEntityUndoable took: each `before` entity replaces its current version or is added. */
+  function restoreDeleted(entities, before) {
+    var ids = {};
+    before.forEach(function (x) { ids[x.id] = true; });
+    return entities.filter(function (x) { return !ids[x.id]; }).concat(before);
+  }
+
   // ---------------------------------------------------------------- 5b relation vocabulary, containment, grounding
   /**
    * Built-in relation vocabulary. A relation stored on an entity is still just {type, to} (free text is
@@ -829,6 +851,8 @@
   S.createEntity = createEntity;
   S.crewOf = crewOf;
   S.deleteEntity = deleteEntity;
+  S.deleteEntityUndoable = deleteEntityUndoable;
+  S.restoreDeleted = restoreDeleted;
   S.descendantsIn = descendantsIn;
   S.descendantsOf = descendantsOf;
   S.detachEntity = detachEntity;
