@@ -469,3 +469,18 @@ body.tp-page--gantt #ganttMount {
   .gantt-toolbar .gantt-period-label { display: none; }
   .gantt-toolbar .gantt-zoom-step { display: none; }
 }
+
+/* Bar states: completed is grayed and not bold, blocked is red. The colours set inline on a bar give way. */
+.gantt-bar.is-done {
+  background-color: color-mix(in srgb, var(--tp-text) 18%, var(--tp-surface)) !important;
+  color: var(--tp-text-subtle) !important;
+  font-weight: 400;
+  box-shadow: none;
+}
+.gantt-bar.is-done .gantt-bar-label {
+  text-shadow: none;
+}
+.gantt-bar.is-blocked {
+  background-color: var(--tp-danger, #c9372c) !important;
+  color: #fff !important;
+}

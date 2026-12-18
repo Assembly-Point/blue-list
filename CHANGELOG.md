@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Tableau : déplacer une carte vers un autre projet s’annule en une fois (projet et place), avec Ctrl+Z ou depuis l’historique.
+- Gantt : une barre terminée est grisée et sans gras, une barre bloquée est rouge ; quand un enregistrement de dates échoue, le message est une phrase claire (« X » n’a pas pu être enregistrée) et les dates ne restent plus à moitié enregistrées au rechargement.
 - Kanban : Ctrl+C copie les cartes choisies (ou la carte active) en tableau pour Excel, Ctrl+V crée une carte par ligne collée dans la colonne de la carte active, avec un seul Annuler. Dans le Tableau, le message « Création… » disparaît quand c’est fini.
 - Mindmap : la carte s’ouvre à 80 % avec les titres lisibles (sur téléphone aussi), les noms de groupe ne cachent plus les cartes, et la carte qu’on glisse passe au-dessus des autres. Parcours : toutes les colonnes sont visibles à l’ouverture.
 - Gantt : la barre d’outils tient sur une seule rangée dès 1000 px (les titres de période et les boutons de zoom cèdent la place quand l’écran se rétrécit), et sur téléphone le calendrier occupe exactement la place qui lui reste.

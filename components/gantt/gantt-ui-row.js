@@ -70,7 +70,8 @@
           M.state.saving = M.saveOps.count() > 0;
         }
       );
-      var shown = '\u00ab\u00a0' + (row.name || '') + '\u00a0\u00bb';
+      var failedText =
+        '\u00ab\u00a0' + (row.name || '') + '\u00a0\u00bb n\u2019a pas pu \u00eatre enregistr\u00e9e. Ses dates sont revenues \u00e0 l\u2019\u00e9tat pr\u00e9c\u00e9dent.';
       return saving
         .then(function (res) {
           if (!res || !res.ok) {
@@ -80,7 +81,8 @@
                 'Autorisez l\u2019acc\u00e8s Trello pour enregistrer les dates.';
               backToSaved(M.state.authHint);
             } else {
-              backToSaved('\u00c9chec enregistrement (' + reason + ')\u00a0: ' + shown + ' retrouve ses dates enregistr\u00e9es');
+              console.error('Gantt dates not saved', reason, res);
+              backToSaved(failedText);
             }
             return res;
           }
@@ -116,10 +118,8 @@
           return res;
         })
         .catch(function (err) {
-          backToSaved(
-            '\u00c9chec\u00a0: ' + shown + ' retrouve ses dates enregistr\u00e9es (' +
-              (err && err.message ? err.message : String(err)) + ')'
-          );
+          console.error('Gantt dates not saved', err);
+          backToSaved(failedText);
         });
     };
     M.clearRowDates = function clearRowDates(row) {
