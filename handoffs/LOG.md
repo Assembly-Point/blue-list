@@ -114,6 +114,7 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: role is now multiple tags with suggestions (onboarding and settings). Files: components/shared/tag-field.js/.css, onboarding-ui.js, profile-settings.js, user-profile.js, onboarding.html, settings.html.
 2026-12-17 claude: light-mode calendar styled like Google Agenda (components/calendar/calendar-ui.css)
 2026-12-18 claude: side nav sub pages: full-pill right edge, smaller indents (components/shared/side-nav.css). Timing: see handoffs/2026-12-18-timing-ask-to-done.md
+2026-12-18 claude: top search bar fills the page width, and on the dashboard matches the widget cards' left/right edges (components/shared/side-nav.css, side-nav.js followContent)
 2026-12-18 claude: card side panel (TaskFocus) now pushes the view on wide screens in side-nav pages: padding-right needed !important to beat side-nav.css. components/shared/task-focus.css. Checked padding in Chromium at 1730/1000/700 px; not looked at in the full app.
 - 2026-12-17 claude: fix CI, board catalog reads run in parallel; dropped 3 boot-perf markup tests for a lost, never-pushed refactor. Files: components/priority/priority-trello-board-card-badge.js, test/boot-perf.test.js.
 2026-12-17 claude: changelog on the About page shows the time of each change (from git blame at deploy; deploy checkout now full history). Files: scripts/stamp-build.js, components/about/about-page.js/.css, .github/workflows/deploy.yml, test/changelog-build.test.js.

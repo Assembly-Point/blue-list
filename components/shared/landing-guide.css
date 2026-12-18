@@ -394,7 +394,7 @@
 @media (max-width: 520px) {
   .tp-guide-step { padding: 16px 14px 16px 14px; }
   .tp-guide-step::before { position: static; margin-bottom: 8px; }
-  .tp-codebox { flex-direction: column; }
+  .tp-codebox { flex-direction: column; align-items: stretch; }
   .tp-codebox .tp-btn { align-self: flex-end; }
 }
 
@@ -452,9 +452,11 @@
 
 /* Keep tooltips at the edges inside the viewport. */
 .tp-lang[data-tip]::after,
-.tp-cfg-head [data-tip]::after { left: auto; right: 0; transform: translate(0, 4px); }
+.tp-cfg-head [data-tip]::after,
+.tp-codebox [data-tip]::after { left: auto; right: 0; transform: translate(0, 4px); }
 .tp-lang[data-tip]:hover::after,
-.tp-cfg-head [data-tip]:hover::after { transform: translate(0, 0); }
+.tp-cfg-head [data-tip]:hover::after,
+.tp-codebox [data-tip]:hover::after { transform: translate(0, 0); }
 .tp-chip-name[data-tip]::after { left: 0; transform: translate(0, 4px); }
 .tp-chip-name[data-tip]:hover::after,
 .tp-chip-name[data-tip]:focus-within::after { transform: translate(0, 0); }

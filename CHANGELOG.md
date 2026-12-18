@@ -9,6 +9,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Notifications : la cloche en haut à droite se cache quand il n’y a aucune notification.
 - Changement de page : le mode sombre ne s’affiche plus un instant avant le bon mode.
 - Bouton « Nouvelle tâche » : plus petit, plus doux et plus arrondi, aux couleurs du fond.
+- Barre de recherche du haut : elle s’aligne sur les cartes du tableau de bord (même largeur) et occupe toute la largeur des autres pages.
 - Panneau de la carte : sur grand écran, la page se décale et se resserre au lieu de passer sous le panneau.
 
 ## 2026-12-17
