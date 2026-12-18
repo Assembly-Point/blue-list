@@ -504,6 +504,47 @@
     return String(v);
   }
 
+  function clipCell(row, key) {
+    var v = key === 'priority' && typeof row.priority === 'number' ? formatPriority(row.priority) : cellText(row, key);
+    // Tabs and line breaks would split the cell in a spreadsheet, so they become spaces.
+    return String(v).replace(/[\t\r\n]+/g, ' ').trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  /**
+   * The rows as a table a spreadsheet pastes cleanly: text is tab-separated lines without a header (so it
+   * pastes back as one card per line), html is a real <table> with the header.
+   */
+  function clipTable(rows, keys) {
+    var list = (keys || []).filter(function (k) { return COLUMNS[k]; });
+    var lines = (rows || []).map(function (r) { return list.map(function (k) { return clipCell(r, k); }); });
+    var head = '<tr>' + list.map(function (k) { return '<th>' + escapeHtml(COLUMNS[k].header) + '</th>'; }).join('') + '</tr>';
+    var body = lines.map(function (l) { return '<tr>' + l.map(function (c) { return '<td>' + escapeHtml(c) + '</td>'; }).join('') + '</tr>'; }).join('');
+    return {
+      text: lines.map(function (l) { return l.join('\t'); }).join('\n'),
+      html: '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>',
+    };
+  }
+
+  /**
+   * Pasted text to card titles, one per non-empty line. A line copied from the table itself has one
+   * field per shown column: the Objet field is the title. Any other tabbed line keeps its first field.
+   * Bullets and checkboxes in front of a line are dropped.
+   */
+  function parsePaste(text, keys) {
+    var nameAt = (keys || []).indexOf('name');
+    return String(text == null ? '' : text).split(/\r\n|\r|\n/).map(function (line) {
+      var fields = line.split('\t');
+      var field = fields.length > 1 && fields.length === (keys || []).length && nameAt >= 0
+        ? fields[nameAt]
+        : fields.filter(function (f) { return f.trim(); })[0] || '';
+      return field.replace(/^\s*(?:[-*\u2022\u25E6]|\d+[.)]|\[[ xX]\])\s+/, '').trim();
+    }).filter(Boolean);
+  }
+
   // Columns that disappear while no row has a value for them (Catégorie and Tâche parente were empty
   // on most boards). Objet and Statut always show. The Colonnes menu still lists them: ticking one
   // keeps it open, and the choice is remembered (see table-ui-statut.js).
@@ -744,6 +785,8 @@
     statutIcon: statutIcon,
     enrichLists: enrichLists,
     normalizeColumns: normalizeColumns,
+    clipTable: clipTable,
+    parsePaste: parsePaste,
     normalizeSorts: normalizeSorts,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
