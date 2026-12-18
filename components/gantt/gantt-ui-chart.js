@@ -737,7 +737,12 @@
           if (geo && geo.visible) {
             hasVisibleBar = true;
             var bar = S.el('div', 'gantt-bar');
-            if (M.isDatable(row)) bar.classList.add('is-editable');
+            if (M.isDatable(row)) {
+              bar.classList.add('is-editable');
+              bar.setAttribute('data-bar-row', row.id);
+              bar.setAttribute('aria-label', M.barAriaLabel(row, interval));
+              bar.tabIndex = -1;
+            }
             bar.style.left = geo.left + 'px';
             bar.style.width = geo.width + 'px';
             bar.style.backgroundColor = row.color || 'var(--tp-primary, #0c66e4)';
@@ -798,6 +803,7 @@
               });
               bar.appendChild(clearBtn);
               M.bindBarDrag(bar, row, interval);
+              M.bindBarKeys(bar, row);
               if (
                 global.ContextMenu &&
                 typeof global.ContextMenu.bind === 'function' &&
@@ -1013,6 +1019,7 @@
         spanReady = true;
         spanLeft = scroll.scrollLeft;
         syncPeriodLabel();
+        M.syncBarTabStops();
       });
     };
     M.render = function render() {

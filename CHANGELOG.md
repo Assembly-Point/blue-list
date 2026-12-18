@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Documents : le titre d’un document s’adapte à la largeur de la page au lieu de couper un mot en deux.
+- Gantt au clavier : les barres se parcourent avec Tab puis les flèches haut et bas, Maj + flèches gauche ou droite déplace, Ctrl + flèches ajuste la fin (Ctrl + Maj le début), Entrée ouvre les dates ; chaque barre est lue avec son titre, ses dates et son avancement, et Ctrl+Z annule. Le séparateur des colonnes se règle aussi aux flèches.
 - Drive : en démo, la page présente Google Drive avec un bouton « Se connecter avec Google » au lieu d’une simple phrase.
 - En-tête : le bouton clair/sombre a le même style que les autres icônes, la barre de progression n'affiche plus une tâche déjà terminée comme tâche en cours, et le bouton « Se connecter » de la démo se place à côté des icônes sans rien recouvrir.
 - Erreurs de l’assistant : une panne du fournisseur (erreur 500, passerelle) dit « Fournisseur indisponible » en une phrase, et le texte brut HTML ou JSON n’apparaît plus que dans « Copier les détails ».

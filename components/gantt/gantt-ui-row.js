@@ -620,6 +620,74 @@
 
       barEl.addEventListener('pointerdown', onPointerDown);
     };
+    // What a screen reader says for a bar: the task, its dates and its progress.
+    M.barAriaLabel = function barAriaLabel(row, interval) {
+      return (
+        (row.name || '') + ', ' + M.formatIntervalTitle(interval) + ', ' + Math.round(row.progress || 0) + '\u00a0% termin\u00e9'
+      );
+    };
+    // One tab stop for the whole chart; arrow keys travel between bars (a roving tabindex).
+    M.syncBarTabStops = function syncBarTabStops() {
+      var bars = M.body.querySelectorAll('.gantt-bar.is-editable');
+      if (!bars.length) return;
+      var current = null;
+      for (var i = 0; i < bars.length; i++) {
+        if (bars[i].getAttribute('data-bar-row') === M.state.barFocusRow) current = bars[i];
+        bars[i].tabIndex = -1;
+      }
+      (current || bars[0]).tabIndex = 0;
+      if (M.state.barRefocus && current) {
+        M.state.barRefocus = false;
+        current.focus({ preventScroll: false });
+      }
+    };
+    // Keyboard on a bar: Up/Down/Home/End travel, Enter edits the dates, Shift+arrows move it, Ctrl+arrows
+    // resize its end (Ctrl+Shift: its start), by one step of the current scale. Undo works as for a drag.
+    M.bindBarKeys = function bindBarKeys(barEl, row) {
+      var timer = 0;
+      barEl.setAttribute('role', 'button');
+      barEl.setAttribute('aria-keyshortcuts', 'Enter Shift+ArrowLeft Shift+ArrowRight Control+ArrowLeft Control+ArrowRight');
+      barEl.addEventListener('focus', function () {
+        M.state.barFocusRow = row.id;
+        var bars = M.body.querySelectorAll('.gantt-bar.is-editable');
+        for (var i = 0; i < bars.length; i++) bars[i].tabIndex = bars[i] === barEl ? 0 : -1;
+      });
+      barEl.addEventListener('keydown', function (ev) {
+        if (ev.defaultPrevented || ev.altKey || ev.target !== barEl) return;
+        var k = ev.key;
+        var bars = Array.prototype.slice.call(M.body.querySelectorAll('.gantt-bar.is-editable'));
+        var at = bars.indexOf(barEl);
+        var plain = !ev.shiftKey && !ev.ctrlKey && !ev.metaKey;
+        if (plain && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End')) {
+          ev.preventDefault();
+          var jump = k === 'ArrowDown' ? bars[at + 1] : k === 'ArrowUp' ? bars[at - 1] : k === 'Home' ? bars[0] : bars[bars.length - 1];
+          if (jump) jump.focus();
+          return;
+        }
+        if (k === 'Enter' || k === ' ') {
+          ev.preventDefault();
+          M.openScheduleEditor(row, barEl);
+          return;
+        }
+        if ((k !== 'ArrowLeft' && k !== 'ArrowRight') || !(ev.shiftKey || ev.ctrlKey || ev.metaKey)) return;
+        ev.preventDefault();
+        if (M.state.drag || M.state.paint) return;
+        var action = ev.shiftKey && !(ev.ctrlKey || ev.metaKey) ? 'move' : ev.shiftKey ? 'start' : 'end';
+        var current = M.model.resolveBarInterval(row, M.intervalOptions());
+        var next = current && M.model.stepInterval(current, action, k === 'ArrowLeft' ? -1 : 1, M.state.viewMode);
+        if (!next) return;
+        M.ensureBase(row);
+        M.applyIntervalToRow(row, next);
+        M.updateBarEl(barEl, row, M.model.resolveBarInterval(row, M.intervalOptions()) || next, null);
+        // A burst of presses is one save, so one undo step.
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          M.state.barFocusRow = row.id;
+          M.state.barRefocus = true;
+          M.persistRow(row);
+        }, 450);
+      });
+    };
     M.updateBarEl = function updateBarEl(barEl, row, interval, dragMode, fixedWidth) {
       var r = M.range();
       var geo = M.model.barGeometry(
@@ -644,6 +712,7 @@
       barEl.style.width = width + 'px';
       barEl.title =
         (row.name || '') + ' \u00b7 ' + M.formatIntervalTitle(interval);
+      barEl.setAttribute('aria-label', M.barAriaLabel(row, interval));
       var labelEl = barEl.querySelector('.gantt-bar-label');
       if (labelEl) {
         labelEl.textContent = M.formatBarLabel(row, interval);

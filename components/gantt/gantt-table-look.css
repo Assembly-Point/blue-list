@@ -444,3 +444,10 @@ body.tp-page--gantt #ganttMount {
   text-align: left;
   padding-left: 3px;
 }
+
+/* Keyboard focus on a bar or on the column splitter. */
+.gantt-bar:focus-visible,
+.gantt-splitter:focus-visible {
+  outline: 2px solid var(--tp-primary, #0c66e4);
+  outline-offset: 2px;
+}
