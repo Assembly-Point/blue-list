@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Barre de progression : aussi sur téléphone, dans l’en-tête de chaque vue, avec l’étoile des points.
 - Mindmap : la barre « Nouvelle carte » repose en petit bouton + et s’ouvre au clic, sur téléphone le + rond suffit (la légende n’est plus qu’une pastille), et les champs vides du panneau disent « Ajouter une personne », « Ajouter un lieu », « Ajouter une étiquette ». Parcours : ouverture à 65 % au moins, colonnes de gauche en tête, bord droit estompé quand la carte continue.
 - Clavier : une vue chargée en arrière-plan ne vole plus le focus pendant que vous tapez (la recherche ne perd plus de lettres dans les premières secondes).
 - Documents : la recherche n’affiche plus qu’un message, et quand des tâches terminées correspondent mais sont masquées, une seule ligne propose de les afficher ; annuler l’archivage du document ouvert le rouvre, modifiable. Notes : Ctrl+Z après avoir épinglé ou désépinglé rend aussi la place de la note, et le message d’annulation reste visible. Les valeurs vides des cartes disent ce qu’elles ajoutent (« Ajouter une personne », « Choisir un type »), et le sélecteur de couverture a la taille de ses pastilles.
