@@ -309,6 +309,7 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-card:hover { box-shadow: inset 0 0 0 1px var(--tp-border-strong); background: var(--tp-surface-hover); }
 .kb-title.is-blocked { color: var(--tp-danger-text); }
+.kb-card.is-blocked-done .kb-title.is-blocked { color: var(--tp-text-muted); }
 .kb-card:focus-visible { box-shadow: inset 0 0 0 2px var(--tp-primary); }
 .kb-card.is-selected,
 .kb-card.is-selected:hover,

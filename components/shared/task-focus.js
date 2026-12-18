@@ -19,6 +19,7 @@
   'use strict';
 
   var panel = null;
+  var opener = null; // the control that opened the panel, refocused when it closes
   var back = null;
   var quick = null;
   var ownedId = '';
@@ -65,7 +66,7 @@
   }
 
   function onKey(e) {
-    if (!panel || !e || e.key !== 'Escape') return;
+    if (!panel || !e || e.key !== 'Escape' || e.defaultPrevented) return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     close(true);
@@ -82,10 +83,13 @@
     if (ownedId && global.ItemUrl) global.ItemUrl.clear('task', ownedId);
     if (quick && typeof quick.destroy === 'function') quick.destroy();
     quick = null;
+    var hadFocus = panel && panel.contains && panel.contains(global.document.activeElement);
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     panel = null;
     if (back && back.parentNode) back.parentNode.removeChild(back);
     back = null;
+    if (release && opener && opener.isConnected && (hadFocus || global.document.activeElement === global.document.body) && typeof opener.focus === 'function') opener.focus();
+    if (release) opener = null;
     if (release) releaseIsolation();
     else ownedId = '';
     if (dockHint) showEmpty();
@@ -137,7 +141,10 @@
     }
     var name = opts.name || (opts.row && opts.row.name) || '';
     ensureListen();
+    var wasOpen = !!panel && !panel.classList.contains('is-empty');
+    var from = global.document && global.document.activeElement;
     close(false);
+    if (!wasOpen) opener = from && from !== global.document.body ? from : null;
     isolate(step.id, name, opts.isolate);
     if (global.ItemUrl) global.ItemUrl.set('task', step.id, name);
     var doc = global.document;
