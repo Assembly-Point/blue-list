@@ -80,3 +80,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 
 - Mindmap still says "Cliquer pour ajouter…" for empty property rows (components/mindmap/mindmap-ui-edge.js:1002, class mm-empty): reword with + or pencil per AGENTS.md once the mindmap agent is done.
 - Tableau: Ctrl+C / Ctrl+V only checked with synthetic clipboard events (headless Edge fires none for real keys); try the real keys in a headed browser, Tableau and Kanban.
+2026-12-18 claude: background planner (components/planner/) never run against a real AI: on bluelist.io with a connected provider, create a card titled with a typo ("preparer la reunion demain"), wait about 10 s, check the toast, the filled fields and Annuler; a pass is lost if the page closes before the reply (no persisted queue yet).
