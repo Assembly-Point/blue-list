@@ -262,7 +262,7 @@
         else anyNew = true;
       });
       if (opts.relayout && M.state.layout === 'tree') {
-        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 280 });
+        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 200 });
         M.separate(g.nodes);
       } else if (opts.relayout || anyNew) {
         if (!opts.relayout) M.placeNearNeighbours(g);
@@ -1300,6 +1300,9 @@
       M.legendItem('at', 'Est fait à'),
     ]);
     M.els.canvas.appendChild(legend);
+    // folded by default: the map keeps the room, the toggle opens it
+    legend.classList.add('is-folded');
+    legend.firstChild.setAttribute('aria-expanded', 'false');
     M.root.appendChild(S.h('div', { class: 'mm-root', tabindex: '-1' }, [M.els.bar, M.els.hint, M.els.canvas]));
     }
   });
