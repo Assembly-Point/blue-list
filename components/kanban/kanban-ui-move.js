@@ -37,7 +37,14 @@
       });
       return grid;
     };
-    M.renderBoard = function renderBoard() {
+    // What a re-render animates: a dropped card glides to its new slot, a dropped column to its new place.
+    // One group at a time: a card inside a moving column would otherwise be shifted twice.
+    M.FLIP = {
+      cards: { selector: '.kb-card[data-id]', key: function (el) { return el.getAttribute('data-id'); } },
+      cols: { selector: '.kb-col[data-list]', key: function (el) { return el.getAttribute('data-list'); } },
+    };
+    M.renderBoard = function renderBoard(opts) {
+      var flip = opts && opts.flip && global.Flip && M.FLIP[opts.flip] ? global.Flip.capture(M.els.board, M.FLIP[opts.flip]) : null;
       M.state.smartIds = M.state.smart ? M.smartIds(M.state.smart) : null;
       if (global.Isolation) global.Isolation.adopt(M.t, M.state.rows);
       var scrollX = M.els.board.scrollLeft;
@@ -80,6 +87,7 @@
         var again = M.els.board.querySelector('.kb-card[data-id="' + focusId + '"]');
         if (again) again.focus({ preventScroll: true });
       }
+      if (flip) global.Flip.play(M.els.board, M.FLIP[opts.flip], flip);
     };
     M.moveProject = function moveProject(projectId, listId) {
       M.state.dragProjectId = null;
@@ -153,7 +161,7 @@
         tile.classList.remove('is-dragging');
         tile.classList.add('is-dissolving');
         setTimeout(M.renderBoard, 450);
-      } else M.renderBoard();
+      } else M.renderBoard({ flip: 'cards' });
       M.paintCount();
       M.setStatus('Enregistrement…', 'busy');
       var jobs = [];
@@ -176,7 +184,7 @@
           ? (wantProject ? 'Projet enregistré' : 'Projet retiré')
           : (listChanged ? 'Carte déplacée dans « ' + list.name + ' »' : 'Ordre enregistré');
         M.setStatus(msg + note, 'ok');
-        M.renderBoard();
+        M.renderBoard({ flip: 'cards' }); // continues the glide from where the cards are
       }, function (err) {
         M.fail(err);
         M.reload({ quiet: true });
@@ -191,7 +199,7 @@
       if (!changed) return M.renderBoard();
       var list = M.listById(listId);
       M.state.lists = next;
-      M.renderBoard();
+      M.renderBoard({ flip: 'cols' });
       M.setStatus('Enregistrement…', 'busy');
       S.TT().moveList(M.t, listId, index).then(function () {
         M.setStatus('Colonne « ' + (list ? list.name : '') + ' » déplacée', 'ok');

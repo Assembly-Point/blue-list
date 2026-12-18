@@ -144,7 +144,7 @@
         nextGoals = global.WorkOS.withTaskProject(M.state.goals, moved.id, nextProject || null);
         M.stageGoals(nextGoals);
       }
-      M.renderGrid();
+      M.renderGrid({ flip: 'rows' });
       M.setStatus('Enregistrement…', 'busy');
       var jobs = [];
       if (nextGoals) jobs.push(M.saveGoals(nextGoals));
@@ -159,7 +159,7 @@
         }));
       }
       Promise.all(jobs).then(function () {
-        M.renderGrid();
+        M.renderGrid({ flip: 'rows' }); // keeps gliding from where the rows are, instead of cutting the motion
         M.setStatus(projectChanged ? (nextProject ? 'Projet enregistré' : 'Projet retiré') : 'Ordre enregistré', 'ok');
         if (orderChanged) M.schedulePush();
       }, function (err) {
@@ -178,10 +178,10 @@
       M.unfoldSection(g.key);
       var nextGoals = global.WorkOS.withTaskProject(M.state.goals, moved.id, nextProject || null);
       M.stageGoals(nextGoals);
-      M.renderGrid();
+      M.renderGrid({ flip: 'rows' });
       M.setStatus('Enregistrement…', 'busy');
       M.saveGoals(nextGoals).then(function () {
-        M.renderGrid();
+        M.renderGrid({ flip: 'rows' });
         M.setStatus(nextProject ? 'Projet enregistré' : 'Projet retiré', 'ok');
       }, function (err) {
         M.fail(err);
