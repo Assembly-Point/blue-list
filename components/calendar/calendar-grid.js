@@ -1,7 +1,7 @@
 /*
  * Role: draws the month grid and the week / day time grid of the Calendar view.
  * Exposes window.CalendarGrid.month(ctx) and .time(ctx); ctx = { days, items, today, month, open, menu, create,
- * createRange, change, settled, goDay, maxLanes }. Dragging lives in calendar-drag.js.
+ * createRange, change, settled, goDay, select, selected, maxLanes }. Dragging lives in calendar-drag.js.
  */
 (function (global) {
   'use strict';
@@ -76,13 +76,14 @@
       var days = ctx.days.slice(w, w + 7);
       var row = el('div', 'cal-week');
       days.forEach(function (day, c) {
-        var cell = el('div', 'cal-cell' + (day.slice(0, 7) !== ctx.month ? ' is-out' : ''));
+        var cell = el('div', 'cal-cell' + (day.slice(0, 7) !== ctx.month ? ' is-out' : '') + (day === ctx.selected ? ' is-selected' : ''));
         cell.style.gridColumn = String(c + 1);
         cell.dataset.day = day;
         if (!w) cell.appendChild(el('div', 'cal-dow', fmt(day, { weekday: 'short' })));
         var d = M.dateOf(day);
         cell.appendChild(dayNumber(ctx, day, d.getDate() === 1 ? fmt(day, { day: 'numeric', month: 'short' }) : String(d.getDate())));
-        cell.onclick = function () { ctx.create(this.dataset.day, null); };
+        // A click selects the day and shows its hours beside the grid; the hours create events.
+        cell.onclick = function () { ctx.select(this.dataset.day); };
         row.appendChild(cell);
       });
       if (!w) row.classList.add('cal-week--head');
