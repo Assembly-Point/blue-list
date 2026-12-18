@@ -43,8 +43,7 @@ Réglages, « Synchronisation Trello » : on autorise Trello (le jeton reste dan
 
 ## Mise en place (une fois)
 
-1. Le client OAuth Google de `/work` sert aussi ici (`npm run setup:work` l'a déjà créé). Ajoutez l'URI de redirection `https://bluelist.io/app/api/auth/google/callback`. Une seule suffit : la connexion et la connexion à Drive utilisent le même retour. `.\setup\add-redirect-uri.ps1 -App app` copie l'adresse, ouvre la console et vérifie que Google l'accepte.
-2. Écran de consentement OAuth : ajoutez la portée `https://www.googleapis.com/auth/drive.file` (non sensible) et publiez l'application (« En production »), sinon seuls les utilisateurs de test peuvent se connecter.
+1. Le client OAuth Google de `/work` sert aussi ici (`npm run setup:work` l'a déjà créé). Ajoutez l'URI de redirection `https://bluelist.io/app/api/auth/google/callback`. Une seule suffit : la connexion et la connexion à Drive utilisent le même retour.2. Écran de consentement OAuth : ajoutez la portée `https://www.googleapis.com/auth/drive.file` (non sensible) et publiez l'application (« En production »), sinon seuls les utilisateurs de test peuvent se connecter.
 3. Un push sur `main` déploie le Worker de données (`workers/trello-sheet-sync`) puis le site (`.github/workflows/deploy.yml`). Les secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et `SESSION_SECRET` existent déjà ; `WORK_ALLOWED_EMAILS` ne sert pas à `/app`.
 
 ## Plusieurs comptes
