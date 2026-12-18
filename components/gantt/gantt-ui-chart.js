@@ -195,6 +195,7 @@
           },
         },
         { cls: 'is-due', sortable: false, name: '\u00c9ch\u00e9ance' },
+        { cls: 'is-timer', sortable: false, name: 'Minuteur' },
       ].forEach(function (spec) {
         var slot = S.el('span', 'gantt-detail-slot ' + spec.cls);
         if (spec.sortable) {

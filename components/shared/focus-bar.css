@@ -26,6 +26,14 @@ html[data-color-mode="dark"] .sn-focus { --fb-star: #f5c542; }
   background: var(--tp-surface-hover, rgba(9, 30, 66, 0.08));
   box-shadow: inset 0 0 0 1px var(--tp-border, rgba(9, 30, 66, 0.12));
 }
+/* Drag to set the progress: a taller hit area than the 8 px bar, colour-only feedback. */
+.fb:not(.is-empty) .fb-track { cursor: pointer; touch-action: none; }
+.fb:not(.is-empty) .fb-track::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.fb:not(.is-empty) .fb-track:hover { box-shadow: inset 0 0 0 1px var(--tp-primary); }
+.fb.is-dragging .fb-chip, .fb.is-dragging .fb-fill { transition: none; }
+.fb.is-dragging { user-select: none; }
+.fb:not(.is-empty) .fb-name { cursor: pointer; }
+.fb:not(.is-empty) .fb-name:hover { text-decoration: underline; }
 .fb-chip, .fb-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: inherit; }
 /* The light chip lands first, the fill catches up: each finished step reads as a hit. */
 .fb-chip { background: color-mix(in srgb, var(--tp-primary) 35%, transparent); transition: width 0.25s ease-out; }

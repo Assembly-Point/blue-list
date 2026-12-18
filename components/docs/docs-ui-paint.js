@@ -955,6 +955,11 @@
             ? S.h('button', { class: 'dc-prop-text', type: 'button', onclick: function (e) { M.editDue(e.currentTarget); } }, [due])
             : M.emptyBtn('Choisir une échéance', function (e) { M.editDue(e.currentTarget); }, 'pencil'));
         }));
+        if (global.TimerChip) {
+          M.els.props.appendChild(M.propRow('alarm', 'Minuteur', function (v) {
+            v.appendChild(global.TimerChip.create({ t: M.t, cardId: M.state.current.subject.id, cardName: M.state.face.name }));
+          }));
+        }
       } else if (cur.kind !== 'task' && (!sub || sub.k === 'entity')) {
         if (sub && M.state.face && M.state.face.aliases && M.state.face.aliases.length) {
           M.els.props.appendChild(M.propRow('quote', 'Alias', function (v) {

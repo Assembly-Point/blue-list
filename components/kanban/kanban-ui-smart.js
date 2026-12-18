@@ -567,17 +567,13 @@
       // The estimate sits at the end of the progress row (time next to %) so the four chips never need a second line.
       var estSlot = slots.pop();
       kids.push(S.h('div', { class: 'kb-badges' }, slots));
-      var cardTimer = global.Timers && global.Timers.running(row.id);
-      if (cardTimer) {
-        kids.push(S.h('button', {
-          class: 'kb-timer',
-          type: 'button',
-          title: 'Minuteur · cliquer pour modifier',
-          onclick: function (e) {
-            e.stopPropagation();
-            M.openEditor(row, 'timer', e.currentTarget);
-          },
-        }, [S.icon('alarm'), S.h('span', { text: global.Timers.endLabel(cardTimer) })]));
+      if (global.TimerChip) {
+        kids.push(S.h('div', { class: 'kb-timer' }, [global.TimerChip.create({
+          t: M.t,
+          cardId: row.id,
+          cardName: row.name,
+          open: function (anchor) { M.openEditor(row, 'timer', anchor); },
+        })]));
       }
       var prog = null;
       // Every tile has the same property rows: a card with no completion data yet shows its ring at 0 %.

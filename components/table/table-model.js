@@ -22,6 +22,7 @@
     desc: { header: 'Description', icon: 'align-left', kind: 'longtext', editable: true, width: 380 },
     due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 140 },
     link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 100 },
+    timer: { header: 'Minuteur', icon: 'alarm', kind: 'timer', editable: false, width: 120 },
   };
 
   // Tabler icons (webfont, "ti-" prefix) per Statut category; colors come from StatutMatch.
@@ -588,6 +589,10 @@
    */
   function sortValue(row, key, ctx) {
     if (key === 'urgency') return row.urgency ? URGENCY_RANK[row.urgency] : null;
+    if (key === 'timer') {
+      var tm = global.Timers && global.Timers.forCard(row.id);
+      return tm ? global.Timers.remainingMs(tm) : null;
+    }
     if (key === 'tier') return typeof row.tierI === 'number' ? row.tierI : row.tier;
     if (key === 'statut' && ctx && ctx.listRank && ctx.listRank[row.listId] != null) return ctx.listRank[row.listId];
     return row[key];

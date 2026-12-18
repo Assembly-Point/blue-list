@@ -391,6 +391,14 @@
       root.addEventListener('pointercancel', up);
     });
 
+    // a right-click on the empty canvas: o.onContextMenu(ev, worldPoint). Nodes and controls keep their own menus.
+    root.addEventListener('contextmenu', function (ev) {
+      if (!opts.onContextMenu || ev.__tpMenuHandled) return; // __tpMenuHandled: a node's own menu already took it (defaultPrevented is set early by the global menu)
+      if (ev.target.closest && ev.target.closest('.gc-node, .gc-nodrag, button, a, input, textarea, select')) return;
+      ev.preventDefault();
+      opts.onContextMenu(ev, toWorld(ev));
+    });
+
     /**
      * Makes `elNode` draggable. h = { node (x,y,w,h), onStart(), onMove(x, y, ev), onEnd(moved, ev), onClick(ev) }.
      * Position snaps to the grid (hold Alt to move freely). A press without movement is a click.

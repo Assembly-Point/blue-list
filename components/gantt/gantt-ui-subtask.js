@@ -360,6 +360,7 @@
           M.openMiniDue(row, dueBtn);
         });
         slot(row.duePast ? 'is-overdue' : 'is-due', dueBtn);
+        slot('is-timer', row.cardId && global.TimerChip ? global.TimerChip.create({ t: M.t, cardId: row.cardId, cardName: row.name }) : null);
       } else {
         slot('is-blocked', null);
         slot('is-priority', null);
@@ -382,6 +383,7 @@
           })()
         );
         slot('is-due', null);
+        slot('is-timer', null);
       }
 
       return icons;

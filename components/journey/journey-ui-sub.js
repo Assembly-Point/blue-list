@@ -453,6 +453,38 @@
         onError: function () { M.toast('Pas créée', 'error'); },
       });
     };
+    /**
+     * Creates a card where the pointer is (right-click on the canvas, or a link dragged out of a pin and released on empty space).
+     * `from` = { node, side }: the new card is also linked to that box, the way dropping the link on it would.
+     */
+    M.createNodeAt = function createNodeAt(point, from) {
+      if (!global.NewCard || typeof global.NewCard.open !== 'function') return;
+      var lists = M.listsForNew();
+      if (!lists.length) return;
+      global.NewCard.open({
+        t: M.t,
+        lists: lists,
+        listId: M.openListId(),
+        onCreated: function (res) {
+          var cardId = res && res.cardId;
+          if (!cardId) { M.reload(); return; }
+          M.state.pos[cardId] = { x: Math.round(point.x), y: Math.round(point.y) };
+          M.savePos();
+          var n = from && from.node;
+          if (n && n.kind === 'goal') {
+            M.linkTask(cardId, n.id).then(function () { M.reload(); }, function () { M.reload(); });
+          } else if (n && n.kind === 'task') {
+            var needsThis = from.side === 'right' || from.side === 'bottom';
+            M.reload().then(function () {
+              M.editLinks('Lien ajouté', [{ op: 'add', kind: 'depends', from: needsThis ? cardId : n.id, to: needsThis ? n.id : cardId }]);
+            });
+          } else {
+            M.reload();
+          }
+        },
+        onError: function () { M.toast('Pas créée', 'error'); },
+      });
+    };
     M.linkTask = function linkTask(cardId, goalId) {
       var gg = S.GG();
       if (!gg || typeof gg.save !== 'function') return Promise.resolve();
@@ -924,6 +956,10 @@
           M.state.view = v;
           if (zoom) zoom.sync(v.k);
         },
+        onContextMenu: function (ev, p) {
+          if (!global.ContextMenu) return;
+          global.ContextMenu.show(ev, [{ id: 'create-node', label: 'Créer un nœud', icon: 'plus', action: function () { M.createNodeAt(p, null); } }]);
+        },
         onBackground: function (target) {
           var w = target && target.closest && target.closest('.jy-wire');
           if (w) selectEdge(w.getAttribute('data-id'));
@@ -1031,6 +1067,7 @@
           },
           onTarget: mark,
           onDrop: function (id) { M.linkFromPin(graph, n, side, id); },
+          onMiss: function (p) { M.createNodeAt(p, { node: n, side: side }); },
         });
       }
 

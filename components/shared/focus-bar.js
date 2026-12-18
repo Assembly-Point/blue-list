@@ -262,7 +262,7 @@
 
     // With no task in hand, the name says how to pick one: the search finds it.
     name.addEventListener('click', function () {
-      if (state.id) return;
+      if (state.id) { openCard(state.id); return; }
       var field = global.document.querySelector('.sn-search-input');
       if (field && field.offsetParent) { field.focus(); return; }
       var phone = global.document.querySelector('.mn-search'); // phones: the search of the bottom bar
@@ -272,7 +272,49 @@
       e.stopPropagation();
       togglePop();
     });
+    track.addEventListener('pointerdown', dragProgress);
     ui = { root: root, name: name, count: count, track: track, chip: chip, fill: fill, pct: pct, star: star, points: points, gain: gain, pop: null, wonTimer: 0 };
+  }
+
+  /** The task's card back, in the same modal every view opens. */
+  function openCard(id) {
+    client().then(function (t) { return t && typeof t.showCard === 'function' ? t.showCard(id) : null; }).catch(function () { /* no card back here */ });
+  }
+
+  /** Click or drag on the bar sets the progress (same write as the Table bar); release saves, 100 % completes the card. */
+  function dragProgress(e) {
+    var CQ = global.CardQuick;
+    if (e.button !== 0 || !state.id || !CQ || typeof CQ.setCardProgress !== 'function') return;
+    e.preventDefault();
+    var id = state.id;
+    var from = percentOf(state.data || { items: [] });
+    var pct = from;
+    var track = ui.track;
+    function at(ev) {
+      var r = track.getBoundingClientRect();
+      pct = CQ.pctFromX(r.left, r.width, ev.clientX, pct);
+      ui.pct.textContent = pct + '\u00a0%';
+      ui.root.classList.toggle('is-done', pct >= 100);
+      setWidth(pct, false);
+    }
+    function end(ev) {
+      global.document.removeEventListener('pointermove', at);
+      global.document.removeEventListener('pointerup', end);
+      global.document.removeEventListener('pointercancel', end);
+      ui.root.classList.remove('is-dragging');
+      // pointercancel is the browser taking the gesture, not the person letting go: put the value back.
+      if (ev.type === 'pointercancel' || pct === from || state.id !== id) { state.shownPct = null; render(false); return; }
+      client().then(function (t) { return t ? CQ.setCardProgress(t, id, pct) : null; }).then(function () {
+        // The completion save moved the bar through after(); this only covers a save that never reached it.
+        if (state.id === id && state.shownPct !== pct) { state.shownPct = null; render(false); }
+      }, function () { state.shownPct = null; render(false); });
+    }
+    ui.root.classList.add('is-dragging');
+    try { track.setPointerCapture(e.pointerId); } catch (err) { /* the document listeners still follow */ }
+    at(e);
+    global.document.addEventListener('pointermove', at);
+    global.document.addEventListener('pointerup', end);
+    global.document.addEventListener('pointercancel', end);
   }
 
   function render(animate) {
@@ -280,9 +322,9 @@
     var has = !!state.id;
     ui.root.classList.toggle('is-empty', !has);
     if (!has) ui.root.classList.remove('is-done');
-    ui.name.tabIndex = has ? -1 : 0;
+    ui.name.tabIndex = 0;
     ui.name.textContent = has ? state.name || 'Tâche' : 'Choisir une tâche';
-    ui.name.title = has ? state.name : 'Chercher une tâche (Ctrl K)';
+    ui.name.title = has ? (state.name || 'Tâche') + ' · ouvrir la carte' : 'Chercher une tâche (Ctrl K)';
     if (!has) {
       ui.name.insertBefore(el('i', 'ti ti-pencil'), ui.name.firstChild);
       ui.count.textContent = '';

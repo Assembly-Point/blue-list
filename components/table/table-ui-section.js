@@ -238,10 +238,8 @@
     M.generalItems = function generalItems() {
       var connected = S.SH().isConnected(M.state.sheet);
       var items = [
-        { icon: 'plus', label: 'Nouvelle carte', hint: M.newCardList() ? M.newCardList().name : '', action: function () {
-          var a = document.getElementById('tbAdd');
-          if (a) { a.scrollIntoView({ block: 'nearest' }); a.focus(); }
-        } },
+        { icon: 'plus', label: 'Nouvelle tâche', hint: M.newCardList() ? M.newCardList().name : '', action: M.focusNewCard },
+        M.createItems(null, null)[1] || null,
         { icon: 'refresh', label: 'Actualiser', action: function () { M.reload(); } },
         { icon: 'columns-3', label: 'Colonnes…', action: function () { M.state.menuOpen = true; M.renderMenu(); } },
       ];
@@ -285,6 +283,8 @@
       var list = M.listById(row.listId);
       var items = [
         { title: row.name || 'Carte' },
+      ].concat(M.createItems(row, null), [
+        { sep: true },
         { icon: 'archive', label: 'Archiver la carte', danger: true, action: function () { M.archiveRow(row); } },
         { sep: true },
         row.progress >= 100 ? null : { id: 'complete', icon: 'circle-check', label: 'Terminer', success: true, action: function () { M.saveProgress(row, 100); } },
@@ -294,7 +294,7 @@
         { icon: 'file-text', label: 'Document', action: function () { if (global.ViewTabs) global.ViewTabs.openSubject('task', row.id); } },
         { icon: 'brand-trello', label: 'Ouvrir dans Trello', disabled: !row.link, action: function () { window.open(row.link, '_blank', 'noopener'); } },
         { icon: 'link', label: 'Copier le lien de la carte', disabled: !row.link, action: function () { M.copyText(row.link); } },
-      ];
+      ]);
       var modify = [
         ['progress', 'chart-donut', 'Progrès…'],
         ['priority', 'flag', 'Priorité…'],
@@ -848,9 +848,95 @@
         },
       });
     };
+    M.focusNewCard = function focusNewCard() {
+      var a = document.getElementById('tbAdd');
+      if (a) { a.scrollIntoView({ block: 'nearest' }); a.focus(); }
+    };
+    // Subtask composer: an inline input under a card (or beside a subtask), opened from the right-click menu.
+    M.addSubCtx = null; // { rowId, parentItemId }
+    M.focusAddSub = function focusAddSub() {
+      var el = M.els.wrap.querySelector('#tbAddSub');
+      if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus(); }
+    };
+    M.startAddSub = function startAddSub(rowId, parentItemId) {
+      if (!M.findRow(rowId)) return;
+      M.addSubCtx = { rowId: rowId, parentItemId: parentItemId || '' };
+      M.state.expanded[rowId] = true;
+      M.renderGrid();
+      M.focusAddSub();
+    };
+    M.commitAddSub = function commitAddSub(title) {
+      var ctx = M.addSubCtx;
+      var CT = global.CompletionTrello;
+      if (!ctx || !CT) return M.setStatus('Éditeur de sous-tâches indisponible', 'error');
+      M.setStatus('Enregistrement…', 'busy');
+      return CT.getCardCompletionById(M.t, ctx.rowId).then(function (data) {
+        var base = data || { items: [] };
+        var res = ctx.parentItemId ? CT.addChecklistItem(base, ctx.parentItemId, title) : CT.addLocalItem(base, title);
+        if (!res || !res.item) throw new Error('subtask-failed');
+        return CT.saveCardCompletionById(M.t, ctx.rowId, res.data);
+      }).then(function () {
+        M.setStatus('Sous-tâche ajoutée', 'ok');
+        M.schedulePush();
+        return M.reload({ quiet: true });
+      }).then(M.focusAddSub, function (err) {
+        if (err && err.message === 'subtask-failed') return M.setStatus('Impossible d\u2019ajouter une sous-tâche à cet endroit', 'error');
+        M.fail(err);
+      });
+    };
+    // "New task" and "New subtask" for any right-click. `row` is the card clicked (else the selected one),
+    // `sub` the subtask row clicked: the new subtask then sits beside it, one level only below a card's own items.
+    M.createItems = function createItems(row, sub) {
+      var card = row || (M.state.selected && M.findRow(M.state.selected.rowId));
+      var items = [{ icon: 'plus', label: 'Nouvelle tâche', action: M.focusNewCard }];
+      if (!card || (sub && sub.depth > 1)) return items;
+      var name = String(card.name || '');
+      items.push({
+        icon: 'plus',
+        label: 'Nouvelle sous-tâche',
+        hint: row ? '' : (name.length > 24 ? name.slice(0, 23) + '\u2026' : name),
+        action: function () { M.startAddSub(card.id, sub ? sub.parentItemId : ''); },
+      });
+      return items;
+    };
     },
     run: function (M) {
+    var baseSubRows = M.renderSubRows;
+    M.renderSubRows = function renderSubRowsWithComposer(row, body) {
+      baseSubRows(row, body);
+      var ctx = M.addSubCtx;
+      if (!ctx || ctx.rowId !== row.id) return;
+      var nested = !!ctx.parentItemId;
+      var tr = S.h('tr', { class: 'tb-subadd ar-row' });
+      var input = global.AddRow.input({
+        id: 'tbAddSub',
+        className: 'tb-add',
+        label: 'Nouvelle sous-tâche',
+        placeholder: 'Nouvelle sous-tâche…',
+        onSubmit: function (title, el) { el.value = ''; M.commitAddSub(title); },
+      });
+      input.addEventListener('blur', function () {
+        setTimeout(function () {
+          // A redraw detaches the input; only a real blur with nothing typed closes the composer.
+          if (M.addSubCtx !== ctx || !input.isConnected || document.activeElement === input || input.value) return;
+          M.addSubCtx = null;
+          M.renderGrid();
+        }, 150);
+      });
+      tr.appendChild(S.h('td', { class: 'tb-num' }, [S.icon('plus', 'ar-plus')]));
+      var td = S.h('td', { colspan: String(M.shownColumns().length), style: 'padding-left:' + (8 + 64 + 16 * (nested ? 1 : 0)) + 'px' }, [input]);
+      tr.appendChild(td);
+      var parentTr = nested ? body.querySelector('tr.tb-sub[data-parent="' + row.id + '"][data-iso-sub="' + ctx.parentItemId + '"]') : null;
+      if (parentTr && parentTr.nextSibling) body.insertBefore(tr, parentTr.nextSibling);
+      else body.appendChild(tr);
+    };
     M.shell.addEventListener('contextmenu', function (e) {
+      if (e.target.closest('.tb-add-row, .tb-subadd') && global.ContextMenu && global.ContextMenu.buildGenericItems) {
+        e.preventDefault();
+        var addRowItems = M.createItems(null, null).concat([{ sep: true }], global.ContextMenu.buildGenericItems(e.target, document));
+        S.MENU().show({ x: e.clientX, y: e.clientY }, addRowItems, { minWidth: 230 });
+        return;
+      }
       if (e.target.closest('input,textarea')) {
         // While typing keep the field menu (undo/cut/copy/paste), plus "open card" for a cell editor.
         var editTd = e.target.closest('td[data-row]');
@@ -873,11 +959,13 @@
       var num = e.target.closest('td.tb-num[data-row]');
       var items;
       if (subTr && global.Isolation) {
-        items = global.Isolation.menuItems({
+        var subCard = M.findRow(subTr.getAttribute('data-parent'));
+        var subRow = subCard && S.TM().subtaskRows(subCard).filter(function (s) { return s.itemId === subTr.getAttribute('data-iso-sub'); })[0];
+        items = (subRow ? M.createItems(subCard, subRow).concat([{ sep: true }]) : []).concat(global.Isolation.menuItems({
           cardId: subTr.getAttribute('data-parent') || '',
           subId: subTr.getAttribute('data-iso-sub') || '',
           subName: subTr.getAttribute('data-iso-label') || '',
-        });
+        }));
       } else if (sectionTr && global.Isolation) {
         items = global.Isolation.menuItems({
           projectId: sectionTr.getAttribute('data-iso-project') || '',

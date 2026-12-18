@@ -1196,6 +1196,11 @@
         return td;
       }
 
+      if (spec.kind === 'timer') {
+        if (global.TimerChip) td.appendChild(global.TimerChip.create({ t: M.t, cardId: row.id, cardName: row.name }));
+        return td;
+      }
+
       if (spec.kind === 'link') {
         if (row.link) {
           td.appendChild(S.h('a', { class: 'tb-linkcell', href: row.link, target: '_blank', rel: 'noopener' }, [S.icon('external-link'), S.h('span', { text: 'Trello' })]));

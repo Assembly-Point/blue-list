@@ -217,13 +217,17 @@
     });
   }
 
-  /** Completes a card by id with the same write as the ring (used by the timer toast, which has no row at hand). */
-  function completeCard(t, cardId) {
+  /** Sets a card's progress by id with the same write as the ring (timer toast, focus bar: no row at hand). */
+  function setCardProgress(t, cardId, pct) {
     return loadBoard(t, true).then(function (data) {
       var row = rowFor(data.rows, cardId);
       if (!row) throw new Error('Tâche introuvable');
-      return setProgress(t, row, data.lists, 100);
+      return setProgress(t, row, data.lists, pct);
     }).then(function (res) { invalidate(); return res; });
+  }
+
+  function completeCard(t, cardId) {
+    return setCardProgress(t, cardId, 100);
   }
 
   /* ── Panel ──────────────────────────────────────────────────────── */
@@ -771,6 +775,7 @@
     zoomAt: zoomAt,
     invalidate: invalidate,
     setProgress: setProgress,
+    setCardProgress: setCardProgress,
     completeCard: completeCard,
   };
 })(typeof window !== 'undefined' ? window : this);

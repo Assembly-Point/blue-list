@@ -431,3 +431,37 @@
 /* "Clear everything" sits under the fields, not in an empty row above them. */
 .cf-pop .field.field--due-date.field--due-date { display: flex; flex-direction: column; }
 .cf-pop .field--due-date .section-toggle-head { order: 1; justify-content: flex-end; }
+
+/* Timer chip (timer-chip.js): the same Minuteur control in every view. Idle is dim, hover only changes colour. */
+.tchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tp-text-muted);
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tchip .tchip-t { font-variant-numeric: tabular-nums; }
+.tchip.is-idle { opacity: 0.55; }
+.tchip.is-idle:hover { opacity: 0.9; background: var(--tp-surface-subtle); }
+.tchip.is-running { color: var(--tp-primary); background: var(--tp-surface-subtle); }
+.tchip.is-paused { color: var(--tp-text-muted); background: var(--tp-surface-subtle); }
+.tchip.is-finished { color: var(--tp-danger, #c9372c); background: var(--tp-surface-subtle); font-weight: 600; }
+.tchip.is-running:hover,
+.tchip.is-paused:hover,
+.tchip.is-finished:hover { background: var(--tp-border); }
+/* Gantt: the timer slot shows a countdown, so it is wider than the icon slots and starts at the same place on every row. */
+.gantt-detail-slot.is-timer {
+  width: 70px;
+  min-width: 70px;
+  justify-content: flex-start;
+}
+.mm-timer-row { padding: 2px 10px 6px; }

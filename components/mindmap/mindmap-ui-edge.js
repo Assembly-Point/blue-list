@@ -1031,6 +1031,7 @@
           fieldBtn('due', 'calendar-event', due),
           fieldBtn('estimate', 'clock', est || 'Estimer…'),
           fieldBtn('blocked', 'ban', rec.blocked ? 'Bloqué' : 'Bloquer…', rec.blocked ? ' mm-btn--danger' : ''),
+          global.TimerChip ? global.TimerChip.create({ t: M.t, cardId: rec.id, cardName: rec.name, open: function (anchor) { M.openFieldEditor(rec, 'timer', anchor); } }) : null,
         ]),
         entityRow('Personnes', 'people', peopleChips, undefined, 'Ajouter une personne'),
         entityRow('Lieux', 'places', placeChips, undefined, 'Ajouter un lieu'),
@@ -1089,6 +1090,12 @@
     // The card editor is the one every page shares (TaskPanel); the map refreshes once the user stops typing.
     M.mountTaskPanel = function mountTaskPanel(rec) {
       var host = S.h('div', { class: 'mm-taskpanel' });
+      // The shared task editor redraws itself, so the timer sits beside it, not inside.
+      if (global.TimerChip) {
+        M.els.panel.appendChild(S.h('div', { class: 'mm-timer-row' }, [
+          global.TimerChip.create({ t: M.t, cardId: rec.id, cardName: rec.name, open: function (anchor) { M.openFieldEditor(rec, 'timer', anchor); } }),
+        ]));
+      }
       M.els.panel.appendChild(host);
       M.taskPanel = global.TaskPanel.fill(host, {
         t: M.t,

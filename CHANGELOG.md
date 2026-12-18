@@ -3,6 +3,9 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Minuteur : une pastille Minuteur apparaît sur les cartes dans le Tableau, Gantt, Kanban, Mindmap et Documents, avec démarrer, pause et ajout de temps.
+- Tableau : le menu clic droit et le menu général proposent de créer une tâche ou une sous-tâche sur place.
+- Parcours : on peut créer un nœud directement depuis le canevas.
 - Points : terminer une tâche qui n’avait encore aucune progression enregistrée donne maintenant ses points (au moins 1 étoile), au lieu de 0.
 - Marque : la police Montserrat est maintenant incluse dans l’application et téléchargeable depuis la page Marque.
 - Logo : le bleuet retrouve sa coche blanche sur la tige et un reflet net, et le nom est écrit en Montserrat.

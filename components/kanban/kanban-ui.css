@@ -336,20 +336,7 @@ html[data-color-mode] .tp-page--kanban {
 /* Inline rename: same box as the title, only an underline says it is a field. */
 .kb-title-edit { display: block; font-family: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--tp-primary); padding: 0; margin: 0; outline: none; resize: none; overflow: hidden; width: 100%; }
 .kb-badges { display: flex; flex-wrap: wrap; gap: 4px; }
-.kb-timer {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  align-self: flex-start;
-  border: 0;
-  background: transparent;
-  color: var(--tp-text-muted);
-  padding: 0;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.kb-timer:hover { color: var(--tp-text); }
+.kb-timer { align-self: flex-start; margin-left: -6px; }
 .kb-chip {
   font: inherit;
   display: inline-flex;

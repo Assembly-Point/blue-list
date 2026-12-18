@@ -266,7 +266,7 @@
 
 .gantt-label-cell {
   display: grid;
-  grid-template-columns: 22px minmax(80px, 1fr) 104px 96px;
+  grid-template-columns: 22px minmax(80px, 1fr) 172px 96px;
   align-items: center;
   column-gap: 6px;
   padding: 0 8px;
@@ -349,12 +349,12 @@
 
 .gantt-detail-icons {
   display: grid;
-  grid-template-columns: repeat(4, 22px);
+  grid-template-columns: repeat(4, 22px) 70px;
   align-items: center;
   justify-items: center;
   column-gap: 2px;
   flex-shrink: 0;
-  width: 104px;
+  width: 172px;
 }
 
 .gantt-detail-icons--header .gantt-detail-slot:not(.is-sortable),
