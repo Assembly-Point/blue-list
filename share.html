@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fffdf7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
+  <title>Avancement partagé · Blue List</title>
+  <meta name="description" content="Avancement partagé avec Blue List" />
+  <meta name="robots" content="noindex" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Blue List" />
+  <meta property="og:locale" content="fr_CA" />
+  <meta property="og:title" content="Avancement partagé · Blue List" />
+  <meta property="og:description" content="Avancement partagé avec Blue List" />
+  <meta property="og:url" content="https://bluelist.io/share" />
+  <meta property="og:image" content="https://bluelist.io/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Blue List, un bleuet : Vos tâches, enfin sous un ciel dégagé." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="stylesheet" href="./components/shared/progress-ring.css" />
+  <link rel="stylesheet" href="./components/share/share-public.css" />
+</head>
+<body class="sh-body">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
+  <div id="app" aria-busy="true"></div>
+  <script src="./components/shared/progress-ring.js"></script>
+  <script src="./components/share/share-model.js"></script>
+  <script src="./components/share/share-public.js"></script>
+  <script>
+    SharePublic.mount(document.getElementById('app'));
+  </script>
+</body>
+</html>

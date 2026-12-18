@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Partager : un lien public de votre avancement (projets, tâches et sous-tâches choisis) s’ouvre comme une note, avec un cercle de progression par tâche et, en haut au milieu, une barre globale avec le temps restant. Bouton Partager dans les outils de chaque vue.
 - Barre de progression : une tâche terminée ne reste plus affichée comme tâche en cours (la barre revient à « Choisir une tâche »), et le bouton « Se connecter » de la démo ne recouvre plus les icônes de Notes sur téléphone.
 - Assistant : la page ne saute plus au chargement (le menu de gauche, la boîte de recherche et le message d’accueil restent en place) et le titre « Assistant » en double disparaît : il ne reste que « Par où commencer ? ».
 - Téléphone : la barre d'outils du Tableau, du Gantt, du Kanban et de la Mindmap n'est plus coupée, ce qui ne tient pas passe dans un bouton « … » (en bleu quand un filtre ou une option y est active).

@@ -20,7 +20,7 @@
     // Only these run the script first; every other path is answered by the static files directly.
     // The chunks do, so that a missing one is never cached (worker/index.js). Images of the app do not.
     // /app/components/* is under /app/*: a negative rule would also take the app's chunks out.
-    "run_worker_first": ["/app", "/app/*", "!/app/assets/*", "!/app/build-info.json", "/components/b/*", "/demo/components/b/*", "/roadmap/api/*", "/docs", "/docs.html"]
+    "run_worker_first": ["/app", "/app/*", "!/app/assets/*", "!/app/build-info.json", "/components/b/*", "/demo/components/b/*", "/roadmap/api/*", "/share/api/*", "/share", "/share.html", "/docs", "/docs.html"]
   },
   // /app/* is forwarded to the data Worker, which holds the Google sign-in and each account's board.
   "services": [{ "binding": "DATA", "service": "trello-sheet-sync" }]
