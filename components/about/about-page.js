@@ -10,6 +10,7 @@
   var LABELS = { changelog: 'Nouveautés', roadmap: 'Feuille de route', status: 'État' };
   var ICONS = { changelog: 'sparkles', roadmap: 'map', status: 'activity' };
   var ROADMAP_KEYS = ['tab', 'status', 'sort'];
+  var CHANGELOG_KEYS = ['find'];
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -34,6 +35,7 @@
     var q = new URLSearchParams(search || '');
     q.set('section', section);
     if (section !== 'roadmap') ROADMAP_KEYS.forEach(function (k) { q.delete(k); });
+    if (section !== 'changelog') CHANGELOG_KEYS.forEach(function (k) { q.delete(k); });
     return '?' + q.toString();
   }
 
@@ -43,15 +45,7 @@
     if (!info) { box.appendChild(note('Journal indisponible.')); return; }
     if (info.version) box.appendChild(h('p', { class: 'ab-meta', text: 'Version ' + info.version }));
     if (!info.releases || !info.releases.length) { box.appendChild(note('Aucune nouveauté enregistrée.')); return; }
-    info.releases.forEach(function (r) {
-      box.appendChild(h('div', { class: 'ab-release' }, [
-        h('div', { class: 'ab-date', text: r.date }),
-        h('ul', { class: 'ab-items' }, (r.items || []).map(function (i, n) {
-          var time = r.times && r.times[n];
-          return h('li', {}, time ? [h('span', { class: 'ab-time', text: time }), i] : [i]);
-        })),
-      ]));
-    });
+    global.AboutChangelog.render(box, info, global.location.search);
   }
 
   function mount(root) {
