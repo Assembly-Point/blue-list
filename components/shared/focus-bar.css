@@ -102,3 +102,17 @@ html[data-color-mode="dark"] .sn-focus { --fb-star: #f5c542; }
   .sn-focus ~ .sn-search { overflow: hidden; }
   .sn-focus ~ .sn-search .sn-key { display: none; }
 }
+
+/* Phones: the bar sits in the view header (side-nav.js placeFocusBar); the view title keeps only its icon. */
+.vt-focus { display: none; }
+@media (max-width: 760px) {
+  .vt-focus { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; --fb-star: #c98a00; }
+  html[data-color-mode="dark"] .vt-focus { --fb-star: #f5c542; }
+  .vt-bar:has(.vt-focus) .mn-title { flex: none; }
+  .vt-bar:has(.vt-focus) .mn-title span { display: none; }
+  .vt-focus .fb { gap: 6px; }
+  .vt-focus .fb-pct { display: none; }
+  .vt-focus .fb-name { -webkit-line-clamp: 1; }
+  .vt-focus .fb-star { padding: 0 6px; }
+  .vt-focus .fb-pop { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; }
+}

@@ -28,6 +28,13 @@ Fix scout 5 findings (Mindmap and Parcours): fit inside the truly free area, del
 - Snapping guides and wire-drag links work (guide drawn, edge count +1) light and dark; fixed: dragged card now drawn above the others, guide line thicker.
 - Screenshots looked at: mindmap 1280 and 390, light and dark; journey 1280 light and dark.
 
+## Round 3
+- Parcours opens at 65 % minimum, top-left anchored; right edge fades (`.jy-map::after`) as the "more to the right" hint. Replaces round 2's 40 % width fit.
+- Mindmap phone: add bar hidden (the page "+" opens the new-card sheet, checked: it adds a card that shows in the map), folded legend is a round button.
+- Mindmap desktop: add bar rests as a small + and opens on focus/click (created a card by keyboard, 13 tasks); goal card no longer under it.
+- Entity rows say "Ajouter une personne/un lieu/une étiquette" with a plus.
+- Looked at: mindmap 1280 light/dark, 390 light/dark; parcours 1280 light/dark.
+
 ## Files touched
 - components/shared/graph-canvas.js (fitViewIn), mindmap-ui-group/node/edge/css, mindmap-model-level, journey-ui-sub/edit, tests graph-canvas and mindmap-model
 

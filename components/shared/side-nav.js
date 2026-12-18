@@ -314,10 +314,14 @@
   }
 
   /** The focus bar (top centre): its model, then the bar, once per page. */
-  function loadFocusBar(doc) {
+  function loadFocusBar(doc, container) {
     var slot = doc.querySelector('.sn-focus');
     if (!slot) return;
-    if (global.FocusBar) { global.FocusBar.mount(slot); return; }
+    var mount = function () {
+      global.FocusBar.mount(slot);
+      placeFocusBar(doc, container, slot);
+    };
+    if (global.FocusBar) { mount(); return; }
     if (doc.getElementById('fb-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
@@ -329,10 +333,31 @@
       var js = doc.createElement('script');
       js.id = 'fb-script';
       js.src = './components/shared/focus-bar.js';
-      js.onload = function () { if (global.FocusBar) global.FocusBar.mount(slot); };
+      js.onload = function () { if (global.FocusBar) mount(); };
       doc.body.appendChild(js);
     };
     doc.body.appendChild(model);
+  }
+
+  /** Phones have no top bar: the focus bar moves into the view's header, before its buttons on the right. */
+  function placeFocusBar(doc, container, slot) {
+    var bar = slot.querySelector('.fb');
+    if (!bar || !global.matchMedia) return;
+    var phoneSlot = el('div', 'vt-focus');
+    var wide = global.matchMedia('(min-width: 761px)');
+    var place = function () {
+      if (wide.matches) {
+        slot.appendChild(bar);
+        if (phoneSlot.parentNode) phoneSlot.parentNode.removeChild(phoneSlot);
+        return;
+      }
+      var utils = container.querySelector('.vt-utils');
+      if (utils) container.insertBefore(phoneSlot, utils);
+      else container.appendChild(phoneSlot);
+      phoneSlot.appendChild(bar);
+    };
+    wide.addEventListener('change', place);
+    place();
   }
 
   function decorate(container) {
@@ -345,7 +370,7 @@
     container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
-    loadFocusBar(doc);
+    loadFocusBar(doc, container);
     followContent(doc.querySelector('.sn-top'));
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
