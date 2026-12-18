@@ -331,6 +331,15 @@
     return MIN_COL_W[m] || MIN_COL_W.week;
   }
 
+  // One press of the zoom buttons multiplies the px-per-day by this factor.
+  var ZOOM_BUTTON_FACTOR = 1.5;
+
+  /** Target px-per-day after one zoom-button press; a negative direction zooms out. */
+  function zoomButtonTarget(pxPerDay, dir) {
+    var f = dir < 0 ? 1 / ZOOM_BUTTON_FACTOR : ZOOM_BUTTON_FACTOR;
+    return Number(pxPerDay) * f;
+  }
+
   /**
    * Timeline pixel width for the current zoom: fill the scrollport when possible,
    * otherwise expand so each header column keeps a readable minimum width.
@@ -434,6 +443,7 @@
     barTextColor: barTextColor,
     minColumnWidth: minColumnWidth,
     computeTimelineWidth: computeTimelineWidth,
+    zoomButtonTarget: zoomButtonTarget,
     readStoredLabelsWidth: readStoredLabelsWidth,
     storeLabelsWidth: storeLabelsWidth,
     readStoredFilters: readStoredFilters,
@@ -470,6 +480,7 @@
   S.barTextColor = barTextColor;
   S.clampLabelsWidth = clampLabelsWidth;
   S.computeTimelineWidth = computeTimelineWidth;
+  S.zoomButtonTarget = zoomButtonTarget;
   S.defaultFilters = defaultFilters;
   S.el = el;
   S.iconButton = iconButton;

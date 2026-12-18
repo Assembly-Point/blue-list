@@ -57,6 +57,26 @@
       });
       viewGroup.appendChild(zoom);
 
+      var stepper = S.el('div', 'gantt-zoom-step gantt-segmented');
+      [
+        { dir: -1, label: 'D\u00e9zoomer', icon: 'ti-zoom-out' },
+        { dir: 1, label: 'Zoomer', icon: 'ti-zoom-in' },
+      ].forEach(function (spec) {
+        var stepBtn = S.el('button', 'gantt-btn gantt-btn--icon', {
+          type: 'button',
+          title: spec.label,
+        });
+        stepBtn.setAttribute('aria-label', spec.label);
+        var stepIcon = S.el('i', 'ti ' + spec.icon);
+        stepIcon.setAttribute('aria-hidden', 'true');
+        stepBtn.appendChild(stepIcon);
+        stepBtn.addEventListener('click', function () {
+          M.zoomStep(spec.dir);
+        });
+        stepper.appendChild(stepBtn);
+      });
+      viewGroup.appendChild(stepper);
+
       var navGroup = tbGroup();
       var nav = S.el('div', 'gantt-nav gantt-segmented');
       var prev = S.el('button', 'gantt-btn gantt-btn--icon', { type: 'button' });

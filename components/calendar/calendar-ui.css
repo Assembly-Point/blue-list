@@ -110,9 +110,16 @@ html[data-color-mode] body.tp-page.tp-page--calendar, body.tp-page--calendar { m
 .cal-chip--block .cal-grip { left: 0; right: 0; width: auto; height: 6px; cursor: ns-resize; }
 .cal-chip--block .cal-grip--start { top: 0; bottom: auto; }
 .cal-chip--block .cal-grip--end { top: auto; bottom: 0; }
-.cal-ghost { --cal-c: var(--cal-accent); pointer-events: none; border-radius: 7px; background: var(--cal-c); color: #111; font-size: 0.78rem; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.cal-ghost { --cal-c: var(--cal-accent); pointer-events: none; border-radius: 7px; background: color-mix(in srgb, var(--cal-c) 16%, transparent); box-shadow: inset 0 0 0 2px var(--cal-c); color: inherit; font-size: 0.78rem; }
 .cal-ghost--block { position: absolute; left: 0; right: 4px; z-index: 3; display: flex; flex-direction: column; padding: 2px 6px; overflow: hidden; line-height: 1.25; }
-.cal-ghost--tag { position: fixed; z-index: 1000; max-width: 260px; padding: 3px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ghost--bar { z-index: 0; display: flex; align-items: center; gap: 4px; min-width: 0; height: 20px; margin: 0 8px 0 2px; padding: 0 8px; }
+.cal-ghost--bar.is-before { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cal-ghost--bar.is-after { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cal-ghost--bar .cal-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.cal-ghost--bar .cal-time { flex: none; font-variant-numeric: tabular-nums; }
+/* the carried task: solid, lifted, never in the way of the pointer */
+.cal .cal-chip.cal-float { position: fixed; z-index: 1000; margin: 0; pointer-events: none; background: var(--cal-c); color: #111; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); opacity: 1; }
+.cal .cal-chip--time.cal-float:not(.cal-chip--block) { background: var(--tp-surface-active); color: inherit; }
 body.cal-dragging, body.cal-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
 body.cal-creating, body.cal-creating * { cursor: pointer !important; }
 body.cal-resizing-y, body.cal-resizing-y * { cursor: ns-resize !important; }

@@ -31,10 +31,11 @@
 .tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)) > .agent-empty.is-hidden ~ .agent-welcome-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 4px;
   width: 100%;
-  max-width: 620px;
+  max-width: 660px;
+  box-sizing: border-box;
   margin: 24px auto 0;
 }
 .agent-welcome-item {
