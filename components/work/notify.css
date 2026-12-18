@@ -16,6 +16,13 @@
 .bk-panel a.nt-link:hover { color: var(--tp-primary-hover); }
 .nt-link:disabled { opacity: 0.55; cursor: default; }
 
+/* A failed message: what to do first, then the technical details to copy. */
+.nt-why { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.nt-why p { margin: 0; }
+.nt-hint { font-size: 0.9375rem; }
+.nt-hint-label { font-size: 0.8125rem; opacity: 0.55; }
+.nt-detail-box { margin: 0; max-width: 100%; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, currentColor 6%, transparent); font: 0.8125rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* The Signal number, then its code, under the row. */
 .nt-form { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 .nt-form .bk-input { flex: 1 1 180px; max-width: 240px; }

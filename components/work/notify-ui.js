@@ -14,7 +14,7 @@
 
   var EN = /^en/i.test(document.documentElement.lang || '');
   var T = EN ? {
-    loading: 'Loading…', channels: 'Channels', what: 'What to send', options: 'Options', test: 'Test', sent: 'Sent. Check that it arrived.',
+    loading: 'Loading…', details: 'Details', copy: 'Copy details', copied: 'Copied', channels: 'Channels', what: 'What to send', options: 'Options', test: 'Test', sent: 'Sent. Check that it arrived.',
     none: 'No channel is on', waiting: 'Waiting for Telegram…', openTelegram: 'Open',
     names: { push: 'This device', email: 'Email', gmail: 'Gmail', telegram: 'Telegram', signal: 'Signal' },
     kinds: { due: 'Due dates', timer: 'Timers', automation: 'Automations', digest: 'Morning summary' },
@@ -30,7 +30,7 @@
       telegram_timeout: 'Telegram did not answer. Press Start in the bot, then try again.'
     }
   } : {
-    loading: 'Chargement…', channels: 'Canaux', what: 'Quoi envoyer', options: 'Options', test: 'Essai', sent: 'Envoyé. Vérifiez que c’est arrivé.',
+    loading: 'Chargement…', details: 'Détails', copy: 'Copier les détails', copied: 'Copié', channels: 'Canaux', what: 'Quoi envoyer', options: 'Options', test: 'Essai', sent: 'Envoyé. Vérifiez que c’est arrivé.',
     none: 'Aucun canal activé', waiting: 'En attente de Telegram…', openTelegram: 'Ouvrir',
     names: { push: 'Cet appareil', email: 'Courriel', gmail: 'Gmail', telegram: 'Telegram', signal: 'Signal' },
     kinds: { due: 'Échéances', timer: 'Minuteurs', automation: 'Automatisations', digest: 'Résumé du matin' },
@@ -57,10 +57,25 @@
   var deviceEndpoint = null;
   var busy = {};
 
-  function say(code, kind) {
+  /** Shows a message; a failure with details from the server also lists them, with what to do about it. */
+  function say(code, kind, data) {
     notice.hidden = !code;
     notice.dataset.kind = code && kind !== 'ok' ? 'error' : '';
     notice.textContent = !code ? '' : kind === 'ok' ? code : T.errors[code] || T.errors.failed;
+    if (!code || kind === 'ok' || !data || !window.NotifyError) return;
+    var info = window.NotifyError.explain(Object.assign({}, data, { channel: data.channel ? T.names[data.channel] || data.channel : '' }), EN ? 'en' : 'fr');
+    var box = el('div', 'nt-why');
+    box.append(el('p', 'nt-hint', info.hint));
+    if (info.text) {
+      var copy = el('button', 'nt-link', T.copy);
+      copy.type = 'button';
+      copy.addEventListener('click', function () {
+        var clip = navigator.clipboard;
+        if (clip && clip.writeText) clip.writeText(info.text).then(function () { copy.textContent = T.copied; });
+      });
+      box.append(el('p', 'nt-hint-label', T.details), el('pre', 'nt-detail-box', info.text), copy);
+    }
+    notice.append(box);
   }
 
   function call(path, body, method) {
@@ -69,7 +84,11 @@
       headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) throw new Error(data.error || 'failed');
+        if (!res.ok) {
+          var failure = new Error(data.error || 'failed');
+          failure.data = data;
+          throw failure;
+        }
         return data;
       });
     });
@@ -111,7 +130,7 @@
     }, function (err) {
       busy[id] = false;
       draw();
-      say(err.message);
+      say(err.message, '', err.data);
     });
   }
 

@@ -131,6 +131,8 @@ export function createNotifier({ store, env, timeZone = 'America/Toronto', fetch
         // Google no longer accepts the grant: the channel shows it and stops being tried.
         if (channel === 'gmail' && err instanceof GoogleAccessError) setChannel('gmail', { ...channels().gmail, refreshToken: '', error: 'revoked' });
         item.sent[channel] = String(err.message || err).slice(0, 160);
+        // What the service itself said (a refusal body), kept so a failed trial can show it.
+        if (err.detail) item.why = { ...item.why, [channel]: String(err.detail).slice(0, 160) };
         console.error('notification not sent', channel, item.sent[channel], err.detail || '');
       }
     }

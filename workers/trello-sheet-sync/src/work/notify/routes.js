@@ -60,7 +60,7 @@ export async function handleNotifications(request, env, url, user, route, origin
       else if (path === '/test') {
         const item = await call('test', { channel: body.channel });
         const result = item && item.sent[body.channel];
-        if (result !== 'ok') return jsonResponse({ error: 'test_failed', detail: result || '' }, 409);
+        if (result !== 'ok') return jsonResponse({ error: 'test_failed', channel: body.channel, detail: result || '', why: (item && item.why && item.why[body.channel]) || '' }, 409);
       } else if (path === '/email') await call('emailOn', { on: body.on });
       else if (path === '/push/subscribe') await call('pushSubscribe', { subscription: body.subscription, label: body.label });
       else if (path === '/push/unsubscribe') await call('pushUnsubscribe', { endpoint: body.endpoint });
