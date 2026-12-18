@@ -36,7 +36,8 @@
   <link rel="stylesheet" href="./components/priority/priority-ui.css" />
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-2" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
@@ -48,6 +49,7 @@
   <link rel="stylesheet" href="./components/shared/card-fields.css" />
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <link rel="stylesheet" href="./components/shared/progress-ring.css" />
+  <link rel="stylesheet" href="./components/share/share-dialog.css" />
   <link rel="stylesheet" href="./components/shared/card-entities.css" />
   <link rel="stylesheet" href="./components/shared/card-quick.css?v=dock-5" />
   <link rel="stylesheet" href="./components/shared/task-focus.css?v=focus-1" />
@@ -55,6 +57,8 @@
   <link rel="stylesheet" href="./components/table/table-ui.css?v=indent-3" />
   <script src="./components/shared/brand.js"></script>
   <script src="./components/shared/hide-done.js"></script>
+  <script src="./components/shared/clip-cards.js"></script>
+  <script src="./components/shared/trello-confirm.js"></script>
   <script src="./components/shared/flip.js"></script>
   <script src="./components/shared/rest-config.js"></script>
   <script src="./components/shared/debug-log.js"></script>
@@ -147,6 +151,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
@@ -186,13 +192,17 @@
   <script src="./components/shared/side-nav.js"></script>
   <script src="./components/shared/side-nav-items.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
+  <script src="./components/share/share-model.js"></script>
+  <script src="./components/share/share-dialog.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/page-toolbar.js"></script>
   <script src="./components/shared/view-stack.js"></script>
   <script src="./components/shared/view-jump.js?v=jump-1"></script>
   <script src="./components/shared/view-shell.js?v=narrow-2"></script>
-  <script src="./components/shared/timers.js?v=1"></script>
-  <script src="./components/shared/card-fields.js?v=imp-1"></script>
+  <script src="./components/shared/notify-client.js?v=1"></script>
+  <script src="./components/shared/timers.js?v=1-tm1"></script>
+  <script src="./components/shared/timer-section.js?v=1"></script>
+  <script src="./components/shared/card-fields.js?v=imp-1-tm1"></script>
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/command-palette.js"></script>
   <link rel="stylesheet" href="./components/shared/quick-find.css" />
@@ -216,11 +226,12 @@
   <script src="./components/docs/docs-daily.js?v=daily-1"></script>
   <script src="./components/docs/docs-trello.js?v=taskdoc-1"></script>
   <script src="./components/shared/card-entities.js"></script>
-  <script src="./components/shared/card-quick.js?v=task-1"></script>
+  <script src="./components/shared/card-quick.js?v=task-1-tm1"></script>
   <script src="./components/shared/task-focus.js?v=focus-2"></script>
   <script src="./components/shared/card-merge.js"></script>
   <script src="./components/table/table-ui-statut.js"></script>
   <script src="./components/table/table-ui-multi.js"></script>
+  <script src="./components/table/table-ui-clip.js"></script>
   <script src="./components/table/table-ui-section.js"></script>
   <script src="./components/table/table-ui.js"></script>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />

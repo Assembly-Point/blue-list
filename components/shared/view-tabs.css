@@ -136,6 +136,13 @@ html body.tp-page--has-tabs {
   text-decoration: none;
   cursor: pointer;
 }
+/* A button-made header icon (theme, search) must not show the browser border and grey fill. */
+button.vt-util {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
 .vt-util:hover {
   color: var(--tp-text);
   background: var(--tp-surface-hover);

@@ -178,7 +178,10 @@
       if (chartEl && chartEl.clientWidth > 0) {
         // Measure from the chart shell so a horizontal scrollbar inside the
         // scrollport cannot shrink avail and fight the content width.
-        return Math.max(0, chartEl.clientWidth - M.state.labelsWidth - 5);
+        // The column as drawn (a phone stylesheet may set its own width), else the width it will get.
+        var labelsEl = chartEl.querySelector('.gantt-labels');
+        var labelsW = (labelsEl && labelsEl.getBoundingClientRect().width) || S.clampLabelsWidth(M.state.labelsWidth, chartEl);
+        return Math.max(0, chartEl.clientWidth - labelsW - 5);
       }
       return (scrollEl && scrollEl.clientWidth) || 0;
     };
@@ -199,6 +202,10 @@
       if (M.state.splitDrag || M.state.drag || M.state.paint) return;
       var scroll = M.body.querySelector('.gantt-timeline-scroll');
       if (!scroll) return;
+      // The chosen width (M.state.labelsWidth) is kept as is; only what is shown gives way to a narrow page.
+      var chartEl = M.body.querySelector('.gantt-chart');
+      var labelsEl = chartEl && chartEl.querySelector('.gantt-labels');
+      if (labelsEl) labelsEl.style.width = S.clampLabelsWidth(M.state.labelsWidth, chartEl) + 'px';
       var avail = M.availableTimelineWidth(scroll);
       if (avail < 1) return;
       var nextW = M.chartTimelineWidth(avail);
@@ -218,6 +225,26 @@
       });
     };
     M.bindLabelsSplitter = function bindLabelsSplitter(splitter, labelsCol, chartEl, scrollEl) {
+      // Keyboard: Left/Right resize the labels column by 24 px, Home puts it back to its default width.
+      splitter.tabIndex = 0;
+      splitter.setAttribute('aria-valuenow', String(Math.round(labelsCol.getBoundingClientRect().width || M.state.labelsWidth)));
+      splitter.addEventListener('keydown', function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        var now = labelsCol.getBoundingClientRect().width || M.state.labelsWidth;
+        var next = null;
+        if (ev.key === 'ArrowLeft') next = now - 24;
+        else if (ev.key === 'ArrowRight') next = now + 24;
+        else if (ev.key === 'Home') next = S.LABELS_W_DEFAULT;
+        if (next == null) return;
+        ev.preventDefault();
+        M.state.labelsWidth = S.clampLabelsWidth(next, chartEl);
+        S.storeLabelsWidth(M.state.labelsWidth);
+        labelsCol.style.width = M.state.labelsWidth + 'px';
+        splitter.setAttribute('aria-valuenow', String(M.state.labelsWidth));
+        M.remeasureTimeline(true);
+        var again = M.body.querySelector('.gantt-splitter');
+        if (again) again.focus();
+      });
       splitter.addEventListener('pointerdown', function (ev) {
         if (ev.button != null && ev.button !== 0) return;
         if (M.state.splitDrag || M.state.drag || M.state.paint) return;
@@ -263,6 +290,8 @@
       });
     };
     M.setStatus = function setStatus(msg, isError, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && isError && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; isError = false; }
       clearTimeout(M.statusTimer);
       M.statusBar.textContent = '';
       if (openHistory && msg) {

@@ -352,7 +352,7 @@
   }
 
   function emptyIndex() {
-    return { v: 1, folders: [], docs: {}, parents: {}, archived: {}, order: {}, layout: cleanLayout(null) };
+    return { v: 1, folders: [], docs: {}, parents: {}, archived: {}, order: {}, filed: {}, layout: cleanLayout(null) };
   }
 
   /* The sidebar sections, their order and the names people gave them (board-wide, in the folder index). */
@@ -455,6 +455,9 @@
     Object.keys(order).forEach(function (k) {
       if (k && typeof order[k] === 'number' && isFinite(order[k])) idx.order[k] = order[k];
     });
+    // root documents kept in the Documents section instead of Notes
+    var filed = raw.filed && typeof raw.filed === 'object' ? raw.filed : {};
+    Object.keys(filed).forEach(function (k) { if (filed[k] === true) idx.filed[k] = true; });
     idx.layout = cleanLayout(raw.layout);
     return idx;
   }
@@ -462,6 +465,7 @@
   function packFolderIndex(idx) {
     var out = { v: 1, folders: idx.folders, docs: idx.docs, parents: idx.parents || {}, archived: idx.archived || {} };
     if (idx.order && Object.keys(idx.order).length) out.order = idx.order;
+    if (idx.filed && Object.keys(idx.filed).length) out.filed = idx.filed;
     var lay = cleanLayout(idx.layout);
     if (lay.order.join() !== SECTION_KEYS.join() || Object.keys(lay.names).length) out.layout = lay;
     return JSON.stringify(out);
@@ -705,6 +709,56 @@
     return idx;
   }
 
+  /* ── Undoable index edits ─────────────────────────────────────────── */
+
+  var DIFF_MAPS = ['docs', 'parents', 'archived', 'order', 'filed'];
+
+  function sameJson(a, b) {
+    return JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+  }
+
+  /**
+   * What an edit changed in the folder index, entry by entry, as plain data: [{ k, id, b, a }] (b/a = before/after, null when absent).
+   * Only the entries the edit touched are listed, so undoing it never reverts another edit made to the same index.
+   */
+  function diffIndex(before, after) {
+    var out = [];
+    DIFF_MAPS.forEach(function (k) {
+      var b = before[k] || {};
+      var a = after[k] || {};
+      Object.keys(Object.assign({}, b, a)).forEach(function (id) {
+        if (!sameJson(b[id], a[id])) out.push({ k: k, id: id, b: b[id] == null ? null : b[id], a: a[id] == null ? null : a[id] });
+      });
+    });
+    var bf = {};
+    var af = {};
+    (before.folders || []).forEach(function (f) { bf[f.id] = f; });
+    (after.folders || []).forEach(function (f) { af[f.id] = f; });
+    Object.keys(Object.assign({}, bf, af)).forEach(function (id) {
+      if (!sameJson(bf[id], af[id])) out.push({ k: 'folders', id: id, b: bf[id] || null, a: af[id] || null });
+    });
+    if (!sameJson(before.layout, after.layout)) out.push({ k: 'layout', id: '', b: before.layout || null, a: after.layout || null });
+    return out;
+  }
+
+  /** Applies (back = false) or reverts (back = true) a diffIndex result on `idx`, touching only the listed entries. */
+  function applyIndexDiff(idx, diff, back) {
+    (diff || []).forEach(function (c) {
+      var val = back ? c.b : c.a;
+      if (c.k === 'folders') {
+        idx.folders = idx.folders.filter(function (f) { return f.id !== c.id; });
+        if (val) idx.folders.push(JSON.parse(JSON.stringify(val)));
+      } else if (c.k === 'layout') {
+        idx.layout = JSON.parse(JSON.stringify(val || cleanLayout(null)));
+      } else {
+        idx[c.k] = idx[c.k] || {};
+        if (val == null) delete idx[c.k][c.id];
+        else idx[c.k][c.id] = val;
+      }
+    });
+    return idx;
+  }
+
   function folderRows(docs, idx, open, query, sort, showArchived) {
     var arch = idx.archived || {};
     if (!showArchived) docs = (docs || []).filter(function (d) { return !arch[d.id]; });
@@ -872,6 +926,8 @@
     cleanLayout: cleanLayout,
     moveSectionIn: moveSectionIn,
     renameSectionIn: renameSectionIn,
+    diffIndex: diffIndex,
+    applyIndexDiff: applyIndexDiff,
     archiveDocIn: archiveDocIn,
     restoreDocIn: restoreDocIn,
     archiveFolderIn: archiveFolderIn,

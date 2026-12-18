@@ -80,7 +80,16 @@
     root.append(bar, body);
 
     if (!global.DriveSync.available()) {
-      body.appendChild(el('p', 'drive-empty', 'Disponible sur bluelist.io/app.'));
+      // The demo has no Drive: say what the page does and offer the same sign-in as the demo badge.
+      var soon = el('div', 'drive-empty');
+      var mark = el('i', 'ti ti-brand-google-drive drive-empty-icon');
+      mark.setAttribute('aria-hidden', 'true');
+      var signIn = el('a', 'tp-btn tp-btn--primary drive-btn');
+      signIn.href = '/app/api/auth/google';
+      signIn.target = '_top';
+      signIn.append(el('i', 'ti ti-login-2'), el('span', '', 'Se connecter avec Google'));
+      soon.append(mark, el('h2', 'drive-empty-title', 'Google Drive'), el('p', 'drive-empty-text', 'Importez vos dossiers Drive et ouvrez leurs documents ici.'), signIn);
+      body.appendChild(soon);
       return;
     }
     restrict(state);
@@ -134,14 +143,21 @@
       if (opts.force || opts.add) say('Synchronisation…');
       return global.DriveSync.run(t, opts).then(function (r) {
         return reload().then(function () {
-          if (r.errors) say(r.errors + ' fichier(s) non importé(s). Réessayer avec Synchroniser.');
+          if (r.errors) fail(r.errors + ' fichier(s) non importé(s).', opts);
           else if (r.truncated) say('Dossier trop grand : 150 fichiers au plus.');
           else say(opts.force || opts.add ? 'À jour' : '');
           if (r.changed) global.dispatchEvent(new Event('focus'));
         });
       }).catch(function (e) {
-        say(reason(e.message));
+        fail(reason(e.message), opts, e);
       });
+    }
+
+    /** A failed sync: the shared error panel, with the same sync as its retry. */
+    function fail(text, opts, err) {
+      if (!global.TpErrors) return say(text);
+      say('');
+      global.TpErrors.notify(text, { title: 'Synchronisation impossible', err: err, onRetry: function () { sync(opts); } });
     }
 
     function reason(code) {

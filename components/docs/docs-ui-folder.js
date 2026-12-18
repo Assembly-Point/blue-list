@@ -109,6 +109,13 @@
       M.state.saveState = kind;
       M.state.saveMsg = msg || '';
       M.paintStatus();
+      // The status keeps the "not saved" state; the shared error panel says why and offers the retry.
+      if (kind === 'error' && global.TpErrors) {
+        global.TpErrors.notify(msg || 'Échec de l’enregistrement', {
+          title: 'Document non enregistré',
+          onRetry: function () { M.saveNow({ retry: true }); }
+        });
+      }
     };
     M.paintStatus = function paintStatus() {
       var s = M.els.status;
@@ -125,9 +132,9 @@
       else if (k === 'saving') s.appendChild(S.icon('loader-2', 'dc-spin'));
       else s.appendChild(S.icon('alert-triangle'));
       var label =
-        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : M.state.saveMsg || 'Échec de l’enregistrement';
+        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : global.TpErrors ? 'Non enregistré' : M.state.saveMsg || 'Échec de l’enregistrement';
       s.appendChild(S.h('span', { text: label }));
-      if (k === 'error') {
+      if (k === 'error' && !global.TpErrors) {
         s.appendChild(S.h('button', { class: 'dc-link', onclick: function () { M.saveNow({ retry: true }); } }, ['Réessayer']));
       }
     };
@@ -227,6 +234,19 @@
         return true;
       });
     };
+    /** Completed tasks the search would show if completed ones were not hidden. */
+    M.hiddenTaskMatches = function hiddenTaskMatches() {
+      var q = S.DM().fold(String(M.state.filter || '').trim());
+      if (!q || !(global.HideDone && global.HideDone.get())) return 0;
+      return (M.state.tasks || []).filter(function (d) { return d.dueComplete && S.DM().fold(d.title).indexOf(q) >= 0; }).length;
+    };
+    /** One line with its one action: show the completed matches the eye is hiding. */
+    M.hiddenMatchesRow = function hiddenMatchesRow(n) {
+      return S.h('button', {
+        class: 'dc-list-empty', type: 'button',
+        onclick: function () { global.HideDone.set(false); M.paintList(); },
+      }, [n + (n > 1 ? ' tâches terminées masquées · Afficher' : ' tâche terminée masquée · Afficher')]);
+    };
     var SEC_KEY = 'bl.docs.shut';
     var shut = {};
     try { shut = JSON.parse(global.localStorage.getItem(SEC_KEY)) || {}; } catch (err) { shut = {}; }
@@ -271,7 +291,7 @@
       var key = M.taskById(cur) || M.taskParentOf(cur) ? 'tasks' : '';
       var top = 'notes';
       rows.forEach(function (r) {
-        if (!r.depth) top = r.type === 'folder' ? 'docs' : 'notes';
+        if (!r.depth) top = M.rootSection(r);
         if (!key && r.type !== 'folder' && r.doc.id === cur) key = top;
       });
       if (!key) return;
@@ -304,10 +324,10 @@
       if (isShut('tasks')) return;
       var tasks = M.visibleTasks();
       if (!tasks.length) {
-        list.appendChild(S.h('p', {
-          class: 'dc-list-empty',
-          text: hide && done ? 'Tâches terminées masquées.' : 'Aucune tâche ne correspond.',
-        }));
+        // A search says its one message (below the sections, or here for hidden matches), not one per section.
+        var hiddenN = M.hiddenTaskMatches();
+        if (hiddenN) list.appendChild(M.hiddenMatchesRow(hiddenN));
+        else if (!M.state.filter) list.appendChild(S.h('p', { class: 'dc-list-empty', text: hide && done ? 'Tâches terminées masquées.' : 'Aucune tâche ne correspond.' }));
         return;
       }
       tasks.forEach(function (d) {
@@ -432,7 +452,7 @@
       if (!rows.length && !pend) {
         M.paintTaskSection(list);
         shownId = '';
-        if (M.state.filter || !(M.state.tasks || []).length) {
+        if ((M.state.filter && !M.hiddenTaskMatches() && !M.visibleTasks().length) || (!M.state.filter && !(M.state.tasks || []).length)) {
           list.appendChild(
             S.h('p', {
               class: 'dc-list-empty',
@@ -448,7 +468,7 @@
       var filed = [];
       var bucket = notes;
       rows.forEach(function (r) {
-        if (!r.depth) bucket = r.type === 'folder' ? filed : notes;
+        if (!r.depth) bucket = M.rootSection(r) === 'docs' ? filed : notes;
         bucket.push(r);
       });
       function paintRow(r) {
@@ -925,12 +945,25 @@
         M.dropInto(e, dropFolder);
       });
     };
-    M.editFolders = function editFolders(mutate, okMsg) {
-      return S.DT().updateFolderIndex(M.t, mutate).then(
+    /**
+     * Edits the folder index. With `meta` ({ type, title, targetId, verb }) the change is recorded in the history, as the
+     * entries it touched only, so Ctrl+Z reverts exactly this edit; an archive offers its undo in a toast of its own.
+     */
+    M.editFolders = function editFolders(mutate, okMsg, meta) {
+      var before = null;
+      var after = null;
+      var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+      return S.DT().updateFolderIndex(M.t, function (idx) {
+        before = clone(idx);
+        mutate(idx);
+        after = clone(idx);
+      }).then(
         function (idx) {
           M.state.idx = idx;
           M.paintList();
-          if (okMsg) M.toast(okMsg, 'ok');
+          var diff = meta && before && after ? S.DM().diffIndex(before, after) : [];
+          var entry = diff.length ? M.record(Object.assign({ key: 'index', diff: diff }, meta)) : null;
+          if (okMsg && !(entry && entry.type === 'archive')) M.toast(okMsg, 'ok');
           return true;
         },
         function (err) {
@@ -1038,7 +1071,7 @@
           M.editFolders(function (idx) {
             var x = S.DM().folderById(idx, id);
             if (x) x.name = S.DM().cleanFolderName(title) || name;
-          });
+          }, '', { type: 'edit', targetId: id, title: name, verb: 'renommé' });
         }, M.failure);
       });
     };
@@ -1068,24 +1101,30 @@
         ],
       }).then(function (answer) {
         if (!answer) return;
-        M.editFolders(function (idx) { S.DM().archiveFolderIn(idx, id, answer === true); }, 'Dossier archivé.').then(function () {
+        M.editFolders(function (idx) { S.DM().archiveFolderIn(idx, id, answer === true); }, 'Dossier archivé.', { type: 'archive', targetId: id, title: M.folderLabel(f) }).then(function () {
           if (M.state.current && M.state.idx.archived && M.state.idx.archived[M.state.current.id] && !M.state.showArchived) M.leaveArchivedDoc();
         });
       });
     };
+    M.restoreFolder = function restoreFolder(id) {
+      var f = S.DM().folderById(M.state.idx, id);
+      M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, id); }, 'Dossier restauré.', { type: 'edit', targetId: id, title: f ? M.folderLabel(f) : 'Dossier', verb: 'restauré' });
+    };
     M.moveFolder = function moveFolder(id, parentId) {
+      var moved = S.DM().folderById(M.state.idx, id);
       M.editFolders(function (idx) {
         var x = S.DM().folderById(idx, id);
         if (!x || (parentId && !S.DM().folderById(idx, parentId)) || S.DM().isInsideFolder(idx, id, parentId)) return;
         x.parent = parentId || null;
-      });
+      }, '', { type: 'move', targetId: id, title: moved ? M.folderLabel(moved) : 'Dossier', verb: 'déplacé' });
     };
     M.moveDocToFolder = function moveDocToFolder(docId, folderId) {
       M.editFolders(function (idx) {
         if (folderId && S.DM().folderById(idx, folderId)) idx.docs[docId] = folderId;
         else delete idx.docs[docId];
         if (idx.parents) delete idx.parents[docId];
-      }).then(function (ok) {
+        if (folderId && idx.filed) delete idx.filed[docId];
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (ok && folderId) M.setFolderOpen(folderId, true);
         if (ok) M.paintList({ enter: true });
       });
@@ -1103,7 +1142,7 @@
         idx.parents = idx.parents || {};
         idx.parents[docId] = parentId;
         delete idx.docs[docId];
-      }).then(function (ok) {
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (!ok) return;
         var holder = S.DM().folderByDoc(M.state.idx, parentId);
         M.setFolderOpen(holder ? holder.id : 'doc:' + parentId, true);
@@ -1122,7 +1161,7 @@
         var holder = S.DM().folderByDoc(idx, cur);
         if (idx.docs[cur]) idx.docs[docId] = idx.docs[cur];
         else if (holder) idx.docs[docId] = holder.id;
-      });
+      }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' });
     };
     M.openFolderPicker = function openFolderPicker(anchor, title, current, excludeId, onPick) {
       M.closePop();
@@ -1176,7 +1215,7 @@
         }),
         S.h('div', { class: 'dc-menu-sep' }),
         f.archived
-          ? item('archive-off', 'Restaurer', function () { M.editFolders(function (idx) { S.DM().restoreFolderIn(idx, folderId); }, 'Dossier restauré.'); })
+          ? item('archive-off', 'Restaurer', function () { M.restoreFolder(folderId); })
           : item('archive', 'Archiver…', function () { M.deleteFolder(folderId); }, true),
       ]);
       M.placePop(M.pop, anchor.getBoundingClientRect());

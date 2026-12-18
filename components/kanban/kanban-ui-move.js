@@ -42,6 +42,17 @@
     M.FLIP = {
       cards: { selector: '.kb-card[data-id]', key: function (el) { return el.getAttribute('data-id'); } },
       cols: { selector: '.kb-col[data-list]', key: function (el) { return el.getAttribute('data-list'); } },
+      // A project's own block can change column (one key per project); a guest block (only some of its cards are here)
+      // stays in its column, so it is keyed by project and column. The cards inside travel with their block.
+      projects: {
+        selector: '.kb-proj[data-project]',
+        key: function (el) {
+          var id = el.getAttribute('data-project');
+          if (!el.classList.contains('is-guest')) return 'p:' + id;
+          var col = el.closest('.kb-col');
+          return 'g:' + id + '@' + (col ? col.getAttribute('data-list') : '');
+        },
+      },
     };
     M.renderBoard = function renderBoard(opts) {
       var flip = opts && opts.flip && global.Flip && M.FLIP[opts.flip] ? global.Flip.capture(M.els.board, M.FLIP[opts.flip]) : null;
@@ -104,7 +115,7 @@
       }
       var next = os.withProjectList(M.state.goals, projectId, listId);
       M.state.goals = next;
-      M.renderBoard();
+      M.renderBoard({ flip: 'projects' });
       M.setStatus('Déplacement…');
       GG.save(M.t, next).then(function (saved) {
         M.state.goals = saved || next;
@@ -642,6 +653,32 @@
       var row = card && M.findRow(card.getAttribute('data-id'));
       if (row) M.archiveRow(row);
       return !!row;
+    });
+    // Ctrl+C / Ctrl+V: the shared clipboard (components/shared/clip-cards.js). Cards paste into the column of the
+    // picked or focused card, else the first open column.
+    function focusedRow() {
+      var card = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.kb-card[data-id]') : null;
+      return card ? M.findRow(card.getAttribute('data-id')) : null;
+    }
+    global.ClipCards.install({
+      t: M.t,
+      root: M.els.root,
+      editing: function () { return !!M.state.detailId || !!document.querySelector('.tp-context-menu') || (global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen()); },
+      picked: M.pickedRows,
+      focused: function () { var r = focusedRow(); return r ? { row: r } : null; },
+      columns: function () { return ['name', 'statut', 'priority', 'progress', 'due']; },
+      pasteList: function () {
+        var at = M.pickedRows()[0] || focusedRow();
+        var own = at && M.listById(at.listId);
+        if (own) return own;
+        return M.state.lists.filter(function (l) { return l.category !== 'completed' && l.category !== 'canceled' && l.category !== 'blocked'; })[0] || M.state.lists[0];
+      },
+      createRow: function (name, listId) { return S.TT().createRow(M.t, name, listId); },
+      record: M.record,
+      reload: function () { return M.reload({ quiet: true }); },
+      toast: function (entries, label) { if (M.HP) M.HP.toast(entries, label); else M.setStatus(label, 'ok'); },
+      status: M.setStatus,
+      fail: M.fail,
     });
     M.renderBar();
     M.els.board.innerHTML = global.Skeleton.html('kanban.cols');

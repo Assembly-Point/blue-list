@@ -93,12 +93,29 @@ html[data-color-mode="dark"] .sn-focus { --fb-star: #f5c542; }
   .fb-track.is-hit::after, .fb.is-won .fb-track, .fb-star.is-gain .ti, .fb-gain.is-up { animation: none; }
 }
 /* The top bar only exists on wide screens (side-nav.css). */
+/* Beside the bar the search field is short: its word wins over the shortcut hint. */
+@media (max-width: 1440px) {
+  .sn-focus ~ .sn-search .sn-key { display: none; }
+}
 /* Narrow: no room for the middle, so the bar sits in the row, just before the buttons on the right. */
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .sn-focus { position: static; transform: none; order: 1; flex: 0 1 300px; width: auto; min-width: 150px; margin-left: auto; }
   .sn-focus ~ .sn-actions { order: 2; margin-left: 0; }
   .fb-pct { display: none; }
   .fb-name { -webkit-line-clamp: 1; }
-  .sn-focus ~ .sn-search { overflow: hidden; }
-  .sn-focus ~ .sn-search .sn-key { display: none; }
+  .sn-focus ~ .sn-search { overflow: hidden; min-width: 124px; }
+}
+
+/* Phones: the bar sits in the view header (side-nav.js placeFocusBar); the view title keeps only its icon. */
+.vt-focus { display: none; }
+@media (max-width: 760px) {
+  .vt-focus { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; --fb-star: #c98a00; }
+  html[data-color-mode="dark"] .vt-focus { --fb-star: #f5c542; }
+  .vt-bar:has(.vt-focus) .mn-title { flex: none; }
+  .vt-bar:has(.vt-focus) .mn-title span { display: none; }
+  .vt-focus .fb { gap: 6px; }
+  .vt-focus .fb-pct { display: none; }
+  .vt-focus .fb-name { -webkit-line-clamp: 1; }
+  .vt-focus .fb-star { padding: 0 6px; }
+  .vt-focus .fb-pop { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; }
 }

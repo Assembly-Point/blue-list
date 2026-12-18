@@ -18,6 +18,8 @@
       ]);
     };
     M.setStatus = function setStatus(text, kind, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; kind = ''; }
       M.state.status = text || '';
       M.state.statusKind = kind || '';
       M.state.statusOpen = kind === 'ok' ? openHistory || null : null;
@@ -76,16 +78,21 @@
       });
     };
     M.renderBar = function renderBar() {
-      var filter = S.h('input', {
-        class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', value: M.state.filter,
-        'aria-label': 'Rechercher',
-      });
-      filter.addEventListener('input', function () {
-        M.state.filter = filter.value;
-        clearTimeout(filter._t);
-        filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
-      });
-      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      // One input node for the life of the view: re-rendering the bar re-attaches it, so fast typing keeps its value
+      // and caret, and the shared search listener is bound once.
+      var filter = M.filterEl;
+      if (!filter) {
+        filter = M.filterEl = S.h('input', {
+          class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher',
+        });
+        filter.addEventListener('input', function () {
+          M.state.filter = filter.value;
+          clearTimeout(filter._t);
+          filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
+        });
+        if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      }
+      if (filter.value !== M.state.filter) filter.value = M.state.filter;
       var tasks = M.state.graph.nodes.filter(function (n) { return n.kind === 'task'; }).length;
       var kids = [
         S.h('span', { class: 'mm-search tp-search' }, [S.icon('search'), filter]),
@@ -832,6 +839,8 @@
         });
       }
       M.poseGen++;
+      // the cards being dragged are drawn above all the others, so one never slides under a neighbour
+      nodes.forEach(function (m) { var el = M.nodeEls[m.id]; if (el && el.parentNode) el.parentNode.appendChild(el); });
       if (M.orbitFrame) clearInterval(M.orbitFrame);
       var hold = null;
       if (M.state.rest) {
@@ -1267,8 +1276,9 @@
     if (global.AddRow) {
       // New tasks land in the middle of what is on screen, fanned out so several do not stack.
       M.added = 0;
-      M.els.canvas.appendChild(global.AddRow.line({
+      var addLine = global.AddRow.line({
         float: true,
+        rest: true,
         onSubmit: function (title, input) {
           var r = M.els.canvas.getBoundingClientRect();
           var k = M.state.view.k || 1;
@@ -1276,12 +1286,13 @@
           M.createTaskAt(null, '', { x: (r.width / 2 - M.state.view.x) / k + fan, y: (r.height / 2 - M.state.view.y) / k + fan }, title);
           input.value = '';
         },
-      }));
+      });
+      M.els.canvas.appendChild(addLine);
     }
     M.zoomTools = global.GraphCanvas.zoomTools({
       zoomBy: function (f) { M.zoomBy(f); },
       reset: function () { M.zoomBy(1 / M.state.view.k); },
-      fit: function () { M.fit(true); },
+      fit: function () { M.fit(true, true); },
     });
     M.els.canvas.appendChild(M.zoomTools.el);
     // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).

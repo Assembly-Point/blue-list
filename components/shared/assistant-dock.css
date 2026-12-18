@@ -103,6 +103,7 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   color: var(--tp-text);
 }
 .ad-dock-msg.is-ai,
+.ad-dock-msg.is-notice,
 .ad-dock-msg.is-error {
   display: flex;
   align-items: flex-start;
@@ -129,6 +130,11 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   min-width: 0;
   flex: 1 1 auto;
 }
+
+/* Not connected: a neutral line that wraps (never cropped) with the button that fixes it. */
+.ad-dock:not(.is-open) .ad-dock-log:has(.is-notice) { max-height: 64px; }
+.ad-dock:not(.is-open) .ad-dock-msg.is-notice .ad-dock-msg-text { white-space: normal; overflow: visible; }
+.ad-dock-msg.is-notice .ad-dock-msg-act { align-self: center; border: 1px solid var(--tp-border); color: var(--tp-text); padding: 2px 10px; }
 
 /* Attached files */
 .ad-dock-atts {
@@ -261,7 +267,8 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-dock-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-dock-chip:hover,
 .ad-dock-chip[aria-expanded="true"] { background: var(--tp-surface-hover); color: var(--tp-text); }
-.ad-dock-chip.is-custom { border-color: var(--tp-primary); color: var(--tp-primary); }
+/* A changed setting is told by its colour only: a blue outline read as a focused field. */
+.ad-dock-chip.is-custom { color: var(--tp-primary); }
 .ad-cfg-menu {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -484,9 +491,33 @@ html body.ad-dock-page .tp-settings-main { padding-bottom: var(--ad-dock-clear);
   html body.tp-page--settings.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: var(--mn-h, 0px); }
   html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
 }
+/* Landscape phone: the + button sits on the right of the box's line (mobile-nav.css), hence the right margin. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .ad-dock { padding: 4px max(10px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); gap: 4px; }
+  body.has-mobile-nav .ad-dock { padding-bottom: 6px; } /* the bottom bar already clears the home indicator */
+  .ad-dock-composer { padding: 3px 6px; }
+  .ad-dock-input { min-height: 36px; padding: 7px 10px 5px; }
+  .ad-dock:not(.is-open):not(:focus-within) .ad-dock-grip { display: none; }
+  body:has(> .lk-new:not(.is-hidden)) .ad-dock { padding-right: 64px; } /* constant: a focus change must not move the buttons under the finger */
+}
 
 .ad-dock-msg.is-error .tp-err-inline-copy {
   flex: none;
   margin: 0;
   align-self: center;
+}
+
+/* Phone: one line at rest, the text, "…" and send, so the view keeps its rows. "…" opens the files and settings under it
+   (is-more, assistant-dock.js); the top edge only shows then. Landscape phones are included whatever their width. */
+.ad-dock-more { display: none; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .ad-dock { gap: 6px; padding-top: 6px; padding-bottom: 8px; }
+  body.has-mobile-nav .ad-dock { padding-bottom: 8px; }
+  .ad-dock-more { display: inline-flex; }
+  .ad-dock:not(.is-more) .ad-dock-grip { display: none; }
+  .ad-dock:not(.is-more) .ad-dock-composer { flex-direction: row; align-items: center; gap: 2px; padding: 3px 4px 3px 6px; border-radius: 22px; }
+  .ad-dock:not(.is-more) .ad-dock-input { flex: 1 1 auto; width: auto; min-width: 0; min-height: 36px; padding: 7px 6px 5px; }
+  .ad-dock:not(.is-more) .ad-dock-bar { flex: none; }
+  .ad-dock:not(.is-more) .ad-dock-bar > :not(.ad-dock-more):not(.ad-dock-send):not(.ad-dock-stop) { display: none; }
+  .ad-dock.is-more .ad-dock-composer { border-radius: 18px; }
 }

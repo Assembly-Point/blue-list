@@ -1,0 +1,35 @@
+/* The planner's toast: same look and place as the history toast (history-panel.css), which some pages do not load. */
+.tp-planner-toast {
+  position: fixed;
+  left: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 960;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(520px, calc(100vw - 88px));
+  padding: 6px 6px 6px 12px;
+  border-radius: 8px;
+  background: var(--tp-surface);
+  color: var(--tp-text);
+  box-shadow: 0 0 0 1px var(--tp-border-strong, var(--tp-border)), 0 6px 18px rgba(9, 30, 66, 0.25);
+}
+.tp-planner-toast > .ti { flex: none; color: var(--tp-primary); }
+.tp-planner-toast-msg { min-width: 0; overflow-wrap: anywhere; }
+.tp-planner-toast-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-primary);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tp-planner-toast-btn:hover { background: var(--tp-surface-hover); }
+.tp-planner-toast-btn:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 1px; }

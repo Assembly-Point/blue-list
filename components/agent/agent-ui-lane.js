@@ -17,6 +17,7 @@
       try {
         M.provider = await M.Agent.getProvider(M.t);
         M.savedProvider = M.Agent.normalizeProvider(M.provider);
+        M.providerPending = false;
         M.fillSettingsForm();
         if (global.UserProfile && typeof global.UserProfile.load === 'function') {
           try {
@@ -97,6 +98,11 @@
       } catch (err) {
         S.dbgError('agentUi', 'bootstrap.provider.end', err, { ok: false });
         console.error('AgentUI load provider failed', err);
+        // Provider unknown: show the connect card now instead of leaving the area empty.
+        if (M.providerPending) {
+          M.providerPending = false;
+          M.fillSettingsForm();
+        }
       }
     };
     M.connectProvider = async function connectProvider(presetId, apiKey) {
@@ -887,6 +893,8 @@
     });
     M.fillAgentColorSelect(M.agentIdentity.agentColor);
     M.syncAgentAvatarPreview();
+    // The first fill runs before the saved provider is read: it must not flash the connect card (agent-ui-agent.js fillSettingsForm).
+    M.providerPending = !!M.t;
     M.fillSettingsForm();
     M.ensureProviderLoaded();
     M.updateComposerEnabled();

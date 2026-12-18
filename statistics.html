@@ -65,6 +65,7 @@
   <script src="./components/statut/statut-trello.js"></script>
   <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/search-scope.js"></script>
   <script src="./components/shared/side-nav.js"></script>
   <script src="./components/shared/flip.js"></script>
   <script src="./components/shared/side-nav-items.js"></script>
@@ -91,6 +92,12 @@
   <div id="app">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('statistics');</script>
   </div>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/command-palette.js"></script>
+  <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/settings-index.js"></script>
+  <script src="./components/shared/quick-find.js"></script>
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'statistics' });
     PriorityTrello.initIframePage(function (t) {
@@ -98,8 +105,6 @@
     });
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>
-  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
-  <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

@@ -882,6 +882,12 @@ body.tp-page--priority.tp-page--assistant {
   display: none;
 }
 
+/* The saved provider is still being read: the composer and the connect card are not decided yet.
+   Hidden (not removed) so the layout is already final when the chat appears and nothing jumps. */
+.tp-page--priority .agent-chat-panel.is-provider-pending > * {
+  visibility: hidden;
+}
+
 .tp-page--priority .agent-empty-text {
   margin: 0 0 6px;
   font-size: 13px;

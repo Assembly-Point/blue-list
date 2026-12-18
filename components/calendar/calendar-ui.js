@@ -149,7 +149,9 @@
         if (agenda.error === 'revoked') say(NOTICES.revoked);
         render();
       }, function () {
-        if (mine === seq) say(NOTICES.load);
+        if (mine !== seq) return;
+        if (global.TpErrors) global.TpErrors.notify(NOTICES.load, { onRetry: loadAgenda });
+        else say(NOTICES.load);
       });
     }
 
@@ -180,7 +182,7 @@
           if (cards) { state.records = global.CalendarPending.apply(state.records, op, false); cardSeq++; }
           else { state.agenda.events = global.CalendarPending.apply(state.agenda.events, op, false); seq++; }
           say('');
-        } else say(NOTICES.write);
+        } else if (!global.TpErrors) say(NOTICES.write); // else the failed write raises the error panel below
         render();
         (cards ? loadCards : loadAgenda)();
       });
@@ -462,7 +464,10 @@
       var account = el('div', 'cal-account');
       account.appendChild(el('span', null, state.agenda.email));
       account.appendChild(button('cal-link', 'Déconnecter', null, function () {
-        D.disconnect().then(loadAgenda, function () { say(NOTICES.write); });
+        D.disconnect().then(loadAgenda, function (err) {
+          if (global.TpErrors) global.TpErrors.notify(NOTICES.write, { err: err });
+          else say(NOTICES.write);
+        });
       }));
       side.appendChild(account);
     }

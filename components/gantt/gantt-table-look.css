@@ -286,7 +286,9 @@ body.tp-page--gantt #ganttMount {
   letter-spacing: 0;
   color: var(--tp-text-subtle);
 }
+/* The column name keeps its whole word; the small sort icon beside it is what gives way. */
 .gantt-label-cell--header .gantt-header-title {
+  flex: none;
   font-size: 12px;
   font-weight: 700;
   color: var(--tp-text-subtle);
@@ -424,8 +426,9 @@ body.tp-page--gantt #ganttMount {
 
 /* Phone: the task name gets the room. The progress and priority icons drop out (the row menu and
    the detail panel still show them); the row actions stay. `!important` overrides the width that
-   gantt-ui-chart.js sets inline, and the label column keeps about 60% of the width. */
-@media (max-width: 640px) {
+   gantt-ui-chart.js sets inline, and the label column keeps about 60% of the width. A landscape phone (wider
+   than 640 px but short, with touch) gets the same columns: the desktop ones left the name a few letters. */
+@media (max-width: 640px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
   .gantt-labels {
     width: 60% !important;
   }
@@ -435,4 +438,52 @@ body.tp-page--gantt #ganttMount {
   .gantt-detail-icons {
     display: none;
   }
+}
+
+/* Day scale: a hour label squeezed into a night column overflows into its empty neighbours. */
+.gantt-timeline-header--day .gantt-col-head--spill {
+  overflow: visible;
+  text-overflow: clip;
+  text-align: left;
+  padding-left: 3px;
+}
+
+/* Keyboard focus on a bar or on the column splitter. */
+.gantt-bar:focus-visible,
+.gantt-splitter:focus-visible {
+  outline: 2px solid var(--tp-primary, #0c66e4);
+  outline-offset: 2px;
+}
+
+/* One 40px row from 1000px up: tighter groups first, then the period caption, then captions on buttons. */
+@media (min-width: 1000px) {
+  .pt-bar.pt-bar.gantt-toolbar,
+  .gantt-toolbar .pt-left,
+  .gantt-toolbar .pt-right { flex-wrap: nowrap; }
+  .gantt-toolbar .pt-left { flex: 0 1 auto; margin-right: auto; }
+  .gantt-toolbar .pt-right { flex: none; }
+  .gantt-toolbar .gantt-tb-group { padding: 0 8px; }
+  .gantt-toolbar .gantt-title { padding: 0 8px; margin-right: 0; }
+}
+@media (min-width: 1000px) and (max-width: 1300px) {
+  .gantt-toolbar .gantt-title { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1150px) {
+  .gantt-toolbar .gantt-period-label { display: none; }
+  .gantt-toolbar .gantt-zoom-step { display: none; }
+}
+
+/* Bar states: completed is grayed and not bold, blocked is red. The colours set inline on a bar give way. */
+.gantt-bar.is-done {
+  background-color: color-mix(in srgb, var(--tp-text) 18%, var(--tp-surface)) !important;
+  color: var(--tp-text-subtle) !important;
+  font-weight: 400;
+  box-shadow: none;
+}
+.gantt-bar.is-done .gantt-bar-label {
+  text-shadow: none;
+}
+.gantt-bar.is-blocked {
+  background-color: var(--tp-danger, #c9372c) !important;
+  color: #fff !important;
 }

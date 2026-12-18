@@ -190,6 +190,8 @@
     status.hidden = true;
 
     function say(text, failed) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && failed && global.TpErrors) { global.TpErrors.notify(text, { scope: 'assistant' }); text = ''; failed = false; }
       status.hidden = !text;
       status.textContent = text || '';
       status.classList.toggle('is-fail', !!failed);

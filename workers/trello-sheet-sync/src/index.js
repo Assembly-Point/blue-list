@@ -14,6 +14,7 @@
 //   GET  /unsplash?q=            Unsplash photos for document covers (secret UNSPLASH_ACCESS_KEY)
 //   POST /webhook/register       (re)register the Trello webhook
 //   /roadmap/api/*              public roadmap ideas and votes (src/roadmap.js, no secret)
+//   /share/api/*                public progress links (src/share.js; writes need the link's edit key)
 //   /work/*, /life/*, /app/*     the standalone apps (Google sign-in, see src/work/; /app is open to any Google account)
 // Everything except the webhook and /health needs the header x-sync-secret.
 
@@ -44,6 +45,8 @@ import { keepEnabled, syncAllKeep, keepSyncStatus } from './keep.js';
 import { driveEnabled, syncDocumentCard, syncAllDocuments, docSyncStatus } from './drive.js';
 import { handleWork } from './work/index.js';
 import { handleRoadmap } from './roadmap.js';
+import { handleShare } from './share.js';
+import { healthReport } from './health.js';
 import { dropSnapshot } from './work/api.js';
 
 export { WorkStore } from './work/store.js';
@@ -110,9 +113,10 @@ const worker = {
     const url = new URL(request.url);
     if (['/work', '/life', '/app'].some((p) => url.pathname === p || url.pathname.startsWith(p + '/'))) return handleWork(request, env, ctx, worker);
     if (url.pathname === '/roadmap/api' || url.pathname.startsWith('/roadmap/api/')) return handleRoadmap(request, env);
+    if (url.pathname.startsWith('/share/api/')) return handleShare(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
-    if (url.pathname === '/health') return json(request, env, { ok: true });
+    if (url.pathname === '/health') return json(request, env, await healthReport(env));
     if (url.pathname === `/webhook/${env.SYNC_SECRET}`) return handleWebhook(request, env, ctx);
 
     if (request.headers.get('x-sync-secret') !== env.SYNC_SECRET) return json(request, env, { error: 'unauthorized' }, 401);

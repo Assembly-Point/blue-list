@@ -16,7 +16,9 @@
       for (var i = 0; i < cards.length; i++) if (cards[i] && String(cards[i].id) === String(id)) return cards[i];
       return null;
     };
-    M.toast = function toast(text) {
+    M.toast = function toast(text, kind) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; }
       M.state.toast = text || '';
       var token = ++M.state.toastToken;
       M.paint();
@@ -154,7 +156,7 @@
         M.toast('Terminée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -173,7 +175,7 @@
         M.toast(next ? 'Bloquée' : 'Débloquée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -196,7 +198,7 @@
         M.toast(pct >= 100 ? 'Terminée' : 'Progrès ' + pct + ' %');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -213,7 +215,7 @@
         M.toast('Renommée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -238,7 +240,7 @@
         M.toast('Renommé');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -257,7 +259,7 @@
         M.toast('Archivée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -288,7 +290,7 @@
         M.toast('Rouverte');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -318,7 +320,7 @@
         M.toast(label);
       } catch (e) {
         out = null;
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
       if (out) M.reload();
@@ -448,7 +450,7 @@
           if (!cardId || !goal || goal.kind === 'bucket') { M.reload(); return; }
           M.linkTask(cardId, goal.id).then(function () { M.reload(); }, function () { M.reload(); });
         },
-        onError: function () { M.toast('Pas créée'); },
+        onError: function () { M.toast('Pas créée', 'error'); },
       });
     };
     M.linkTask = function linkTask(cardId, goalId) {
@@ -468,7 +470,7 @@
     M.connectGoals = function connectGoals() {
       var gg = S.GG();
       if (!gg || typeof gg.authorize !== 'function') return;
-      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré'); });
+      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré', 'error'); });
     };
     M.undo = async function undo() {
       var entry = M.state.undo.pop();
@@ -480,7 +482,7 @@
         M.state.toast = '';
         await M.reload();
       } catch (e) {
-        M.toast('Pas annulé');
+        M.toast('Pas annulé', 'error');
       }
       M.state.busy = false;
     };
@@ -494,7 +496,7 @@
         M.state.toast = '';
         await M.reload();
       } catch (e) {
-        M.toast('Pas rétabli');
+        M.toast('Pas rétabli', 'error');
       }
       M.state.busy = false;
     };
@@ -699,6 +701,7 @@
       M.container.jyScrollId = M.state.selected;
       var keepFocus = search && document.activeElement === search;
       var caret = keepFocus ? search.selectionStart : null;
+      var caretEnd = keepFocus ? search.selectionEnd : null;
       M.blurGuard = true;
       M.container.textContent = '';
       M.blurGuard = false;
@@ -761,7 +764,7 @@
         var again = M.container.querySelector('.jy-search');
         if (again) {
           again.focus();
-          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caret);
+          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caretEnd == null ? caret : caretEnd);
         }
       } else if (M.state.adding) {
         var draft = M.container.querySelector('.jy-add-input');
@@ -776,17 +779,41 @@
     };
     M.bar = function bar(graph) {
       var row = S.el('div', 'jy-bar');
-      var search = S.el('input', 'jy-search tp-search-input');
-      search.type = 'search';
-      search.placeholder = 'Rechercher…';
-      search.value = M.state.query;
-      search.setAttribute('aria-label', 'Rechercher');
-      search.addEventListener('input', function () {
-        M.state.query = search.value;
-        M.state.fitNext = true;
-        M.paint();
-      });
-      if (global.SearchScope) {
+      // One input node for the life of the view: a repaint re-attaches it, so the value, the caret, accents and
+      // composition in progress survive fast typing (a rebuilt input lost or reordered letters).
+      var search = M.searchEl;
+      if (!search) {
+        search = M.searchEl = S.el('input', 'jy-search tp-search-input');
+        search.type = 'search';
+        search.placeholder = 'Rechercher…';
+        search.setAttribute('aria-label', 'Rechercher');
+        search.addEventListener('input', function () {
+          if (search.dataset.composing === '1') return;
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('compositionstart', function () { search.dataset.composing = '1'; });
+        search.addEventListener('compositionend', function () {
+          search.dataset.composing = '0';
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && search.value) {
+            e.stopPropagation();
+            search.value = '';
+            if (global.SearchScope) global.SearchScope.set('', search);
+            M.state.query = '';
+            M.state.fitNext = true;
+            M.paint();
+          }
+        });
+      }
+      if (search.value !== M.state.query && search.dataset.composing !== '1') search.value = M.state.query;
+      if (global.SearchScope && !search.dataset.scoped) {
+        search.dataset.scoped = '1';
         global.SearchScope.bind(search, function (q) {
           M.state.query = q;
           M.state.fitNext = true;
@@ -1158,6 +1185,7 @@
       if (global.AddRow && M.openListId()) {
         wrap.appendChild(global.AddRow.line({
           float: true,
+          rest: true,
           onSubmit: function (title, input) { M.addTask(title, input); },
         }));
       }
@@ -1181,7 +1209,7 @@
         if (next) next.focus({ preventScroll: true });
       } catch (e) {
         input.disabled = false;
-        M.toast('Pas créée');
+        M.toast('Pas créée', 'error');
       }
     };
     M.fitNow = function fitNow(smooth) {
@@ -1201,13 +1229,14 @@
         bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
       }
       var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
-      // opening a tall route: stay readable and start at its top left; "Tout voir" still shows everything
+      // opening a wide or tall route: stay readable (65 %), start at the top left so the goal and project columns lead,
+      // and let the rest run on to the right (the map edge fades); "Tout voir" still shows everything
       var readable = 0.65;
       if (!smooth) {
         var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
         if (kFit < readable) {
           opts.minK = readable;
-          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 40) / readable };
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 24) / readable };
         }
       }
       var to = M.GC().fitViewIn(box, s.w, s.h, opts);

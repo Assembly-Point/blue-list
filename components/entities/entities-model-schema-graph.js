@@ -39,6 +39,8 @@
   function crewOf() { return S.crewOf.apply(this, arguments); }
   function defaultSchema() { return S.defaultSchema.apply(this, arguments); }
   function deleteEntity() { return S.deleteEntity.apply(this, arguments); }
+  function deleteEntityUndoable() { return S.deleteEntityUndoable.apply(this, arguments); }
+  function restoreDeleted() { return S.restoreDeleted.apply(this, arguments); }
   function descendantsIn() { return S.descendantsIn.apply(this, arguments); }
   function descendantsOf() { return S.descendantsOf.apply(this, arguments); }
   function detachEntity() { return S.detachEntity.apply(this, arguments); }
@@ -853,6 +855,8 @@
     linksOf: linksOf,
     refersTo: refersTo,
     deleteEntity: deleteEntity,
+    deleteEntityUndoable: deleteEntityUndoable,
+    restoreDeleted: restoreDeleted,
     revertEntry: revertEntry,
     describeEntry: describeEntry,
     fitHistory: fitHistory,

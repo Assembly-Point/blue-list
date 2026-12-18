@@ -73,6 +73,7 @@
   function shiftIntervalMs() { return S.shiftIntervalMs.apply(this, arguments); }
   function snapDate() { return S.snapDate.apply(this, arguments); }
   function snapDateTime() { return S.snapDateTime.apply(this, arguments); }
+  function stepInterval() { return S.stepInterval.apply(this, arguments); }
   function sortFieldDefaultDir() { return S.sortFieldDefaultDir.apply(this, arguments); }
   function sortTreeRoots() { return S.sortTreeRoots.apply(this, arguments); }
   function sortTreeRootsMulti() { return S.sortTreeRootsMulti.apply(this, arguments); }
@@ -525,6 +526,7 @@
     OFF_HOURS_VISUAL_SHARE: OFF_HOURS_VISUAL_SHARE,
     snapDate: snapDate,
     snapDateTime: snapDateTime,
+    stepInterval: stepInterval,
     shiftInterval: shiftInterval,
     shiftIntervalMs: shiftIntervalMs,
     resizeInterval: resizeInterval,
