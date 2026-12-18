@@ -60,9 +60,12 @@
     function onInput() { set(input.value, input); }
     input.addEventListener('input', onInput);
     var seen = false;
+    var born = Date.now();
     var off = subscribe(function (next, source) {
       if (input.isConnected) seen = true;
-      else if (seen) return off();
+      // a view that rebuilds its toolbar leaves inputs that were never attached when a change came in: drop them after
+      // a short grace, or every old input would re-run its view on each keystroke (the page froze)
+      else if (seen || Date.now() - born > 1500) return off();
       if (source === input) return;
       if (input.value !== next) input.value = next;
       if (typeof apply === 'function') apply(next);

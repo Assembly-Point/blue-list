@@ -699,6 +699,7 @@
       M.container.jyScrollId = M.state.selected;
       var keepFocus = search && document.activeElement === search;
       var caret = keepFocus ? search.selectionStart : null;
+      var caretEnd = keepFocus ? search.selectionEnd : null;
       M.blurGuard = true;
       M.container.textContent = '';
       M.blurGuard = false;
@@ -761,7 +762,7 @@
         var again = M.container.querySelector('.jy-search');
         if (again) {
           again.focus();
-          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caret);
+          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caretEnd == null ? caret : caretEnd);
         }
       } else if (M.state.adding) {
         var draft = M.container.querySelector('.jy-add-input');
@@ -776,17 +777,41 @@
     };
     M.bar = function bar(graph) {
       var row = S.el('div', 'jy-bar');
-      var search = S.el('input', 'jy-search tp-search-input');
-      search.type = 'search';
-      search.placeholder = 'Rechercher…';
-      search.value = M.state.query;
-      search.setAttribute('aria-label', 'Rechercher');
-      search.addEventListener('input', function () {
-        M.state.query = search.value;
-        M.state.fitNext = true;
-        M.paint();
-      });
-      if (global.SearchScope) {
+      // One input node for the life of the view: a repaint re-attaches it, so the value, the caret, accents and
+      // composition in progress survive fast typing (a rebuilt input lost or reordered letters).
+      var search = M.searchEl;
+      if (!search) {
+        search = M.searchEl = S.el('input', 'jy-search tp-search-input');
+        search.type = 'search';
+        search.placeholder = 'Rechercher…';
+        search.setAttribute('aria-label', 'Rechercher');
+        search.addEventListener('input', function () {
+          if (search.dataset.composing === '1') return;
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('compositionstart', function () { search.dataset.composing = '1'; });
+        search.addEventListener('compositionend', function () {
+          search.dataset.composing = '0';
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && search.value) {
+            e.stopPropagation();
+            search.value = '';
+            if (global.SearchScope) global.SearchScope.set('', search);
+            M.state.query = '';
+            M.state.fitNext = true;
+            M.paint();
+          }
+        });
+      }
+      if (search.value !== M.state.query && search.dataset.composing !== '1') search.value = M.state.query;
+      if (global.SearchScope && !search.dataset.scoped) {
+        search.dataset.scoped = '1';
         global.SearchScope.bind(search, function (q) {
           M.state.query = q;
           M.state.fitNext = true;
@@ -1158,6 +1183,7 @@
       if (global.AddRow && M.openListId()) {
         wrap.appendChild(global.AddRow.line({
           float: true,
+          rest: true,
           onSubmit: function (title, input) { M.addTask(title, input); },
         }));
       }
