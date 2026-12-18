@@ -17,6 +17,7 @@
     statut: { header: 'Statut', icon: 'progress-check', kind: 'list', editable: true, width: 140 },
     urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 125 },
     priority: { header: 'Priorité', icon: 'flag', kind: 'number', editable: false, width: 105, heat: 10 },
+    stars: { header: 'Étoiles', icon: 'star', kind: 'number', editable: false, width: 100 },
     tier: { header: 'Palier', icon: 'stack-2', kind: 'text', editable: false, width: 110 },
     progress: { header: 'Progrès', icon: 'chart-donut', kind: 'number', editable: false, width: 110, heat: 100 },
     desc: { header: 'Description', icon: 'align-left', kind: 'longtext', editable: true, width: 380 },
@@ -114,6 +115,17 @@
     return stops.join(' \u2192 ');
   }
 
+  /**
+   * Stars: the points finishing the task is worth in the focus bar (FocusBarModel), never below 1.
+   * Blank for a card that is not a prioritised task (priority switched off) or when the model is not loaded.
+   */
+  function starsOf(rec, inputs, enabled) {
+    var FB = global.FocusBarModel;
+    if (!enabled || !FB || typeof FB.taskPoints !== 'function') return null;
+    var data = { items: Array.isArray(rec.items) ? rec.items : [], estimatedMinutes: rec.estimatedMinutes > 0 ? rec.estimatedMinutes : 0 };
+    return Math.max(1, FB.taskPoints(data, { ease: inputs.ease, impact: inputs.impact, empressement: inputs.empressement }));
+  }
+
   /** One grid row from a GanttTrello.loadBoard record (+ optional Catégorie value). */
   function rowFromRecord(rec, category) {
     var inputs = rec.inputs || {};
@@ -132,6 +144,7 @@
       impact: enabled && typeof inputs.impact === 'number' ? inputs.impact : null,
       priority: enabled && typeof rec.priorityScore === 'number' ? round1(rec.priorityScore) : null,
       tier: enabled ? rec.priorityLabel || '' : '',
+      stars: starsOf(rec, inputs, enabled),
       tierI: enabled && typeof rec.priorityTierI === 'number' ? rec.priorityTierI : null,
       progress: typeof rec.progress === 'number' ? Math.round(rec.progress) : null,
       blocked: !!rec.blocked,

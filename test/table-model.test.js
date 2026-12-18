@@ -9,6 +9,7 @@ describe('TableModel', () => {
 
   before(() => {
     loadComponent('shared/desc-meta.js');
+    loadComponent('shared/focus-bar-model.js');
     loadComponent('table/table-model.js');
     TM = global.TableModel;
     assert.ok(TM);
@@ -55,6 +56,15 @@ describe('TableModel', () => {
     const row = TM.rowFromRecord(rec({ priorityEnabled: false }));
     assert.equal(row.priority, null);
     assert.equal(row.urgency, '');
+  });
+
+  it('Étoiles: what finishing the task is worth, at least 1, blank when it is not a prioritised task', () => {
+    assert.ok(TM.COLUMNS.stars);
+    const done = TM.rowFromRecord(rec({ progress: 100, estimatedMinutes: 5 }));
+    assert.ok(done.stars >= 1);
+    const big = TM.rowFromRecord(rec({ estimatedMinutes: 480 }));
+    assert.ok(big.stars > done.stars);
+    assert.equal(TM.rowFromRecord(rec({ priorityEnabled: false })).stars, null);
   });
 
   it('shows only the visible part of the description', () => {
