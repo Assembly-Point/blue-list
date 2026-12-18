@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Documents : archiver, restaurer, déplacer et renommer un document ou un dossier passe par l’historique (Ctrl+Z annule exactement cette action, et la tâche archivée se reprend aussi) ; l’archivage propose « Annuler » dans un message.
+- Gantt, échelle Jour : les heures de nuit, très serrées, ne se chevauchent plus (« 0.1.2.3… »), seules celles qui ont la place s’affichent.
 - Entités : créer une entité ne dit plus « archivée », et supprimer une entité se défait (bouton Annuler ou Ctrl+Z) avec ses liens et ses valeurs. Réglages : « Langue » devient « Langue de l’assistant ». Automatisations : une nouvelle automatisation reste en pause tant qu’elle n’a pas un déclencheur et une action.
 - Assistant : un bouton Réessayer à côté du crayon et de Copier sur vos messages (aussi au clic droit) renvoie le message tel quel et remplace la réponse.
 - Historique : s’ouvre maintenant dans une fenêtre au centre de l’écran plutôt qu’en bas de la page, dans toutes les vues. Échap ou un clic à côté la ferme.

@@ -216,6 +216,8 @@
         headerTimeline.classList.add('gantt-timeline-header--day');
       }
       headerTimeline.style.width = M.state.timelineWidth + 'px';
+      var hourX = 0; // where the next hour column starts (px), to keep squeezed night hours from piling up
+      var lastHourLabelX = -1e9;
       r.columns.forEach(function (col) {
         var headClass = 'gantt-col-head';
         // Week columns read as a stack: the day name over its date.
@@ -258,6 +260,14 @@
           var hourDays = Math.max(1, Math.round(r.columns.length / 24));
           cell.style.width = Math.max(0, ((v1 - v0) / hourDays) * 100) + '%';
           cell.style.flex = '0 0 auto';
+          // A label is only drawn when it has room; the hour stays in the tooltip.
+          var hourW = ((v1 - v0) / hourDays) * M.state.timelineWidth;
+          if (hourX - lastHourLabelX < 30) cell.textContent = '';
+          else {
+            lastHourLabelX = hourX;
+            if (hourW < 28) cell.classList.add('gantt-col-head--spill'); // its neighbours are empty: let it overflow
+          }
+          hourX += hourW;
         } else {
           cell.style.width = 100 / r.columns.length + '%';
         }
