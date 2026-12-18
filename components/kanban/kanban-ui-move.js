@@ -643,6 +643,32 @@
       if (row) M.archiveRow(row);
       return !!row;
     });
+    // Ctrl+C / Ctrl+V: the shared clipboard (components/shared/clip-cards.js). Cards paste into the column of the
+    // picked or focused card, else the first open column.
+    function focusedRow() {
+      var card = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.kb-card[data-id]') : null;
+      return card ? M.findRow(card.getAttribute('data-id')) : null;
+    }
+    global.ClipCards.install({
+      t: M.t,
+      root: M.els.root,
+      editing: function () { return !!M.state.detailId || !!document.querySelector('.tp-context-menu') || (global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen()); },
+      picked: M.pickedRows,
+      focused: function () { var r = focusedRow(); return r ? { row: r } : null; },
+      columns: function () { return ['name', 'statut', 'priority', 'progress', 'due']; },
+      pasteList: function () {
+        var at = M.pickedRows()[0] || focusedRow();
+        var own = at && M.listById(at.listId);
+        if (own) return own;
+        return M.state.lists.filter(function (l) { return l.category !== 'completed' && l.category !== 'canceled' && l.category !== 'blocked'; })[0] || M.state.lists[0];
+      },
+      createRow: function (name, listId) { return S.TT().createRow(M.t, name, listId); },
+      record: M.record,
+      reload: function () { return M.reload({ quiet: true }); },
+      toast: function (entries, label) { if (M.HP) M.HP.toast(entries, label); else M.setStatus(label, 'ok'); },
+      status: M.setStatus,
+      fail: M.fail,
+    });
     M.renderBar();
     M.els.board.innerHTML = global.Skeleton.html('kanban.cols');
     if (global.AssistantDock) {

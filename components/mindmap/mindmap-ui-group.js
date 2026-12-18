@@ -9,7 +9,8 @@
   var S = (global.MindmapUiParts = global.MindmapUiParts || {});
   var P = (global.MindmapUiPartsMountMount = global.MindmapUiPartsMountMount || { list: [] });
   // Smallest zoom the "fit" view opens at (handoff 061). Below FAR_K the map drops its small details (handoff 064).
-  var FIT_MIN_K = 0.55;
+  var FIT_MIN_K = 0.8; // the 'work' band: task titles are readable from here
+  var FIT_WHOLE_K = 0.45; // "Tout voir" may go down to the 'structure' band
   var FAR_K = 0.5;
 
   P.list.push({
@@ -288,6 +289,38 @@
       var byNode = Object.create(null);
       M.state.graph.nodes.forEach(function (n) { byNode[n.id] = n; });
       var k = M.state.view.k || 1;
+      // Group names are placed clear of every visible card and of each other: a name that would sit on a card moves up
+      // in steps, so it never hides a title (handoff mindmap-journey).
+      var obstacles = [];
+      M.state.graph.nodes.forEach(function (n) {
+        if (scene.hidden[n.id] || !isFinite(n.x) || !isFinite(n.y)) return;
+        var nb = M.nodeBox(n);
+        obstacles.push({ x0: n.x - nb.w / 2, x1: n.x + nb.w / 2, y0: n.y - nb.h / 2, y1: n.y + nb.h / 2 });
+      });
+      function clearLabel(x, y, text) {
+        var w = (String(text).length * 7.6 + 10) / k;
+        var h = 20 / k;
+        var best = null;
+        // try the natural spot, then up and down in label-high steps; keep the least covering spot if none is free
+        for (var step = 0; step < 9; step++) {
+          [step === 0 ? 0 : -step, step === 0 ? null : step].forEach(function (m) {
+            if (m === null) return;
+            var cy = y + m * (h + 2 / k);
+            var r = { x0: x - w / 2, x1: x + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
+            var area = 0;
+            obstacles.forEach(function (o) {
+              var ox = Math.min(r.x1, o.x1) - Math.max(r.x0, o.x0);
+              var oy = Math.min(r.y1, o.y1) - Math.max(r.y0, o.y0);
+              if (ox > 0 && oy > 0) area += ox * oy;
+            });
+            var cost = area + Math.abs(m) * 40;
+            if (!best || cost < best.cost) best = { cost: cost, y: cy, r: r, free: area === 0 };
+          });
+          if (best && best.free) break;
+        }
+        obstacles.push(best.r);
+        return best.y;
+      }
       scene.groups.forEach(function (g) {
         if (g.hidden) return;
         var pts = [];
@@ -309,7 +342,8 @@
           M.gGroups.appendChild(hit);
           var top = pts[0];
           pts.forEach(function (p) { if (p.y - p.h / 2 < top.y - top.h / 2) top = p; });
-          M.gTop.appendChild(M.hullLabel(g, top.x, top.y - top.h / 2 - 18 - 14 / k, g.label));
+          var ly = top.y - top.h / 2 - 18 - 14 / k;
+          M.gTop.appendChild(M.hullLabel(g, top.x, clearLabel(top.x, ly, g.label), g.label));
           return;
         }
         if (g.anchorId && byNode[g.anchorId] && !scene.hidden[g.anchorId]) {
@@ -337,7 +371,8 @@
         M.bindShape(chip, g);
         M.gGroups.appendChild(chip);
         // the name sits just above the chip, clear of the nodes it wraps (handoff 063): 22 px is its half height, 10 px the gap
-        M.gTop.appendChild(M.hullLabel(g, cx, cy - (22 + 10) * sc, g.label + (g.taskCount ? ' · ' + g.taskCount : '')));
+        var chipText = g.label + (g.taskCount ? ' · ' + g.taskCount : '');
+        M.gTop.appendChild(M.hullLabel(g, cx, clearLabel(cx, cy - (22 + 10) * sc, chipText), chipText));
       });
     };
     M.drawFacets = function drawFacets() {
@@ -639,7 +674,7 @@
       });
       return ins;
     };
-    M.fit = function fit(smooth) {
+    M.fit = function fit(smooth, whole) {
       var nodes = M.state.graph.nodes;
       var w = M.els.canvas.clientWidth || 800;
       var hgt = M.els.canvas.clientHeight || 500;
@@ -651,13 +686,16 @@
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
       // Fit into the free area: the legend, the add bar and the card panel are overlays (handoff mindmap-journey).
-      // Never open below 55 % (35 % on a narrow canvas): a big map may run past the edge, but its titles stay readable
-      // and the view anchors on where the cards are, not on the empty middle of a radial hull (handoff 061).
-      var xs = nodes.map(function (n) { return n.x; }).sort(function (a, b) { return a - b; });
-      var ys = nodes.map(function (n) { return n.y; }).sort(function (a, b) { return a - b; });
+      // A map opens at a level where task titles are readable (80 %), filling the free area; when all of it cannot fit
+      // there, the view centres on where the cards are (median of the tasks), not on the empty middle of the box.
+      // "Tout voir" (whole) may go down to 45 %, where the map shows its groups.
+      var core = nodes.filter(function (n) { return n.kind === 'task' || n.kind === 'goal'; });
+      if (!core.length) core = nodes;
+      var xs = core.map(function (n) { return n.x; }).sort(function (a, b) { return a - b; });
+      var ys = core.map(function (n) { return n.y; }).sort(function (a, b) { return a - b; });
       var focus = { x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
       var to = global.GraphCanvas.fitViewIn({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, {
-        pad: 24, maxFit: 1.2, minK: w < 600 ? 0.35 : FIT_MIN_K, insets: M.freeInsets(), focus: focus,
+        pad: 24, maxFit: 1.2, minK: whole ? FIT_WHOLE_K : FIT_MIN_K, insets: M.freeInsets(), focus: focus,
       });
       function show(v) { M.state.view = v; M.applyView(); }
       if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);

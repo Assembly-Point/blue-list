@@ -144,6 +144,17 @@ html[data-color-mode] body.tp-page.tp-page--journey {
   position: relative;
   overflow: hidden;
 }
+/* The map fades out at its right edge, so a column cut there reads as "more to the right", not as a wall. */
+.jy-map::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--tp-surface) 80%, transparent));
+}
 
 .jy-wire { --jy-wire: var(--tp-border-strong); }
 .jy-wire.is-needs.is-open { --jy-wire: var(--tp-danger-text); }

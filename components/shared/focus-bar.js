@@ -255,7 +255,9 @@
     name.addEventListener('click', function () {
       if (state.id) return;
       var field = global.document.querySelector('.sn-search-input');
-      if (field) field.focus();
+      if (field && field.offsetParent) { field.focus(); return; }
+      var phone = global.document.querySelector('.mn-search'); // phones: the search of the bottom bar
+      if (phone) phone.click();
     });
     star.addEventListener('click', function (e) {
       e.stopPropagation();

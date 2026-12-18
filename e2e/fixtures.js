@@ -220,6 +220,7 @@ exports.test = base.test.extend({
       if (status < 400) return;
       const u = res.url();
       if (u.indexOf(local) !== 0) return;
+      if (status === 401 && pathOf(u) === '/app/api/me') return; // signed out: the expected answer
       const req = res.request();
       const label = req.method() + ' ' + pathOf(u) + ' → ' + status;
       if (u.indexOf(local + '/__fake/1/') === 0) {

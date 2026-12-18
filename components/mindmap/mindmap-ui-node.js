@@ -832,6 +832,8 @@
         });
       }
       M.poseGen++;
+      // the cards being dragged are drawn above all the others, so one never slides under a neighbour
+      nodes.forEach(function (m) { var el = M.nodeEls[m.id]; if (el && el.parentNode) el.parentNode.appendChild(el); });
       if (M.orbitFrame) clearInterval(M.orbitFrame);
       var hold = null;
       if (M.state.rest) {
@@ -1267,7 +1269,7 @@
     if (global.AddRow) {
       // New tasks land in the middle of what is on screen, fanned out so several do not stack.
       M.added = 0;
-      M.els.canvas.appendChild(global.AddRow.line({
+      var addLine = global.AddRow.line({
         float: true,
         onSubmit: function (title, input) {
           var r = M.els.canvas.getBoundingClientRect();
@@ -1276,12 +1278,16 @@
           M.createTaskAt(null, '', { x: (r.width / 2 - M.state.view.x) / k + fan, y: (r.height / 2 - M.state.view.y) / k + fan }, title);
           input.value = '';
         },
-      }));
+      });
+      // the bar rests as a small +: a click on it takes focus, which opens it
+      addLine.addEventListener('click', function () { var inp = addLine.querySelector('input'); if (inp) inp.focus(); });
+      addLine.title = 'Nouvelle carte';
+      M.els.canvas.appendChild(addLine);
     }
     M.zoomTools = global.GraphCanvas.zoomTools({
       zoomBy: function (f) { M.zoomBy(f); },
       reset: function () { M.zoomBy(1 / M.state.view.k); },
-      fit: function () { M.fit(true); },
+      fit: function () { M.fit(true, true); },
     });
     M.els.canvas.appendChild(M.zoomTools.el);
     // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).

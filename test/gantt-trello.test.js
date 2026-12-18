@@ -392,6 +392,38 @@ describe('GanttTrello dates', () => {
     );
   });
 
+  it('saveCardDates leaves the plugin store as it was when the REST write fails', async () => {
+    const before = { startDate: '2026-07-01', dueDate: '2026-07-02', dueTime: '10:00' };
+    const store = { card1: { cardPriority: before, cardDueSyncedIso: 'old-due' } };
+    const t = Object.assign(fakeT(store), {
+      remove(scope, visibility, key) {
+        delete store[scope][key];
+        return Promise.resolve();
+      },
+    });
+    for (const failure of [async () => ({ ok: false, status: 500 }), async () => { throw new Error('offline'); }]) {
+      await withPriorityTrello(
+        {
+          CARD_PRIORITY_KEY: 'cardPriority',
+          CARD_DUE_SYNCED_KEY: 'cardDueSyncedIso',
+          CARD_START_SYNCED_KEY: 'cardStartSyncedIso',
+          DEFAULT_INPUTS: { urgency: 2, impact: 2, ease: 3 },
+          normalizeInputs: (x) => x,
+          isRestAuthorized: async () => true,
+          getCardInputsById: async () => ({ urgency: 2, impact: 2, ease: 3 }),
+          restPutCard: failure,
+        },
+        async () => {
+          const res = await GanttTrello.saveCardDates(t, 'card1', { startDate: '2026-08-01', dueDate: '2026-08-09' });
+          assert.equal(res.ok, false);
+          assert.deepEqual(store.card1.cardPriority, before);
+          assert.equal(store.card1.cardDueSyncedIso, 'old-due');
+          assert.equal('cardStartSyncedIso' in store.card1, false, 'a key that did not exist is removed again');
+        }
+      );
+    }
+  });
+
   it('saveCardDates persists startTime and dueTime', async () => {
     const store = {};
     const puts = [];

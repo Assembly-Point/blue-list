@@ -77,6 +77,18 @@
     });
   }
 
+  /** A view kept hidden in a frame never takes focus: its focus calls do nothing until it is shown (an inert frame still lets script move the page's focus). */
+  function guardFocus(stack) {
+    function hidden() { return !stack.isShown(global); }
+    [global.HTMLElement, global.SVGElement].forEach(function (C) {
+      if (!C || !C.prototype || !C.prototype.focus) return;
+      var focus = C.prototype.focus;
+      C.prototype.focus = function () { return hidden() ? undefined : focus.apply(this, arguments); };
+    });
+    var winFocus = global.focus;
+    global.focus = function () { return hidden() ? undefined : winFocus.apply(this, arguments); };
+  }
+
   var doc = global.document;
   if (!doc) return;
   if (!global.TrelloPowerUp || !global.TrelloPowerUp.__work) {
@@ -88,6 +100,7 @@
   var above = owner();
   if (above) {
     global.ViewStack = above;
+    guardFocus(above);
     intercept(above);
     onIntent(above.preload);
     // Filters and open items live in the URL: the address bar shows the visible view's.
@@ -257,6 +270,18 @@
   }
 
   intercept({ show: show });
+  // Last defence: if focus still lands in a frame that is not shown, give it back to the one that is.
+  doc.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IFRAME' || t.className.indexOf('vs-frame') < 0 || t.classList.contains('is-on')) return;
+    global.setTimeout(function () {
+      if (doc.activeElement !== t) return;
+      if (active.frame) active.frame.contentWindow.focus();
+      else if (lastTop && lastTop.isConnected) lastTop.focus();
+    }, 0);
+  });
+  var lastTop = null;
+  doc.addEventListener('focusin', function (e) { if (e.target && e.target.tagName !== 'IFRAME') lastTop = e.target; });
   onIntent(preload);
   if (doc.readyState === 'complete') global.setTimeout(warm, 1500);
   else global.addEventListener('load', function () { global.setTimeout(warm, 1500); });

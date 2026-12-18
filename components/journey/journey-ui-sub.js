@@ -1201,13 +1201,14 @@
         bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
       }
       var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
-      // opening a tall route: stay readable and start at its top left; "Tout voir" still shows everything
+      // opening a wide or tall route: stay readable (65 %), start at the top left so the goal and project columns lead,
+      // and let the rest run on to the right (the map edge fades); "Tout voir" still shows everything
       var readable = 0.65;
       if (!smooth) {
         var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
         if (kFit < readable) {
           opts.minK = readable;
-          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 40) / readable };
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 24) / readable };
         }
       }
       var to = M.GC().fitViewIn(box, s.w, s.h, opts);
