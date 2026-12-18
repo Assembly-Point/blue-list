@@ -260,7 +260,7 @@
     n.className = 'vt-dr';
     n.setAttribute('role', 'status');
     var i = document.createElement('i');
-    i.className = 'ti ti-moon-stars';
+    i.className = 'ti ti-moon';
     i.setAttribute('aria-hidden', 'true');
     var text = document.createElement('span');
     text.textContent = 'Dark Reader actif';
