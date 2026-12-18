@@ -217,6 +217,15 @@
     });
   }
 
+  /** Completes a card by id with the same write as the ring (used by the timer toast, which has no row at hand). */
+  function completeCard(t, cardId) {
+    return loadBoard(t, true).then(function (data) {
+      var row = rowFor(data.rows, cardId);
+      if (!row) throw new Error('Tâche introuvable');
+      return setProgress(t, row, data.lists, 100);
+    }).then(function (res) { invalidate(); return res; });
+  }
+
   /* ── Panel ──────────────────────────────────────────────────────── */
 
   function mount(host, opts) {
@@ -572,8 +581,26 @@
           else openField('blocked', b);
         }
       ));
-      chips.push(chip('cq-chip--timer is-empty', 'alarm', '', 'Minuteur', function (btn) { openField('timer', btn); }));
       return el('div', 'cq-chips', null, chips);
+    }
+
+    /* Minuteur: shared section (TimerSection); completing goes through the same write as the ring */
+    function timerBlock(row) {
+      if (!global.TimerSection) return null;
+      var box = el('div', 'cq-timer');
+      var section = global.TimerSection.mount(box, {
+        t: t,
+        cardId: row.id,
+        cardName: row.name,
+        done: describe(row, todayIso()).done,
+        onComplete: function () {
+          // Rejects on failure (unlike run): the section keeps its timer and shows the error.
+          return setProgress(t, row, state.lists, 100).then(function () { toast('Carte terminée', 'ok'); return saved(); });
+        },
+        onError: failed,
+      });
+      state.timer = section;
+      return box;
     }
 
     /* People, places, labels: chips that open the shared picker (same as the Mindmap panel) */
@@ -669,6 +696,8 @@
     function paint() {
       if (state.editingTitle || state.editingDesc) return;
       var row = state.row;
+      if (state.timer) state.timer.destroy();
+      state.timer = null;
       root.textContent = '';
       if (!row) return paintMessage('Tâche introuvable (archivée ou supprimée).');
       var info = describe(row, todayIso());
@@ -682,6 +711,8 @@
       if (mentions) root.appendChild(mentions);
       root.appendChild(progressBlock(row, info));
       root.appendChild(chipsBlock(row, info));
+      var timerEl = timerBlock(row);
+      if (timerEl) root.appendChild(timerEl);
       var ents = entitiesBlock(row);
       if (ents) root.appendChild(ents);
       root.appendChild(descBlock(row, info));
@@ -725,6 +756,7 @@
       refresh: refresh,
       destroy: function () {
         state.alive = false;
+        if (state.timer) state.timer.destroy();
         if (root.parentNode) root.parentNode.removeChild(root);
       },
     };
@@ -739,5 +771,6 @@
     zoomAt: zoomAt,
     invalidate: invalidate,
     setProgress: setProgress,
+    completeCard: completeCard,
   };
 })(typeof window !== 'undefined' ? window : this);

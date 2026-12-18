@@ -83,3 +83,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-18 claude: open https://bluelist.io/app/ at phone width and confirm the save badge shows the berry animation (needs `/app/assets/badges/success.svg` served; the old CSS badge shows if not). Also: `.wk-save-both` is grey in light mode for every state but coloured in dark mode (components/work/work-saves.js, the phone media query sets `color` after the kind rules); decide which is wanted.
 2026-12-18 claude: Parcours on a phone has no way to add a card (no bar, no round +): show the shared + there (components/journey, components/shared/add-row.js).
 2026-12-18 claude: demo only, around 1000px wide the Démo pill covers the points star (scripts/demo/backend.mjs).
+- Minuteur sur la carte : suite = brancher la vraie livraison dans BlueNotify.send (components/shared/notify-client.js); pas de puce de compte à rebours sur les lignes ni dans le panneau TriageUI.detail.
