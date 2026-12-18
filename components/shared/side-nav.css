@@ -36,7 +36,7 @@
   .sn-nav { display: flex; flex: none; margin-right: 8px; }
   .sn-brand:hover { color: var(--bl-blue); }
   .sn-search {
-    display: flex; align-items: center; gap: 8px; flex: 1; max-width: 640px; height: 36px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 36px; margin: 0 8px;
     padding: 0 10px 0 14px; border: 1px solid var(--tp-border); border-radius: 8px; background: var(--tp-surface-hover);
     color: var(--tp-text-muted); font: inherit; font-size: 14px; text-align: left; cursor: text;
   }

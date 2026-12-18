@@ -113,3 +113,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: performance page redesign (verdict, charts, sortable table); components/performance/*, test/performance.test.js. Dark/phone checked.
 2026-12-17 claude: role is now multiple tags with suggestions (onboarding and settings). Files: components/shared/tag-field.js/.css, onboarding-ui.js, profile-settings.js, user-profile.js, onboarding.html, settings.html.
 2026-12-17 claude: light-mode calendar styled like Google Agenda (components/calendar/calendar-ui.css)
+2026-12-18 claude: top search bar fills the page width instead of a 640px cap (components/shared/side-nav.css)
