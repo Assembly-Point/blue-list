@@ -6,7 +6,8 @@
  *   LinearPick.open({
  *     anchor,                 // element the popover hangs from (or a { x, y } point)
  *     placeholder,            // filter field text, e.g. 'Changer le statut…'
- *     items: [{ id, label, icon?, color?, hint? }],
+ *     items: [{ id, label, icon?, svg?, color?, hint? }],
+ *     search,                 // false: no filter field (short lists)
  *     current,                // id of the checked item
  *     digits,                 // false: no 1-9 shortcuts (a palette where digits are typed)
  *     create(query),          // optional: the extra choice offered for text that matches nothing, { id, label, icon? } or null
@@ -67,7 +68,7 @@
     if (!current) return;
     var c = current;
     current = null;
-    document.removeEventListener('mousedown', c.onDown, true);
+    document.removeEventListener('pointerdown', c.onDown, true);
     document.removeEventListener('keydown', c.onKey, true);
     if (c.root.parentNode) c.root.parentNode.removeChild(c.root);
     if (typeof c.opts.onClose === 'function') c.opts.onClose();
@@ -77,12 +78,14 @@
     var narrow = global.ViewShell && typeof global.ViewShell.isNarrow === 'function'
       ? global.ViewShell.isNarrow()
       : (window.innerWidth || 1024) <= 640;
-    if (narrow) {
+    // The bottom sheet is styled by view-shell.css: a select on a page without it (sign-in) keeps its list under the field.
+    var fieldOnly = !global.ViewShell && anchor && anchor.tagName === 'SELECT';
+    if (narrow && !fieldOnly) {
       root.classList.add('is-sheet');
       root.style.left = '8px';
       root.style.right = '8px';
       root.style.top = 'auto';
-      root.style.bottom = '8px';
+      root.style.bottom = 'max(8px, env(safe-area-inset-bottom, 0px))'; // not a plain 8px: the home bar of a phone
       return;
     }
     var r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: (anchor && anchor.x) || 0, bottom: (anchor && anchor.y) || 0, top: (anchor && anchor.y) || 0 };
@@ -107,7 +110,7 @@
     input.autocomplete = 'off';
     input.spellcheck = false;
     var list = el('div', 'lp-list');
-    root.appendChild(input);
+    if (opts.search !== false) root.appendChild(input);
     root.appendChild(list);
     var shown = [];
     var active = 0;
@@ -128,7 +131,12 @@
         var row = el('button', 'lp-item' + (i === active ? ' is-active' : ''));
         row.type = 'button';
         row.setAttribute('role', 'option');
-        if (it.icon) {
+        if (it.svg) {
+          var pic = el('span', 'lp-svg');
+          pic.innerHTML = it.svg; // our own constant markup (select-icons.js), never user text
+          if (it.color) pic.style.color = it.color;
+          row.appendChild(pic);
+        } else if (it.icon) {
           var ic = el('i', 'ti ti-' + it.icon + ' lp-icon');
           if (it.color) ic.style.color = it.color;
           row.appendChild(ic);
@@ -174,14 +182,16 @@
     function onDown(e) { if (!root.contains(e.target)) close(); }
 
     current = { root: root, opts: opts, onKey: onKey, onDown: onDown };
-    document.body.appendChild(root);
+    // Inside a modal <dialog> the popover must live in it, or it opens behind the backdrop.
+    var host = opts.anchor && opts.anchor.closest && opts.anchor.closest('dialog[open]');
+    (host || document.body).appendChild(root);
     active = Math.max(0, items.map(function (it) { return it.id; }).indexOf(opts.current));
     paint();
     place(root, opts.anchor);
     document.addEventListener('keydown', onKey, true);
     // Registered on the next tick so the click that opened the popover does not close it at once.
-    setTimeout(function () { if (current && current.root === root) document.addEventListener('mousedown', onDown, true); }, 0);
-    input.focus();
+    setTimeout(function () { if (current && current.root === root) document.addEventListener('pointerdown', onDown, true); }, 0); // iOS sends no mousedown for a tap on a plain area
+    if (opts.search !== false && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) input.focus(); // on a phone the keyboard would cover the sheet
     return true;
   }
 

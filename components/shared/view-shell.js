@@ -11,6 +11,7 @@
   var NARROW_MQ = '(max-width: 640px)';
   var COARSE_MQ = '(pointer: coarse)';
   var LONG_PRESS_MS = 480;
+  var SWALLOW_MS = 300;
   var MOVE_PX = 12;
   var booted = false;
 
@@ -38,7 +39,9 @@
 
   function viewportHeight() {
     var vv = global.visualViewport;
-    if (vv && vv.height > 0) return Math.round(vv.height);
+    // vv.height is the visible height divided by the pinch-zoom scale: put the scale back, so zooming does not squash the
+    // layout (the on-screen keyboard still shrinks it, which is what --vvh is for).
+    if (vv && vv.height > 0) return Math.round(vv.height * (vv.scale > 0 ? vv.scale : 1));
     return Math.round(global.innerHeight || 800);
   }
 
@@ -77,10 +80,19 @@
     }
   }
 
+  /** A text field (input, textarea, select, contenteditable): the phone's own long-press menu (caret, selection, paste) belongs to it. */
+  function isEditable(el) {
+    var CM = global.ContextMenu;
+    if (CM && typeof CM.isNativeEditableTarget === 'function') return !!CM.isNativeEditableTarget(el);
+    return !!(el && typeof el.closest === 'function' && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+  }
+
   function installLongPress(doc) {
     if (!doc || typeof doc.addEventListener !== 'function') return;
     var timer = null;
     var start = null;
+    var fired = false; // the hold became a menu
+    var swallow = false; // the next mouse events are the release of that hold
 
     function clear() {
       if (timer) {
@@ -109,13 +121,17 @@
       } catch (e) {
         return;
       }
+      fired = true;
       t.target.dispatchEvent(ev);
     }
 
     doc.addEventListener(
       'touchstart',
       function (e) {
+        fired = false;
+        swallow = false;
         if (!e || !e.touches || e.touches.length !== 1) return;
+        if (isEditable(e.target)) return; // no app menu over the OS caret / selection / paste bubble
         var t = e.touches[0];
         start = { x: t.clientX, y: t.clientY, target: e.target };
         timer = global.setTimeout(fire, LONG_PRESS_MS);
@@ -131,8 +147,33 @@
       },
       { passive: true }
     );
-    doc.addEventListener('touchend', clear, { passive: true });
-    doc.addEventListener('touchcancel', clear, { passive: true });
+    // Releasing the finger after a hold still sends mousedown, mouseup and click to the press point. A menu that sits
+    // under the finger absorbs them, but a bottom sheet does not: the click would open the card behind it.
+    doc.addEventListener(
+      'touchend',
+      function () {
+        var turnedIntoMenu = fired;
+        fired = false;
+        clear();
+        if (!turnedIntoMenu) return;
+        swallow = true;
+        global.setTimeout(function () { swallow = false; }, SWALLOW_MS); // in case the browser sent no click
+      },
+      { passive: true }
+    );
+    doc.addEventListener('touchcancel', function () { fired = false; clear(); }, { passive: true });
+    ['mousedown', 'mouseup', 'click'].forEach(function (type) {
+      doc.addEventListener(
+        type,
+        function (e) {
+          if (!swallow) return;
+          if (type === 'click') swallow = false; // the last of the three
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        },
+        true
+      );
+    });
   }
 
 
@@ -142,7 +183,7 @@
    * takes over), a tap replays it as a quick press, a vertical move drops it and the page scrolls. Without this, a
    * thumb that lands on a bar while scrolling changes the progress or opens the date editor.
    */
-  var GUARDED_BARS = '.kb-prog-bar, .tb-prog-bar, .jy-prog-bar, .gantt-bar';
+  var GUARDED_BARS = '.kb-prog-bar, .tb-prog-bar, .jy-prog-bar, .tt-prog-bar, .cq-bar, .gantt-bar';
   var INTENT_PX = 6;
 
   function installTouchDragGuard(doc) {
@@ -189,7 +230,8 @@
         var dx = e.clientX - held.x;
         var dy = e.clientY - held.y;
         if (Math.abs(dx) < INTENT_PX && Math.abs(dy) < INTENT_PX) return;
-        if (Math.abs(dx) > Math.abs(dy)) replay();
+        // Kanban lists snap sideways, so a horizontal swipe on its bar must scroll the board, not set the %.
+        if (Math.abs(dx) > Math.abs(dy) && !held.target.closest('.kb-prog-bar')) replay();
         else held = null;
       },
       true
@@ -210,6 +252,21 @@
       },
       true
     );
+  }
+
+  /**
+   * Where a floating control sits just above the assistant dock: the distance (px) from the bottom of the viewport
+   * to `gap` px over the dock's top edge. The dock is in the page flow, so this follows its height. Null with no
+   * dock on the page (the caller then falls back to a fixed margin).
+   */
+  function dockBottom(gap) {
+    var doc = global.document;
+    var dock = doc && typeof doc.querySelector === 'function' ? doc.querySelector('.ad-dock') : null;
+    if (!dock || typeof dock.getBoundingClientRect !== 'function') return null;
+    var r = dock.getBoundingClientRect();
+    var h = (doc.documentElement && doc.documentElement.clientHeight) || global.innerHeight || 0;
+    if (!r || !(r.height > 0) || !h) return null;
+    return Math.max(16, Math.round(h - r.top + (gap == null ? 12 : gap)));
   }
 
   function collapseDocsOnce() {
@@ -259,6 +316,29 @@
     });
   }
 
+  /*
+   * Landmarks and headings, with no visual change: the view's mount is the page's main region (unless the page
+   * already has one), and every h1 after the first becomes a level-2 heading, so a page has one h1. Views render
+   * after boot, so an observer applies the same rules to what they add.
+   */
+  function markLandmarks(doc) {
+    if (!doc || !doc.body) return;
+    if (!doc.querySelector('main, [role="main"]')) {
+      var mount = doc.querySelector('body > [id$="Mount"]');
+      if (mount) mount.setAttribute('role', 'main');
+    }
+    var heads = doc.querySelectorAll('h1:not([role])');
+    for (var i = 1; i < heads.length; i++) {
+      heads[i].setAttribute('role', 'heading');
+      heads[i].setAttribute('aria-level', '2');
+    }
+  }
+  function watchLandmarks(doc) {
+    markLandmarks(doc);
+    if (!global.MutationObserver || !doc || !doc.body) return;
+    new global.MutationObserver(function () { markLandmarks(doc); }).observe(doc.body, { childList: true, subtree: true });
+  }
+
   function boot() {
     if (booted) return;
     var html = rootEl();
@@ -268,6 +348,7 @@
     var doc = global.document;
     if (doc) installLongPress(doc);
     if (doc) installTouchDragGuard(doc);
+    if (doc) watchLandmarks(doc);
     bindDocsScrim();
     collapseDocsOnce();
     if (global.visualViewport && typeof global.visualViewport.addEventListener === 'function') {
@@ -294,6 +375,8 @@
     labelsMin: labelsMin,
     syncViewport: syncViewport,
     boot: boot,
+    GUARDED_BARS: GUARDED_BARS,
+    dockBottom: dockBottom,
   };
 
   if (global.document) {

@@ -20,6 +20,7 @@
   var WID = [62, 84, 48, 72, 56, 90, 44, 68];
 
   var STORE_KEY = 'tp-skeleton-counts';
+  var LOG_DELAY_MS = 3000;
 
   function readAll() {
     try {
@@ -409,6 +410,12 @@
     return view('jy', journeyBar() + journeyBody());
   }
 
+  function calendar() {
+    return view('cal-sk', times(5, function () {
+      return div('', times(7, function (i) { return sk(40 + i * 3, 14, 'sk-cal'); }), 'display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:12px;min-height:88px');
+    }));
+  }
+
   /** Left panel shared by Dashboard, Documents and Entités: title + round buttons, search, rows. */
   function sidePanel(head, search, body, foot) {
     return (
@@ -471,6 +478,22 @@
 
   function docsOutline() {
     return '<aside class="dc-outline">' + div('sk-doutline', sk(30, 8, 'sk--soft') + sk('70%', 10) + sk('52%', 10) + sk('62%', 10)) + '</aside>';
+  }
+
+  /** Notes: search bar, then a wall of note cards of different heights. */
+  function keepWall() {
+    var heights = [90, 140, 70, 120, 100, 150, 80, 110];
+    return times(8, function (i) {
+      return div('sk-kcard', sk('70%', 16, 'sk--k') + spacer() + sk('100%', heights[i], 'sk--k') + spacer() + sk('50%', 12, 'sk--k'));
+    });
+  }
+
+  function keep() {
+    return view('k-root', div('sk-krow', box('100%', 36, '40%', 'sk-box--field')) + div('sk-kgrid', keepWall()));
+  }
+
+  function statistics() {
+    return view('st-root', div('', sk('24%', 16, 'sk--soft'), 'padding:16px 16px 0') + div('', box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field') + box('100%', 60, '40%', 'sk-box--field'), 'display:flex;gap:10px;padding:16px') + div('', box('100%', 220, false, 'sk-box--field'), 'padding:0 16px'));
   }
 
   function docs() {
@@ -556,6 +579,7 @@
 
   var BUILDERS = {
     dashboard: dashboard,
+    calendar: calendar,
     gantt: gantt,
     'gantt.body': ganttBody,
     table: table,
@@ -568,13 +592,21 @@
     docs: docs,
     'docs.list': docsList,
     'docs.main': docsMainInner,
+    notes: keep,
+    statistics: statistics,
+    automations: statistics,
+    performance: statistics,
+    console: statistics,
+    history: statistics,
+    about: statistics,
+    onboarding: statistics,
     entities: entities,
     'entities.list': entitiesList,
     'entities.main': entitiesPage,
   };
 
   /** One name per tab, in the order of the tab strip (ViewTabs.VIEWS). */
-  var VIEWS = ['dashboard', 'gantt', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'entities'];
+  var VIEWS = ['dashboard', 'gantt', 'calendar', 'table', 'kanban', 'mindmap', 'journey', 'docs', 'notes', 'performance', 'console', 'history', 'onboarding', 'statistics', 'automations', 'entities', 'about'];
 
   function html(name) {
     var build = BUILDERS[name];
@@ -586,5 +618,139 @@
     return el;
   }
 
-  global.Skeleton = { html: html, mount: mount, remember: remember, recall: recall, VIEWS: VIEWS, names: function () { return Object.keys(BUILDERS); } };
+  /* ── Basic interaction: drag pans, click picks, so an impatient user is never stuck ── */
+
+  var PAN_ZONE = '.sk-view, .sk-chart, .sk-grid, .sk-graph, .sk-card';
+  var PICKABLE = '.sk-card, .sk-node, .sk-grid-row:not(.sk-grid-row--head), .sk-drow, .sk-jrow, .sk-list-row, .sk-erow, .sk-glabels-row, .sk-kcard, .sk-nav';
+
+  /** Nearest ancestor that can scroll along an axis (overflow hidden still scrolls from script). */
+  function scroller(el, axis) {
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      if (axis === 'x' ? el.scrollWidth > el.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1) return el;
+    }
+    return null;
+  }
+
+  function startPan(e) {
+    if (e.button || !e.target.closest) return;
+    var zone = e.target.closest(PAN_ZONE);
+    if (!zone) return;
+    var graph = e.target.closest('.sk-graph');
+    var sx = e.clientX;
+    var sy = e.clientY;
+    var ox = graph ? Number(graph.getAttribute('data-sk-x')) || 0 : 0;
+    var oy = graph ? Number(graph.getAttribute('data-sk-y')) || 0 : 0;
+    var sxEl = graph ? null : scroller(e.target, 'x');
+    var syEl = graph ? null : scroller(e.target, 'y');
+    var x0 = sxEl ? sxEl.scrollLeft : 0;
+    var y0 = syEl ? syEl.scrollTop : 0;
+    var moved = false;
+
+    function move(ev) {
+      var dx = ev.clientX - sx;
+      var dy = ev.clientY - sy;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      moved = true;
+      zone.classList.add('sk-panning');
+      if (graph) {
+        graph.setAttribute('data-sk-x', ox + dx);
+        graph.setAttribute('data-sk-y', oy + dy);
+        graph.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px)';
+      }
+      if (sxEl) sxEl.scrollLeft = x0 - dx;
+      if (syEl) syEl.scrollTop = y0 - dy;
+    }
+
+    function up(ev) {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      zone.classList.remove('sk-panning');
+      if (moved || ev.type === 'pointercancel') return;
+      var hit = ev.target.closest && ev.target.closest(PICKABLE);
+      var root = zone.closest('.sk-view') || zone;
+      var prev = root.querySelector('.is-picked');
+      if (prev) prev.classList.remove('is-picked');
+      if (hit && hit !== prev) hit.classList.add('is-picked');
+    }
+
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', startPan);
+
+  /** Placeholder of one task: title, note, property rows, subtasks. */
+  function taskBody(noTitle) {
+    var props = times(8, function (i) {
+      return div('sk-task-prop', dot(14) + sk(cyc([52, 60, 44, 72], i), 9) + pill(cyc([96, 72, 120, 84, 64], i), 18));
+    });
+    var subs = times(3, function (i) { return div('sk-task-sub', dot(14) + sk(cyc(WID, i * 3 + 1) + '%', 10)); });
+    return (noTitle ? '' : sk('72%', 20)) + div('sk-task-note', sk('94%', 9) + sk('61%', 9)) + div('sk-task-props', props) + div('sk-task-subs', sk(90, 10) + subs);
+  }
+
+  /**
+   * Skeleton of a task with the live list of what is being read on top of it.
+   * steps: [{ id, label }], all running at once. done(id, note) / fail(id, note) close one.
+   */
+  function task(opts) {
+    var el = document.createElement('div');
+    el.className = 'sk-task';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-busy', 'true');
+    el.innerHTML = div('sk-task-log', '') + div('sk-task-body', taskBody(opts.noTitle));
+    var log = el.firstChild;
+    el.lastChild.setAttribute('aria-hidden', 'true');
+    // The skeleton alone is the loading state; the live list only appears when the read is slow (past 3 s),
+    // so a fast load never shows a floating box over the placeholder bars.
+    log.hidden = true;
+    var revealTimer = setTimeout(function () { if (open().length) log.hidden = false; }, LOG_DELAY_MS);
+    var start = Date.now();
+    var timer = null;
+    var seen = false;
+    var rows = {};
+    function secs() { return ((Date.now() - start) / 1000).toFixed(1).replace('.', ',') + ' s'; }
+    function span(cls, text) {
+      var n = document.createElement('span');
+      n.className = cls;
+      n.textContent = text;
+      return n;
+    }
+    opts.steps.forEach(function (s) {
+      var row = span('sk-task-step', '');
+      var icon = span('sk-task-step-icon', '');
+      var note = span('sk-task-step-note', '');
+      var time = span('sk-task-step-time', secs());
+      icon.setAttribute('aria-hidden', 'true');
+      [icon, span('sk-task-step-label', s.label), note, time].forEach(function (n) { row.appendChild(n); });
+      rows[s.id] = { row: row, note: note, time: time, open: true };
+      log.appendChild(row);
+    });
+    function open() { return Object.keys(rows).filter(function (k) { return rows[k].open; }); }
+    function stop() { clearInterval(timer); timer = null; clearTimeout(revealTimer); }
+    function close(id, cls, text) {
+      var r = rows[id];
+      if (!r || !r.open) return;
+      r.open = false;
+      r.row.className = 'sk-task-step ' + cls;
+      r.note.textContent = text || '';
+      r.time.textContent = secs();
+      if (!open().length) stop();
+    }
+    timer = setInterval(function () {
+      // A page that dropped the skeleton (card changed, panel closed) stops the clock.
+      if (el.isConnected) seen = true;
+      else if (seen) return stop();
+      open().forEach(function (k) { rows[k].time.textContent = secs(); });
+    }, 100);
+    return {
+      el: el,
+      done: function (id, note) { close(id, 'is-done', note); },
+      fail: function (id, note) { close(id, 'is-failed', note); },
+      stop: stop,
+    };
+  }
+
+  global.Skeleton = { task: task, html: html, mount: mount, remember: remember, recall: recall, VIEWS: VIEWS, names: function () { return Object.keys(BUILDERS); } };
 })(typeof window !== 'undefined' ? window : this);

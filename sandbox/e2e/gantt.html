@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Gantt visual harness (mock Trello)</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="../../components/shared/vvd-icons.generated.css">
   <link rel="stylesheet" href="/components/shared/trello-theme.css" />
   <link rel="stylesheet" href="/components/shared/context-menu.css" />
   <link rel="stylesheet" href="/components/priority/priority-ui.css" />
@@ -17,50 +17,115 @@
   <link rel="stylesheet" href="/components/gantt/gantt-table-look.css" />
   <link rel="stylesheet" href="/components/shared/view-shell.css?v=narrow-2" />
   <link rel="stylesheet" href="/components/shared/skeleton.css" />
+  <link rel="stylesheet" href="/components/shared/progress-ring.css" />
+  <link rel="stylesheet" href="/components/shared/page-toolbar.css" />
+  <script>try { localStorage.setItem('tp-onboarded', '1'); } catch (e) {}</script>
+  <script src="../../components/shared/vvd-icons.generated.js"></script>
   <script src="/components/shared/skeleton.js"></script>
+  <script src="/components/shared/flip.js"></script>
 </head>
 <body class="tp-page tp-page--gantt">
   <div id="viewTabs"></div>
   <div id="ganttMount"></div>
   <script src="/components/shared/brand.js"></script>
+  <script src="/components/shared/pending-ops.js"></script>
   <script src="/components/shared/rest-config.js"></script>
   <script src="/components/shared/debug-log.js"></script>
   <script src="/components/shared/trello-confirm.js"></script>
-  <script src="/components/shared/context-menu.js"></script>
+  <script src="/components/shared/context-menu-core-menu.js"></script>
+  <script src="/components/shared/context-menu-core-agent.js"></script>
+  <script src="/components/shared/context-menu-builders.js"></script>
   <script src="/components/shared/desc-meta.js"></script>
   <script src="/components/priority/priority-matrix.js"></script>
-  <script src="/components/priority/priority-ui.js"></script>
-  <script src="/components/priority/priority-trello.js"></script>
+  <script src="/components/priority/priority-ui-catalogs-member.js"></script>
+  <script src="/components/priority/priority-ui-catalogs-place.js"></script>
+  <script src="/components/priority/priority-ui-markdown-icons-link.js"></script>
+  <script src="/components/priority/priority-ui-markdown-icons-markdown.js"></script>
+  <script src="/components/priority/priority-ui-color-schemes-due-blocked.js"></script>
+  <script src="/components/priority/priority-ui-color-schemes-due-due.js"></script>
+  <script src="/components/priority/priority-ui-scoring-due.js"></script>
+  <script src="/components/priority/priority-ui-scoring-urgency.js"></script>
+  <script src="/components/priority/priority-ui-score-help.js"></script>
+  <script src="/components/priority/priority-ui-statut-field.js"></script>
+  <script src="/components/priority/priority-ui-overview-field.js"></script>
+  <script src="/components/priority/priority-ui-info-field-desc.js"></script>
+  <script src="/components/priority/priority-ui-info-field-task.js"></script>
+  <script src="/components/priority/priority-ui-info-field-place.js"></script>
+  <script src="/components/priority/priority-ui-info-field-picker.js"></script>
+  <script src="/components/priority/priority-ui-info-field-person.js"></script>
+  <script src="/components/priority/priority-ui-info-field-label.js"></script>
+  <script src="/components/priority/priority-ui-info-field-task-2.js"></script>
+  <script src="/components/priority/priority-ui-info-field-desc-2.js"></script>
+  <script src="/components/priority/priority-ui-info-field.js"></script>
+  <script src="/components/priority/priority-ui-en-attente-field.js"></script>
+  <script src="/components/priority/priority-ui-due-date-field-time.js"></script>
+  <script src="/components/priority/priority-ui-due-date-field-refresh.js"></script>
+  <script src="/components/priority/priority-ui-due-date-field.js"></script>
+  <script src="/components/priority/priority-ui-variant-mount.js"></script>
+  <script src="/components/priority/priority-ui-mini-editors-api-mount.js"></script>
+  <script src="/components/priority/priority-ui-mini-editors-api-mini-editors-gantt-popovers.js"></script>
+  <script src="/components/priority/priority-trello-board-card-board.js"></script>
+  <script src="/components/priority/priority-trello-board-card-badge.js"></script>
+  <script src="/components/priority/priority-trello-badges-due-due.js"></script>
+  <script src="/components/priority/priority-trello-badges-due-start.js"></script>
+  <script src="/components/priority/priority-trello-sort-actions.js"></script>
   <script src="/components/statut/statut-match.js"></script>
   <script src="/components/statut/statut-trello.js"></script>
-  <script src="/components/completion/completion-trello.js"></script>
+  <script src="/components/completion/completion-trello-estimate-scales-estimate.js"></script>
+  <script src="/components/completion/completion-trello-estimate-scales-complete.js"></script>
+  <script src="/components/completion/completion-trello-completion-data-completion.js"></script>
+  <script src="/components/completion/completion-trello-completion-data-completion-2.js"></script>
   <script src="/components/shared/insert-gap.js"></script>
   <script src="/components/shared/add-row.js"></script>
-  <script src="/components/completion/completion-ui.js"></script>
-  <script src="/components/gantt/gantt-model.js"></script>
+  <script src="/components/completion/completion-ui-master.js"></script>
+  <script src="/components/completion/completion-ui-sync.js"></script>
+  <script src="/components/completion/completion-ui-nested.js"></script>
+  <script src="/components/completion/completion-ui-suggestion.js"></script>
+  <script src="/components/completion/completion-ui-completion.js"></script>
+  <script src="/components/completion/completion-ui-selection.js"></script>
+  <script src="/components/completion/completion-ui-mount.js"></script>
+  <script src="/components/gantt/gantt-model-day.js"></script>
+  <script src="/components/gantt/gantt-model-sort.js"></script>
+  <script src="/components/gantt/gantt-model-section.js"></script>
   <script src="/components/shared/work-os.js"></script>
   <script src="/components/gantt/gantt-trello.js"></script>
   <script src="/components/shared/isolation.js"></script>
+  <script src="/components/shared/page-toolbar.js"></script>
   <script src="/components/shared/view-tabs.js"></script>
   <script src="/components/shared/view-shell.js?v=narrow-2"></script>
+  <script src="/components/shared/progress-ring.js"></script>
   <script src="/components/shared/card-fields.js"></script>
   <script src="/components/shared/linear-pick.js"></script>
   <script src="/components/shared/command-palette.js"></script>
   <link rel="stylesheet" href="/components/shared/quick-find.css" />
+  <script src="/components/shared/search-scope.js"></script>
   <script src="/components/shared/quick-find.js"></script>
+  <script src="/components/table/table-menu.js"></script>
   <script src="/components/table/table-trello.js"></script>
+  <script src="/components/shared/card-merge.js"></script>
   <script src="/components/shared/quick-parse.js"></script>
   <script src="/components/shared/new-card.js"></script>
   <script src="/components/shared/linear-keys.js"></script>
   <script src="/components/gantt/gantt-filters.js"></script>
   <script src="/components/shared/card-quick.js"></script>
   <script src="/components/shared/task-focus.js"></script>
+  <script src="/components/gantt/gantt-ui-bar.js"></script>
+  <script src="/components/gantt/gantt-ui-project.js"></script>
+  <script src="/components/gantt/gantt-ui-subtask.js"></script>
+  <script src="/components/gantt/gantt-ui-row.js"></script>
+  <script src="/components/gantt/gantt-ui-chart.js"></script>
   <script src="/components/gantt/gantt-ui.js"></script>
   <script>
     // ---- mock Trello data (no network) ----
     var ME = { id: 'm-me', fullName: 'Alexandre Roberge', initials: 'AR' };
     var ANA = { id: 'm-ana', fullName: 'Ana Lopez', initials: 'AL' };
     var CY = { id: 'm-cy', fullName: 'Cyril Dupont', initials: 'CD' };
+    // Dates are relative to today so the bars are always inside the visible week.
+    function day(n) {
+      var d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
     function rec(o) {
       return Object.assign({ dueComplete: false, subtaskCount: 0, items: [], progress: 0,
         priorityEnabled: true, blocked: false, assignees: [], labels: [], listId: 'l1', listName: 'À faire' }, o);
@@ -69,14 +134,14 @@
       return GanttTrello.buildAssignees(list, []);
     }
     var records = [
-      rec({ id: 'c1', name: 'Préparer la réunion de lancement', category: 'unstarted', color: '#626f86', startDate: '2026-09-28', dueDate: '2026-09-30', priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 9, assignees: ppl([ME, ANA]), labels: [{ id: 'lb1', name: 'Urgent', color: 'red' }] }),
-      rec({ id: 'c2', name: 'Refonte du tableau de bord', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: '2026-09-29', dueDate: '2026-10-03', progress: 45, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 5, assignees: ppl([ME]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
-      rec({ id: 'c3', name: 'Publier la version 2', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: '2026-09-30', dueDate: '2026-10-02', progress: 70, priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 8, assignees: ppl([ANA]) }),
+      rec({ id: 'c1', name: 'Préparer la réunion de lancement', category: 'unstarted', color: '#626f86', startDate: day(0), dueDate: day(2), priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 9, assignees: ppl([ME, ANA]), labels: [{ id: 'lb1', name: 'Urgent', color: 'red' }] }),
+      rec({ id: 'c2', name: 'Refonte du tableau de bord', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: day(1), dueDate: day(5), progress: 45, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 5, assignees: ppl([ME]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
+      rec({ id: 'c3', name: 'Publier la version 2', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: day(2), dueDate: day(4), progress: 70, priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 8, assignees: ppl([ANA]) }),
       rec({ id: 'c4', name: 'Archiver les anciennes cartes', category: 'unstarted', color: '#626f86', priorityRankTier: 100, priorityEnabled: false }),
-      rec({ id: 'c5', name: 'Rédiger la documentation', category: 'unstarted', color: '#626f86', startDate: '2026-10-01', dueDate: '2026-10-06', priorityTierI: 4, priorityLabel: 'Flexible', priorityFill: '#4bce97', priorityRankTier: 4, priorityRankScore: 3, assignees: ppl([CY]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
-      rec({ id: 'c6', name: 'Valider le budget', category: 'blocked', blocked: true, color: '#c9372c', startDate: '2026-09-26', dueDate: '2026-09-27', duePast: true, priorityTierI: 2, priorityLabel: 'Prioritaire', priorityFill: '#f38a3f', priorityRankTier: 2, priorityRankScore: 6, assignees: ppl([ME, CY]) }),
-      rec({ id: 'c7', name: 'Ancien chantier terminé', category: 'completed', dueComplete: true, color: '#22a06b', progress: 100, startDate: '2026-09-20', dueDate: '2026-09-22', assignees: ppl([ME]) }),
-      rec({ id: 'c8', name: 'Former les nouveaux venus', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: '2026-10-02', dueDate: '2026-10-05', progress: 20, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 4, assignees: ppl([ANA, CY]) }),
+      rec({ id: 'c5', name: 'Rédiger la documentation', category: 'unstarted', color: '#626f86', startDate: day(3), dueDate: day(8), priorityTierI: 4, priorityLabel: 'Flexible', priorityFill: '#4bce97', priorityRankTier: 4, priorityRankScore: 3, assignees: ppl([CY]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
+      rec({ id: 'c6', name: 'Valider le budget', category: 'blocked', blocked: true, color: '#c9372c', startDate: day(-2), dueDate: day(-1), duePast: true, priorityTierI: 2, priorityLabel: 'Prioritaire', priorityFill: '#f38a3f', priorityRankTier: 2, priorityRankScore: 6, assignees: ppl([ME, CY]) }),
+      rec({ id: 'c7', name: 'Ancien chantier terminé', category: 'completed', dueComplete: true, color: '#22a06b', progress: 100, startDate: day(-8), dueDate: day(-6), assignees: ppl([ME]) }),
+      rec({ id: 'c8', name: 'Former les nouveaux venus', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: day(4), dueDate: day(7), progress: 20, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 4, assignees: ppl([ANA, CY]) }),
     ];
     GanttTrello.loadBoard = function () {
       return Promise.resolve({

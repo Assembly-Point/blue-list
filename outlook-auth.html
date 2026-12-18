@@ -2,20 +2,33 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Autorisation Outlook</title>
+  <title>Blue List · Autorisation Outlook</title>
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/brand.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" />
   <style>
     body {
-      font-family: system-ui, sans-serif;
+      font-family: Lexend, system-ui, sans-serif;
       margin: 2rem;
       color: #172b4d;
     }
   </style>
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
-  <script src="./components/shared/context-menu.js?v=ctx-key-2"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
+  <script src="./components/shared/context-menu-core-menu.js"></script>
+  <script src="./components/shared/context-menu-core-agent.js"></script>
+  <script src="./components/shared/context-menu-builders.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <p id="msg">Autorisation Outlook en cours…</p>
   <script>
     (function () {
@@ -23,7 +36,7 @@
       var appName =
         brand && typeof brand.getAppName === 'function'
           ? brand.getAppName()
-          : 'Trello Cerveau';
+          : 'Blue List';
       document.title = 'Autorisation Outlook — ' + appName;
       var msg = document.getElementById('msg');
       if (msg) {

@@ -162,9 +162,6 @@ html[data-color-mode] .tp-page--mindmap {
 /* ── Canvas ──────────────────────────────────────────────────────── */
 .mm-canvas {
   position: relative;
-  background-color: color-mix(in srgb, var(--tp-surface) 90%, #000);
-  background-image: radial-gradient(color-mix(in srgb, var(--tp-text) 11%, transparent) 1px, transparent 1.2px);
-  background-size: 18px 18px;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -242,6 +239,8 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-node.is-cycle .mm-shape { stroke: var(--tp-danger-text); stroke-width: 2; }
 .mm-label { font-size: 13px; font-weight: 600; fill: var(--tp-text); pointer-events: none; }
 .mm-sub { font-size: 11px; fill: var(--tp-text-muted); pointer-events: none; }
+/* Zoomed far out (mindmap-ui-group.js applyView sets .is-far below 60 %): the 11 px detail lines are unreadable, so only titles stay. */
+.mm-canvas.is-far .mm-sub { display: none; }
 .mm-avatar { fill: var(--mm-accent); stroke: color-mix(in srgb, var(--mm-accent) 70%, transparent); stroke-width: 2; pointer-events: none; }
 .mm-initials { font-size: 11px; font-weight: 600; fill: #fff; pointer-events: none; }
 .mm-node foreignObject { overflow: visible; }
@@ -271,21 +270,38 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-pin:hover .mm-pin-dot { opacity: 1; fill: var(--mm-depends); transform: scale(1.5); }
 .is-wiring .mm-node--task .mm-pin-dot { opacity: 0.6; }
 
+/* Legend: readable text, and a button (pointer-events on) that folds it to its toggle only. */
 .mm-legend {
   position: absolute;
   left: 12px;
   bottom: 12px;
   display: flex;
+  align-items: center;
   gap: 12px;
   padding: 6px 10px;
   border-radius: 6px;
-  background: var(--tp-surface-subtle);
+  background: var(--tp-surface);
   box-shadow: inset 0 0 0 1px var(--tp-border);
-  font-size: 12px;
-  color: var(--tp-text-muted);
+  font-size: 13px;
+  color: var(--tp-text);
   pointer-events: none;
 }
-.mm-canvas .ar-line--float { bottom: 54px; }
+.mm-legend-toggle {
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.mm-legend-toggle:hover { background: var(--tp-surface-hover); }
+.mm-legend.is-folded .mm-legend-item { display: none; }
+.mm-canvas .ar-line--float { left: 56px; bottom: 12px; }
+/* the legend starts folded to its toggle in the corner; opened, it sits above the add bar */
+.mm-legend:not(.is-folded) { bottom: 54px; }
 .mm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .mm-swatch { width: 22px; height: 0; border-top: 2px solid var(--tp-text-muted); }
 .mm-swatch--depends { border-top: 2px solid var(--mm-depends); }
@@ -309,7 +325,7 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-panel[hidden] { display: none; }
 .mm-panel-head { position: relative; padding-right: 24px; margin-bottom: 8px; }
 .mm-panel-head h3 { margin: 2px 0 0; font-size: 15px; line-height: 1.3; word-break: break-word; }
-.mm-panel-kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tp-text-muted); }
+.mm-panel-kind { font-size: 11px;color: var(--tp-text-muted); }
 .mm-panel-close { position: absolute; top: 0; right: 0; }
 .mm-panel-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .mm-chip { padding: 2px 8px; border-radius: 10px; background: var(--tp-surface-subtle); box-shadow: inset 0 0 0 1px var(--tp-border); font-size: 12px; }
@@ -340,7 +356,7 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-tag { font-size: 11px; color: var(--tp-text-muted); white-space: nowrap; }
 .mm-open { margin-top: 8px; }
 .mm-tabs { display: flex; gap: 2px; margin: 0 0 10px; box-shadow: inset 0 -1px 0 var(--tp-border); }
-.mm-tab { padding: 6px 10px; font: inherit; font-size: 13px; border: 0; background: none; color: var(--tp-text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.mm-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font: inherit; font-size: 13px; border: 0; background: none; color: var(--tp-text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .mm-tab:hover { color: var(--tp-text); }
 .mm-tab.is-active { color: var(--tp-text); font-weight: 600; border-bottom-color: var(--mm-serves, #e2a03f); }
 .mm-card-title { font-size: 15px; font-weight: 600; line-height: 1.3; word-break: break-word; margin-bottom: 8px; }
@@ -397,7 +413,7 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .mm-crumb { display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; padding: 2px 8px; border: 1px solid var(--mm-line, rgba(127, 127, 127, 0.35)); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .mm-crumb:hover { background: rgba(127, 127, 127, 0.14); }
-.mm-crumb-kind { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.65; }
+.mm-crumb-kind { font-size: 10px;opacity: 0.65; }
 .mm-crumb-sep { opacity: 0.5; }
 
 .mm-suggest { margin: 0; padding: 4px; list-style: none; border-radius: 6px; background: var(--tp-surface); box-shadow: 0 0 0 1px var(--tp-border), 0 6px 18px rgba(0,0,0,.35); }
@@ -413,7 +429,7 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-menu-ico { display: inline-flex; flex: none; width: 16px; height: 16px; }
 .mm-menu-label { flex: 1; }
 .mm-menu { max-height: calc(100% - 8px); overflow-y: auto; }
-.mm-menu-title { padding: 6px 10px 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .55; }
+.mm-menu-title { padding: 6px 10px 2px; font-size: 11px; font-weight: 600;opacity: .55; }
 .mm-menu-sep { height: 1px; margin: 4px 2px; background: var(--tp-border); }
 .mm-menu-current { white-space: nowrap; }
 .mm-menu-item.is-open { background: var(--tp-primary); color: #fff; }
@@ -441,8 +457,7 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-title-edit { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 6px; font: inherit; font-weight: 600; color: var(--tp-text); background: var(--tp-input-bg); border: 0; border-radius: 5px; box-shadow: 0 0 0 2px var(--tp-primary); outline: none; }
 
 /* Smart guides while dragging, zoom percentage */
-.mm-guide { stroke: #f06292; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
-.mm-zoom { min-width: 52px; font-variant-numeric: tabular-nums; justify-content: center; }
+.mm-guide { stroke: #f06292; stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
 
 /* Loose groups: a soft boundary, not a box. The name stays readable at any zoom. */
 .mm-hull {
@@ -478,9 +493,9 @@ html[data-color-mode] .tp-page--mindmap {
   font-weight: 600;
   fill: var(--tp-text);
   pointer-events: bounding-box;
-  cursor: grab;
+  cursor: text;
 }
-.mm-hull-label.is-selected { fill: var(--tp-primary); }
+.mm-hull-label:hover, .mm-hull-label.is-selected { fill: var(--tp-primary); }
 .mm-facet-link {
   stroke: color-mix(in srgb, var(--tp-text) 32%, transparent);
   stroke-width: 1.25;
@@ -489,6 +504,7 @@ html[data-color-mode] .tp-page--mindmap {
 }
 .mm-node--facet { cursor: pointer; }
 .mm-node--facet .mm-shape { filter: none; }
+.mm-hull-label, .mm-facet-label { paint-order: stroke; stroke: var(--tp-surface); stroke-width: 4px; stroke-linejoin: round; }
 .mm-facet-label { font-size: 12px; font-weight: 600; fill: var(--tp-text); pointer-events: none; }
 .mm-menu-item.is-active { color: var(--tp-primary); }
 
@@ -508,3 +524,17 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-empty { color: var(--tp-text-muted); opacity: 0.55; font-size: 12px; }
 .mm-ent:hover .mm-empty { opacity: 0.8; }
 .mm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+
+/* Phone: the legend wraps and stays clear of the + button. */
+@media (max-width: 600px) {
+  .mm-legend { right: 84px; flex-wrap: wrap; gap: 4px 12px; }
+  /* the round + of the page adds a card, so the add bar goes; the folded legend is just its round button */
+  .mm-canvas .ar-line--float { display: none; }
+  .mm-legend:not(.is-folded) { bottom: 12px; }
+  .mm-legend.is-folded { right: auto; padding: 0; }
+}
+
+/* The zoom control steps aside when the card panel is open, instead of sitting on it. */
+@media (min-width: 601px) {
+  .mm-panel:not([hidden]) ~ .gc-zoomtools { right: 324px; }
+}

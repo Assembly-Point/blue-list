@@ -4,7 +4,8 @@
 const { test, expect } = require('../fixtures');
 
 const PAGES = [
-  { name: 'index', desc: 'connector / landing' },
+  { name: 'connector', desc: 'Power-Up connector' },
+  { name: 'config', desc: 'install guide' },
   { name: 'dashboard' },
   { name: 'assistant' },
   { name: 'gantt' },
@@ -15,7 +16,6 @@ const PAGES = [
   { name: 'docs' },
   { name: 'entities' },
   { name: 'settings' },
-  { name: 'profile' },
   { name: 'welcome' },
   { name: 'memory-align' },
   { name: 'memory-chat' },

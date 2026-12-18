@@ -1,0 +1,107 @@
+/* One toolbar for every view (page-toolbar.js): page tools on the left, global tools on the right. */
+.pt-bar.pt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 6px 12px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--tp-surface-hover, rgba(9, 30, 66, 0.05));
+  overflow: visible;
+}
+.pt-left, .pt-right { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.pt-left { flex: 1 1 auto; }
+.pt-right { flex: 0 1 auto; justify-content: flex-end; margin-left: auto; }
+.pt-sep { align-self: center; width: 1px; height: 18px; margin: 0 4px; background: var(--tp-border); }
+.pt-right .vt-hist { margin: 0; }
+.pt-right .vt-hist-btn span { display: none; }
+.pt-bar .tp-search, .pt-bar .tp-search-input { width: auto; }
+.pt-bar .tp-search { flex: 0 1 220px; min-width: 120px; }
+.pt-bar .tp-search .tp-search-input { width: 100%; min-width: 0; }
+/* Icons on the bar are the size of the control, not a caption: 20px in a 32px button (view-shell.css). */
+@media (hover: hover) and (pointer: fine) {
+  .pt-bar .tb-btn .ti, .pt-bar .kb-btn .ti, .pt-bar .gantt-btn .ti, .pt-bar .vt-hist-btn .ti { font-size: 20px; }
+  .pt-bar .vt-hist-btn { width: 32px; height: 32px; }
+}
+/* Flat buttons on the bar: only their colour changes on hover and when on. */
+.pt-bar .tb-btn:not(.tb-btn--primary), .pt-bar .kb-btn, .pt-bar .gantt-btn { border-color: transparent; box-shadow: none; }
+.pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active), .pt-bar .kb-btn:not(.is-active), .pt-bar .gantt-btn:not(.is-active) { background: transparent; }
+.pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active):hover, .pt-bar .kb-btn:not(.is-active):hover, .pt-bar .gantt-btn:not(.is-active):hover { background: var(--tp-surface, #fff); }
+/* Landscape phone too: two or three wrapped rows would leave no height for the view's own rows. */
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  .pt-bar.pt-bar { flex-wrap: nowrap; justify-content: flex-start; margin: 4px 6px; overflow: visible !important; position: relative; }
+  .pt-bar .pt-left, .pt-bar .pt-right { flex: none; flex-wrap: nowrap; }
+  .pt-bar .tp-search { flex: 0 0 140px; }
+}
+/* Phone, upright or sideways (page-toolbar.js PHONE): what does not fit sits in the "more" panel; nothing is cut off or scrolled away. */
+.pt-more-wrap { display: none; position: static; margin-left: auto; flex: none; }
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  .pt-more-wrap { display: block; }
+  .pt-more-wrap:has(> .pt-more[hidden]) { display: none; }
+}
+.pt-more { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--tp-text-muted); cursor: pointer; font: inherit; }
+.pt-more .ti { font-size: 20px; }
+.pt-more:hover, .pt-more[aria-expanded='true'] { background: var(--tp-surface, #fff); color: var(--tp-text); }
+.pt-more.is-active { color: var(--tp-primary); }
+.pt-more-panel { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 14px; background: var(--surface-2, var(--tp-surface, #fff)); box-shadow: inset 0 0 0 1px var(--tp-border), 0 8px 24px rgba(9, 30, 66, 0.25); }
+.pt-more-panel[hidden] { display: none; }
+.pt-more-panel > * { flex: none; max-width: 100%; }
+.pt-bar .kb-ai--bar { flex: 0 1 190px; width: auto; min-width: 0; }
+.pt-bar .kb-ai--bar input { min-width: 0; }
+/* Keep one row on a laptop: the labels that repeat an icon go first. */
+@media (max-width: 1500px) {
+  .pt-bar .gantt-zoom .gantt-btn .ti, .pt-bar .kb-btn--lanes > span, .pt-bar .kb-facet > span:not(.kb-facet-n), .pt-bar .gantt-btn--hide-done > span:not([class*="badge"]) { display: none; }
+  .pt-bar .gantt-title { font-size: 13px; }
+}
+@media (max-width: 1500px) {
+  .pt-bar .tp-search { flex-basis: 160px; }
+  .pt-bar .kb-ai--bar { flex-basis: 150px; }
+  .pt-bar .gantt-btn-label { display: none; }
+}
+
+/*
+ * Status message (saved, moved, undone...) shared by Table, Kanban, Mindmap; Gantt has the same look in
+ * gantt-table-look.css. It floats bottom left as a toast, so a message never changes the height of the
+ * bar, never moves the content and never touches the counter. Long text is cut with an ellipsis.
+ */
+.pt-bar .tb-status,
+.pt-bar .kb-status,
+.pt-bar .mm-status {
+  position: fixed;
+  left: calc(var(--sn-w, 0px) + 12px);
+  bottom: 12px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--tp-surface);
+  box-shadow: inset 0 0 0 1px var(--tp-border), 0 4px 14px rgba(9, 30, 66, 0.25);
+  color: var(--tp-text);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pt-bar .tb-status:empty,
+.pt-bar .kb-status:empty,
+.pt-bar .mm-status:empty { display: none; }
+.pt-bar .tb-status.is-ok,
+.pt-bar .kb-status.is-ok,
+.pt-bar .mm-status.is-ok { color: var(--tp-success); }
+.pt-bar .tb-status.is-error,
+.pt-bar .kb-status.is-error,
+.pt-bar .mm-status.is-error {
+  color: var(--tp-danger-text);
+  box-shadow: inset 0 0 0 1px var(--tp-danger-text), 0 4px 14px rgba(9, 30, 66, 0.25);
+}
+@media (max-width: 360px) {
+  .pt-bar .gantt-btn { padding-left: 6px; padding-right: 6px; }
+}
+.pt-bar .gantt-tb-group:empty { display: none; }

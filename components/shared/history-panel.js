@@ -18,7 +18,11 @@
     move: { icon: 'arrows-move', tone: 'violet', group: 'move' },
     reorder: { icon: 'arrows-sort', tone: 'violet', group: 'move' },
     delete: { icon: 'trash', tone: 'danger', group: 'archive' },
+    merge: { icon: 'arrows-join', tone: 'violet', group: 'edit' },
   };
+
+  /** How long the floating undo message stays (ms). */
+  var TOAST_MS = 8000;
 
   var FILTERS = [
     { id: 'all', label: 'Tout', icon: 'list' },
@@ -55,6 +59,7 @@
       class: 'hp-btn' + (opts.active ? ' is-active' : '') + (label ? '' : ' hp-btn--icon'),
       type: 'button',
       title: opts.title || label || null,
+      'aria-label': label ? null : opts.title || null,
       onclick: opts.onclick,
     }, [icon(iconName), label ? h('span', { text: label }) : null]);
   }
@@ -138,6 +143,11 @@
       if (state.items.length > max) state.items.length = max;
       persist();
       changed();
+      // An archive offers its undo at once ("« X » archivée · Annuler"), the same in every view that records one.
+      // e.quiet: the caller records several entries and shows one toast for all (toast(entries, message)).
+      if (e.type === 'archive' && cfg.toast !== false && !e.quiet) toast(e, '\u00ab ' + (e.title || 'Carte') + ' \u00bb archiv\u00e9e');
+      else if (e.type === 'delete' && e.toastText && cfg.toast !== false && !e.quiet) toast(e, e.toastText);
+      else if (e.type === 'merge' && cfg.toast !== false && !e.quiet) toast(e, e.toastText || '\u00ab ' + (e.title || 'Carte') + ' \u00bb fusionn\u00e9e');
       return e;
     }
 
@@ -322,10 +332,13 @@
               },
             })
       );
-      if (onClose) head.appendChild(btn('chevron-down', null, { title: 'Fermer', onclick: onClose }));
+      if (onClose) head.appendChild(btn('x', null, { title: 'Fermer', onclick: onClose }));
       d.appendChild(head);
       var counts = countsByFilter();
-      d.appendChild(h('div', { class: 'hp-chips' }, FILTERS.map(function (f) {
+      // A kind with nothing in it is not offered; if it was selected (its last entry undone), back to all.
+      var shown = FILTERS.filter(function (f) { return f.id === 'all' || counts[f.id] > 0; });
+      if (!shown.some(function (f) { return f.id === state.filter; })) state.filter = 'all';
+      d.appendChild(h('div', { class: 'hp-chips' }, shown.map(function (f) {
         return h('button', {
           class: 'hp-chip' + (state.filter === f.id ? ' is-on' : ''),
           type: 'button',
@@ -341,10 +354,12 @@
       else if (cfg.repaint) cfg.repaint();
     }
 
-    /* Stand-alone docked drawer for hosts without one (Gantt, Kanban, Documents). */
+    /* The popup every view opens: centered over the page, never a strip docked at the bottom. */
+    var overlay = null;
+    var returnFocus = null;
     function paintDrawer() {
       drawer.innerHTML = '';
-      drawer.hidden = !state.open;
+      overlay.hidden = !state.open;
       if (!state.open) return;
       var head = h('div', { class: 'hp-head' }, [h('span', { class: 'hp-head-title' }, [icon('history'), h('span', { text: 'Historique' })])]);
       renderInto(drawer, head, function () { setOpen(false); });
@@ -353,18 +368,83 @@
     /** Opens the panel from a status message ("Action annulée" is clickable in every view). */
     function openPanel() { setOpen(true); }
 
-    function setOpen(open, parent) {
+    /**
+     * A floating "« X » archivée · Annuler" message, for the actions a phone user must be able to take back at once
+     * (the toolbar status is hidden on a narrow screen, and Ctrl+Z does not exist there). One at a time; it fades
+     * after TOAST_MS. Annuler runs the same toggle() as the list, so apply() / after() behave as usual.
+     */
+    var toastEl = null;
+    var toastTimer = null;
+    function hideToast() {
+      global.clearTimeout(toastTimer);
+      toastTimer = null;
+      if (toastEl && toastEl.parentNode) toastEl.parentNode.removeChild(toastEl);
+      toastEl = null;
+    }
+    function toast(entry, message) {
+      hideToast();
+      if (!global.document || !global.document.body) return;
+      var kids = [h('span', { class: 'hp-toast-msg', text: message || '' })];
+      var undoable = (Array.isArray(entry) ? entry : entry ? [entry] : []).filter(canToggle);
+      if (undoable.length) {
+        kids.push(h('button', {
+          class: 'hp-toast-btn', type: 'button',
+          onclick: function () {
+            hideToast();
+            var chain = null; // the first one runs at once, the others follow one by one
+            undoable.forEach(function (en) { chain = chain ? chain.then(function () { return toggle(en); }) : toggle(en); });
+          },
+        }, [icon('arrow-back-up'), h('span', { text: 'Annuler' })]));
+      }
+      kids.push(h('button', {
+        class: 'hp-toast-btn hp-toast-btn--quiet', type: 'button', title: 'Historique des modifications', 'aria-label': 'Historique',
+        onclick: function () { hideToast(); openPanel(); },
+      }, [icon('history')]));
+      toastEl = h('div', { class: 'hp-toast', role: 'status' }, kids);
+      var VS = global.ViewShell;
+      var px = VS && typeof VS.dockBottom === 'function' ? VS.dockBottom(12) : null;
+      if (px != null) toastEl.style.bottom = px + 'px';
+      global.document.body.appendChild(toastEl);
+      toastTimer = global.setTimeout(hideToast, TOAST_MS);
+    }
+
+    function setOpen(open) {
+      var was = state.open;
       state.open = !!open;
       if (open && !drawer) {
-        drawer = h('div', { class: 'hp-drawer', hidden: true });
-        (parent || document.body).appendChild(drawer);
+        drawer = h('div', { class: 'hp-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Historique' });
+        overlay = h('div', { class: 'hp-overlay', hidden: true }, [
+          h('div', { class: 'hp-backdrop', onclick: function () { setOpen(false); } }),
+          drawer,
+        ]);
+        overlay.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') { ev.stopPropagation(); setOpen(false); }
+        });
+        document.body.appendChild(overlay);
       }
+      // The list holds the same Annuler, so the floating message would only sit on top of it.
+      if (open) hideToast();
+      if (open && !was) returnFocus = document.activeElement;
       if (drawer) paintDrawer();
+      if (open && !was) {
+        var first = drawer.querySelector('.hp-input');
+        if (first) first.focus();
+      } else if (!open && was && returnFocus && returnFocus.focus) {
+        returnFocus.focus();
+        returnFocus = null;
+      }
       listeners.forEach(function (fn) { fn(state.items.length, state.open); });
     }
 
-    return {
+    function announce() {
+      if (typeof document !== 'undefined' && document.dispatchEvent && global.CustomEvent) document.dispatchEvent(new global.CustomEvent('historypanel:change'));
+    }
+    listeners.push(announce);
+
+    var api = {
       record: record,
+      /** Keeps an entry the caller changed in place. */
+      save: function () { persist(); changed(); },
       toggle: toggle,
       undoLast: undoLast,
       redoLast: redoLast,
@@ -375,7 +455,10 @@
       renderInto: renderInto,
       open: function (parent) { setOpen(true, parent); },
       close: function () { setOpen(false); },
-      toggleDrawer: function (parent) { setOpen(!state.open, parent); },
+      toast: toast,
+      hideToast: hideToast,
+      // A page with its own history drawer (Tableau) opens that one instead.
+      toggleDrawer: function (parent) { if (cfg.openOwn) cfg.openOwn(); else setOpen(!state.open, parent); },
       isOpen: function () { return state.open; },
       count: function () { return state.items.length; },
       items: function () { return state.items; },
@@ -395,6 +478,9 @@
         return b;
       },
     };
+    global.HistoryPanel.current = api;
+    announce();
+    return api;
   }
 
   global.HistoryPanel = { create: create, TYPES: TYPES, FILTERS: FILTERS, _relTime: relTime, _dayLabel: dayLabel };

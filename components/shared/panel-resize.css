@@ -1,0 +1,67 @@
+/* Resize handles for the right, bottom and top panels (panel-resize.js). Colour changes on hover, never size. */
+.pr-layer { position: fixed; inset: 0; z-index: 58; pointer-events: none; }
+.pr-layer.is-over { z-index: 1201; }
+.pr-grip {
+  position: fixed;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pr-grip[hidden] { display: none; }
+.pr-grip.is-col { cursor: col-resize; }
+.pr-grip.is-row { cursor: row-resize; }
+.pr-grip::before {
+  content: '';
+  position: absolute;
+  background: transparent;
+  transition: background 0.12s;
+}
+.pr-grip.is-col::before { top: 0; bottom: 0; left: 3px; width: 2px; }
+.pr-grip.is-row::before { left: 0; right: 0; top: 3px; height: 2px; }
+.pr-grip:hover::before,
+.pr-grip:focus-visible::before,
+.pr-grip.is-drag::before { background: var(--tp-primary); }
+.pr-grip:focus-visible { outline: none; }
+
+/* The fold chevron: quiet (about 0.55) until the handle is hovered. */
+.pr-chev {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--tp-border);
+  border-radius: 8px;
+  background: var(--tp-surface);
+  color: var(--tp-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+.pr-grip:hover .pr-chev,
+.pr-grip:focus-visible .pr-chev,
+.pr-grip.is-drag .pr-chev { opacity: 1; }
+.pr-chev:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+.pr-chev i { font-size: 11px; line-height: 1; }
+
+html.pr-resizing * { user-select: none !important; }
+html.pr-col, html.pr-col * { cursor: col-resize !important; }
+html.pr-row, html.pr-row * { cursor: row-resize !important; }
+
+/* Folded: only the edge strip is left. */
+.pr-collapsed > * { display: none !important; }
+.pr-collapsed { overflow: hidden !important; padding: 0 !important; min-height: 0 !important; min-width: 0 !important; }
+
+/* Narrow Parcours queue: fewer columns, same on every row. */
+.jy-queue[data-pr-size='compact'] .jy-row { grid-template-columns: 22px minmax(0, 1fr) 28px; }
+.jy-queue[data-pr-size='compact'] .jy-row-effort,
+.jy-queue[data-pr-size='compact'] .jy-row-due { display: none; }
+.jy-queue[data-pr-size='compact'] .jy-row-go { grid-column: 3; }
+/* Tall Parcours bar: the toolbar wraps instead of being cut. */
+.jy-bar { flex-wrap: wrap; align-content: center; }

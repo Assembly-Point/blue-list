@@ -26,6 +26,16 @@ describe('KanbanModel', () => {
     { id: 'd', listId: 'l3', pos: 1, name: 'Delta', category: '', statut: 'Terminé', tier: '', desc: '' },
   ];
 
+  it('splits a leading emoji from a list name', () => {
+    assert.deepEqual(KM.splitLeadingEmoji('📦 Backlog'), { emoji: '📦', name: 'Backlog' });
+    assert.deepEqual(KM.splitLeadingEmoji('🧍‍♂️ À faire'), { emoji: '🧍‍♂️', name: 'À faire' });
+    assert.deepEqual(KM.splitLeadingEmoji('👍🏽Fait'), { emoji: '👍🏽', name: 'Fait' });
+    assert.deepEqual(KM.splitLeadingEmoji('En cours'), { emoji: '', name: 'En cours' });
+    assert.deepEqual(KM.splitLeadingEmoji('Sprint 1 📦'), { emoji: '', name: 'Sprint 1 📦' });
+    assert.deepEqual(KM.splitLeadingEmoji('📦'), { emoji: '', name: '📦' });
+    assert.deepEqual(KM.splitLeadingEmoji(''), { emoji: '', name: '' });
+  });
+
   it('makes one column per list in board order, cards sorted by pos', () => {
     const cols = KM.buildColumns(rows, lists);
     assert.deepEqual(cols.map((c) => c.list.id), ['l1', 'l2', 'l3']);
@@ -44,6 +54,14 @@ describe('KanbanModel', () => {
     assert.equal(cols[2].cards.length, 0);
     assert.equal(cols[2].hidden, true);
     assert.equal(cols[2].total, 1);
+  });
+
+  it('keeps a just-created card visible in a hidden completed column and under a search', () => {
+    const cols = KM.buildColumns(rows, lists, { hideDone: true, reveal: { d: true } });
+    assert.deepEqual(cols[2].cards.map((c) => c.id), ['d']);
+    assert.equal(cols[2].hidden, false);
+    const found = KM.buildColumns(rows, lists, { filter: 'alpha', reveal: { a: true } });
+    assert.deepEqual(found[1].cards.map((c) => c.id), ['a']);
   });
 
   it('lists the target siblings without the moved card, by pos', () => {

@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
     (function () {
       try {
-        var m = localStorage.getItem('trello-priority-powerup/color-mode');
+        var m = localStorage.getItem('trello-priority-powerup/theme-mode');
+        if (m !== 'dark' && m !== 'light') m = localStorage.getItem('trello-priority-powerup/color-mode');
         if (m !== 'dark' && m !== 'light') return;
         var root = document.documentElement;
         root.setAttribute('data-color-mode', m);
@@ -15,34 +17,122 @@
       } catch (e) {}
     })();
   </script>
-  <title>Assistant</title>
+  <title>Blue List · Assistant</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
+  <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css?v=polish-1" />
+  <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/effects.css" />
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
   <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
-  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-3" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/shared/assistant-dock.css?v=dock-10" />
+  <link rel="stylesheet" href="./components/agent/assistant-chat-composer.css" />
+  <link rel="stylesheet" href="./components/agent/assistant-welcome.css" />
+  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-3" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
   <link rel="stylesheet" href="./components/shared/trello-polish.css?v=polish-3" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
+  <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
+ <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/search-scope.js"></script>
+  <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
+  <script src="./components/shared/flip.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
+ <script src="./components/shared/mobile-nav.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
   <script src="./components/shared/brand.js"></script>
   <script src="./components/shared/rest-config.js"></script>
   <script src="./components/shared/debug-log.js"></script>
-  <script src="./components/shared/context-menu.js?v=ctx-key-2"></script>
-  <script src="./components/shared/effects.js"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
+  <script src="./components/shared/context-menu-core-menu.js"></script>
+  <script src="./components/shared/context-menu-core-agent.js"></script>
+  <script src="./components/shared/context-menu-builders.js"></script>
+  <script src="./components/shared/effects-sounds-sound.js"></script>
+  <script src="./components/shared/effects-sounds-play.js"></script>
+  <script src="./components/shared/effects-overlays.js"></script>
   <script src="./components/priority/priority-matrix.js"></script>
-  <script src="./components/priority/priority-ui.js"></script>
-  <script src="./components/priority/priority-trello.js"></script>
+  <script src="./components/priority/priority-ui-catalogs-member.js"></script>
+  <script src="./components/priority/priority-ui-catalogs-place.js"></script>
+  <script src="./components/priority/priority-ui-markdown-icons-link.js"></script>
+  <script src="./components/priority/priority-ui-markdown-icons-markdown.js"></script>
+  <script src="./components/priority/priority-ui-color-schemes-due-blocked.js"></script>
+  <script src="./components/priority/priority-ui-color-schemes-due-due.js"></script>
+  <script src="./components/priority/priority-ui-scoring-due.js"></script>
+  <script src="./components/priority/priority-ui-scoring-urgency.js"></script>
+  <script src="./components/priority/priority-ui-score-help.js"></script>
+  <script src="./components/priority/priority-ui-statut-field.js"></script>
+  <script src="./components/priority/priority-ui-overview-field.js"></script>
+  <script src="./components/priority/priority-ui-info-field-desc.js"></script>
+  <script src="./components/priority/priority-ui-info-field-task.js"></script>
+  <script src="./components/priority/priority-ui-info-field-place.js"></script>
+  <script src="./components/priority/priority-ui-info-field-picker.js"></script>
+  <script src="./components/priority/priority-ui-info-field-person.js"></script>
+  <script src="./components/priority/priority-ui-info-field-label.js"></script>
+  <script src="./components/priority/priority-ui-info-field-task-2.js"></script>
+  <script src="./components/priority/priority-ui-info-field-desc-2.js"></script>
+  <script src="./components/priority/priority-ui-info-field.js"></script>
+  <script src="./components/priority/priority-ui-en-attente-field.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field-time.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field-refresh.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field.js"></script>
+  <script src="./components/priority/priority-ui-variant-mount.js"></script>
+  <script src="./components/priority/priority-ui-mini-editors-api-mount.js"></script>
+  <script src="./components/priority/priority-ui-mini-editors-api-mini-editors-gantt-popovers.js"></script>
+  <script src="./components/priority/priority-trello-board-card-board.js"></script>
+  <script src="./components/priority/priority-trello-board-card-badge.js"></script>
+  <script src="./components/priority/priority-trello-badges-due-due.js"></script>
+  <script src="./components/priority/priority-trello-badges-due-start.js"></script>
+  <script src="./components/priority/priority-trello-sort-actions.js"></script>
   <script src="./components/shared/tab-autocomplete.js"></script>
-  <script src="./components/agent/agent.js?v=guide-4"></script>
+  <script src="./components/shared/vvd-link.js"></script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/command-palette.js"></script>
+  <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/settings-index.js"></script>
+  <script src="./components/shared/quick-find.js"></script>
+  <script src="./components/agent/agent-base.js"></script>
+  <script src="./components/agent/agent-provider-provider-settings-http.js"></script>
+  <script src="./components/agent/agent-provider-highlight.js"></script>
+  <script src="./components/agent/agent-context-buildcontext-card-board-snapshot.js"></script>
+  <script src="./components/agent/agent-context-name.js"></script>
+  <script src="./components/agent/agent-context-system.js"></script>
+  <script src="./components/agent/agent-suggest-suggest-split-estimate-helpers.js"></script>
+  <script src="./components/agent/agent-suggest-suggest.js"></script>
+  <script src="./components/agent/agent-suggest-suggest-2.js"></script>
+  <script src="./components/agent/agent-chat-store.js"></script>
+  <script src="./components/agent/agent-parse-action-suggestion-normalizers-post.js"></script>
+  <script src="./components/agent/agent-parse-suggestion.js"></script>
+  <script src="./components/agent/agent-chat-turn-rewrite.js"></script>
+  <script src="./components/agent/agent-chat-turn-chatturn-primary-conversational-entry.js"></script>
+  <script src="./components/agent/agent-chat-turn-status.js"></script>
+  <script src="./components/agent/agent-chat-turn-progress.js"></script>
+  <script src="./components/agent/agent-dream-card-dream-background-consolidate.js"></script>
+  <script src="./components/agent/agent-dream-subtask.js"></script>
+  <script src="./components/agent/agent-dream-action.js"></script>
+  <script src="./components/agent/agent-actions-card.js"></script>
+  <script src="./components/agent/agent-actions-subtasks.js"></script>
+  <script src="./components/agent/agent-actions-assistant.js"></script>
+  <script src="./components/agent/agent-actions-board.js"></script>
+  <script src="./components/agent/agent-actions.js"></script>
+  <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
   <script src="./components/agent/agent-memory.js"></script>
@@ -50,19 +140,47 @@
   <script src="./components/people/people.js"></script>
   <script src="./components/places/places.js"></script>
   <script src="./components/sheets/sheets-trello.js"></script>
-  <script src="./components/entities/entities-model.js"></script>
+  <script src="./components/entities/entities-model-core-max.js"></script>
+  <script src="./components/entities/entities-model-core-relation.js"></script>
+  <script src="./components/entities/entities-model-schema-graph.js"></script>
   <script src="./components/entities/entities-trello.js"></script>
   <script src="./components/agent/memory-ui.js"></script>
   <script src="./components/agent/agent-stats.js?v=stats-1"></script>
   <script src="./components/agent/agent-chats.js?v=chats-1"></script>
   <script src="./components/agent/agent-chats-ui.js?v=chats-1"></script>
   <script src="./components/agent/agent-guides.js?v=guide-4"></script>
-  <script src="./components/agent/agent-ui.js?v=hl-1"></script>
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
+  <script src="./components/shared/assistant-composer.js"></script>
+  <script src="./components/shared/assistant-dock-prefs.js"></script>
+  <script src="./components/shared/assistant-dock-settings.js"></script>
+  <script src="./components/shared/assistant-dock.js?v=dock-10"></script>
+  <script src="./components/agent/assistant-chat-composer.js"></script>
+  <script src="./components/agent/assistant-welcome.js"></script>
+  <script src="./components/shared/assistant-dock-boot.js" data-manual></script>
+  <script src="./components/agent/agent-ui-btn.js"></script>
+  <script src="./components/agent/agent-ui-agent.js"></script>
+  <script src="./components/agent/agent-ui-play.js"></script>
+  <script src="./components/agent/agent-ui-face.js"></script>
+  <script src="./components/agent/agent-ui-listen.js"></script>
+  <script src="./components/agent/agent-ui-suggestion.js"></script>
+  <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
+  <script src="./components/agent/agent-ui-lane.js"></script>
+  <script src="./components/agent/agent-ui.js"></script>
   <script src="./components/agent/assistant-mount.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page tp-page--priority tp-page--assistant">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Assistant chat -->
   <div id="assistantMount"></div>
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'assistant' });
@@ -72,10 +190,20 @@
           if (on) TpDebug.log('assistant', 'page.init');
         });
       }
+      // No rows on this page: give the search box the board's cards.
+      var cards = [];
+      CommandPalette.attach({
+        cards: function () { return cards; },
+        onCard: function (id) { t.showCard(id); },
+      });
+      Promise.resolve(t.cards('id', 'name')).then(function (list) { cards = list || []; }, function () {});
       return AssistantMount.mount(document.getElementById('assistantMount'), t, { resizeBody: false });
     }).catch(function (err) {
       console.error('assistant init failed', err);
     });
   </script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

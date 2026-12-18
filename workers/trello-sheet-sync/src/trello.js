@@ -15,6 +15,11 @@ async function call(env, path, method = 'GET', body) {
   return text ? JSON.parse(text) : null;
 }
 
+/** Plugin data stored on the board (the Power-Up keeps its shared board values here). */
+export function getBoardPluginData(env) {
+  return call(env, `/boards/${env.TRELLO_BOARD_ID}/pluginData`);
+}
+
 export async function getLists(env) {
   return call(env, `/boards/${env.TRELLO_BOARD_ID}/lists?filter=open&fields=id,name`);
 }
@@ -44,6 +49,19 @@ export async function getCards(env, categoryFieldId) {
     const item = categoryFieldId ? (c.customFieldItems || []).find((i) => i.idCustomField === categoryFieldId) : null;
     return { ...c, category: item && item.value && item.value.text ? item.value.text : '' };
   });
+}
+
+/** Open cards with what /tasks needs (labels, start, dueComplete) and Catégorie folded in as `card.category`. */
+export async function getTaskCards(env, categoryFieldId) {
+  const cards = await call(env, `/boards/${env.TRELLO_BOARD_ID}/cards?filter=open&fields=id,name,idList,due,start,dueComplete,shortUrl,labels&customFieldItems=true`);
+  return cards.map((c) => {
+    const item = categoryFieldId ? (c.customFieldItems || []).find((i) => i.idCustomField === categoryFieldId) : null;
+    return { ...c, category: item && item.value && item.value.text ? item.value.text : '' };
+  });
+}
+
+export function getBoardInfo(env) {
+  return call(env, `/boards/${env.TRELLO_BOARD_ID}?fields=id,name`);
 }
 
 /** Archived cards of the board (the Documents view keeps its documents there), with their text. */
@@ -76,6 +94,6 @@ export function setCategory(env, cardId, fieldId, text) {
 export async function ensureWebhook(env, callbackURL) {
   const hooks = await call(env, `/tokens/${env.TRELLO_TOKEN}/webhooks`);
   if (hooks.some((h) => h.callbackURL === callbackURL && h.idModel === env.TRELLO_BOARD_ID)) return 'exists';
-  await call(env, '/webhooks', 'POST', { callbackURL, idModel: env.TRELLO_BOARD_ID, description: 'Cerveau Sheet sync' });
+  await call(env, '/webhooks', 'POST', { callbackURL, idModel: env.TRELLO_BOARD_ID, description: 'Blue List Sheet sync' });
   return 'created';
 }

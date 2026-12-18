@@ -38,9 +38,6 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-spacer { flex: 1; }
 .kb-count { font-size: 12px; color: var(--tp-text-muted); white-space: nowrap; }
-.kb-status { font-size: 12px; color: var(--tp-text-muted); display: inline-flex; align-items: center; gap: 4px; }
-.kb-status.is-ok { color: var(--tp-success); }
-.kb-status.is-error { color: var(--tp-danger-text); }
 .kb-spin { animation: kb-spin 0.9s linear infinite; }
 @keyframes kb-spin { to { transform: rotate(360deg); } }
 
@@ -117,18 +114,21 @@ html[data-color-mode] .tp-page--kanban {
   display: flex;
   position: relative;
 }
+/* Columns shrink (down to 232px) so four fit on a 1440px screen before the board scrolls (handoff 052). */
 .kb-col {
   --kb-accent: #626f86;
-  flex: 0 0 290px;
+  position: relative;
+  flex: 0 1 290px;
   width: 290px;
+  min-width: 264px;
   max-height: 100%;
   min-height: 0;
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--tp-surface-subtle);
-  box-shadow: inset 0 0 0 1px var(--tp-border), inset 0 3px 0 var(--kb-accent);
+  box-shadow: inset 0 0 0 1px var(--tp-border);
   transition: box-shadow 0.12s;
 }
 /* Completed / canceled columns fade into the background; full colour returns on hover or while dragging over */
@@ -146,7 +146,7 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-complete:hover,
 .kb-card.is-complete.is-selected { opacity: 1; filter: none; }
 .kb-col.is-over {
-  box-shadow: inset 0 0 0 2px var(--tp-primary), inset 0 3px 0 var(--kb-accent);
+  box-shadow: inset 0 0 0 2px var(--tp-primary);
 }
 /* Column reordering: the header is the drag handle; a bar shows where the column will land */
 .kb-col.is-dragging-col { opacity: 0.4; }
@@ -175,6 +175,26 @@ html[data-color-mode] .tp-page--kanban {
   padding: 12px 8px 6px 12px;
 }
 .kb-col-icon { color: var(--kb-accent); display: inline-flex; font-size: 16px; }
+.kb-col-emoji { width: 16px; justify-content: center; line-height: 1; }
+.kb-col-count.is-zero { opacity: 0.75; }
+/* Count badges: stronger tint and text so the number is readable on the column background (handoff 056). */
+.kb-col-count:not(.is-over) {
+  color: color-mix(in srgb, var(--kb-accent) 80%, var(--tp-text));
+  background: color-mix(in srgb, var(--kb-accent) 24%, transparent);
+}
+/* Bottom fade: drawn above the sticky "Nouvelle carte" row while cards continue below (handoff 058). */
+.kb-col.has-more-below::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--kb-composer-h, 0px);
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--tp-surface-subtle));
+}
+/* More columns off-screen to the right: soften the edge. */
+.kb-board.has-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
 .kb-col-name {
   flex: 1;
   min-width: 0;
@@ -251,6 +271,8 @@ html[data-color-mode] .tp-page--kanban {
   border-radius: 6px;
   border: 1px dashed var(--tp-border-strong);
 }
+.kb-empty.is-link { display: block; width: 100%; font-family: inherit; background: transparent; cursor: pointer; }
+.kb-empty.is-link:hover { opacity: 1; color: var(--tp-primary); border-color: var(--tp-primary); }
 .is-dragging-board .kb-empty,
 .kb-board.is-dragging .kb-empty { border-color: var(--tp-primary); }
 
@@ -266,7 +288,8 @@ html[data-color-mode] .tp-page--kanban {
   background: var(--tp-surface);
   color: var(--tp-text);
   box-shadow: inset 0 0 0 1px var(--tp-border);
-  cursor: pointer;
+  /* Grab cursor: the whole card can be dragged to another column (handoff 055). */
+  cursor: grab;
   user-select: none;
   outline: none;
 }
@@ -284,7 +307,9 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-blocked-done::before {
   background: repeating-linear-gradient(45deg, var(--kb-blocked, #e34935) 0 4px, var(--tp-success, #22a06b) 4px 8px);
 }
-.kb-card:hover { box-shadow: inset 0 0 0 1px var(--tp-border-strong); background: var(--tp-surface); }
+.kb-card:hover { box-shadow: inset 0 0 0 1px var(--tp-border-strong); background: var(--tp-surface-hover); }
+.kb-title.is-blocked { color: var(--tp-danger-text); }
+.kb-card.is-blocked-done .kb-title.is-blocked { color: var(--tp-text-muted); }
 .kb-card:focus-visible { box-shadow: inset 0 0 0 2px var(--tp-primary); }
 .kb-card.is-selected,
 .kb-card.is-selected:hover,
@@ -299,14 +324,32 @@ html[data-color-mode] .tp-page--kanban {
 .kb-cat {
   font-size: 11px;
   color: var(--tp-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.kb-head { display: flex; align-items: flex-start; }
+.kb-head .kb-title { flex: 1; min-width: 0; }
+.kb-card.is-picked { background: color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface)); }
+.kb-card.is-complete.is-picked { opacity: 1; filter: none; }
 .kb-title { font-size: 13.5px; line-height: 1.35; word-break: break-word; }
+/* Inline rename: same box as the title, only an underline says it is a field. */
+.kb-title-edit { display: block; font-family: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--tp-primary); padding: 0; margin: 0; outline: none; resize: none; overflow: hidden; width: 100%; }
 .kb-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.kb-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--tp-text-muted);
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.kb-timer:hover { color: var(--tp-text); }
 .kb-chip {
   font: inherit;
   display: inline-flex;
@@ -338,7 +381,7 @@ html[data-color-mode] .tp-page--kanban {
   box-shadow: inset 0 0 0 1px rgba(201, 55, 44, 0.35);
 }
 .kb-chip--due.is-hard:not(.is-overdue) { font-weight: 600; }
-.kb-place { display: flex; align-items: flex-start; gap: 4px; font-size: 11px; line-height: 1.3; color: var(--tp-text-muted); opacity: 0.7; overflow-wrap: anywhere; }
+.kb-place { display: flex; align-items: flex-start; gap: 4px; font-size: 11px; line-height: 1.3; color: var(--tp-text-muted); overflow-wrap: anywhere; }
 .kb-prog {
   display: flex;
   align-items: center;
@@ -374,6 +417,9 @@ html[data-color-mode] .tp-page--kanban {
 .kb-prog-bar i { display: block; height: 100%; border-radius: 4px; background: var(--tp-primary); }
 .kb-prog.is-done .kb-prog-bar i { background: var(--tp-success, #22a06b); }
 .kb-prog.is-dragging { user-select: none; }
+/* 0 % is the default state: dim the bar and the number, brighten them when the card is hovered. */
+.kb-prog.is-zero .kb-prog-bar, .kb-prog.is-zero .kb-prog-num { opacity: 0.35; transition: opacity 0.12s; }
+.kb-card:hover .kb-prog.is-zero .kb-prog-bar, .kb-card:hover .kb-prog.is-zero .kb-prog-num, .kb-prog.is-zero:focus-within .kb-prog-bar, .kb-prog.is-zero:focus-within .kb-prog-num { opacity: 0.8; }
 .kb-prog-num {
   font: inherit;
   min-width: 34px;
@@ -409,9 +455,14 @@ html[data-color-mode] .tp-page--kanban {
   border-radius: 6px;
   background: transparent;
   color: var(--tp-text-muted);
-  opacity: 0.55;
+  opacity: 1;
   cursor: pointer;
   text-align: left;
+  /* Stays at the bottom of the column while the cards scroll above it (handoff 057). */
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--tp-surface-subtle);
 }
 .kb-add:hover { opacity: 1; background: var(--tp-surface-hover); color: var(--tp-text); }
 .kb-composer { flex: none; padding: 4px 8px 8px; }
@@ -481,10 +532,15 @@ html[data-color-mode] .tp-page--kanban {
   color: var(--tp-text-muted);
 }
 .kb-ai:focus-within .kb-ai-input:placeholder-shown ~ .kb-ai-hint { display: inline-block; }
-.kb-chip--empty { opacity: 0.55; }
+/* A missing value keeps its slot (nothing shifts) but is nearly invisible until the card is hovered or focused. */
+.kb-chip--empty { opacity: 0.4; background: transparent; box-shadow: none; color: var(--tp-text-muted); transition: opacity 0.12s; }
+.kb-chip--empty:hover { background: var(--tp-surface-hover); }
 .kb-card:hover .kb-chip--empty,
+.kb-card:focus-within .kb-chip--empty,
+.kb-card.is-selected .kb-chip--empty { opacity: 0.6; }
 .kb-chip--empty:hover,
-.kb-chip--empty:focus-visible { opacity: 0.9; }
+.kb-chip--empty:focus-visible { opacity: 0.95; }
+@media (prefers-reduced-motion: reduce) { .kb-chip--empty { transition: none; } }
 
 .kb-detail {
   flex: 0 0 320px;
@@ -583,9 +639,9 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-colhead { --kb-accent: #626f86; min-width: 0; }
 .kb-colhead-box {
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--tp-surface-subtle);
-  box-shadow: inset 0 0 0 1px var(--tp-border), inset 0 3px 0 var(--kb-accent);
+  box-shadow: inset 0 0 0 1px var(--tp-border);
 }
 .kb-colhead .kb-col-head { padding-top: 10px; padding-bottom: 8px; }
 .kb-colhead .kb-empty { margin: 0 8px 8px; padding: 4px 8px; border: 0; }
@@ -688,7 +744,7 @@ html[data-color-mode] .tp-page--kanban {
 .kb-proj-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 28px;
   padding: 2px 8px;
   cursor: grab;
@@ -711,9 +767,14 @@ html[data-color-mode] .tp-page--kanban {
   flex: 1 1 auto;
   min-width: 0;
   font-weight: 600;
+  /* Wraps (two lines at most) instead of cropping to a few letters next to the fixed priority and % columns. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  line-height: 1.25;
 }
 .kb-proj.is-guest .kb-proj-name { font-weight: 500; color: var(--tp-text-muted); }
 .kb-proj-pri,
@@ -726,7 +787,7 @@ html[data-color-mode] .tp-page--kanban {
   text-align: right;
 }
 .kb-proj-pri {
-  width: 32px;
+  width: 26px;
   height: 22px;
   padding: 0;
   border: 0;
@@ -738,7 +799,7 @@ html[data-color-mode] .tp-page--kanban {
   color: inherit;
   cursor: pointer;
 }
-.kb-proj-prog { width: 40px; color: var(--tp-text-muted); font-weight: 500; }
+.kb-proj-prog { width: 36px; color: var(--tp-text-muted); font-weight: 500; }
 .kb-proj-pri.is-empty,
 .kb-proj-prog.is-empty { opacity: 0.55; color: var(--tp-text-muted); font-weight: 500; }
 .kb-proj-prog.is-blocked { color: var(--tp-danger-text); opacity: 1; }
@@ -819,3 +880,22 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-dim { opacity: 0.35; filter: grayscale(0.6); transition: opacity 0.15s, filter 0.15s; }
 .kb-card.is-dim:hover { opacity: 0.8; filter: none; }
 .kb-card.is-match { box-shadow: inset 0 0 0 2px var(--tp-primary); }
+
+/* Column name edited in place, and the trailing "add a column" ghost (plus = create). */
+.kb-col-name-edit { flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 600; color: var(--tp-text); background: var(--tp-surface); border: 1px solid var(--tp-primary); border-radius: 4px; padding: 2px 6px; outline: none; }
+.kb-add-col, .kb-add-col-input {
+  flex: 0 0 264px;
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 40px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px dashed var(--tp-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text-muted);
+  opacity: 0.55;
+}
+.kb-add-col { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; }
+.kb-add-col:hover, .kb-add-col:focus-visible { opacity: 1; color: var(--tp-text); background: var(--tp-surface-hover); }
+.kb-add-col-input { padding: 0 12px; opacity: 1; color: var(--tp-text); background: var(--tp-surface); border-style: solid; border-color: var(--tp-primary); outline: none; }

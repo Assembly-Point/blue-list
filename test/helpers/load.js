@@ -91,13 +91,40 @@ function installBrowserShim() {
  */
 function loadComponent(relPath) {
   installBrowserShim();
+  // Every page loads the icon script before its components.
+  require(path.join(COMPONENTS, 'shared/vvd-icons.generated.js'));
   const abs = path.join(COMPONENTS, relPath);
+  // A component split into parts ("agent/agent.js" -> agent.parts.json) loads every part in order.
+  const manifest = abs.replace(/\.js$/, '.parts.json');
+  if (!fs.existsSync(abs) && fs.existsSync(manifest)) {
+    const parts = JSON.parse(fs.readFileSync(manifest, 'utf8')).parts;
+    parts.forEach((part) => require(path.join(path.dirname(abs), part)));
+    return global;
+  }
   if (!fs.existsSync(abs)) {
     throw new Error(`Component not found: ${abs}`);
   }
   // Fresh require each time the cache was cleared; otherwise reuse.
   require(abs);
   return global;
+}
+
+/**
+ * Source text of a file given relative to the repo root. A file that belongs to a split component
+ * (components/<dir>/<name>.parts.json) is returned as the whole component: all its parts in load order.
+ */
+function readSource(relFromRoot) {
+  const abs = path.join(ROOT, relFromRoot);
+  const dir = path.dirname(abs);
+  const base = path.basename(abs);
+  if (fs.existsSync(dir)) {
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith('.parts.json')) continue;
+      const m = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      if (m.parts.includes(base)) return m.parts.map((p) => fs.readFileSync(path.join(dir, p), 'utf8')).join('\n');
+    }
+  }
+  return fs.readFileSync(abs, 'utf8');
 }
 
 /**
@@ -117,5 +144,6 @@ module.exports = {
   COMPONENTS,
   installBrowserShim,
   loadComponent,
+  readSource,
   clearComponentCache,
 };

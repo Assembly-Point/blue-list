@@ -11,6 +11,13 @@
 
   var active = null;
 
+  /** A phone-sized screen: the menu is a sheet at the bottom, like the other menus (ContextMenu, LinearPick). */
+  function narrowScreen() {
+    var VS = global.ViewShell;
+    if (VS && typeof VS.isNarrow === 'function') return !!VS.isNarrow();
+    return (global.innerWidth || 1024) <= 640;
+  }
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -23,10 +30,10 @@
     var a = active;
     active = null;
     if (typeof a.closeSub === 'function') a.closeSub();
-    document.removeEventListener('mousedown', a.onDown, true);
+    document.removeEventListener('pointerdown', a.onDown, true);
     document.removeEventListener('keydown', a.onKey, true);
     global.removeEventListener('blur', a.onBlur);
-    global.removeEventListener('resize', a.onBlur);
+    global.removeEventListener('resize', a.onResize);
     if (a.node.parentNode) a.node.parentNode.removeChild(a.node);
     if (typeof a.onClose === 'function') a.onClose();
   }
@@ -39,7 +46,8 @@
   function show(point, items, opts) {
     hide();
     opts = opts || {};
-    var node = el('div', 'tbm');
+    var sheet = narrowScreen();
+    var node = el('div', 'tbm' + (sheet ? ' tbm-sheet' : ''));
     node.setAttribute('role', 'menu');
     if (opts.minWidth) node.style.minWidth = opts.minWidth + 'px';
     var rows = [];
@@ -125,9 +133,12 @@
 
     function openSub(ownerEl, item) {
       if (!item.children || !item.children.length) return;
-      if (sub && sub.owner === ownerEl) return;
+      if (sub && sub.owner === ownerEl) {
+        if (sheet) closeSub(); // in a sheet a second tap folds it back
+        return;
+      }
       closeSub();
-      var fly = el('div', 'tbm tbm-sub');
+      var fly = el('div', sheet ? 'tbm-subgroup' : 'tbm tbm-sub');
       fly.setAttribute('role', 'menu');
       var subRows = [];
       item.children.forEach(function (child) {
@@ -140,12 +151,23 @@
           if (e && e.stopPropagation) e.stopPropagation();
           run(child);
         });
-        row.addEventListener('mousemove', function () {
+        // No hover on a phone, and the compatibility mouse events of a tap must not act before the click does.
+        if (!sheet) row.addEventListener('mousemove', function () {
           if (!child.disabled && sub && sub.cursor !== idx) setSubCursor(idx);
         });
         subRows.push({ el: row, item: child });
         fly.appendChild(row);
       });
+      if (sheet) {
+        // Unfold under the tapped row, inside the sheet (there is no room beside it on a phone).
+        ownerEl.classList.add('is-open');
+        ownerEl.parentNode.insertBefore(fly, ownerEl.nextSibling);
+        sub = { node: fly, rows: subRows, cursor: -1, owner: ownerEl };
+        var checkedHere = subRows.findIndex(function (r) { return r.item.checked; });
+        if (checkedHere >= 0) setSubCursor(checkedHere);
+        if (typeof fly.scrollIntoView === 'function') fly.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       document.body.appendChild(fly);
       ownerEl.classList.add('is-open');
       var rect = ownerEl.getBoundingClientRect();
@@ -176,7 +198,7 @@
         if (item.children && item.children.length) openSub(row, item);
         else run(item);
       });
-      row.addEventListener('mousemove', function () {
+      if (!sheet) row.addEventListener('mousemove', function () {
         if (cursor !== idx) setCursor(idx);
         if (item.children && item.children.length) openSub(row, item);
         else closeSub();
@@ -260,21 +282,32 @@
     document.body.appendChild(node);
     var vw = global.innerWidth;
     var vh = global.innerHeight;
-    var w = node.offsetWidth;
-    var h = node.offsetHeight;
-    var left = Math.max(6, Math.min(point.x, vw - w - 6));
-    var top = point.y;
-    if (top + h > vh - 6) top = Math.max(6, (point.above != null ? point.above : point.y) - h);
-    if (top + h > vh - 6) top = Math.max(6, vh - h - 6);
-    node.style.left = Math.round(left) + 'px';
-    node.style.top = Math.round(top) + 'px';
-    node.style.maxHeight = vh - 12 + 'px';
+    if (sheet) {
+      // A panel along the bottom edge, above the home bar (the touch point does not matter).
+      node.style.left = '8px';
+      node.style.right = '8px';
+      node.style.top = 'auto';
+      node.style.width = 'auto';
+      node.style.bottom = 'max(8px, env(safe-area-inset-bottom, 0px))';
+      node.style.maxHeight = Math.round(Math.min(480, vh * 0.7)) + 'px';
+    } else {
+      var w = node.offsetWidth;
+      var h = node.offsetHeight;
+      var left = Math.max(6, Math.min(point.x, vw - w - 6));
+      var top = point.y;
+      if (top + h > vh - 6) top = Math.max(6, (point.above != null ? point.above : point.y) - h);
+      if (top + h > vh - 6) top = Math.max(6, vh - h - 6);
+      node.style.left = Math.round(left) + 'px';
+      node.style.top = Math.round(top) + 'px';
+      node.style.maxHeight = vh - 12 + 'px';
+    }
 
     var checked = rows.findIndex(function (r) {
       return r.item.checked;
     });
     if (checked >= 0) setCursor(checked);
-    if (input) input.focus();
+    if (input && !(global.matchMedia && global.matchMedia('(pointer: coarse)').matches)) input.focus(); // on a phone the keyboard would cover the menu
+    var openedWidth = global.innerWidth;
 
     active = {
       node: node,
@@ -286,6 +319,7 @@
         hide();
       },
       onBlur: hide,
+      onResize: function () { if (global.innerWidth !== openedWidth) hide(); }, // the keyboard resizes in height only; a rotation changes the width
       onKey: function (e) {
         var pool = sub && sub.rows.length ? sub.rows : rows;
         if (tryShortcut(e, pool)) return;
@@ -353,11 +387,60 @@
         }
       },
     };
-    document.addEventListener('mousedown', active.onDown, true);
+    document.addEventListener('pointerdown', active.onDown, true); // iOS sends no mousedown for a tap on a plain area
     document.addEventListener('keydown', active.onKey, true);
     global.addEventListener('blur', active.onBlur);
-    global.addEventListener('resize', active.onBlur);
+    global.addEventListener('resize', active.onResize);
   }
 
-  global.TableMenu = { show: show, hide: hide };
+  /** Checkbox shared by Table rows and Kanban cards: onPick(event) toggles or extends the selection. */
+  function selectBox(checked, label, onPick) {
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'sel-box';
+    box.checked = !!checked;
+    box.title = label;
+    box.setAttribute('aria-label', label);
+    box.addEventListener('click', function (e) {
+      e.stopPropagation(); // never opens, sorts or edits what holds the box
+      onPick(e);
+    });
+    return box;
+  }
+  /** Toolbar group for a selection; actions are ready-made buttons of the hosting view. */
+  function bulkBar(count, actions) {
+    var bar = document.createElement('span');
+    bar.className = 'tb-bulk';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'S\u00e9lection');
+    var n = document.createElement('span');
+    n.className = 'tb-bulk-n';
+    n.textContent = count + (count > 1 ? ' s\u00e9lectionn\u00e9es' : ' s\u00e9lectionn\u00e9e');
+    bar.appendChild(n);
+    actions.forEach(function (a) { bar.appendChild(a); });
+    return bar;
+  }
+
+  /**
+   * Delete or Backspace on a selection of the view rooted at `root`. `remove(target)` returns true
+   * when it had something to remove. Typing, open menus and pickers keep the key.
+   */
+  function onDeleteKey(root, remove) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!root.getClientRects().length) return; // the view is not on screen
+      var t = e.target;
+      // A selection checkbox keeps the focus after a pick; every other field is typing.
+      if (t.closest && t.closest('input:not(.sel-box), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"]')) return;
+      if (t !== document.body && !root.contains(t)) return;
+      if ((global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen())) return;
+      if (active || document.querySelector('.tp-context-menu')) return;
+      if (!remove(t)) return;
+      e.preventDefault();
+      e.stopPropagation(); // before the view's own keys (the Table clears a cell)
+    }, true);
+  }
+
+  global.TableMenu = { selectBox: selectBox, bulkBar: bulkBar, show: show, hide: hide, onDeleteKey: onDeleteKey };
 })(typeof window !== 'undefined' ? window : this);

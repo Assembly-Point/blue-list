@@ -721,8 +721,6 @@ button.en-typepill:hover {
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--tp-text-muted);
 }
 .en-sec-toggle {
@@ -1361,8 +1359,6 @@ button.en-typepill:hover {
 .en-h--section {
   margin: 16px 4px 0;
   font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--tp-text-muted);
 }
 .en-card .en-hint {

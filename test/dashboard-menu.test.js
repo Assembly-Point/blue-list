@@ -22,8 +22,10 @@ describe('Dashboard card menu', () => {
   ];
 
   before(() => {
+    loadComponent('shared/card-fields.js');
     loadComponent('table/table-model.js');
     loadComponent('dashboard/dashboard-model.js');
+    loadComponent('shared/view-tabs.js');
     loadComponent('dashboard/dashboard-ui.js');
     UI = global.DashboardUI;
     assert.equal(typeof UI.menuEntries, 'function');
@@ -50,7 +52,7 @@ describe('Dashboard card menu', () => {
     [
       'accept', 'backlog', 'reference', 'waiting', 'wait:Paul', 'wait:', 'someday', 'cancel',
       'due', 'plan:' + today, 'vague:eventuellement',
-      'priority', 'urgency', 'urg:vite', 'estimate', 'est:30', 'progress', 'desc', 'blocked',
+      'rename', 'priority', 'urgency', 'urg:vite', 'estimate', 'est:30', 'progress', 'desc', 'blocked',
       'open-card', 'open-document', 'open-trello', 'copy-link',
       'move', 'list:l0', 'new-card', 'archive',
     ].forEach((k) => {

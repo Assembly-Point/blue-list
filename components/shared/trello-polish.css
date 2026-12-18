@@ -14,16 +14,10 @@ html[data-color-mode] {
   --tp-section-gap: 14px;
 }
 
-html[data-color-mode='dark'] {
-  --tp-canvas: var(--tp-elev-0, #1d2125);
-  --tp-panel: var(--tp-elev-1, #22272b);
-  --tp-panel-border: rgba(255, 255, 255, 0.08);
-}
-
-html[data-color-mode='light'] {
-  --tp-canvas: #f1f2f4;
-  --tp-panel: #ffffff;
-  --tp-panel-border: #091e4224;
+html[data-color-mode] {
+  --tp-canvas: var(--tp-bg);
+  --tp-panel: var(--tp-surface);
+  --tp-panel-border: var(--tp-border);
 }
 
 /* ── Canvas + panels ─────────────────────────────────────────────── */
@@ -260,6 +254,14 @@ html[data-color-mode='light'] {
   outline: none;
 }
 
+/* A search box whose wrapper is the field: the inner input draws no second box. */
+.tp-page--priority input:is(.sn-search-input, .sp-search-input, .en-search-input, .tbm-search-input, .tp-context-menu-search-input) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .tp-page--priority .info-desc-preview,
 .tp-page--priority .info-desc-input {
   padding: 10px 12px;
@@ -336,7 +338,7 @@ html[data-color-mode='light'] {
  */
 
 html[data-color-mode] {
-  --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--tp-font);
   --t-page: 20px;
   --t-metric: 24px;
   --t-section: 14px;
@@ -536,4 +538,202 @@ html[data-color-mode='dark'] .tp-page--priority .heat-panel {
 
 .tp-page--priority .statut-embedded-head {
   margin-bottom: 4px;
+}
+
+/* ── Task view: main column + metadata sidebar ───────────────────── */
+
+.tp-page--priority .info-section-body {
+  container-type: inline-size;
+}
+
+.tp-page--priority .info-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tp-section-gap, 16px);
+}
+
+.tp-page--priority .info-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tp-section-gap, 16px);
+  min-width: 0;
+}
+
+/* Narrow: metadata first (short pills), then the work. */
+.tp-page--priority .info-col--side {
+  order: -1;
+}
+
+@container (min-width: 620px) {
+  .tp-page--priority .info-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: 24px;
+    align-items: start;
+  }
+  .tp-page--priority .info-col--side {
+    order: 0;
+    gap: 12px;
+    padding-left: 16px;
+    border-left: 1px solid var(--tp-border, rgba(127, 127, 127, 0.18));
+  }
+  .tp-page--priority .info-col--side .info-row {
+    gap: 4px;
+  }
+  .tp-page--priority .info-col--side .info-row-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tp-text-subtle);
+  }
+}
+
+/* Priority: compact badge + pencil; sliders and matrix in a popover */
+.tp-page--priority .priority-section-body {
+  position: relative;
+}
+
+.tp-page--priority .priority-section-body .heat-head {
+  position: relative;
+  padding-right: 32px;
+}
+
+.tp-page--priority .priority-edit-btn {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text-subtle);
+  cursor: pointer;
+}
+
+.tp-page--priority .priority-edit-btn:hover,
+.tp-page--priority .priority-section-body.is-editing .priority-edit-btn {
+  background: var(--tp-surface-hover, rgba(127, 127, 127, 0.16));
+  color: var(--tp-text);
+}
+
+.tp-page--priority .priority-section-body:not(.is-editing) .variant-fields-section {
+  display: none;
+}
+
+.tp-page--priority .priority-section-body.is-editing .variant-fields-section {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--tp-border, rgba(127, 127, 127, 0.25));
+  border-radius: 10px;
+  background: var(--surface-1, var(--surface-2, #fff));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* Sidebar: badge only (the tier text is in the ? help) */
+.tp-page--priority .info-col--side .heat-tier-desc,
+.tp-page--priority .info-col--side .heat-segs,
+.tp-page--priority .info-col--side .heat-seg-labels {
+  display: none;
+}
+
+/* The card title is already the page heading: no second copy in Progrès */
+.tp-page--priority .info-inline-mount--progress .tp-completion-master-title {
+  display: none !important;
+}
+
+/* Sidebar due date: pickers stack instead of squeezing side by side */
+@container (min-width: 620px) {
+  .tp-page--priority .info-col--side .due-date-pickers {
+    flex-direction: column;
+  }
+  .tp-page--priority .info-col--side .due-date-pickers > * {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Status dropdown (Task view): trigger shows the current status, options open in a popover */
+.tp-page--priority .field--statut-embedded .statut-section-body--embedded {
+  position: relative;
+}
+
+.tp-page--priority .field--statut-embedded .statut-embedded-head,
+.tp-page--priority .field--statut-embedded .statut-embedded-bar {
+  display: none;
+}
+
+.tp-page--priority .field--statut-embedded .statut-hero {
+  display: block;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.tp-page--priority .statut-dd-trigger {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--tp-border, rgba(127, 127, 127, 0.25));
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tp-page--priority .statut-dd-trigger:hover,
+.tp-page--priority .is-dd-open .statut-dd-trigger {
+  background: var(--tp-surface-hover, rgba(127, 127, 127, 0.14));
+}
+
+.tp-page--priority .statut-dd-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.tp-page--priority .statut-dd-chevron {
+  color: var(--tp-text-subtle);
+}
+
+.tp-page--priority .field--statut-embedded .statut-groups {
+  display: none;
+}
+
+.tp-page--priority .field--statut-embedded .is-dd-open .statut-groups,
+.tp-page--priority .field--statut-embedded .statut-section-body--embedded.is-dd-open .statut-groups {
+  display: block !important;
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  padding: 6px;
+  border: 1px solid var(--tp-border, rgba(127, 127, 127, 0.25));
+  border-radius: 10px;
+  background: var(--surface-1, var(--surface-2, #fff));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.tp-page--priority .statut-section-body--embedded.is-dd-open .statut-chip-row {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
 }

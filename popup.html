@@ -2,22 +2,29 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trello Cerveau</title>
+  <title>Blue List · Tâche</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
+  <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css?v=polish-1" />
+  <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/effects.css?v=fx-7" />
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
   <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
+  <link rel="stylesheet" href="./components/priority/priority-presets.css" />
   <link rel="stylesheet" href="./components/completion/completion-tree.css?v=tree-1" />
   <link rel="stylesheet" href="./components/goals/goals-ui.css?v=elev-dark-1" />
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-3" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css?v=memory-settings-1" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
@@ -29,34 +36,72 @@
   <script src="./components/shared/version.js"></script>
   <script src="./components/shared/debug-log.js"></script>
   <script src="./components/shared/trello-confirm.js"></script>
-  <script src="./components/shared/context-menu.js?v=ctx-key-2"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
+  <script src="./components/shared/context-menu-core-menu.js"></script>
+  <script src="./components/shared/context-menu-core-agent.js"></script>
+  <script src="./components/shared/context-menu-builders.js"></script>
   <script>
     if (window.PriorityBrand && typeof PriorityBrand.applyDocumentTitle === 'function') {
       PriorityBrand.applyDocumentTitle(document);
     }
   </script>
-  <script src="./components/shared/effects.js?v=fx-7"></script>
+  <script src="./components/shared/effects-sounds-sound.js"></script>
+  <script src="./components/shared/effects-sounds-play.js"></script>
+  <script src="./components/shared/effects-overlays.js"></script>
   <script src="./components/priority/priority-matrix.js?v=due-time-picker-1"></script>
-  <script src="./components/priority/priority-ui.js?v=imp-1"></script>
+  <script src="./components/priority/priority-ui-catalogs-member.js"></script>
+  <script src="./components/priority/priority-ui-catalogs-place.js"></script>
+  <script src="./components/priority/priority-ui-markdown-icons-link.js"></script>
+  <script src="./components/priority/priority-ui-markdown-icons-markdown.js"></script>
+  <script src="./components/priority/priority-ui-color-schemes-due-blocked.js"></script>
+  <script src="./components/priority/priority-ui-color-schemes-due-due.js"></script>
+  <script src="./components/priority/priority-ui-scoring-due.js"></script>
+  <script src="./components/priority/priority-ui-scoring-urgency.js"></script>
+  <script src="./components/priority/priority-ui-score-help.js"></script>
+  <script src="./components/priority/priority-ui-statut-field.js"></script>
+  <script src="./components/priority/priority-ui-overview-field.js"></script>
+  <script src="./components/priority/priority-ui-info-field-desc.js"></script>
+  <script src="./components/priority/priority-ui-info-field-task.js"></script>
+  <script src="./components/priority/priority-ui-info-field-place.js"></script>
+  <script src="./components/priority/priority-ui-info-field-picker.js"></script>
+  <script src="./components/priority/priority-ui-info-field-person.js"></script>
+  <script src="./components/priority/priority-ui-info-field-label.js"></script>
+  <script src="./components/priority/priority-ui-info-field-task-2.js"></script>
+  <script src="./components/priority/priority-ui-info-field-desc-2.js"></script>
+  <script src="./components/priority/priority-ui-info-field.js"></script>
+  <script src="./components/priority/priority-ui-en-attente-field.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field-time.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field-refresh.js"></script>
+  <script src="./components/priority/priority-ui-due-date-field.js"></script>
+  <script src="./components/priority/priority-ui-variant-mount.js"></script>
+  <script src="./components/priority/priority-ui-mini-editors-api-mount.js"></script>
+  <script src="./components/priority/priority-ui-mini-editors-api-mini-editors-gantt-popovers.js"></script>
   <script>
     if (!window.PriorityUI) {
       console.error('Priority popup: priority-ui.js did not expose window.PriorityUI');
     }
   </script>
-  <script src="./components/priority/priority-trello.js?v=gantt-task-modal-1"></script>
+  <script src="./components/priority/priority-trello-board-card-board.js"></script>
+  <script src="./components/priority/priority-trello-board-card-badge.js"></script>
+  <script src="./components/priority/priority-trello-badges-due-due.js"></script>
+  <script src="./components/priority/priority-trello-badges-due-start.js"></script>
+  <script src="./components/priority/priority-trello-sort-actions.js"></script>
   <script src="./components/statut/statut-match.js?v=attente-hourglass-1"></script>
   <script src="./components/statut/statut-trello.js?v=encours-progress-1"></script>
   <script src="./components/shared/tab-autocomplete.js?v=tab-complete-1"></script>
   <script src="./components/completion/completion-tree.js?v=tree-1"></script>
   <script src="./components/shared/insert-gap.js"></script>
-  <script
-    src="./components/completion/completion-ui.js?v=tree-1"
-    onerror="console.error('Priority popup: failed to load completion-ui.js', this.src)"
-  ></script>
-  <script
-    src="./components/completion/completion-trello.js?v=blocked-slider-1"
-    onerror="console.error('Priority popup: failed to load completion-trello.js', this.src)"
-  ></script>
+  <script src="./components/completion/completion-ui-master.js"></script>
+  <script src="./components/completion/completion-ui-sync.js"></script>
+  <script src="./components/completion/completion-ui-nested.js"></script>
+  <script src="./components/completion/completion-ui-suggestion.js"></script>
+  <script src="./components/completion/completion-ui-completion.js"></script>
+  <script src="./components/completion/completion-ui-selection.js"></script>
+  <script src="./components/completion/completion-ui-mount.js"></script>
+  <script src="./components/completion/completion-trello-estimate-scales-estimate.js"></script>
+  <script src="./components/completion/completion-trello-estimate-scales-complete.js"></script>
+  <script src="./components/completion/completion-trello-completion-data-completion.js"></script>
+  <script src="./components/completion/completion-trello-completion-data-completion-2.js"></script>
   <script>
     if (!window.CompletionUI || !window.CompletionTrello) {
       console.error('Priority popup: completion modules did not expose globals', {
@@ -67,7 +112,34 @@
   </script>
   <script src="./components/goals/goals-trello.js?v=goals-1"></script>
   <script src="./components/goals/goals-ui.js?v=goals-1"></script>
-  <script src="./components/agent/agent.js?v=guide-4"></script>
+  <script src="./components/shared/vvd-link.js"></script>
+  <script src="./components/agent/agent-base.js"></script>
+  <script src="./components/agent/agent-provider-provider-settings-http.js"></script>
+  <script src="./components/agent/agent-provider-highlight.js"></script>
+  <script src="./components/agent/agent-context-buildcontext-card-board-snapshot.js"></script>
+  <script src="./components/agent/agent-context-name.js"></script>
+  <script src="./components/agent/agent-context-system.js"></script>
+  <script src="./components/agent/agent-suggest-suggest-split-estimate-helpers.js"></script>
+  <script src="./components/agent/agent-suggest-suggest.js"></script>
+  <script src="./components/agent/agent-suggest-suggest-2.js"></script>
+  <script src="./components/agent/agent-chat-store.js"></script>
+  <script src="./components/agent/agent-parse-action-suggestion-normalizers-post.js"></script>
+  <script src="./components/agent/agent-parse-suggestion.js"></script>
+  <script src="./components/agent/agent-chat-turn-rewrite.js"></script>
+  <script src="./components/agent/agent-chat-turn-chatturn-primary-conversational-entry.js"></script>
+  <script src="./components/agent/agent-chat-turn-status.js"></script>
+  <script src="./components/agent/agent-chat-turn-progress.js"></script>
+  <script src="./components/agent/agent-dream-card-dream-background-consolidate.js"></script>
+  <script src="./components/agent/agent-dream-subtask.js"></script>
+  <script src="./components/agent/agent-dream-action.js"></script>
+  <script src="./components/agent/agent-actions-card.js"></script>
+  <script src="./components/agent/agent-actions-subtasks.js"></script>
+  <script src="./components/agent/agent-actions-assistant.js"></script>
+  <script src="./components/agent/agent-actions-board.js"></script>
+  <script src="./components/agent/agent-actions.js"></script>
+  <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
@@ -80,16 +152,43 @@
   <script src="./components/shared/spellcheck.js?v=spellcheck-4"></script>
   <script src="./components/shared/desc-meta.js?v=desc-meta-1"></script>
   <script src="./components/outlook/outlook-sync.js?v=desc-meta-1"></script>
+  <script src="./components/shared/notify-client.js?v=1"></script>
+  <script src="./components/shared/timers.js?v=1-tm1"></script>
   <script src="./components/agent/agent-guides.js?v=guide-4"></script>
-  <script src="./components/agent/agent-ui.js?v=hl-1"></script>
-  <script src="./components/history/card-history.js?v=echeance-recurring-1"></script>
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
+  <script src="./components/agent/agent-ui-btn.js"></script>
+  <script src="./components/agent/agent-ui-agent.js"></script>
+  <script src="./components/agent/agent-ui-play.js"></script>
+  <script src="./components/agent/agent-ui-face.js"></script>
+  <script src="./components/agent/agent-ui-listen.js"></script>
+  <script src="./components/agent/agent-ui-suggestion.js"></script>
+  <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
+  <script src="./components/agent/agent-ui-lane.js"></script>
+  <script src="./components/agent/agent-ui.js"></script>
+  <script src="./components/history/card-history-history.js"></script>
+  <script src="./components/history/card-history-describe.js"></script>
   <script src="./components/history/history-ui.js?v=history-5"></script>
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/back-button.js"></script>
+  <link rel="stylesheet" href="./components/shared/back-button.css" />
+  <script src="./components/shared/page-toolbar.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
+  <link rel="stylesheet" href="./components/shared/page-toolbar.css" />
+  <link rel="stylesheet" href="./components/shared/card-fields.css" />
 </head>
 <body class="tp-page tp-page--priority tp-page--has-tabs is-booting">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
   <script>
     // Same tab strip as every view: the other tabs open on this card (id resolved once the page has booted).
@@ -109,6 +208,7 @@
     aria-live="polite"
     aria-busy="true"
   >
+    <!-- Loading placeholder -->
     <div class="tp-popup-boot-skeleton" aria-hidden="true">
       <div class="tp-popup-boot-skel-shell">
         <div class="tp-popup-boot-skel-main">
@@ -162,11 +262,12 @@
         </aside>
       </div>
     </div>
+    <!-- Loading spinner and message -->
     <div class="tp-popup-boot-inner">
       <span class="tp-popup-boot-spinner" aria-hidden="true">
         <i class="ti ti-loader-2"></i>
       </span>
-      <p class="tp-popup-boot-msg" id="popupBootMsg">Ouverture de Cerveau…</p>
+      <p class="tp-popup-boot-msg" id="popupBootMsg">Ouverture de Blue List…</p>
       <div
         class="tp-popup-boot-bar"
         id="popupBootBarTrack"
@@ -181,7 +282,9 @@
       <ul class="tp-popup-boot-steps" id="popupBootSteps"></ul>
     </div>
   </div>
+  <!-- Priority editor -->
   <div class="compare-page" id="popupMain">
+    <!-- Brain (Cerveau) shell -->
     <div class="cerveau-shell" id="cerveauShell">
       <div class="cerveau-main">
         <div class="compare-grid" id="priorityMount"></div>
@@ -198,6 +301,7 @@
       <aside class="cerveau-assistant" id="assistantRail" hidden></aside>
     </div>
   </div>
+  <!-- Version and build date -->
   <div class="tp-build-info tp-popup-build-info" id="buildInfo" hidden></div>
 
   <script>
@@ -246,6 +350,7 @@
     }
     // popup.html is opened as a fullscreen Trello modal (form + Assistant rail).
     document.body.classList.add('is-cerveau-fullscreen');
+    if (window.BackButton) BackButton.mount();
 
     var POPUP_BOOT_TIMEOUT_MS = 12000;
     var bootTimer = null;
@@ -329,7 +434,7 @@
       var icon = boot && boot.querySelector('.tp-popup-boot-spinner .ti');
       var steps = document.getElementById('popupBootSteps');
       var bar = document.getElementById('popupBootBarTrack');
-      if (msg) msg.textContent = text || 'Ouverture de Cerveau\u2026';
+      if (msg) msg.textContent = text || 'Ouverture de Blue List\u2026';
       if (boot) {
         boot.classList.toggle('is-error', !!isError);
         boot.setAttribute('aria-busy', isError ? 'false' : 'true');
@@ -408,7 +513,7 @@
         }
       });
       bootActiveId = null;
-      setBootMessage('Cerveau est pr\u00eat', false);
+      setBootMessage('Blue List est pr\u00eat', false);
       renderBootSteps();
       bootSettled = true;
       document.body.classList.remove('is-boot-error');
@@ -2375,10 +2480,9 @@
       var trimmed = typeof name === 'string' ? name.trim() : '';
       if (trimmed) cardNameCache = trimmed;
       document.title =
-        trimmed ||
-        (window.PriorityBrand && typeof PriorityBrand.getAppName === 'function'
-          ? PriorityBrand.getAppName()
-          : 'Trello Cerveau');
+        window.PriorityBrand && typeof PriorityBrand.pageTitle === 'function'
+          ? PriorityBrand.pageTitle(trimmed || 'Tâche')
+          : 'Blue List · ' + (trimmed || 'Tâche');
       if (infoUi && typeof infoUi.setTitle === 'function') {
         infoUi.setTitle(name || '');
       } else {
@@ -6104,7 +6208,7 @@
               // Popup width is fixed (narrow) by Trello; modal is wide enough for statut mapping.
               return t
                 .modal({
-                  title: 'Paramètres du Cerveau',
+                  title: 'Paramètres de Blue List',
                   url: PriorityTrello.pageUrl('./settings.html'),
                   fullscreen: true,
                   accentColor: '#22272B',
@@ -6146,7 +6250,7 @@
       selection = selection || {};
       return t
         .modal({
-          title: 'Paramètres du Cerveau',
+          title: 'Paramètres de Blue List',
           url: PriorityTrello.pageUrl('./settings.html'),
           fullscreen: true,
           accentColor: '#22272B',
@@ -6211,7 +6315,7 @@
           })
           .catch(function (err) {
             console.error('objectif create failed', err);
-            window.alert((err && err.message) || 'Création impossible');
+            window.TpErrors.notify((err && err.message) || 'Création impossible', { title: 'Création impossible', err: err });
           })
           .then(function () {
             btn.disabled = false;
@@ -6324,7 +6428,7 @@
               })
               .catch(function (err) {
                 console.error('setCardProjectId failed', err);
-                window.alert((err && err.message) || 'Liaison impossible');
+                window.TpErrors.notify((err && err.message) || 'Liaison impossible', { title: 'Liaison impossible', err: err });
                 return refreshObjectifData();
               });
             return;
@@ -6338,7 +6442,7 @@
             })
             .catch(function (err) {
               console.error('setCardProjectId failed', err);
-              window.alert((err && err.message) || 'Liaison impossible');
+              window.TpErrors.notify((err && err.message) || 'Liaison impossible', { title: 'Liaison impossible', err: err });
               return refreshObjectifData();
             });
         });
@@ -6522,7 +6626,9 @@
       // Statut chips / Bloqué nest above completion (filled by mountStatutSection).
       var statutMount = document.createElement('div');
       statutMount.className = 'statut-in-progress-mount';
-      progressBody.appendChild(statutMount);
+      // Task view: the status lives in the metadata sidebar, not inside Progrès.
+      var statutHost = infoUi && typeof infoUi.getStatutHost === 'function' ? infoUi.getStatutHost() : null;
+      (statutHost || progressBody).appendChild(statutMount);
 
       var completionMount = document.createElement('div');
       completionMount.id = 'completionMount';
@@ -7308,6 +7414,7 @@
         defaults: initialDefaults,
         focusSection: focusSection,
         dimensions: PriorityTrello.PRIORITY_DIMENSIONS,
+        showPriorityPresets: true,
         experimental: experimentalFlags,
         getBlockedSubtasks: getBlockedSubtasks,
         onBlockedReasonAdded: function (reason) {
@@ -7341,6 +7448,30 @@
           });
         },
       });
+      var priorityBody = variant.card && variant.card.querySelector('.priority-section-body');
+      if (priorityBody) {
+        var presets = document.createElement('div');
+        presets.className = 'priority-presets';
+        [
+          { icon: 'flame', label: 'Fire drill', empressement: 4, impact: 4, ease: 1 },
+          { icon: 'bolt', label: 'Quick win', empressement: 1, impact: 4, ease: 5 },
+          { icon: 'calendar', label: 'Scheduled', empressement: 2, impact: 3, ease: 3 },
+          { icon: 'bulb', label: 'Idea', empressement: 0, impact: 2, ease: 4 }
+        ].forEach(function (preset) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.innerHTML = '<i class="ti ti-' + preset.icon + '" aria-hidden="true"></i> ' + preset.label;
+          button.addEventListener('click', function () {
+            variant.setState({
+              empressement: preset.empressement,
+              impact: preset.impact,
+              ease: preset.ease
+            });
+          });
+          presets.appendChild(button);
+        });
+        priorityBody.insertBefore(presets, priorityBody.querySelector('.variant-fields-section'));
+      }
       completeBootStep('priority');
 
       // Build the sections' DOM synchronously in order, but let their Trello data
@@ -7411,8 +7542,7 @@
       if (featureOn('statut')) {
         beginBootStep('statut');
         var statutMount =
-          (progressBody &&
-            progressBody.querySelector('.statut-in-progress-mount')) ||
+          document.querySelector('.statut-in-progress-mount') ||
           null;
         pParts.push(
           Promise.resolve(mountStatutSection(statutMount)).then(function () {
@@ -8418,5 +8548,8 @@
       }
     });
   </script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

@@ -5,11 +5,11 @@ var vm = require('vm');
 
 var sandbox = { window: {}, StatutMatch: null, StatutTrello: null };
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, '..', 'components', 'statut', 'statut-match.js'), 'utf8'),
+  require('./component-source').read('statut/statut-match.js'),
   sandbox
 );
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, '..', 'components', 'statut', 'statut-trello.js'), 'utf8'),
+  require('./component-source').read('statut/statut-trello.js'),
   sandbox
 );
 
@@ -115,8 +115,8 @@ var uncatHidden = groupsHidden.filter(function (g) { return g.key === '_none'; }
 check('includeUnassigned false hides uncategorized', !uncatHidden);
 
 check('categoryStyle completed green', !!(SM.categoryStyle && SM.categoryStyle('completed').icon === 'check'));
-check('categoryStyle blocked ban', SM.categoryStyle('blocked').icon === 'ban');
-check('categoryStyle started play', SM.categoryStyle('started').icon === 'play');
+check('categoryStyle blocked ban', SM.categoryStyle('blocked').icon === 'pause');
+check('categoryStyle started half', SM.categoryStyle('started').icon === 'half');
 
 // --- Previous Statut restore (Progrès leaves 100%) ---
 check('STATUT_PREVIOUS_LIST_KEY export', ST.STATUT_PREVIOUS_LIST_KEY === 'statutPreviousListId');
