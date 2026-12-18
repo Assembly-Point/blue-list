@@ -55,7 +55,7 @@
     { key: 'assistant', label: 'Assistant', icon: 'message-chatbot', page: './assistant.html' },
     { key: 'settings', label: 'Paramètres', icon: 'settings', page: './settings.html', sections: [
       { key: 'appearance', label: 'Apparence', icon: 'brush' },
-      { key: 'language', label: 'Langue', icon: 'language' },
+      { key: 'language', label: 'Langue de l’assistant', icon: 'language' },
       { key: 'tasks', label: 'Tâches', icon: 'checkbox' },
       { key: 'people', label: 'Profil et annuaires', icon: 'user' },
       { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
