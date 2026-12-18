@@ -10,10 +10,13 @@ import { applyRoadmap, emptyState } from '../roadmap.js';
 import { applyShare } from '../share.js';
 import { automationAlarm, automationOp } from './automations/account.js';
 import { BUCKETS as AUTOMATION_BUCKETS } from './automations/service.js';
+import { notifyAlarm, notifyOp, notifyWake } from './notify/account.js';
+import { hubOp } from './notify/hub.js';
+import { BUCKETS as NOTIFY_BUCKETS } from './notify/service.js';
 import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
-const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', ...AUTOMATION_BUCKETS];
+const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', ...AUTOMATION_BUCKETS, ...NOTIFY_BUCKETS, 'hub', 'tgcode', 'tgchat'];
 const GOOGLE_KEY = 'connection';
 /** A save waits this long after a change, so a burst of edits is one write to Drive. */
 const AUTOSAVE_DELAY_MS = 10 * 1000;
@@ -182,8 +185,11 @@ export class WorkStore extends DurableObject {
   async boardRest(user, method, pathname, params) {
     const board = this.board(user);
     const out = board.rest(method, pathname, params);
-    if (out.status < 400 && this.flushBoard(board)) await this.markDirty();
-    else board.takeChanges();
+    if (out.status < 400 && this.flushBoard(board)) {
+      await this.markDirty();
+      // A due date may have moved: the reminder alarm follows it.
+      await notifyWake(this);
+    } else board.takeChanges();
     return out;
   }
 
@@ -199,7 +205,7 @@ export class WorkStore extends DurableObject {
     if (state.board.id !== current.board.id) throw new Error('backup_other_account');
     if (state.cards.length > LIMITS.cards || state.lists.length > LIMITS.lists) throw new Error('backup_too_large');
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa')");
+      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa', 'notify', 'notifyinbox', 'notifyjob')");
       this.writeBoard(state);
       // A restored board is older than Trello: forget the links, so nothing gets archived there for being absent here.
       const link = this.trelloLink();
@@ -290,7 +296,9 @@ export class WorkStore extends DurableObject {
    */
   async eraseAll({ keepDriveOff = false, account = false } = {}) {
     if (this.syncing) await this.syncing;
-    const google = [this.connection(), this.calendarConnection()].map((c) => c && c.refreshToken).filter(Boolean);
+    const gmail = (this.getValue('notify', 'channels') || {}).gmail;
+    const google = [this.connection(), this.calendarConnection(), this.importConnection(), gmail].map((c) => c && c.refreshToken).filter(Boolean);
+    this.notifier = null;
     const link = this.trelloLink();
     const marks = this.erasedMarks();
     await this.ctx.storage.deleteAlarm();
@@ -347,6 +355,7 @@ export class WorkStore extends DurableObject {
   /** The Durable Object alarm: the delayed Drive save and the Trello sync, tried again later when one fails. */
   async alarm() {
     await automationAlarm(this);
+    await notifyAlarm(this);
     await this.syncTrello();
     const c = this.connection();
     if (c && c.error !== 'revoked' && (this.getValue('google', 'dirty') || c.error === 'failed')) {
@@ -355,6 +364,16 @@ export class WorkStore extends DurableObject {
       const after = this.connection();
       if (after && after.error === 'failed') await this.wake(Math.min((after.tries || 1) * RETRY_STEP_MS, RETRY_MAX_MS));
     }
+  }
+
+  /** The open app's notifications (notify/account.js). */
+  notifications(user, op, args) {
+    return notifyOp(this, user, op, args);
+  }
+
+  /** What every account's notifications share (its own instance, named 'notify': notify/hub.js). */
+  notifyHub(op, args) {
+    return hubOp(this, op, args);
   }
 
   /** The open app's automations (automations/account.js). */

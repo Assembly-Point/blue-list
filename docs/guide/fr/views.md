@@ -51,3 +51,9 @@ Ce qui bloque quoi, et quoi faire ensuite.
 ## Automatisations
 
 Dans bluelist.io/app, une automatisation enchaîne des blocs : « Quand… » (message Telegram, heure, webhook), « Si… » (le message contient un mot), puis « Alors… » (créer ou terminer une carte, demander à l’assistant, envoyer un message, attendre). Cliquez un bloc dans la liste pour l’ajouter à la suite, branchez les points, puis « Tester ». L’onglet Connecteurs liste Telegram, Discord, Slack, le webhook et l’assistant, avec leur statut ; cliquez une ligne pour la configurer. Les jetons et les adresses sont chiffrés sur le serveur.
+
+## Notifications
+
+Dans bluelist.io/app, ouvrez Paramètres > Notifications. Activez les canaux voulus : cet appareil (notification push, même l’onglet fermé), courriel, Gmail, Telegram (un lien ouvre le bot Blue List, appuyez sur Démarrer) ou Signal (un code confirme votre numéro). Le bouton Essai envoie une notification d’essai sur un canal.
+
+Sous « Quoi envoyer », cochez ce que chaque canal reçoit : échéances, minuteurs, automatisations et résumé du matin. Choisissez aussi le délai du rappel d’échéance, l’heure du résumé et les heures « Ne pas déranger ». La cloche en haut à droite garde les notifications non lues.

@@ -13,6 +13,7 @@
 //   POST /app/api/google/restore         reads the Drive backup back into the board
 //   POST /app/api/google/disconnect      forgets the connection and revokes the token
 //   GET  /app/api/auth/google/calendar   asks Google for permission to read and write the calendar
+//   GET  /app/api/auth/google/gmail      asks Google for permission to send mail as the person (notifications)
 //   *    /app/api/calendar/*             the Calendar view (calendar-routes.js)
 //   *    /app/api/trello-link/*          the optional two-way sync with a Trello board (trello-routes.js)
 //   POST /app/api/erase                  erases the account's data; /app/api/delete-account also signs it out
@@ -22,6 +23,7 @@ import { addAccount, listAccounts, signOut, switchAccount } from './accounts.js'
 import { CALENDAR_SCOPES } from './calendar.js';
 import { handleCalendar } from './calendar-routes.js';
 import { IMPORT_SCOPE, handleDriveImport } from './drive-import.js';
+import { GMAIL_SCOPE } from './notify/channels.js';
 import { forgetMarks } from './ended.js';
 import { handleTrelloLink } from './trello-routes.js';
 import { verifyJwt } from './jwt.js';
@@ -71,6 +73,11 @@ export async function handleAppAuth(request, env, url, user, route) {
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/calendar?error=unconfigured`);
     return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'calendar', scope: CALENDAR_SCOPES.join(' ') }));
   }
+  if (route === '/google/gmail') {
+    if (!user) return redirect(`${app.prefix}/`);
+    if (!isConfigured(env, app)) return redirect(`${app.prefix}/settings?section=notifications&error=unconfigured`);
+    return redirect(await startGoogleSignIn(env, request.url, app, { sub: user.sub, email: user.email, purpose: 'gmail', scope: GMAIL_SCOPE }));
+  }
   if (route === '/google/import') {
     if (!user) return redirect(`${app.prefix}/`);
     if (!isConfigured(env, app)) return redirect(`${app.prefix}/drive?error=unconfigured`);
@@ -85,6 +92,7 @@ export async function handleAppAuth(request, env, url, user, route) {
       return redirect(`${app.prefix}/?signin=failed`);
     }
     if (state.purpose === 'import') return finishImport(request, env, user, state);
+    if (state.purpose === 'gmail') return finishGmail(request, env, user, state);
     if (state.purpose === 'calendar') return finishCalendar(request, env, user, state);
     if (state.purpose === 'connect') return finishConnect(request, env, user, state);
     if (url.searchParams.get('error')) return redirect(`${app.prefix}/?signin=failed`);
@@ -148,6 +156,22 @@ async function finishImport(request, env, user, state) {
     return back('connected=1');
   } catch (err) {
     console.error('drive import connect failed', err);
+    return back('error=connect');
+  }
+}
+
+/** Ends a Gmail connect: back to Settings > Notifications, which shows what happened. */
+async function finishGmail(request, env, user, state) {
+  const back = (outcome) => redirect(`${OPEN_APP.prefix}/settings?section=notifications&${outcome}`);
+  if (!user || !state.sub || user.sub !== state.sub) return back('error=connect');
+  if (new URL(request.url).searchParams.get('error')) return back('error=declined');
+  try {
+    const granted = await finishGoogleConnect(env, request.url, OPEN_APP, state);
+    if (!granted.scope.split(' ').includes(GMAIL_SCOPE)) return back('error=declined');
+    await storeOf({ ...env, APP_USER: user }).notifications(user, 'gmailConnect', { refreshToken: granted.refreshToken, email: granted.email });
+    return back('connected=gmail');
+  } catch (err) {
+    console.error('gmail connect failed', err);
     return back('error=connect');
   }
 }

@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Notifications : nouveau dans Paramètres. Recevez vos échéances, minuteurs, automatisations et un résumé du matin sur cet appareil (notification push), par courriel, Gmail, Telegram ou Signal, et choisissez quoi va où. La cloche garde les dernières.
+- Minuteur : la carte de tâche a une section Minuteur (lecture, durées rapides ou « 45 min », compte à rebours, pause, +5 min, arrêt). À la fin, « Terminé » propose d’ajouter du temps ou de marquer la tâche terminée, et la notification en haut de page offre les mêmes deux actions.
 - Menu latéral : le bouton « ... » de chaque ligne ouvre un menu pour définir la page d’accueil ou masquer la ligne, à la place des deux boutons.
 - Parcours et Mindmap : la recherche garde chaque lettre tapée vite (accents, curseur et Échap compris, et plus de gel de la carte en tapant longtemps), et la barre « Nouvelle carte » de Parcours repose aussi en petit bouton +.
 - Recherche : Ctrl+K ouvre la recherche globale aussi dans Historique, Performance, Console, Statistiques et Automatisations (avec le champ « Chercher » en haut), et dans Notes il va à la barre de recherche de la page. Sur très petit téléphone, « Se connecter » de la démo devient une icône.

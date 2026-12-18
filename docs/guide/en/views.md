@@ -51,3 +51,9 @@ A map of what blocks what, and what to do next.
 ## Automations
 
 In bluelist.io/app, an automation chains blocks: "When…" (Telegram message, time of day, webhook), "If…" (the message contains a word), then "Then…" (create or complete a card, ask the assistant, send a message, wait). Click a block in the list to add it next, connect the dots, then press "Tester". The Connecteurs tab lists Telegram, Discord, Slack, the webhook and the assistant with their status; click a row to set it up. Tokens and addresses are encrypted on the server.
+
+## Notifications
+
+In bluelist.io/app, open Settings > Notifications. Switch on the channels you want: this device (push notification, even with the tab closed), email, Gmail, Telegram (a link opens the Blue List bot, press Start) or Signal (a code confirms your number). The Test button sends a trial notification on one channel.
+
+Under "What to send", tick what each channel receives: due dates, timers, automations and the morning summary. You can also choose the due date reminder lead, the time of the summary and the "Do not disturb" hours. The bell at the top right keeps the unread notifications.

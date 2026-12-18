@@ -1,5 +1,6 @@
 // Glue between a WorkStore and its automations: the operations the routes ask for, and the alarm.
 
+import { notifyOp } from '../notify/account.js';
 import { createAutomations } from './service.js';
 
 function serviceOf(store) {
@@ -11,6 +12,7 @@ function serviceOf(store) {
       timeZone: store.env.TIMEZONE,
       boardId: () => store.board(user()).state.board.id,
       rest: (method, path, params) => store.boardRest(user(), method, path, params),
+      notify: (note) => notifyOp(store, user(), 'send', { note }),
     });
   }
   return store.auto;

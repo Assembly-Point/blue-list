@@ -14,7 +14,7 @@ export const LIMITS = { flows: 50, nodes: 60, queue: 50, runsKept: 100, runsPerD
 
 export const BUCKETS = ['autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa'];
 
-export function createAutomations({ store, secret, timeZone, rest, boardId, fetcher, now = Date.now, sleep }) {
+export function createAutomations({ store, secret, timeZone, rest, boardId, notify, fetcher, now = Date.now, sleep }) {
   const meta = () => store.getValue('autometa', 'state') || { day: '', count: 0, seq: 0 };
   const flows = () => store.getValue('autoflow', 'flows') || [];
   const schedule = () => store.getValue('autoflow', 'schedule') || {};
@@ -120,7 +120,7 @@ export function createAutomations({ store, secret, timeZone, rest, boardId, fetc
       record(job, flow, { status: 'error', steps: job.done });
       return store.put('autoqueue', { [job.id]: null });
     }
-    const handlers = handlersFor({ model: model(), secrets: connection, rest, boardId: typeof boardId === 'function' ? boardId() : boardId, fetcher });
+    const handlers = handlersFor({ model: model(), secrets: connection, rest, boardId: typeof boardId === 'function' ? boardId() : boardId, notify, fetcher });
     const result = await runFlow({
       model: model(), flow, event: job.event, handlers, done: job.done, now, sleep,
       checkpoint: (steps) => store.put('autoqueue', { [job.id]: { ...job, done: steps } }),
