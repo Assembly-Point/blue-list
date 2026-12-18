@@ -123,3 +123,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-18 claude: removed unused leftovers from the repo audit (nested duplicate folder, old icons and docs, runner bat, gym, landing-lab, completion, setup/). See handoffs/2026-12-18-0935-claude-repo-audit.md.
 2026-12-18 claude: Assistant new-conversation screen no longer shows the fixed starting points under the AI's suggestions (components/agent/assistant-welcome.css).
 2026-12-18 claude: focus-bar points: a card with no saved progress starts at 0, so finishing it in one go earns points, never 0 (components/shared/focus-bar.js, test/focus-bar-model.test.js)
+2026-12-18 claude: Table gets an Étoiles column (focus-bar points per task, min 1, blank for non-tasks) (components/table/table-model.js, table.html, components/shared/side-nav.js)

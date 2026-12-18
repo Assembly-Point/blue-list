@@ -360,15 +360,18 @@
     css.rel = 'stylesheet';
     css.href = built('./components/shared/focus-bar.css');
     doc.head.appendChild(css);
-    var model = doc.createElement('script');
-    model.src = built('./components/shared/focus-bar-model.js');
-    model.onload = function () {
+    // A page (the Table) may already hold the model, which it needs for its own columns.
+    var loadBar = function () {
       var js = doc.createElement('script');
       js.id = 'fb-script';
       js.src = built('./components/shared/focus-bar.js');
       js.onload = function () { if (global.FocusBar) mount(); };
       doc.body.appendChild(js);
     };
+    if (global.FocusBarModel) { loadBar(); return; }
+    var model = doc.createElement('script');
+    model.src = built('./components/shared/focus-bar-model.js');
+    model.onload = loadBar;
     doc.body.appendChild(model);
   }
 
