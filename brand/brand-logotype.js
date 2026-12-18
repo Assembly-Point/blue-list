@@ -1,15 +1,15 @@
 /* Logotype downloads: PNGs drawn in the browser from the wordmark (nothing binary is stored).
-   Same artwork as assets/logotype.svg: "Blue" in blue, "List" in navy, Lexend 700, on a 270 x 90 box. */
+   Same artwork as assets/logotype.svg: "Blue" in blue, "List" in navy, Montserrat 700, on a 270 x 90 box. */
 (function () {
   var W = 270, H = 90, OUT = 1200; // artwork box, PNG width in pixels
   async function render(mode) {
-    try { await document.fonts.load('700 60px Lexend'); } catch (e) { /* system face */ }
+    try { await document.fonts.load('700 60px Montserrat'); } catch (e) { /* system face */ }
     var s = OUT / W, pad = mode === 'background' ? Math.round(OUT * 0.08) : 0;
     var c = document.createElement('canvas');
     c.width = Math.round(W * s) + pad * 2; c.height = Math.round(H * s) + pad * 2;
     var ctx = c.getContext('2d');
     if (mode === 'background') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
-    ctx.font = '700 ' + 60 * s + 'px Lexend, "Segoe UI", sans-serif';
+    ctx.font = '700 ' + 60 * s + 'px Montserrat, "Segoe UI", sans-serif';
     ctx.textBaseline = 'alphabetic';
     if ('letterSpacing' in ctx) ctx.letterSpacing = (-0.01 * 60 * s) + 'px';
     var blue = 'Blue', x = pad + 6 * s, y = pad + 66 * s;

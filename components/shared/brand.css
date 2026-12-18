@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
 /* The wordmark beside the blueberry: "Blue" in the brand blue, "List" in navy (near white when dark).
    The only place these two colours are written; imported by side-nav.css, landing-page.css and legal.css. */
 :root { --bl-blue: #2563EB; --bl-ink: #0F172A; }
@@ -6,5 +7,5 @@
 }
 :root[data-color-mode='dark'] { --bl-blue: #5B9BFF; --bl-ink: #F1F5F9; }
 
-.bl-word { color: var(--bl-ink); font-family: Lexend, 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.bl-word { color: var(--bl-ink); font-family: Montserrat, 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 .bl-word em { font-style: normal; color: var(--bl-blue); }
