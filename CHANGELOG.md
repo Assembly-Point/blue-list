@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Partager : un lien public de votre avancement (projets, tâches et sous-tâches choisis) s’ouvre comme une note, avec un cercle de progression par tâche et, en haut au milieu, une barre globale avec le temps restant. Bouton Partager dans les outils de chaque vue.
 - Erreurs : les échecs d’enregistrement, de synchronisation et de chargement ne sont plus une ligne de texte dans la barre d’état, mais le panneau d’erreur avec Réessayer, Copier les détails et Ignorer.
 - Assistant en bas de page, sur téléphone : la boîte tient sur une seule ligne (le texte, « … » et envoyer) au lieu de 146 px de haut ; « … » ouvre les fichiers et les réglages dessous. En paysage, le bouton « … » ne se décale plus sous le doigt.
 - Tableau : la recherche ne perd plus de lettres en tapant vite (accents compris), garde le curseur en place, et Échap l’efface.

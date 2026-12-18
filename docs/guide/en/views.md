@@ -8,6 +8,10 @@ In the left menu, hover a row: the house makes it your home page and the eye hid
 
 At the top centre, the bar shows the open task and how far it is. Finish a step in any view: the bar moves, and the star on the right adds the points earned. Points are computed for you from the estimate, the difficulty (ease), the reach (impact) and the urgency; a whole task is worth more than its steps. Undoing a completion takes its points back. Click the star to see the latest gains. Opening another task shows it in the bar.
 
+## Sharing progress
+
+The Share button (in the tools at the top of each view) makes a public link: give it a title and a note, tick the projects, tasks and sub tasks to show, then Publish and Copy the link. The reader sees a note-style list, a progress circle per task and, at the top centre, the overall bar with the time left. The link updates itself when you open Share, and at most every 10 minutes when a view loads. Only this browser can edit or remove the link.
+
 ## Dashboard
 
 Today, triage and the orchestrator: what needs you now.

@@ -7,6 +7,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { LIMITS, NativeBoard, metaOf, normalizeState, starterState } from './native.js';
 import { GoogleAccessError, runSaves } from './google.js';
 import { applyRoadmap, emptyState } from '../roadmap.js';
+import { applyShare } from '../share.js';
 import { automationAlarm, automationOp } from './automations/account.js';
 import { BUCKETS as AUTOMATION_BUCKETS } from './automations/service.js';
 import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
@@ -42,6 +43,15 @@ export class WorkStore extends DurableObject {
     const { result, changed } = applyRoadmap(state, op);
     if (changed) this.put('roadmap', { state });
     return result;
+  }
+
+  /** Public progress links (their own instance, named 'share'): one row per link in the 'share' bucket. */
+  shareApply(op) {
+    return applyShare(
+      (id) => this.getValue('share', id),
+      (id, value) => this.put('share', { [id]: value }),
+      op,
+    );
   }
 
   getBucket(bucket) {
