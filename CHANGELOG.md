@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Téléphone : la barre d'outils du Tableau, du Gantt, du Kanban et de la Mindmap n'est plus coupée, ce qui ne tient pas passe dans un bouton « … » (en bleu quand un filtre ou une option y est active).
 - Clavier : une vue chargée en arrière-plan ne vole plus le focus pendant que vous tapez (la recherche ne perd plus de lettres dans les premières secondes).
 - Documents : la recherche n’affiche plus qu’un message, et quand des tâches terminées correspondent mais sont masquées, une seule ligne propose de les afficher ; annuler l’archivage du document ouvert le rouvre, modifiable. Notes : Ctrl+Z après avoir épinglé ou désépinglé rend aussi la place de la note, et le message d’annulation reste visible. Les valeurs vides des cartes disent ce qu’elles ajoutent (« Ajouter une personne », « Choisir un type »), et le sélecteur de couverture a la taille de ses pastilles.
 - Tableau : déplacer une carte vers un autre projet s’annule en une fois (projet et place), avec Ctrl+Z ou depuis l’historique.
