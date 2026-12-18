@@ -65,6 +65,7 @@
       if (e.type === 'move') return S.TT().moveCard(M.t, e.targetId, val, back ? e.beforePos : e.afterPos);
       if (e.type === 'reorder') return S.TT().reorderCard(M.t, e.targetId, val);
       if (e.type === 'progress') return M.writeProgress(e.targetId, val);
+      if (e.type === 'name') return S.TT().saveName(M.t, e.targetId, val);
       return Promise.reject(new Error('Cette modification ne peut pas être annulée'));
     };
     M.histVerb = function histVerb(e) {
@@ -525,7 +526,11 @@
       kids.push(S.h('div', { class: 'kb-head' }, [
         global.TableMenu.selectBox(picked, 'Sélectionner', function (e) { M.pickCard(row.id, e.shiftKey); }),
         // Blocked title turns red, the same as the Table's blocked title (shared .is-blocked wording, handoff 060).
-        S.h('div', { class: 'kb-title' + (row.blocked ? ' is-blocked' : ''), text: row.name || 'Sans titre' }),
+        S.h('div', {
+          class: 'kb-title' + (row.blocked ? ' is-blocked' : ''),
+          text: row.name || 'Sans titre',
+          ondblclick: function (e) { e.stopPropagation(); M.renameCard(row); },
+        }),
       ]));
       var stepText = global.WorkOS && global.WorkOS.stepText(row);
       if (stepText) kids.push(S.h('div', { class: 'kb-step', text: stepText }));
@@ -712,6 +717,7 @@
         { icon: row.blocked ? 'player-play' : 'player-pause', label: row.blocked ? 'Débloquer' : 'Bloquer', action: function () { M.setRowBlocked(row, !row.blocked); } },
         { sep: true },
         { icon: 'external-link', label: 'Ouvrir la carte', action: function () { M.openCard(row); } },
+        { id: 'rename', icon: 'pencil', label: 'Renommer', hint: 'F2', action: function () { M.renameCard(row); } },
         {
           icon: 'app-window',
           label: 'Ouvrir dans',
