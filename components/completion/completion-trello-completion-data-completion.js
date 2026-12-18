@@ -765,6 +765,7 @@ var S = (global.CompletionTrelloParts = global.CompletionTrelloParts || {});
       name: item.text,
       idList: options.idList,
       pos: options.pos || 'bottom',
+      plan: false,
     });
     if (!createResult || !createResult.ok) {
       return {

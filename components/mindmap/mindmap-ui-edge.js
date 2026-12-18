@@ -992,14 +992,14 @@
       var CF = global.CardFields;
       var est = rec.estimatedMinutes > 0 && CF && CF.formatMinutes ? CF.formatMinutes(rec.estimatedMinutes) : '';
 
-      /** One property row: its chips (or a quiet "Cliquer pour ajouter…"), the whole row opens the picker. */
-      function entityRow(label, kind, chips, slot) {
+      /** One property row: its chips (or a quiet "Ajouter une personne"), the whole row opens the picker. */
+      function entityRow(label, kind, chips, slot, emptyText) {
         var open = S.h('button', {
           class: 'mm-ent',
           type: 'button',
           title: label,
           onclick: function (ev) { M.openEntityPicker(rec, kind, ev.currentTarget, slot); },
-        }, chips.length ? chips : [S.h('span', { class: 'mm-empty', text: 'Cliquer pour ajouter…' })]);
+        }, chips.length ? chips : [S.h('span', { class: 'mm-empty' }, [S.icon('plus'), ' ' + emptyText])]);
         return S.h('div', { class: 'mm-field' }, [S.h('span', { text: label }), open]);
       }
       var CE = global.CardEntities;
@@ -1029,9 +1029,9 @@
           fieldBtn('estimate', 'clock', est || 'Estimer…'),
           fieldBtn('blocked', 'ban', rec.blocked ? 'Bloqué' : 'Bloquer…', rec.blocked ? ' mm-btn--danger' : ''),
         ]),
-        entityRow('Personnes', 'people', peopleChips),
-        entityRow('Lieux', 'places', placeChips),
-        entityRow('Étiquettes', 'labels', labelChips),
+        entityRow('Personnes', 'people', peopleChips, undefined, 'Ajouter une personne'),
+        entityRow('Lieux', 'places', placeChips, undefined, 'Ajouter un lieu'),
+        entityRow('Étiquettes', 'labels', labelChips, undefined, 'Ajouter une étiquette'),
         S.h('h4', { class: 'mm-card-h', text: 'Description' }),
         descBody,
       ]));

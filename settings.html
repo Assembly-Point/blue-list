@@ -116,6 +116,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
   <script src="./components/shared/ai-complete.js"></script>
@@ -192,6 +194,7 @@
   <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
   <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
@@ -608,6 +611,10 @@
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Ton</span>
         <select id="profileTone" class="tp-select" aria-label="Ton de l’assistant"></select>
+      </label>
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="plannerToggle" checked />
+        <span>Compléter les nouvelles cartes avec l’IA</span>
       </label>
       <div id="assistantSettingsMount" class="tp-page--priority"></div>
     </div>
@@ -2162,6 +2169,7 @@
       settingsOnly: true,
       resizeBody: false,
     });
+    if (window.TaskPlanner) TaskPlanner.bindToggle(document.getElementById('plannerToggle'), t);
 
     document.getElementById('showGuide').addEventListener('click', () => {
       var guideTitle =
