@@ -147,7 +147,20 @@
     schedPop.hidden = true;
     bar.appendChild(schedBtn);
     composer.appendChild(schedPop);
+    // Phones: the box rests as one line (text, "…", send); "…" opens the files and settings under it (assistant-dock.css).
+    var more = el('button', 'ad-dock-btn ad-dock-more');
+    more.type = 'button';
+    more.title = 'Plus d’options';
+    more.setAttribute('aria-label', 'Plus d’options');
+    more.setAttribute('aria-expanded', 'false');
+    more.appendChild(icon('dots'));
+    function setMore(on) {
+      root.classList.toggle('is-more', on);
+      more.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    more.addEventListener('click', function () { setMore(!root.classList.contains('is-more')); });
     bar.appendChild(stop);
+    bar.appendChild(more);
     bar.appendChild(send);
     var loadHost = el('div', 'ad-dock-load');
     loadHost.hidden = true;
@@ -489,6 +502,7 @@
       var text = input.value.trim();
       var sending = box.list();
       if (busy || (!text && !sending.length)) return;
+      setMore(false);
       if (text && global.AgentGuides && typeof AgentGuides.matchIntent === 'function') {
         var guideIntent = AgentGuides.matchIntent(text);
         if (guideIntent) openDockGuide(guideIntent);
