@@ -4,6 +4,8 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-18
 - Drive : en démo, la page présente Google Drive avec un bouton « Se connecter avec Google » au lieu d’une simple phrase.
+- En-tête : le bouton clair/sombre a le même style que les autres icônes, la barre de progression n'affiche plus une tâche déjà terminée comme tâche en cours, et le bouton « Se connecter » de la démo se place à côté des icônes sans rien recouvrir.
+- Erreurs de l’assistant : une panne du fournisseur (erreur 500, passerelle) dit « Fournisseur indisponible » en une phrase, et le texte brut HTML ou JSON n’apparaît plus que dans « Copier les détails ».
 - Documents : les propriétés vides disent ce qu’elles ajoutent (« Ajouter une personne », « Ajouter un mot-clé », « Choisir une échéance ») au lieu de « Cliquer pour ajouter… ».
 - Assistant sans IA connectée : la page Assistant n’affiche plus une boîte de saisie inutilisable, et dans la zone de saisie en bas des pages, un message clair avec un bouton Connecter remplace l’erreur rouge.
 - Nouveautés : une recherche, un lien par jour (par exemple `#2026-12-18`) et la marque « Nouveau » sur les jours ajoutés depuis votre dernière visite.
