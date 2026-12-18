@@ -146,6 +146,7 @@
       // An archive offers its undo at once ("« X » archivée · Annuler"), the same in every view that records one.
       // e.quiet: the caller records several entries and shows one toast for all (toast(entries, message)).
       if (e.type === 'archive' && cfg.toast !== false && !e.quiet) toast(e, '\u00ab ' + (e.title || 'Carte') + ' \u00bb archiv\u00e9e');
+      else if (e.type === 'delete' && e.toastText && cfg.toast !== false && !e.quiet) toast(e, e.toastText);
       else if (e.type === 'merge' && cfg.toast !== false && !e.quiet) toast(e, e.toastText || '\u00ab ' + (e.title || 'Carte') + ' \u00bb fusionn\u00e9e');
       return e;
     }
