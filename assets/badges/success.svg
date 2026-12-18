@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Réussi">
+  <!-- Success badge: a green berry with a checkmark.
+       At rest it is the flat badge (disc, white mark in the middle). The animation turns it into a berry like the
+       logo (shaded body, star crown, the mark on the crown), then brings it back to rest. Plays once on load. -->
+  <defs>
+    <radialGradient id="ok-body" cx="0.36" cy="0.30" r="0.78">
+      <stop offset="0" stop-color="#4BCE97"/>
+      <stop offset="0.55" stop-color="#1F845A"/>
+      <stop offset="1" stop-color="#14603F"/>
+    </radialGradient>
+    <clipPath id="ok-ball"><circle cx="48" cy="48" r="44"/></clipPath>
+    <style>
+      .ok-berry { opacity: 0; animation: ok-berry 3s ease-in-out .4s 1 both; }
+      .ok-crown { transform-origin: 42px 21px; animation: ok-crown 3s ease-in-out .4s 1 both; }
+      .ok-mark { transform-origin: 48px 50px; animation: ok-mark 3s ease-in-out .4s 1 both; }
+      @keyframes ok-berry { 0%, 100% { opacity: 0; } 30%, 70% { opacity: 1; } }
+      @keyframes ok-crown { 0%, 100% { transform: scale(.3); } 30%, 70% { transform: none; } }
+      @keyframes ok-mark { 0%, 100% { transform: none; } 30%, 70% { transform: translate(2px, -30px) scale(.62); } }
+      @media (prefers-reduced-motion: reduce) { .ok-berry, .ok-crown, .ok-mark { animation: none; } }
+    </style>
+  </defs>
+  <circle cx="48" cy="48" r="44" fill="#1F845A"/>
+  <g class="ok-berry">
+    <circle cx="48" cy="48" r="44" fill="url(#ok-body)"/>
+    <g clip-path="url(#ok-ball)">
+      <path fill="#14603F" opacity=".8" d="M96 12C99 34 93 66 71 85C56 98 31 99 13 87C27 94 53 94 70 82C86 69 95 43 96 12Z"/>
+    </g>
+    <path d="M17 44C18 37 21 31 26 27" fill="none" stroke="#D3F5E6" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+    <g class="ok-crown"><path fill="#0C3B28" stroke="#0C3B28" stroke-width="10" stroke-linejoin="round" transform="scale(.1111) translate(-24 -23)" d="M380 46Q384 40 390 46L440 120L500 124Q510 126 504 134L462 186L547 322Q552 333 540 333L470 318L410 366Q400 377 393 368L340 300L240 196Q232 186 243 182L318 150Z"/></g>
+  </g>
+  <path class="ok-mark" d="M28 50 L42 64 L68 36" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

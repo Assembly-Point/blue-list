@@ -41,7 +41,7 @@
         return;
       }
       if (M.state.error) {
-        M.body.appendChild(S.el('div', 'gantt-empty is-error', { text: M.state.error }));
+        M.body.appendChild(global.TpErrors.block('Impossible de charger le Gantt', M.state.loadError || M.state.error, M.reload));
         return;
       }
 
@@ -651,6 +651,10 @@
               onOpen: function () {
                 if (row.cardId) M.openCard(row.cardId, row.name);
               },
+              onRename: function () {
+                // After the menu closes, so focus stays in the field.
+                setTimeout(function () { M.startInlineRename(row, nameBtn); }, 0);
+              },
               onToggleSelect: function () {
                 M.toggleSelected(row.id, !M.state.selected[row.id]);
               },
@@ -1109,6 +1113,7 @@
         })
         .catch(function (err) {
           M.state.loading = false;
+          M.state.loadError = err;
           M.state.error =
             'Impossible de charger le Gantt\u00a0: ' +
             (err && err.message ? err.message : String(err));

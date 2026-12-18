@@ -5,6 +5,8 @@ Add one line only for something new: `YYYY-MM-DD <agent>: what went wrong, what 
 A lesson seen three times moves into the "This project" section of AGENTS.md (or into a script that prevents it) and leaves this file.
 
 ## General
+2026-12-18 claude: `scripts/dev-server.js` live reload watches the whole repo, `tmp/` included: a log or screenshot written there reloads the page in a loop. Write them outside the repo while the server runs.
+2026-12-18 claude: an SVG inlined in a page shares its `<style>` class names and keyframes with every other inline SVG, and a CSS `transform` animation replaces the element's `transform` attribute: prefix the names per file and animate a wrapping `<g>`.
 2026-12-18 claude: a row whose click handler redraws the list never gets `dblclick` (the two clicks hit different nodes): count the clicks in the click handler, and test double-click in a browser.
 2026-12-16 claude: /app views run inside frames (view-stack.js); any link that leaves for an OAuth or external page needs `target="_top"` or a popup.
 2026-12-16 claude: `wrangler dev` replaces the request host (URL, Host and mf-original-hostname) with the route's host, so a "localhost only" check never passes; run it with `--local-upstream localhost:8787`.
