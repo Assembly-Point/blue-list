@@ -313,6 +313,12 @@
     doc.body.appendChild(js);
   }
 
+  /** Shows the search box again: it stays invisible (but keeps its place) until the focus bar has taken its width. */
+  function revealSearch() {
+    var top = global.document.querySelector('.sn-top');
+    if (top) top.classList.remove('sn-pending');
+  }
+
   /** The focus bar (top centre): its model, then the bar, once per page. */
   function loadFocusBar(doc, container) {
     var slot = doc.querySelector('.sn-focus');
@@ -320,6 +326,9 @@
     var mount = function () {
       global.FocusBar.mount(slot);
       placeFocusBar(doc, container, slot);
+      // The search was waiting for the bar's width: two frames later followContent has aligned it.
+      var raf = global.requestAnimationFrame || function (fn) { global.setTimeout(fn, 16); };
+      raf(function () { raf(revealSearch); });
     };
     if (global.FocusBar) { mount(); return; }
     if (doc.getElementById('fb-script')) return;
@@ -370,8 +379,12 @@
     container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
+    // Without this the search is drawn at full width, then shrinks when the focus bar (loaded after first paint) appears.
+    var topBarEl = doc.querySelector('.sn-top');
+    if (topBarEl) topBarEl.classList.add('sn-pending');
+    global.setTimeout(revealSearch, 2000); // never stay hidden if the focus bar cannot load
     loadFocusBar(doc, container);
-    followContent(doc.querySelector('.sn-top'));
+    followContent(topBarEl);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });

@@ -233,6 +233,16 @@
 .is-docked .agent-chats-note { padding-left: 75px; }
 .has-docked-chats .agent-chats-head-toggle,
 .has-docked-chats .agent-chats-head-new { display: none !important; }
+/* The side nav already names the page, so the chat header drops its "Assistant" title (it keeps the list buttons on phones). */
+.tp-page--priority.tp-page--assistant .variant-chat-section--standalone .agent-standalone-heading { display: none; }
+.tp-page--priority.tp-page--assistant.has-docked-chats .variant-chat-section--standalone .agent-standalone-head { display: none; }
+.tp-page--assistant .agent-standalone-head .agent-chats-head-new { margin-left: auto; }
+/* The list docks after the chat has loaded: hold its place under the tab (2 rows of 34 px, 1 row when the panel is folded)
+   so the tabs below do not jump. Measured: the docked list is 68 px tall plus the 2 px gap. */
+@media (min-width: 761px) {
+  .tp-page--assistant.has-side-nav:not(.has-docked-chats) .vt-tabs > .vt-tab.is-on { margin-bottom: 70px; }
+  html.sn-closed .tp-page--assistant.has-side-nav:not(.has-docked-chats) .vt-tabs > .vt-tab.is-on { margin-bottom: 34px; }
+}
 /* Folded panel (icon rail): only "new conversation" stays. */
 html.sn-closed .agent-chats.is-docked .agent-chats-new { font-size: 0; gap: 0; padding-left: 24px; }
 html.sn-closed .agent-chats.is-docked > :not(.agent-chats-new) { display: none !important; }
