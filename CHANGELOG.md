@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Menu de gauche : les sous-pages sont aussi arrondies que les pages principales et moins décalées vers la droite.
 - Assistant : les suggestions « Par où commencer ? » ont la même largeur que le champ de saisie.
 - Assistant : l’icône des réglages en haut à droite de la page est retirée.
 - Notifications : la cloche en haut à droite se cache quand il n’y a aucune notification.

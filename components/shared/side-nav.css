@@ -74,22 +74,22 @@
   }
   .has-side-nav .vt-tab {
     gap: 14px; height: 36px; margin: 0; padding: 0 12px 0 23px; box-sizing: border-box; font-size: 14px;
-    border: 0; border-left: 3px solid transparent; border-radius: 0 18px 18px 0; color: var(--sn-text);
+    border: 0; border-left: 3px solid transparent; border-radius: 0 999px 999px 0; color: var(--sn-text);
   }
   /* Settings sits at the bottom of the panel; its sections follow it (side-nav-items.js keeps them last). */
   .has-side-nav .vt-tabs > [data-view="settings"] { margin-top: auto; }
   /* Children of the Dashboard tab. */
   .has-side-nav .vt-sub {
-    display: flex; align-items: center; flex: none; gap: 12px; height: 32px; padding: 0 12px 0 50px; box-sizing: border-box;
-    border-left: 3px solid transparent; border-radius: 0 16px 16px 0; font-size: 14px; font-weight: 500; text-decoration: none;
+    display: flex; align-items: center; flex: none; gap: 12px; height: 32px; padding: 0 12px 0 38px; box-sizing: border-box;
+    border-left: 3px solid transparent; border-radius: 0 999px 999px 0; font-size: 14px; font-weight: 500; text-decoration: none;
     color: var(--sn-text); white-space: nowrap;
   }
   /* Children of a folding header (Avancé), and their own children one step further in. */
-  .has-side-nav .vt-tab.vt-child { padding-left: 43px; }
-  .has-side-nav .vt-sub--deep { padding-left: 70px; }
+  .has-side-nav .vt-tab.vt-child { padding-left: 34px; }
+  .has-side-nav .vt-sub--deep { padding-left: 50px; }
   /* Paramètres' own pages line up with its sections; one filed under a section (Console) goes one step further in. */
-  .has-side-nav .vt-tab.vt-child[data-view="about"] { gap: 12px; padding-left: 50px; }
-  .has-side-nav .vt-tab.vt-child.vt-grand { gap: 12px; padding-left: 70px; }
+  .has-side-nav .vt-tab.vt-child[data-view="about"] { gap: 12px; padding-left: 38px; }
+  .has-side-nav .vt-tab.vt-child.vt-grand { gap: 12px; padding-left: 50px; }
   html.sn-closed .has-side-nav .vt-tab.vt-child[data-view="about"],
   html.sn-closed .has-side-nav .vt-tab.vt-child.vt-grand { gap: 0; padding-left: 0; }
   html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 0; }
@@ -127,7 +127,7 @@
     font-weight: 700;
   }
   .has-side-nav .vt-tab.is-on .ti { opacity: 1; }
-  .has-side-nav .vt-tab:focus-visible { border-radius: 0 18px 18px 0; }
+  .has-side-nav .vt-tab:focus-visible { border-radius: 0 999px 999px 0; }
 
   /* "Nouvelle tâche": the one primary action, kept soft: a pill tinted like the background, not a dark block. */
   .has-side-nav .sn-new {
