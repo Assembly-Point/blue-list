@@ -1493,6 +1493,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Clavier : les vues gardées en arrière-plan ne volent plus le focus (Ctrl+K et la touche Tab marchent tout de suite), et le passage clair/sombre change toutes les vues à la fois.
 - Notes : ce que vous tapez dans une nouvelle note ou dans une note ouverte est enregistré après une courte pause et à la fermeture de la page, donc plus rien ne se perd au rechargement.
 - Kanban : une carte créée reste visible tout de suite (même dans une colonne terminée), terminer une carte s’annule d’un seul Ctrl+Z, Ctrl+A sélectionne toutes les cartes, et chaque carte a la même rangée de progression (rond cliquable pour terminer).
 - Tableau : les tâches terminées sont grisées, les valeurs vides montrent un crayon discret (les mots apparaissent au survol) et le tri choisi est gardé après un rechargement, comme les colonnes et le regroupement.

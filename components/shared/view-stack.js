@@ -116,6 +116,8 @@
     frame.className = 'vs-frame';
     frame.name = FRAME_NAME;
     frame.title = 'view';
+    // A hidden view must never take focus or Tab stops: it is inert until it is shown.
+    frame.inert = true;
     var done = false;
     var poll = setInterval(function () {
       var d = frame.contentDocument;
@@ -140,7 +142,9 @@
   function reveal(entry) {
     Object.keys(entries).forEach(function (k) {
       var f = entries[k].frame;
-      if (f) f.classList.toggle('is-on', entries[k] === entry);
+      if (!f) return;
+      f.classList.toggle('is-on', entries[k] === entry);
+      f.inert = entries[k] !== entry;
     });
     var win = winOf(entry);
     try {

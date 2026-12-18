@@ -513,7 +513,7 @@
       var back = focusKey && focusKey.indexOf('exit:') !== 0 ? M.els.main.querySelector('[data-fk="' + focusKey + '"]') : null;
       var now = document.activeElement;
       if (back) back.focus({ preventScroll: true });
-      else if (!now || now === document.body) M.shell.focus({ preventScroll: true });
+      else if ((!now || now === document.body) && (!global.ViewStack || !global.ViewStack.isShown || global.ViewStack.isShown(global))) M.shell.focus({ preventScroll: true });
       if (M.docUI) M.docUI.unpark();
     };
     M.loadChain = function loadChain() {
