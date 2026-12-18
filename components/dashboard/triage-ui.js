@@ -1024,7 +1024,7 @@
         subs.appendChild(line);
       });
       subSummary.textContent = all ? finished + ' / ' + all : 'Aucune';
-      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
+      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'data-fk': 'sub-add', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key !== 'Enter') return;
@@ -1035,8 +1035,6 @@
         host.addSub(row.id, '', v);
         paintSubs();
         paintProg();
-        var next = subs.querySelector('.tri-sub-add');
-        if (next) next.focus();
       });
       subs.appendChild(add);
     }
@@ -1419,7 +1417,7 @@
           onclick: function () { host.toggleChild(it.id, !done); },
         }, [icon(done ? 'circle-check' : 'circle'), h('span', { class: 'tri-sub-t', text: it.text })]));
       });
-      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
+      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'data-fk': 'sub-add', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key !== 'Enter') return;

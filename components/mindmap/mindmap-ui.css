@@ -299,7 +299,9 @@ html[data-color-mode] .tp-page--mindmap {
 }
 .mm-legend-toggle:hover { background: var(--tp-surface-hover); }
 .mm-legend.is-folded .mm-legend-item { display: none; }
-.mm-canvas .ar-line--float { bottom: 54px; }
+.mm-canvas .ar-line--float { left: 56px; bottom: 12px; width: min(280px, calc(100% - 68px)); }
+/* the legend starts folded to its toggle in the corner; opened, it sits above the add bar */
+.mm-legend:not(.is-folded) { bottom: 54px; }
 .mm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .mm-swatch { width: 22px; height: 0; border-top: 2px solid var(--tp-text-muted); }
 .mm-swatch--depends { border-top: 2px solid var(--mm-depends); }
@@ -502,6 +504,7 @@ html[data-color-mode] .tp-page--mindmap {
 }
 .mm-node--facet { cursor: pointer; }
 .mm-node--facet .mm-shape { filter: none; }
+.mm-hull-label, .mm-facet-label { paint-order: stroke; stroke: var(--tp-surface); stroke-width: 4px; stroke-linejoin: round; }
 .mm-facet-label { font-size: 12px; font-weight: 600; fill: var(--tp-text); pointer-events: none; }
 .mm-menu-item.is-active { color: var(--tp-primary); }
 
@@ -525,5 +528,11 @@ html[data-color-mode] .tp-page--mindmap {
 /* Phone: the legend wraps and stays clear of the + button. */
 @media (max-width: 600px) {
   .mm-legend { right: 84px; flex-wrap: wrap; gap: 4px 12px; }
-  .mm-canvas .ar-line--float { bottom: 80px; }
+  .mm-canvas .ar-line--float { left: 12px; bottom: 80px; width: min(280px, calc(100% - 24px)); }
+  .mm-legend:not(.is-folded) { bottom: 12px; }
+}
+
+/* The zoom control steps aside when the card panel is open, instead of sitting on it. */
+@media (min-width: 601px) {
+  .mm-panel:not([hidden]) ~ .gc-zoomtools { right: 324px; }
 }

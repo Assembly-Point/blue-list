@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('../components/calendar/calendar-pending.js');
+const P = require('../components/shared/pending-ops.js');
 
 const gate = () => {
   let ok, ko;
@@ -46,4 +46,27 @@ test('pending: two writes to one item are sent in order', async () => {
   first.ok();
   await second;
   assert.deepEqual(sent, [1, 2]);
+});
+
+test('pending: writes of one item go out in order and the failed one sees who is still queued', async () => {
+  const pending = P.create();
+  const first = gate();
+  const sent = [];
+  const a = { coll: 'dates', type: 'patch', id: 'card1' };
+  const b = { coll: 'dates', type: 'patch', id: 'card1' };
+  const other = { coll: 'dates', type: 'patch', id: 'card2' };
+  let waitingAtFailure = -1;
+  const runA = pending.run(a, () => { sent.push('a'); return first.promise; }, (ok, op) => { if (!ok) waitingAtFailure = pending.waiting(op); });
+  const runB = pending.run(b, () => { sent.push('b'); return Promise.resolve(); }, () => {});
+  const runO = pending.run(other, () => { sent.push('other'); return Promise.resolve(); }, () => {});
+  await runO;
+  await tick();
+  assert.deepEqual(sent, ['a', 'other'], 'b waits for a; another card does not');
+  assert.equal(pending.waiting(a), 2);
+  first.ko(new Error('offline'));
+  await assert.rejects(runA);
+  await runB;
+  assert.equal(waitingAtFailure, 1, 'b is still queued when a fails, so a leaves the final state to b');
+  assert.deepEqual(sent, ['a', 'other', 'b']);
+  assert.equal(pending.count(), 0);
 });
