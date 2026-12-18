@@ -258,9 +258,10 @@
     M.archiveTaskDoc = function archiveTaskDoc(docId) {
       if (!M.taskById(docId)) return;
       var wasCurrent = M.state.current && M.state.current.id === docId;
+      var task = M.taskById(docId);
       S.DT().archiveTask(M.t, docId).then(function () {
         M.state.tasks = (M.state.tasks || []).filter(function (x) { return x.id !== docId; });
-        M.toast('Tâche archivée.', 'ok');
+        M.record({ type: 'archive', key: 'task', targetId: docId, title: S.DM().cleanTitle(task.title) || S.DM().UNTITLED });
         if (wasCurrent) {
           M.state.current = null;
           S.remember(S.LAST_KEY, null);
@@ -277,12 +278,14 @@
       var d = M.state.docs.filter(function (x) { return x.id === docId; })[0];
       if (!d) return;
       var wasCurrent = M.state.current && M.state.current.id === docId;
-      M.editFolders(function (idx) { S.DM().archiveDocIn(idx, docId); }, 'Document archivé.').then(function (ok) {
+      var meta = { type: 'archive', targetId: docId, title: S.DM().cleanTitle(d.title) || S.DM().UNTITLED };
+      M.editFolders(function (idx) { S.DM().archiveDocIn(idx, docId); }, 'Document archivé.', meta).then(function (ok) {
         if (ok && wasCurrent && !M.state.showArchived) M.leaveArchivedDoc();
       });
     };
     M.restoreDoc = function restoreDoc(docId) {
-      M.editFolders(function (idx) { S.DM().restoreDocIn(idx, docId); }, 'Document restauré.');
+      var d = M.state.docs.filter(function (x) { return x.id === docId; })[0];
+      M.editFolders(function (idx) { S.DM().restoreDocIn(idx, docId); }, 'Document restauré.', { type: 'edit', targetId: docId, title: d ? S.DM().cleanTitle(d.title) || S.DM().UNTITLED : 'Document', verb: 'restauré' });
     };
     M.exportDoc = function exportDoc(docId, mode) {
       var load = M.state.current && M.state.current.id === docId
@@ -812,6 +815,8 @@
       M.rebuildIndex();
     };
     M.histCanToggle = function histCanToggle(e) {
+      if (e.key === 'index') return !!e.diff;
+      if (e.key === 'task') return true;
       if (e.type === 'delete') return e.beforeBody != null;
       if (e.type === 'edit' && e.key === 'body') return e.beforeVal != null && e.afterVal != null;
       return e.type === 'create' || e.type === 'edit';
@@ -820,6 +825,21 @@
       var val = back ? e.beforeVal : e.afterVal;
       var id = e.targetId;
       var isCur = !!(M.state.current && M.state.current.id === id);
+      if (e.key === 'task') {
+        var running = back ? S.DT().restoreTask(M.t, id) : S.DT().archiveTask(M.t, id);
+        return running.then(function () { return S.DT().listTasks(M.t); }).then(function (tasks) {
+          M.state.tasks = tasks || [];
+          M.paintList();
+          M.rebuildIndex();
+        });
+      }
+      if (e.key === 'index') {
+        return S.DT().updateFolderIndex(M.t, function (idx) { S.DM().applyIndexDiff(idx, e.diff, back); }).then(function (idx) {
+          M.state.idx = idx;
+          M.paintList();
+          if (M.state.current && idx.archived && idx.archived[M.state.current.id] && !M.state.showArchived) M.leaveArchivedDoc();
+        });
+      }
       if (e.type === 'create' || e.type === 'delete') {
         var remove = e.type === 'create' ? back : !back;
         if (remove) {
@@ -874,6 +894,8 @@
       return Promise.reject(new Error('Cette modification ne peut pas être annulée'));
     };
     M.histVerb = function histVerb(e) {
+      if (e.key === 'task') return 'archivée';
+      if (e.key === 'index') return e.verb || (e.type === 'archive' ? 'archivé' : 'modifié');
       if (e.type === 'create') return 'créé';
       if (e.type === 'delete') return 'supprimé';
       if (e.key === 'name') return 'renommé';

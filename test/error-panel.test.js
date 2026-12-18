@@ -66,4 +66,18 @@ describe('TpErrors', () => {
     assert.equal(explain('Crédits épuisés chez le fournisseur d’IA.', 'assistant').raw, '');
     assert.equal(explain('Réponse illisible').why, 'Réponse illisible');
   });
+
+  it('never shows raw HTML or JSON from a service, and cuts long text', () => {
+    const { explain } = loadComponent('shared/error-panel.js').TpErrors;
+    const html = explain('<html><body>502 Bad Gateway</body></html>', 'assistant');
+    assert.equal(html.kind, 'server');
+    assert.equal(html.raw, '');
+    assert.doesNotMatch(html.why, /</);
+    assert.equal(explain('HTTP 500 internal server error', 'assistant').kind, 'server');
+    const json = explain('{"error":{"message":"boom"}}');
+    assert.equal(json.kind, 'unknown');
+    assert.doesNotMatch(json.why, /[{<]/);
+    assert.ok(explain('x'.repeat(900)).why.length <= 200);
+    assert.equal(explain('429 <b>Too many</b>', 'assistant').raw, '');
+  });
 });

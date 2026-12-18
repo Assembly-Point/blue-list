@@ -264,6 +264,21 @@
       fix: KINDS[1].fix, raw: true }
   ];
 
+  var SERVER = { kind: 'server', re: /\b500\b|internal server|bad gateway|gateway time|<html|<!doctype/i,
+    title: 'Fournisseur indisponible',
+    why: 'Le fournisseur d’IA a un problème de son côté.',
+    fix: 'Réessayez dans un moment. Si ça persiste, changez de fournisseur.' };
+  AI_KINDS.splice(AI_KINDS.length - 1, 0, SERVER);
+
+  /** HTML or JSON from a service is never shown: the page says what happened, the raw text stays in "Copier les détails". */
+  function isBlob(msg) {
+    return /^\s*[<{\[]/.test(msg) || /<\/?[a-z][^>]*>/i.test(msg);
+  }
+  function plain(msg) {
+    var t = String(msg || '').replace(/\s+/g, ' ').trim();
+    return t.length > 200 ? t.slice(0, 197) + '...' : t;
+  }
+
   /** What went wrong and how to fix it, from an error message. scope "assistant" reads it as a failed
    *  AI answer. `raw` is the service's own wording, kept only where it adds to the explanation. */
   function explain(text, scope) {
@@ -273,12 +288,12 @@
     for (var i = 0; i < list.length; i++) {
       var k = list[i];
       if (k.re.test(msg)) {
-        return { kind: k.kind, title: k.title, why: k.why, fix: k.fix, action: k.action || RETRY.action, actionLabel: k.actionLabel || RETRY.actionLabel, raw: k.raw ? msg : '' };
+        return { kind: k.kind, title: k.title, why: k.why, fix: k.fix, action: k.action || RETRY.action, actionLabel: k.actionLabel || RETRY.actionLabel, raw: k.raw && !isBlob(msg) ? plain(msg) : '' };
       }
     }
     return {
       kind: 'unknown', title: assistant ? 'Je n’ai pas pu répondre' : 'Une erreur est survenue',
-      why: msg || 'Une erreur inconnue est survenue.',
+      why: !msg ? 'Une erreur inconnue est survenue.' : isBlob(msg) ? 'Le service a répondu dans un format que je ne peux pas lire.' : plain(msg),
       fix: 'Réessayez. Si l’erreur revient, copiez les détails pour les transmettre.',
       action: RETRY.action, actionLabel: RETRY.actionLabel, raw: ''
     };

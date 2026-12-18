@@ -15,7 +15,7 @@
     ['colorSchemeSection', 'appearance', 'Schéma de couleurs', 'palette', 'color colors couleur priorité'],
     ['completionSchemeSection', 'appearance', 'Schéma de progrès', 'percentage', 'progress avancement complétion barre'],
     ['displaySettingsSection', 'appearance', 'Affichage', 'layout', 'display densité interface'],
-    ['languageSettingsSection', 'language', 'Langue', 'language', 'language français anglais english french'],
+    ['languageSettingsSection', 'language', 'Langue de l’assistant', 'language', 'language assistant français anglais english french'],
     ['goalsSettingsSection', 'tasks', 'Objectifs', 'hierarchy-2', 'goals cibles'],
     ['statutSettingsSection', 'tasks', 'Statut', 'layout-list', 'status listes colonnes états'],
     ['memberRolesSettingsSection', 'tasks', 'Rôles des assignés', 'user-star', 'roles members membres'],
