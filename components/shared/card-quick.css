@@ -185,6 +185,35 @@
 }
 
 /* Description */
+.cq-desc-wrap { position: relative; }
+.cq-desc-open {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tp-text-muted);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.cq-desc-open:hover, .cq-desc-open:focus-visible { opacity: 1; background: var(--tp-surface-hover); }
+.cq-desc-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--tp-primary);
+  border-radius: 6px;
+  background: var(--tp-surface);
+  color: var(--tp-text);
+  font: inherit;
+  resize: none;
+  outline: none;
+}
 .cq-desc {
   font: inherit;
   display: block;

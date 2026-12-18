@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Panneau de tâche : on écrit la description directement dans le panneau, sans fenêtre ni attente (Ctrl+Entrée ou un clic ailleurs enregistre, Échap annule), et une icône ouvre toujours le document complet.
 - Erreurs de l’assistant : une panne du fournisseur (erreur 500, passerelle) dit « Fournisseur indisponible » en une phrase, et le texte brut HTML ou JSON n’apparaît plus que dans « Copier les détails ».
 - Documents : les propriétés vides disent ce qu’elles ajoutent (« Ajouter une personne », « Ajouter un mot-clé », « Choisir une échéance ») au lieu de « Cliquer pour ajouter… ».
 - Assistant sans IA connectée : la page Assistant n’affiche plus une boîte de saisie inutilisable, et dans la zone de saisie en bas des pages, un message clair avec un bouton Connecter remplace l’erreur rouge.

@@ -625,13 +625,49 @@
       }
       box.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('a')) return; // links inside the text keep working
-        if (global.ViewTabs) global.ViewTabs.openSubject('task', row.id);
+        editDesc(row, wrap, box);
       });
-      return box;
+      var wrap = el('div', 'cq-desc-wrap', null, [box]);
+      if (global.ViewTabs) {
+        var big = el('button', 'cq-desc-open', { type: 'button', title: 'Ouvrir dans Documents', 'aria-label': 'Ouvrir dans Documents' }, [ico('arrows-maximize')]);
+        big.addEventListener('click', function () { global.ViewTabs.openSubject('task', row.id); });
+        wrap.appendChild(big);
+      }
+      return wrap;
+    }
+
+    /** Edit the description in place: a plain text box (Markdown), saved on blur or Ctrl+Enter, Escape cancels. */
+    function editDesc(row, wrap, box) {
+      if (state.editingDesc) return;
+      state.editingDesc = true;
+      var input = el('textarea', 'cq-desc-input', { rows: '3', 'aria-label': 'Description', placeholder: 'Écrire…' });
+      input.value = row.desc || '';
+      box.replaceWith(input);
+      function fit() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 260) + 'px'; }
+      fit();
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      var finished = false;
+      function finish(save) {
+        if (finished) return;
+        finished = true;
+        state.editingDesc = false;
+        var next = input.value.replace(/\s+$/, '');
+        if (save && next !== String(row.desc || '').replace(/\s+$/, '')) {
+          run(function () { return TT().saveDesc(t, row, next); });
+        } else paint();
+      }
+      input.addEventListener('input', fit);
+      input.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); finish(true); }
+      });
+      input.addEventListener('blur', function () { finish(true); });
     }
 
     function paint() {
-      if (state.editingTitle) return;
+      if (state.editingTitle || state.editingDesc) return;
       var row = state.row;
       root.textContent = '';
       if (!row) return paintMessage('Tâche introuvable (archivée ou supprimée).');
