@@ -22,6 +22,8 @@ Fix scout 2 findings (Tableau) one at a time and land each on main.
 
 - Round 2: shared `components/shared/clip-cards.js` used by Tableau and Kanban (Kanban pastes into the picked or focused card's column, else first open column). Paste clears the busy status so only the undo toast remains. Project drop records one `project` history entry (project + position), applied by `M.applyProjectEntry`. Double-click, F2 and Enter rename checked at 1280 and 390 (a tap on the checkbox corner is not a cell selection).
 
+- Round 3: Tableau search keeps one input node (SearchScope.bind callback no longer rebuilds the bar), caret and focus restored when the bar is re-arranged, Escape clears. Checked: 30 letters at 10 ms, accent insert, caret, 390 overflow panel, e2e/focus-preload.js table.
+
 ## Files touched
 components/table/*, table.html, sandbox/e2e/table.html, test/table-model.test.js, CHANGELOG.md
 

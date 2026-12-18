@@ -198,6 +198,9 @@ describe('DocsModel folders and nested documents', () => {
     DM.moveSectionIn(back, 'tasks', -1);
     assert.equal(back.layout.names.notes, undefined);
     assert.deepEqual(back.layout.order, ['tasks', 'docs', 'notes']);
+    back.filed = { a: true };
+    assert.deepEqual(DM.parseFolderIndex(DM.packFolderIndex(back)).filed, { a: true });
+    assert.deepEqual(DM.parseFolderIndex(JSON.stringify({ filed: { a: 1, b: true } })).filed, { b: true });
     const bad = DM.parseFolderIndex(JSON.stringify({ order: { a: 'x', b: 1 }, layout: { order: ['docs', 'zz', 'docs'] } }));
     assert.deepEqual(bad.order, { b: 1 });
     assert.deepEqual(bad.layout.order, ['docs', 'tasks', 'notes']);
