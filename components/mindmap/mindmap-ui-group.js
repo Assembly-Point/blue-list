@@ -756,6 +756,28 @@
         }
       });
     };
+    // Arrow keys: the selection moves to the nearest card in that direction; with Alt the selected cards are nudged.
+    M.arrowKey = function arrowKey(dx, dy, nudge) {
+      var picked = M.pickedNodes();
+      if (!picked.length) return false;
+      if (nudge) {
+        var step = S.GRID || 18;
+        M.moveNodes(picked, function () { picked.forEach(function (n) { n.x += dx * step; n.y += dy * step; }); });
+        return true;
+      }
+      var cur = M.nodeById(M.state.selected) || picked[0];
+      var best = null, bestScore = Infinity;
+      M.state.graph.nodes.forEach(function (n) {
+        if (n === cur || (n.kind !== 'task' && n.kind !== 'goal')) return;
+        var along = (n.x - cur.x) * dx + (n.y - cur.y) * dy;
+        var across = Math.abs((n.x - cur.x) * dy) + Math.abs((n.y - cur.y) * dx);
+        if (along <= 1) return;
+        var score = along + across * 2;
+        if (score < bestScore) { bestScore = score; best = n; }
+      });
+      if (best) M.select(best.id);
+      return true;
+    };
     M.openMenu = function openMenu(ev) {
       ev.preventDefault();
       M.closeMenu();
@@ -844,11 +866,16 @@
       }
       items.push(['Coller', 'Ctrl+V', M.pasteClip, !M.state.clip, 'paste']);
       if (count) items.push(['Supprimer', 'Suppr', function () { M.deleteSelection({ force: true }); }, false, 'trash']);
-      items.push(null);
-      items.push(['Aligner horizontalement', '', function () { M.alignNodes('y'); }, count < 2, 'alignH']);
-      items.push(['Aligner verticalement', '', function () { M.alignNodes('x'); }, count < 2, 'alignV']);
-      items.push(['Répartir horizontalement', '', function () { M.distributeNodes('x'); }, count < 3, 'distH']);
-      items.push(['Répartir verticalement', '', function () { M.distributeNodes('y'); }, count < 3, 'distV']);
+      // align and distribute only appear when there is something to align (2) or spread (3)
+      if (count >= 2) {
+        items.push(null);
+        items.push(['Aligner horizontalement', '', function () { M.alignNodes('y'); }, false, 'alignH']);
+        items.push(['Aligner verticalement', '', function () { M.alignNodes('x'); }, false, 'alignV']);
+        if (count >= 3) {
+          items.push(['Répartir horizontalement', '', function () { M.distributeNodes('x'); }, false, 'distH']);
+          items.push(['Répartir verticalement', '', function () { M.distributeNodes('y'); }, false, 'distV']);
+        }
+      }
       items.push(null);
       var picked = M.pickedNodes();
       if (picked.length) {
@@ -1089,6 +1116,10 @@
       else if (mod && k === 'c') { if (M.copySelection()) ev.preventDefault(); }
       else if (mod && k === 'x') { if (M.copySelection()) { ev.preventDefault(); M.deleteSelection({ force: true }); } }
       else if (mod && k === 'v') { ev.preventDefault(); M.pasteClip(); }
+      else if (!mod && !ev.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(ev.key) && !(ev.target && ev.target.closest && ev.target.closest('.mm-bar, .mm-menu, .mm-panel, select, button')) && M.root.isConnected) {
+        var dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+        if (M.arrowKey(dir[0], dir[1], ev.altKey)) ev.preventDefault();
+      }
       else if ((ev.key === 'Delete' || ev.key === 'Backspace') && !M.state.selectedEdge && M.pickedNodes().length) { ev.preventDefault(); M.deleteSelection(); }
     });
     M.menuEl = null;
