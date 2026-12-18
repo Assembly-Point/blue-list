@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Assistant : un bouton Réessayer à côté du crayon et de Copier sur vos messages (aussi au clic droit) renvoie le message tel quel et remplace la réponse.
+- Historique : s’ouvre maintenant dans une fenêtre au centre de l’écran plutôt qu’en bas de la page, dans toutes les vues. Échap ou un clic à côté la ferme.
 - Tri : ajouter plusieurs sous-tâches de suite garde le curseur dans le champ, et les lettres du clavier ne déclenchent plus de décision juste après une saisie.
 - Aujourd’hui : le titre prend toute la largeur, le projet et l’objectif tiennent sur une ligne (texte complet au survol), « Terminer » propose « Annuler », F2 renomme la carte sous le pointeur et une nouvelle carte reste visible.
 - Tri : le volet d’une nouvelle carte repart du titre, et sur téléphone une barre ‹ 1 / 2 › change de carte et la barre de décision tient sur une ligne.
@@ -1499,6 +1501,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Gantt : plusieurs glissements ou redimensionnements d’affilée sont tous gardés, dans l’ordre, avec une annulation par geste, et une barre qui n’a pas pu être enregistrée retrouve seule ses dates. Chaque nouveau glissement part de la position actuelle de la barre.
+- Gantt : la liste ne remonte plus en haut après une modification, et la colonne des titres cède la place au calendrier quand la page se rétrécit (par exemple avec le panneau d’une tâche ouvert), puis reprend sa largeur choisie.
 - Tableau : glisser une carte vers un autre statut ne change plus son statut en silence (l’ordre ne se règle qu’entre cartes du même statut), et choisir des lignes ne fait plus sauter la barre d’outils.
 - Kanban : double-clic sur le nom d’une colonne pour la renommer sur place (Ctrl+Z annule), « Ajouter une colonne » en fin de tableau, et les noms de projet ne sont plus coupés : ils passent sur deux lignes.
 - Notes : ce que vous tapez dans une nouvelle note ou dans une note ouverte est enregistré après une courte pause et à la fermeture de la page, donc plus rien ne se perd au rechargement.
