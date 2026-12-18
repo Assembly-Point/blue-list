@@ -267,7 +267,8 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 .ad-dock-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-dock-chip:hover,
 .ad-dock-chip[aria-expanded="true"] { background: var(--tp-surface-hover); color: var(--tp-text); }
-.ad-dock-chip.is-custom { border-color: var(--tp-primary); color: var(--tp-primary); }
+/* A changed setting is told by its colour only: a blue outline read as a focused field. */
+.ad-dock-chip.is-custom { color: var(--tp-primary); }
 .ad-cfg-menu {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -489,6 +490,17 @@ html body.ad-dock-page .tp-settings-main { padding-bottom: var(--ad-dock-clear);
   html body.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-clear) + var(--mn-h, 0px)); }
   html body.tp-page--settings.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: var(--mn-h, 0px); }
   html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
+}
+/* Landscape phone: the box is one line at rest (the text field alone) and opens its controls on focus, so the
+   view keeps its rows. The + button sits on the right of that line (mobile-nav.css), hence the right margin. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .ad-dock { padding: 4px max(10px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); gap: 4px; }
+  body.has-mobile-nav .ad-dock { padding-bottom: 6px; } /* the bottom bar already clears the home indicator */
+  .ad-dock-composer { padding: 3px 6px; }
+  .ad-dock-input { min-height: 36px; padding: 7px 10px 5px; }
+  .ad-dock:not(:focus-within) .ad-dock-composer:not(:has(.ad-dock-att, .ad-cfg-menu:not([hidden]))) .ad-dock-bar { display: none; }
+  .ad-dock:not(.is-open):not(:focus-within) .ad-dock-grip { display: none; }
+  body:has(> .lk-new:not(.is-hidden)) .ad-dock:not(:focus-within) { padding-right: 64px; }
 }
 
 .ad-dock-msg.is-error .tp-err-inline-copy {
