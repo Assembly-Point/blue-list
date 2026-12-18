@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Kanban : les cartes et les colonnes glissent doucement à leur nouvelle place quand on les déplace.
 - Tableau : les lignes et les colonnes glissent doucement à leur nouvelle place quand on les déplace, qu'on trie ou qu'on masque une colonne.
 - Calendrier : en glissant une tâche, elle suit le curseur et sa destination est contournée. Au relâchement elle glisse jusqu'à sa place; Échap la ramène doucement à sa place d'origine.
 
