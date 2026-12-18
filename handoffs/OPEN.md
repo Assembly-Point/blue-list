@@ -78,3 +78,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - Tableau: a drop that changes the project (group by project) records no undo entry; add a record in components/table/table-ui-section.js dropRow. Ctrl+C/V in Tableau only checked with synthetic clipboard events; try real keys in a headed browser.
 
 - 2026-12-18 claude: Gantt toolbar is cut off on a phone (sort, filters, completed toggle hidden, no hint it scrolls): belongs to the shared toolbar in components/shared/page-toolbar.css, left to the shell work; wrap or fade the `.pt-bar` overflow there.
+- Documents search with completed tasks hidden shows two flat lines ("Tâches terminées masquées." then "Aucun document ne correspond."); merge into "N terminées masquées" with the eye link in docs-ui-folder.js paintList (scout finding 6.4).
+- Notes: pin then Ctrl+Z restores the flag but not the manual-order position; include ord in the undo inverse in components/keep/keep-ui.js pin handler (scout finding 6.6).
+- Remaining "Cliquer pour ajouter…" empty values outside docs: components/priority/priority-ui-info-field-desc.js (ROW_EMPTY_PROMPTS), entities-ui-paint.js:738, entities-level-ui.js, mindmap-ui-edge.js:1002, automations-*.js; reword with + or pencil per AGENTS.md.
