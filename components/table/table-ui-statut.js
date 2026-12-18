@@ -162,6 +162,15 @@
     M.sortOf = function sortOf(key) {
       return M.state.sorts.filter(function (s) { return s.key === key; })[0] || null;
     };
+    // The sort is kept per device like the grouping and the hidden columns (a stale key is dropped).
+    M.saveSorts = function saveSorts() {
+      try { localStorage.setItem('tp-table-sort', JSON.stringify(M.state.sorts)); } catch (e) { /* lasts until reload */ }
+    };
+    M.loadSorts = function loadSorts() {
+      try {
+        return S.TM().normalizeSorts(JSON.parse(localStorage.getItem('tp-table-sort') || '[]'), M.state.columns);
+      } catch (e) { return []; }
+    };
     M.setSort = function setSort(key, dir, add) {
       if (!key) M.state.sorts = [];
       else if (!add) M.state.sorts = dir ? [{ key: key, dir: dir }] : [];
@@ -171,6 +180,7 @@
         if (dir) rest.splice(at === -1 ? rest.length : at, 0, { key: key, dir: dir });
         M.state.sorts = rest;
       }
+      M.saveSorts();
       M.renderGrid({ flip: 'rows' });
       M.renderBar();
     };
@@ -630,7 +640,7 @@
       function renderRowTr(row) {
         var i = rowNo++;
         M.state.order.push(row.id);
-        var tr = S.h('tr', { 'data-id': row.id, 'data-iso-card': row.id, class: M.state.multi && M.state.multi[row.id] ? 'is-picked' : null });
+        var tr = S.h('tr', { 'data-id': row.id, 'data-iso-card': row.id, class: (M.state.multi && M.state.multi[row.id] ? 'is-picked' : '') + (M.HD.isDone(row) ? ' is-done' : '') || null });
         tr.addEventListener('dragover', function (e) {
           if (!M.state.dragId) return;
           var moved = M.findRow(M.state.dragId);
@@ -1098,6 +1108,7 @@
       if (key === 'due' && global.WorkOS && global.WorkOS.dateKind(row) === 'hard') td.classList.add('is-hard');
 
       if (isEditing) {
+        if (key === 'name') td.classList.add('tb-cell--name');
         td.classList.add('is-editing');
         td.appendChild(M.editor(row, key, spec));
         return td;
@@ -1190,7 +1201,10 @@
         td.appendChild(rich);
       } else {
         td.textContent = key === 'desc' ? S.TM().plainMarkdown(S.TM().cellText(row, key)) : S.TM().cellText(row, key);
-        if (M.POP_KIND[key] && !td.textContent) td.appendChild(S.h('span', { class: 'tb-empty-hint', text: 'Définir' }));
+        if (M.POP_KIND[key] && !td.textContent) {
+          var hint = M.EMPTY_HINT[key] || 'Définir';
+          td.appendChild(S.h('span', { class: 'tb-empty-hint', title: hint, 'aria-label': hint }, [S.icon('pencil'), S.h('span', { class: 'tb-empty-label', text: hint })]));
+        }
       }
       var dragged = false;
       if (key === 'progress' && rich) M.bindProgressDrag(td, row, rich, function (d) { dragged = d; });
@@ -1373,6 +1387,8 @@
     M.GUTTER = '_num';
     M.GUTTER_W = 96;
     M.POP_KIND = { progress: 'progress', urgency: 'priority', priority: 'priority', tier: 'priority', due: 'due', desc: 'desc' };
+    // What an empty value would add: a dimmed pencil at rest, the words on hover (no sentence repeated down a column).
+    M.EMPTY_HINT = { urgency: 'Choisir l’urgence', priority: 'Évaluer', tier: 'Choisir un palier', due: 'Ajouter une échéance', desc: 'Ajouter une description' };
     M.URGENCY_TONE = { Aucun: 0, 'Bientôt': 1, 'Assez vite': 2, Vite: 3, 'Au plus vite': 4 };
     M.RING_C = 2 * Math.PI * 7;
     M.FIELD_KIND_LABELS = { progress: 'Progrès', priority: 'Priorité', due: 'Échéance' };

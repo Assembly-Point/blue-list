@@ -84,3 +84,22 @@ describe('StatisticsInsights', () => {
     assert.equal(r.byMember.find((g) => g.key === '').total, 2);
   });
 });
+
+describe('StatisticsModel.niceTicks', () => {
+  const M = require('./helpers/load') && (() => { require('./helpers/load').loadComponent('statistics/statistics-model.js'); return global.StatisticsModel; })();
+  it('gives whole, evenly spaced ticks', () => {
+    assert.deepEqual(M.niceTicks(7, 4).ticks, [0, 2, 4, 6, 8]);
+    assert.deepEqual(M.niceTicks(1, 4).ticks, [0, 1]);
+    assert.deepEqual(M.niceTicks(12, 4).ticks, [0, 5, 10, 15]);
+    assert.deepEqual(M.niceTicks(100, 4).ticks, [0, 50, 100]);
+    for (const max of [0, 1, 2, 3, 5, 7, 9, 13, 40, 99, 250, 1001]) {
+      const t = M.niceTicks(max, 4);
+      assert.ok(t.top >= max && t.ticks.length <= 5 && t.ticks.every((v, i) => Number.isInteger(v) && v === i * t.step), 'max ' + max);
+    }
+  });
+  it('averages velocity over the whole period, running week included', () => {
+    const cards = [{ id: 'x', done: true, doneAt: NOW }, { id: 'y', done: true, doneAt: NOW }];
+    assert.equal(M.build(cards, '12w', NOW).velocity.perWeek, 2 / 12);
+    assert.equal(M.build(cards, '30d', NOW).velocity.perWeek, 2 / (30 / 7));
+  });
+});

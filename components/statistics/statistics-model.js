@@ -94,11 +94,39 @@
     return days.length % 2 ? days[m] : (days[m - 1] + days[m]) / 2;
   }
 
+  /**
+   * Whole, evenly spaced axis for values 0..max: { top, step, ticks }. The step is 1, 2 or 5 times a power of ten,
+   * with at most `maxTicks` intervals, and top is the first multiple of the step at or above max (7 gives 0, 2, 4, 6, 8).
+   */
+  function niceTicks(max, maxTicks) {
+    var limit = Math.max(1, maxTicks || 4);
+    var m = Math.max(1, Math.ceil(Number(max) || 0));
+    var pow = Math.pow(10, Math.floor(Math.log(m / limit) / Math.LN10));
+    var step = 1;
+    var found = false;
+    [1, 2, 5, 10].forEach(function (k) {
+      if (!found && Math.ceil(m / (k * pow)) <= limit && k * pow >= 1) { step = k * pow; found = true; }
+    });
+    if (!found) step = Math.ceil(m / limit);
+    var top = Math.ceil(m / step) * step;
+    var ticks = [];
+    for (var v = 0; v <= top; v += step) ticks.push(v);
+    return { top: top, step: step, ticks: ticks };
+  }
+
   var RANGES = {
     '30d': { unit: 'day', count: 30 },
     '12w': { unit: 'week', count: 12 },
     '26w': { unit: 'week', count: 26 },
   };
+
+  function sumOf(buckets, k) { return buckets.reduce(function (t, b) { return t + b[k]; }, 0); }
+
+  /** Average completed per week over a range: 30 days is 30 / 7 weeks. */
+  function periodVelocity(completed, range) {
+    var weeks = range.unit === 'week' ? range.count : range.count / 7;
+    return { perWeek: completed / weeks, weeks: weeks, total: completed };
+  }
 
   function build(cards, rangeKey, now) {
     var key = RANGES[rangeKey] ? rangeKey : '12w';
@@ -115,11 +143,12 @@
       total: (cards || []).length,
       // Cards whose id says nothing about when they were made: left out of every created / open figure.
       unknownCreated: (cards || []).filter(function (c) { return !createdAt(c.id); }).length,
-      velocity: velocity(cards, now, 4),
+      // Completed cards per week over the whole period (the running week included), not a median or a recent window.
+      velocity: periodVelocity(sumOf(buckets, 'completed'), r),
       cycleDays: medianCycleDays(cards),
     };
   }
 
-  global.StatisticsModel = { createdAt: createdAt, weekStart: weekStart, series: series, velocity: velocity, medianCycleDays: medianCycleDays, build: build, RANGES: RANGES };
+  global.StatisticsModel = { createdAt: createdAt, weekStart: weekStart, niceTicks: niceTicks, series: series, velocity: velocity, medianCycleDays: medianCycleDays, build: build, RANGES: RANGES };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.StatisticsModel;
 })(typeof window !== 'undefined' ? window : globalThis);

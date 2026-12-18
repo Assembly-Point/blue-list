@@ -31,3 +31,9 @@ Two lines under 2026-12-18 (Calendrier, Statistiques).
 - **Faster next time:** n/a
 - **Perfect?** no: finding 6 (done date = last activity) remains; unknown-creation "-" path only unit tested, not rendered
 - **Follow-up:** see OPEN.md
+
+## Follow-ups (coordinator)
+- Chart axes: StatisticsModel.niceTicks (whole, even steps), unit test in test/statistics-model.test.js.
+- Phone charts: SVG width follows the page (redraw on resize), 11px labels, fewer x labels.
+- Velocity was the average of the 4 finished weeks (running week left out, so 0 when everything is done this week). Now completed in the period / weeks in the period, title says so.
+- Phone bottom bar missing on calendar: mobile-nav.css hid it whenever any .tf-panel existed, and calendar always has an (empty, hidden) docked one. Now only a non-empty panel hides it (shared file, one selector).
