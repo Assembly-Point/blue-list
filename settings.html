@@ -1142,7 +1142,8 @@
             })
             .catch(function (err) {
               console.error('Gantt settings save failed', err);
-              setStatus('Échec enregistrement');
+              setStatus('');
+              window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             });
         }, 300);
       }
@@ -2085,7 +2086,8 @@
           .catch(function (err) {
             busy = false;
             console.error('Member role catalog save failed', err);
-            setStatus('Échec de l’enregistrement');
+            setStatus('');
+            window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             renderCatalog();
           });
       }

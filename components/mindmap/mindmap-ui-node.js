@@ -18,6 +18,8 @@
       ]);
     };
     M.setStatus = function setStatus(text, kind, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; kind = ''; }
       M.state.status = text || '';
       M.state.statusKind = kind || '';
       M.state.statusOpen = kind === 'ok' ? openHistory || null : null;

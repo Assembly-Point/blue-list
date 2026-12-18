@@ -16,7 +16,9 @@
       for (var i = 0; i < cards.length; i++) if (cards[i] && String(cards[i].id) === String(id)) return cards[i];
       return null;
     };
-    M.toast = function toast(text) {
+    M.toast = function toast(text, kind) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; }
       M.state.toast = text || '';
       var token = ++M.state.toastToken;
       M.paint();
@@ -154,7 +156,7 @@
         M.toast('Terminée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -173,7 +175,7 @@
         M.toast(next ? 'Bloquée' : 'Débloquée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -196,7 +198,7 @@
         M.toast(pct >= 100 ? 'Terminée' : 'Progrès ' + pct + ' %');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -213,7 +215,7 @@
         M.toast('Renommée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -238,7 +240,7 @@
         M.toast('Renommé');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -257,7 +259,7 @@
         M.toast('Archivée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -288,7 +290,7 @@
         M.toast('Rouverte');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -318,7 +320,7 @@
         M.toast(label);
       } catch (e) {
         out = null;
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
       if (out) M.reload();
@@ -448,7 +450,7 @@
           if (!cardId || !goal || goal.kind === 'bucket') { M.reload(); return; }
           M.linkTask(cardId, goal.id).then(function () { M.reload(); }, function () { M.reload(); });
         },
-        onError: function () { M.toast('Pas créée'); },
+        onError: function () { M.toast('Pas créée', 'error'); },
       });
     };
     M.linkTask = function linkTask(cardId, goalId) {
@@ -468,7 +470,7 @@
     M.connectGoals = function connectGoals() {
       var gg = S.GG();
       if (!gg || typeof gg.authorize !== 'function') return;
-      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré'); });
+      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré', 'error'); });
     };
     M.undo = async function undo() {
       var entry = M.state.undo.pop();
@@ -480,7 +482,7 @@
         M.state.toast = '';
         await M.reload();
       } catch (e) {
-        M.toast('Pas annulé');
+        M.toast('Pas annulé', 'error');
       }
       M.state.busy = false;
     };
@@ -494,7 +496,7 @@
         M.state.toast = '';
         await M.reload();
       } catch (e) {
-        M.toast('Pas rétabli');
+        M.toast('Pas rétabli', 'error');
       }
       M.state.busy = false;
     };
@@ -1207,7 +1209,7 @@
         if (next) next.focus({ preventScroll: true });
       } catch (e) {
         input.disabled = false;
-        M.toast('Pas créée');
+        M.toast('Pas créée', 'error');
       }
     };
     M.fitNow = function fitNow(smooth) {

@@ -12,6 +12,8 @@
   P.list.push({
     define: function (M) {
     M.setStatus = function setStatus(msg, kind, keepMs, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && kind === 'error' && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; kind = ''; }
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.state.statusOpen = kind === 'ok' ? openHistory || null : null;

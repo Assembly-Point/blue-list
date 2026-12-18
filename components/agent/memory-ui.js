@@ -232,6 +232,8 @@
     updateProgress();
 
     function setError(msg) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant', title: 'Assistant indisponible' }); msg = ''; }
       if (!msg) {
         errorEl.hidden = true;
         errorEl.textContent = '';

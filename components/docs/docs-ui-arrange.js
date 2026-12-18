@@ -3,6 +3,7 @@
  *  - drag any row to the top or bottom edge of another: it moves there and the list switches to the manual order
  *  - `+` on every folder, document and section creates a document, a checklist, a table or a folder right there
  *  - sections (Tâches, Notes, Documents) can be renamed and moved up or down; the board keeps it (folder index)
+ *  - a root document sits in Notes unless it was put in the Documents section (idx.filed)
  * Order and shared names: see docs-ui.parts.json and docs/architecture.md.
  */
 (function (global) {
@@ -25,6 +26,10 @@
     M.sectionName = function sectionName(key) {
       return M.sectionLayout().names[key] || M.SECTION_DEFAULTS[key][0];
     };
+    /** Section of a root row: folders and filed documents in 'docs', other documents in 'notes'. */
+    M.rootSection = function rootSection(r) {
+      return r.type === 'folder' || (M.state.idx.filed && M.state.idx.filed[r.doc.id]) ? 'docs' : 'notes';
+    };
     // The documents the sidebar lists (sub-documents of a task live under the task).
     M.listDocs = function listDocs() {
       return M.state.docs.filter(function (d) { return !M.taskParentOf(d.id); });
@@ -45,7 +50,7 @@
       var items = M.CREATE_KINDS.map(function (k) {
         return M.menuItem(k.icon, k.label, function () {
           if (where.doc) M.newDoc(null, k.body, '', where.doc);
-          else M.newDoc(null, k.body, where.folder || '', '');
+          else M.newDoc(null, k.body, where.folder || '', '', null, { filed: where.section === 'docs' });
         });
       });
       if (!where.doc) {
@@ -90,7 +95,7 @@
     // The section's own buttons, shown on hover like a row's: create here (not for tasks) and its menu.
     M.sectionTools = function sectionTools(key) {
       var out = [];
-      if (key !== 'tasks' && M.state.authOk) out.push(M.addBtn({ folder: '' }, 'Créer dans ' + M.sectionName(key)));
+      if (key !== 'tasks' && M.state.authOk) out.push(M.addBtn({ folder: '', section: key }, 'Créer dans ' + M.sectionName(key)));
       var more = S.h('button', {
         class: 'dc-item-more',
         type: 'button',
@@ -132,6 +137,10 @@
       if (into === null || !M.canPlace(drag, kind, id)) return;
       var sort = M.state.sort;
       var docs = M.listDocs();
+      // beside a root item, a document joins that item's section
+      var toDocs = kind === 'folder' || !!(M.state.idx.filed && M.state.idx.filed[id]);
+      var movedFolder = drag.kind === 'folder' && S.DM().folderById(M.state.idx, drag.id);
+      var label = movedFolder ? M.folderLabel(movedFolder) : S.DM().cleanTitle(M.docTitle(drag.id)) || S.DM().UNTITLED;
       var archived = M.state.showArchived;
       M.editFolders(function (idx) {
         if (drag.kind === 'folder') {
@@ -148,8 +157,13 @@
           if (into) idx.docs[drag.id] = into;
           else delete idx.docs[drag.id];
         }
+        if (drag.kind === 'doc') {
+          idx.filed = idx.filed || {};
+          if (!into && toDocs) idx.filed[drag.id] = true;
+          else delete idx.filed[drag.id];
+        }
         S.DM().placeInOrder(idx, S.DM().childKeys(docs, idx, into, sort, archived), drag.id, id, after);
-      }).then(function (ok) {
+      }, '', { type: 'move', targetId: drag.id, title: label, verb: 'déplacé' }).then(function (ok) {
         if (ok && M.state.sort !== 'manual') M.setSort('manual');
       });
     };
