@@ -301,15 +301,21 @@
   }
 
   /** Right, bottom and top panels get the same resize and fold handles (panel-resize.js, loaded once). */
+  /** A file loaded from here carries the deploy's version (?v=), like the page's own tags: no stale copy after a deploy. */
+  function built(url) {
+    var B = global.PriorityBrand;
+    return B && typeof B.withBuild === 'function' ? B.withBuild(url) : url;
+  }
+
   function loadPanelResize(doc) {
     if (global.PanelResize || doc.getElementById('pr-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/panel-resize.css';
+    css.href = built('./components/shared/panel-resize.css');
     doc.head.appendChild(css);
     var js = doc.createElement('script');
     js.id = 'pr-script';
-    js.src = './components/shared/panel-resize.js';
+    js.src = built('./components/shared/panel-resize.js');
     doc.body.appendChild(js);
   }
 
@@ -325,14 +331,14 @@
     if (doc.getElementById('fb-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/focus-bar.css';
+    css.href = built('./components/shared/focus-bar.css');
     doc.head.appendChild(css);
     var model = doc.createElement('script');
-    model.src = './components/shared/focus-bar-model.js';
+    model.src = built('./components/shared/focus-bar-model.js');
     model.onload = function () {
       var js = doc.createElement('script');
       js.id = 'fb-script';
-      js.src = './components/shared/focus-bar.js';
+      js.src = built('./components/shared/focus-bar.js');
       js.onload = function () { if (global.FocusBar) mount(); };
       doc.body.appendChild(js);
     };
