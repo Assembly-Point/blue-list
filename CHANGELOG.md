@@ -3,6 +3,10 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Tri : ajouter plusieurs sous-tâches de suite garde le curseur dans le champ, et les lettres du clavier ne déclenchent plus de décision juste après une saisie.
+- Aujourd’hui : le titre prend toute la largeur, le projet et l’objectif tiennent sur une ligne (texte complet au survol), « Terminer » propose « Annuler », F2 renomme la carte sous le pointeur et une nouvelle carte reste visible.
+- Tri : le volet d’une nouvelle carte repart du titre, et sur téléphone une barre ‹ 1 / 2 › change de carte et la barre de décision tient sur une ligne.
+- Carte terminée et bloquée : l’aspect terminé (grisé, sans gras) l’emporte et le « II » reste discret, dans le panneau, le Tableau et le Kanban.
 - Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
 - Statistiques : les cartes sans date de création exacte ne produisent plus de faux chiffres (« – » avec l’explication), et les cartes de la démo et des tableaux Blue List ont maintenant une vraie date de création, donc des graphiques crédibles.
 - Documents : le panneau de gauche s’organise à votre façon. Un `+` sur chaque dossier, document et section crée un document, une liste à cocher, un tableau ou un dossier sur place, on glisse un élément au-dessus ou au-dessous d’un autre pour le placer (ordre manuel gardé pour tout le tableau), et les sections se renomment et se déplacent.
