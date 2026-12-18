@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Paramètres : l’ancien lien /profile ouvre « Profil et annuaires » et un lien vers une carte ouvre son groupe ; l’entrée « Langue de l’IA » n’est plus coupée. Historique : le champ de recherche a maintenant une bordure comme les autres. Automatisations : les blocs vides disent quoi ajouter, au lieu de « Cliquer pour ajouter… ».
 - Nouveautés : une recherche, un lien par jour (par exemple `#2026-12-18`) et la marque « Nouveau » sur les jours ajoutés depuis votre dernière visite.
 - Documents : archiver, restaurer, déplacer et renommer un document ou un dossier passe par l’historique (Ctrl+Z annule exactement cette action, et la tâche archivée se reprend aussi) ; l’archivage propose « Annuler » dans un message.
 - Gantt, échelle Jour : les heures de nuit, très serrées, ne se chevauchent plus (« 0.1.2.3… »), seules celles qui ont la place s’affichent.

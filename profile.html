@@ -5,7 +5,7 @@
   <script src="./components/shared/console-log.js"></script>
   <title>Blue List · Profil</title>
   <!-- Mon profil now lives in Settings; kept for old links. -->
-  <script>location.replace('./settings.html' + location.search + location.hash);</script>
+  <script>location.replace('./settings.html?section=people' + location.search.replace('?', '&') + (location.hash || '#profileSettingsSection'));</script>
 </head>
 <body></body>
   <!--

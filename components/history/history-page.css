@@ -47,3 +47,4 @@
   .hs-cmp-grid { grid-template-columns: minmax(0, 1fr); }
   .hs-cmp-side + .hs-cmp-side { border-left: 0; border-top: 1px solid var(--tp-border); }
 }
+.hs-search { margin-left: auto; max-width: 320px; }
