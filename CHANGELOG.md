@@ -2,6 +2,9 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-18
+- Panneau de la carte : sur grand écran, la page se décale et se resserre au lieu de passer sous le panneau.
+
 ## 2026-12-17
 - Nouveautés : l’heure de chaque changement s’affiche à côté de la ligne.
 - Étiquettes : un bouton + à côté des étiquettes déjà choisies pour en ajouter une.
