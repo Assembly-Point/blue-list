@@ -57,6 +57,7 @@
   .sn-search-input::placeholder { color: var(--tp-text-muted); opacity: 1; }
   .sn-search-input::-webkit-search-cancel-button { display: none; }
   .sn-search:focus-within .sn-key { display: none; }
+  .sn-top.sn-pending .sn-search { visibility: hidden; }
   .sn-actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
   .sn-actions .vt-iso { margin: 0; }
   .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }

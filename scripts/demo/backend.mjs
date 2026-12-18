@@ -52,6 +52,13 @@ function chip() {
       const doc = frame ? frame.contentDocument : document;
       const seen = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && e.ownerDocument.defaultView.getComputedStyle(e).visibility !== 'hidden'; };
       const icons = doc ? Array.from(doc.querySelectorAll('.vt-utils > *, .vt-theme')).filter((e) => seen(e) && e.getBoundingClientRect().top < 90) : [];
+      // A page with its own header (Notes): the controls in its right half, top 90px.
+      if (!icons.length && doc) {
+        Array.from(doc.querySelectorAll('button, a[href], [role=button]')).forEach((e) => {
+          const b = e.getBoundingClientRect();
+          if (seen(e) && b.top < 90 && b.left > window.innerWidth * 0.4 && e.closest('.demo-chip') === null) icons.push(e);
+        });
+      }
       if (icons.length) {
         const rs = icons.map((e) => e.getBoundingClientRect());
         const left = Math.min(...rs.map((r) => r.left));
