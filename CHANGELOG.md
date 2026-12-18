@@ -490,6 +490,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-11-02
 
+- Notes : plus de défilement latéral ni de cartes qui se chevauchent (tableaux, code et longs mots passent à la ligne); taper « / » dans une note ouvre les mêmes blocs que les Documents (tableau, encadré, titres, listes, citation, code, séparateur, alignement).
 - Notes : sur téléphone, les cartes ne se chevauchent plus (vraies colonnes) et les titres des cartes sont moins gros.
 - Mobile : dans le Gantt, les noms de tâches passent sur deux lignes au lieu d’être coupés.
 - Mobile : toucher une barre du Gantt n’efface plus ses dates (le petit × est retiré sur écran tactile, « Effacer les dates » reste dans le menu d’appui long).

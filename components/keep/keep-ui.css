@@ -269,6 +269,8 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   background: var(--k-surface);
   break-inside: avoid;
   cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .k-card:hover, .k-card:focus-visible { box-shadow: var(--k-shadow); outline: 0; }
@@ -294,9 +296,9 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-card:hover .k-card-foot, .k-card:focus-within .k-card-foot, .k-card-foot:has(.k-palette) { opacity: 1; }
 .k-card-foot .k-btn { width: 32px; height: 32px; font-size: 18px; }
 
-/* note dialog */
-.k-shade { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; background: rgba(0, 0, 0, 0.5); overflow-y: auto; }
-.k-dialog { width: 100%; max-width: 600px; border-radius: 8px; background: var(--k-surface); box-shadow: var(--k-shadow); }
+/* note dialog: nothing may push sideways (the dialog is as wide as the screen on a phone) */
+.k-shade { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; background: rgba(0, 0, 0, 0.5); overflow-x: hidden; overflow-y: auto; }
+.k-dialog { width: 100%; max-width: 600px; min-width: 0; overflow-x: hidden; border-radius: 8px; background: var(--k-surface); box-shadow: var(--k-shadow); }
 .k-dialog { position: relative; }
 .k-top { position: absolute; top: 6px; right: 8px; z-index: 1; display: flex; justify-content: flex-end; padding: 0; }
 .k-top .k-btn { width: 36px; height: 36px; font-size: 20px; }
@@ -375,7 +377,15 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-rtools { display: flex; flex-wrap: wrap; gap: 0; margin: 4px -8px 0; }
 .k-rtool { width: 28px; height: 28px; font-size: 17px; color: var(--k-text); }
 .k-composer .k-rich.dc-editor { min-height: 60px; }
+.k-suggest { z-index: 1100; }
 
+/* nothing may push sideways: long words wrap, tables fit, code wraps, pictures shrink (editor and cards) */
+.k-editor, .k-rich-wrap, .k-rich, .k-rich-view { min-width: 0; max-width: 100%; }
+.k-rich, .k-rich-view { overflow-x: hidden; overflow-wrap: anywhere; word-break: break-word; }
+.k-rich table.dc-table, .k-rich-view table.dc-table { width: 100%; max-width: 100%; table-layout: fixed; }
+.k-rich table.dc-table th, .k-rich table.dc-table td, .k-rich-view table.dc-table th, .k-rich-view table.dc-table td { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.k-rich pre, .k-rich-view pre { max-width: 100%; white-space: pre-wrap; overflow-x: hidden; overflow-wrap: anywhere; }
+.k-rich img, .k-rich-view img { max-width: 100%; height: auto; }
 /* progress ring: fixed spot bottom right of the card (the footer reserves the room), quiet until it means something */
 .k-ring { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--k-muted); opacity: 0; cursor: pointer; touch-action: none; transition: opacity 0.15s ease, background-color 0.15s ease; }
 .k-ring.has-pct, .k-card:hover .k-ring, .k-card:focus-within .k-ring { opacity: 0.9; }
