@@ -9,9 +9,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-09 claude: browser console tagging, global error toast, crash report, health, backups (items 17 to 19, 2): audit says n/a or partial for a static Trello Power-Up; confirm with the owner before building them for the Worker (workers/trello-sheet-sync).
 - 2026-12-10 · claude: Deploy to bluelist.io fails at "Check the Cloudflare secrets exist" (run 48619909577): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are empty on Assembly-Point/trello-priority-powerup. Not a code bug; owner runs `.\setup-bluelist.bat` (signed in to gh as a repo admin), then re-runs the workflow.
 - 2026-12-10 · claude: optional, in the Trello Power-Up admin set the connector URL to `https://bluelist.io/connector.html` (saves the redirect from `/index.html`).
-2026-12-14 claude: item 10 health: `workers/trello-sheet-sync/src/index.js:112` returns only `{ ok: true }`; add version, builtAt and each dependency state, with a test in `test/`.
 2026-12-14 claude: items 17 and 18 logging: dev server logs to the console only (`scripts/dev-server.js`), and `components/shared/debug-log.js` is opt-in with no fetch/XHR wrap and no `window.onerror` capture. Follow ensure-high-quality items 17 and 18 (tagged `[app:net]` lines, error toast).
-2026-12-14 claude: item 31 `/changelog` (`changelog.html`): add search, one anchor per date, the build version per entry and the "unseen" mark. Data is already in `build-info.json` `releases`.
 2026-12-14 claude: item 32 `/tests`: no page. Write a JSON report from `scripts/run-tests.js` in CI, then render it at `/tests` (the owner's table rules apply).
 2026-12-14 claude: item 33 CI: only `.github/workflows/deploy.yml` (tests run on push to `main` only). Add `ci.yml` on `push` and `pull_request` with `npm run check` and `npm run test:unit`.
 2026-12-14 claude: item 36 OpenAPI: `openapi.json` exists but no browsable `/docs`. Add `docs.html` with Scalar pointing at `./openapi.json`, then a clean URL.
@@ -57,7 +55,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: the hover prefetch inside Trello (components/shared/view-stack.js prefetch) and the bundled pages were not tried inside real Trello: open the board, hover Gantt, click it, and check the console.
 - 2026-12-17 claude: automations: try Telegram, Discord and the OpenRouter block with real accounts on bluelist.io/app/automations (only tested with a fake fetch and a local webhook).
 - 2026-12-17 claude: automations are not in the Drive backup or the export (hidden buckets), disconnecting Telegram does not call deleteWebhook, and "card late" / email / Slack triggers are not built.
-- 2026-12-17 claude: workers/trello-sheet-sync/src/work/store.js defines eraseAll twice (wrangler warns, the second wins): delete the dead one.
 2026-12-17 claude: "En cours" has three icons (Gantt player-play, Table circle-half-2, dropdowns half); unify in one shared statut icon map.
 - 2026-12-17 claude: assistant welcome suggestions not clicked with a real AI: open bluelist.io/app/assistant, new conversation, click one.
 - 2026-12-17 claude: roadmap vote identity is a client header (x-voter), spoofable. See handoffs/2026-12-17-1447-claude-roadmap-vote-identity.md

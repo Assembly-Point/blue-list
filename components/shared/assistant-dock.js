@@ -86,7 +86,7 @@
 
   /** Thrown before a message is sent when no model is connected; the text stays in the box for later. */
   function notConnected() {
-    var err = new Error('Connectez un modèle IA pour écrire à l’assistant. Votre message est conservé.');
+    var err = new Error('Connectez une IA pour écrire à l’assistant.');
     err.reason = 'not-connected';
     return err;
   }
@@ -294,13 +294,15 @@
           return;
         }
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
-        if (m.who === 'error' && global.TpErrors) {
+        if (m.who === 'error' && m.err && global.TpErrors) {
           // The message, the AI's unreadable reply and recent console lines, ready to paste.
           row.appendChild(global.TpErrors.copyButton({ message: m.text, reply: m.err && m.err.reply }, { source: 'assistant' }));
         }
         if (m.action) {
           var act = el('button', 'ad-dock-msg-act', m.action.label);
           act.type = 'button';
+          // Keep focus in the box: on a phone it folds when it loses focus, which moves the button away before the tap lands.
+          act.addEventListener('mousedown', function (e) { e.preventDefault(); });
           act.addEventListener('click', function () {
             log = log.filter(function (x) { return x !== m; });
             renderLog();
@@ -566,7 +568,12 @@
         input.value = text;
         grow();
         // The connect state is expected, not a bug: no copy-for-support button on it.
-        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err && err.reason === 'not-connected' ? null : err);
+        if (err && err.reason === 'not-connected') {
+          // Expected state, not a failure: say what to do and offer the one button that does it.
+          addLog('notice', err.message, { label: 'Connecter', run: function () { global.location.assign('./assistant.html'); } });
+          return;
+        }
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err);
       }).then(function () {
         if (stopped) return;
         stopTurn = null;
