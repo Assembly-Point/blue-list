@@ -361,12 +361,14 @@
     if (old) old.remove(); // one at a time: the newest failure is the one to read
     var t = card(text, {
       title: opts.title, why: opts.why, fixText: opts.fixText, fix: opts.fix, scope: opts.scope,
-      err: opts.err, ctx: opts.ctx || { source: 'action' }, onRetry: opts.onRetry,
+      err: opts.err, ctx: opts.ctx || { source: 'action' },
+      onRetry: opts.onRetry ? function () { t.remove(); opts.onRetry(); } : null,
       onIgnore: function () { t.remove(); }
     });
     t.classList.add('tp-err-toast');
     doc.body.appendChild(t);
-    setTimeout(function () { if (t.parentNode) t.remove(); }, 12000);
+    // With a retry it waits for an answer; a plain report leaves by itself.
+    if (!opts.onRetry) setTimeout(function () { if (t.parentNode) t.remove(); }, 12000);
     return t;
   }
 

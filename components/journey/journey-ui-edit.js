@@ -58,7 +58,7 @@
         M.toast(label);
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };

@@ -36,6 +36,12 @@
     area.setAttribute('aria-label', 'Tâches à importer');
     var status = el('p', 'ob-status');
     status.setAttribute('role', 'status');
+    /** A failure goes to the shared error panel; `status` keeps the plain notices. */
+    function fail(text, err) {
+      if (!global.TpErrors) { status.textContent = text; return; }
+      status.textContent = '';
+      global.TpErrors.notify(text, { title: 'Importation impossible', err: err });
+    }
 
     function add(text) {
       area.value = [area.value.replace(/\s+$/, ''), text].filter(Boolean).join('\n\n');
@@ -56,7 +62,7 @@
         else add(text);
       }, function (err) {
         console.error('Import of a file failed', err);
-        status.textContent = 'Impossible de lire « ' + file.name + ' ».';
+        fail('Impossible de lire « ' + file.name + ' ».', err);
       });
     });
 
@@ -84,7 +90,7 @@
         else { add(text); link.value = ''; sheet.hidden = true; }
       }).catch(function (err) {
         console.error('Import of a Google Sheet failed', err);
-        status.textContent = 'Feuille privée ou introuvable : partagez-la par lien, ou collez les cellules ici.';
+        fail('Feuille privée ou introuvable : partagez-la par lien, ou collez les cellules ici.');
       });
     }
     link.addEventListener('keydown', function (e) {
@@ -115,7 +121,7 @@
           global.localStorage.setItem(DRAFT_KEY, old ? old + '\n\n' + text : text);
         } catch (err) {
           console.error('Import could not be kept', err);
-          status.textContent = 'Échec de l’enregistrement, réessayez.';
+          fail('Échec de l’enregistrement, réessayez.');
           return false;
         }
         area.value = '';

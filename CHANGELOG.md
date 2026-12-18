@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Erreurs : les échecs d’enregistrement, de synchronisation et de chargement ne sont plus une ligne de texte dans la barre d’état, mais le panneau d’erreur avec Réessayer, Copier les détails et Ignorer.
 - Assistant : la page ne saute plus au chargement (le menu de gauche, la boîte de recherche et le message d’accueil restent en place) et le titre « Assistant » en double disparaît : il ne reste que « Par où commencer ? ».
 - Téléphone : la barre d'outils du Tableau, du Gantt, du Kanban et de la Mindmap n'est plus coupée, ce qui ne tient pas passe dans un bouton « … » (en bleu quand un filtre ou une option y est active).
 - Nouvelles cartes : l’IA complète en arrière-plan chaque carte créée (fautes du titre, description, sous-tâches dans l’ordre, impact, facilité, urgence, durée, échéance déduite), sans toucher ce que vous avez rempli ; Annuler dans le message remet la carte comme avant. Se désactive dans Paramètres > Assistant.
