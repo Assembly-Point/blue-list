@@ -33,4 +33,4 @@ API pour ChatGPT : une clé secrète (page /app/api/v1/key, aussi sur /work et /
 - **Wasted time on:** wide search (which of the three repos "my app" meant).
 - **Faster next time:** docs/work.md first.
 - **Perfect?** no: Worker deploy and a real ChatGPT Action not tried from here.
-- **Follow-up:** deploy the Worker (`npm --prefix workers/trello-sheet-sync run deploy`), open the key page, paste the schema URL in ChatGPT.
+- **Follow-up:** after the Deploy run, open https://bluelist.io/app/api/v1/key, create the key, import the schema in a GPT and ask it "what is due this week?" (also in `OPEN.md`).
