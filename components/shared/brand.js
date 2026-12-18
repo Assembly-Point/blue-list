@@ -48,6 +48,8 @@
     return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(v);
   }
 
+  // Files a page loads by itself (side-nav.js) get the deploy's version too: a new deploy shows at once.
+  Brand.withBuild = withBuild;
   Brand.iconSvg = withBuild(Brand.iconSvg);
   Brand.iconPng = withBuild(Brand.iconPng);
 

@@ -42,6 +42,17 @@
     M.FLIP = {
       cards: { selector: '.kb-card[data-id]', key: function (el) { return el.getAttribute('data-id'); } },
       cols: { selector: '.kb-col[data-list]', key: function (el) { return el.getAttribute('data-list'); } },
+      // A project's own block can change column (one key per project); a guest block (only some of its cards are here)
+      // stays in its column, so it is keyed by project and column. The cards inside travel with their block.
+      projects: {
+        selector: '.kb-proj[data-project]',
+        key: function (el) {
+          var id = el.getAttribute('data-project');
+          if (!el.classList.contains('is-guest')) return 'p:' + id;
+          var col = el.closest('.kb-col');
+          return 'g:' + id + '@' + (col ? col.getAttribute('data-list') : '');
+        },
+      },
     };
     M.renderBoard = function renderBoard(opts) {
       var flip = opts && opts.flip && global.Flip && M.FLIP[opts.flip] ? global.Flip.capture(M.els.board, M.FLIP[opts.flip]) : null;
@@ -104,7 +115,7 @@
       }
       var next = os.withProjectList(M.state.goals, projectId, listId);
       M.state.goals = next;
-      M.renderBoard();
+      M.renderBoard({ flip: 'projects' });
       M.setStatus('Déplacement…');
       GG.save(M.t, next).then(function (saved) {
         M.state.goals = saved || next;

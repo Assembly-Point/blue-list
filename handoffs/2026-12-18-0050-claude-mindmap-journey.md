@@ -35,6 +35,12 @@ Fix scout 5 findings (Mindmap and Parcours): fit inside the truly free area, del
 - Entity rows say "Ajouter une personne/un lieu/une étiquette" with a plus.
 - Looked at: mindmap 1280 light/dark, 390 light/dark; parcours 1280 light/dark.
 
+## Round 4
+- Parcours search: one persistent input node (value, caret, composition, Escape clears); 30 letters at 10 ms arrive intact.
+- Mindmap search: same persistent node. Typing 16+ letters froze the page: every re-rendered toolbar left a SearchScope subscriber that re-ran the view per key; fixed at the cause (shared search-scope.js drops never-attached inputs after 1.5 s) and by binding once.
+- Parcours add bar uses the shared `ar-line--rest` form (add-row.js/css), same as the Mindmap. Phones: Parcours has no add bar and no round +, as before.
+- e2e/focus-preload.js journey mindmap: all ok. OPEN.md line trimmed (Table may still have it).
+
 ## Files touched
 - components/shared/graph-canvas.js (fitViewIn), mindmap-ui-group/node/edge/css, mindmap-model-level, journey-ui-sub/edit, tests graph-canvas and mindmap-model
 

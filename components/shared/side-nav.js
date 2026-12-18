@@ -37,6 +37,9 @@
     return { closed: false, width: clampWidth(width + step) };
   }
 
+  /** Landscape phone: short and touch. Same query as the short-screen rules in mobile-nav.css and assistant-dock.css. */
+  var SHORT_TOUCH = '(max-height: 500px) and (pointer: coarse)';
+
   function read(key) {
     try { return global.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -48,7 +51,11 @@
   function apply() {
     var html = global.document.documentElement;
     html.style.setProperty('--sn-open-w', clampWidth(read(WIDTH_KEY)) + 'px');
-    html.classList.toggle('sn-closed', read(CLOSED_KEY) === '1');
+    // A landscape phone wider than 761 px gets the side panel too: there it starts as the icon rail, so the view
+    // keeps its width. The person's own open or closed choice always wins.
+    var stored = read(CLOSED_KEY);
+    var shortTouch = !!(global.matchMedia && global.matchMedia(SHORT_TOUCH).matches);
+    html.classList.toggle('sn-closed', stored === '1' || (stored == null && shortTouch));
     html.classList.toggle('tp-hide-keys', read(KEYS_KEY) === '0');
   }
 
@@ -134,6 +141,17 @@
       if (global.SearchScope) global.SearchScope.bind(field);
       if (global.QuickFind && global.QuickFind.attachField) global.QuickFind.attachField(field, find);
       bar.appendChild(find);
+    } else if (!global.__snFindKey) {
+      // A page with its own main search bar (Notes, Réglages) gets no second field: Ctrl+K goes to that bar.
+      global.__snFindKey = true;
+      global.document.addEventListener('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'k' || e.defaultPrevented) return;
+        var own = global.document.querySelector('.k-search, #settingsSearch');
+        if (!own || !own.offsetParent) return;
+        e.preventDefault();
+        own.focus();
+        if (own.select) own.select();
+      });
     }
     return bar;
   }
@@ -301,16 +319,28 @@
   }
 
   /** Right, bottom and top panels get the same resize and fold handles (panel-resize.js, loaded once). */
+  /** A file loaded from here carries the deploy's version (?v=), like the page's own tags: no stale copy after a deploy. */
+  function built(url) {
+    var B = global.PriorityBrand;
+    return B && typeof B.withBuild === 'function' ? B.withBuild(url) : url;
+  }
+
   function loadPanelResize(doc) {
     if (global.PanelResize || doc.getElementById('pr-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/panel-resize.css';
+    css.href = built('./components/shared/panel-resize.css');
     doc.head.appendChild(css);
     var js = doc.createElement('script');
     js.id = 'pr-script';
-    js.src = './components/shared/panel-resize.js';
+    js.src = built('./components/shared/panel-resize.js');
     doc.body.appendChild(js);
+  }
+
+  /** Shows the search box again: it stays invisible (but keeps its place) until the focus bar has taken its width. */
+  function revealSearch() {
+    var top = global.document.querySelector('.sn-top');
+    if (top) top.classList.remove('sn-pending');
   }
 
   /** The focus bar (top centre): its model, then the bar, once per page. */
@@ -320,19 +350,22 @@
     var mount = function () {
       global.FocusBar.mount(slot);
       placeFocusBar(doc, container, slot);
+      // The search was waiting for the bar's width: two frames later followContent has aligned it.
+      var raf = global.requestAnimationFrame || function (fn) { global.setTimeout(fn, 16); };
+      raf(function () { raf(revealSearch); });
     };
     if (global.FocusBar) { mount(); return; }
     if (doc.getElementById('fb-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/focus-bar.css';
+    css.href = built('./components/shared/focus-bar.css');
     doc.head.appendChild(css);
     var model = doc.createElement('script');
-    model.src = './components/shared/focus-bar-model.js';
+    model.src = built('./components/shared/focus-bar-model.js');
     model.onload = function () {
       var js = doc.createElement('script');
       js.id = 'fb-script';
-      js.src = './components/shared/focus-bar.js';
+      js.src = built('./components/shared/focus-bar.js');
       js.onload = function () { if (global.FocusBar) mount(); };
       doc.body.appendChild(js);
     };
@@ -370,11 +403,18 @@
     container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
+    // Without this the search is drawn at full width, then shrinks when the focus bar (loaded after first paint) appears.
+    var topBarEl = doc.querySelector('.sn-top');
+    if (topBarEl) topBarEl.classList.add('sn-pending');
+    global.setTimeout(revealSearch, 2000); // never stay hidden if the focus bar cannot load
     loadFocusBar(doc, container);
-    followContent(doc.querySelector('.sn-top'));
+    followContent(topBarEl);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
+    // Turning the phone changes the short-screen default (icon rail in landscape).
+    var shortTouch = global.matchMedia && global.matchMedia(SHORT_TOUCH);
+    if (shortTouch && typeof shortTouch.addEventListener === 'function') shortTouch.addEventListener('change', apply);
   }
 
   var VT = global.ViewTabs;

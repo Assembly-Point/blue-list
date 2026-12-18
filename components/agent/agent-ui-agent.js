@@ -582,6 +582,8 @@
       M.notifyLayout();
     };
     M.setError = function setError(msg) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant', title: 'Assistant indisponible' }); msg = ''; }
       if (!msg) {
         M.errorEl.hidden = true;
         M.errorEl.textContent = '';
@@ -592,6 +594,8 @@
       M.notifyLayout();
     };
     M.setSettingsStatus = function setSettingsStatus(msg, tone) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && tone === 'fail' && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant' }); msg = ''; }
       if (!msg) {
         M.settingsStatus.hidden = true;
         M.settingsStatus.textContent = '';
@@ -982,7 +986,8 @@
       // Empty CTA only for unset providers; chat history or a configured provider hide it.
       // (.tp-link { display:inline-block } would otherwise override the hidden attribute.)
       var configured = M.Agent.isConfigured(M.provider);
-      M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || configured);
+      M.chatPanel.classList.toggle('is-provider-pending', !!M.providerPending);
+      if (!M.providerPending) M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || configured);
       M.emptyConfigBtn.hidden = configured;
       M.settingsBtn.title = configured ? 'Param\u00e8tres' : 'Configurer l\'assistant';
       M.settingsBtn.setAttribute(

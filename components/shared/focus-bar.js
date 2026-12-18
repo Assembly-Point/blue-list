@@ -133,7 +133,9 @@
     var id = prev.id;
     var next = normalize(data);
     state.cards[id] = next;
-    show(t, id, next);
+    // A save of a task that was already finished (a sync, a re-save) is not work in hand: it must not take the bar.
+    var finishedBefore = prev.data && percentOf(prev.data) >= 100 && percentOf(next) >= 100;
+    if (!finishedBefore || state.id === id) show(t, id, next);
     if (state.id) writeJson(FOCUS_KEY, { board: state.board, id: state.id, name: state.name, at: Date.now() });
     Promise.resolve(t.get(id, 'shared', PRIORITY_KEY)).catch(function () { return null; }).then(function (priority) {
       return nameOf(t, id).then(function (name) {
@@ -147,9 +149,14 @@
     });
   }
 
+  var lastGesture = 0;
+  ['pointerdown', 'keydown'].forEach(function (n) { if (global.addEventListener) global.addEventListener(n, function () { lastGesture = Date.now(); }, true); });
+
   /** The bar shows the task that moved, or its parent when the task is a linked step of the one in hand. */
   function show(t, id, next) {
     var pct = percentOf(next);
+    // Only a person at work takes the bar for another task: a save made by a sync or a page load does not.
+    if (state.id !== id && Date.now() - lastGesture > 6000) return;
     if (state.id === id) {
       setData(next, true);
       return;
@@ -197,6 +204,7 @@
       return;
     }
     setFocus(String(id), name || (state.names && state.names[id]) || '', null);
+    dropIfDone(String(id));
   }
 
   function setData(data, animate) {
@@ -270,6 +278,7 @@
     if (!ui) return;
     var has = !!state.id;
     ui.root.classList.toggle('is-empty', !has);
+    if (!has) ui.root.classList.remove('is-done');
     ui.name.tabIndex = has ? -1 : 0;
     ui.name.textContent = has ? state.name || 'Tâche' : 'Choisir une tâche';
     ui.name.title = has ? state.name : 'Chercher une tâche (Ctrl K)';
@@ -415,18 +424,22 @@
 
   /* ── wiring ──────────────────────────────────────────────────────────── */
 
+  function clearFocus(save) {
+    state.id = '';
+    state.name = '';
+    state.data = null;
+    state.shownPct = null;
+    if (save) writeJson(FOCUS_KEY, { board: state.board, id: '', name: '' });
+    render(false);
+  }
+
   /** A remembered task that was finished since is not "the task in hand": the bar goes back to its empty state. */
   function dropIfDone(id) {
     client().then(function (t) {
       if (!t || state.id !== id) return null;
       return loadCard(t, id).then(function (d) {
         if (state.id !== id || !d || percentOf(d) < 100) return;
-        state.id = '';
-        state.name = '';
-        state.data = null;
-        state.shownPct = null;
-        writeJson(FOCUS_KEY, { board: state.board, id: '', name: '' });
-        render(false);
+        clearFocus(true);
       });
     }).catch(function () { /* keep the remembered task */ });
   }
@@ -458,9 +471,9 @@
       if (!ui || !e.key) return;
       if (e.key === FOCUS_KEY) {
         var f = readJson(FOCUS_KEY, null);
-        if (!f || !f.id) return;
+        if (!f || !f.id) { if (state.id) clearFocus(false); return; }
         delete state.cards[f.id]; // read it fresh: the other view just saved it
-        if (f.id !== state.id) setFocus(f.id, f.name || '', null);
+        if (f.id !== state.id) { setFocus(f.id, f.name || '', null); dropIfDone(f.id); }
         else client().then(function (t) {
           if (t && state.id === f.id) return loadCard(t, f.id).then(function (d) { if (state.id === f.id) setData(d, true); });
         }).catch(function () {});

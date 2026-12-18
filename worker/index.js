@@ -1,7 +1,33 @@
 // The Worker in front of https://bluelist.io. The site itself is static files served by Cloudflare (dist/).
-// /roadmap/api/* (public ideas and votes) goes to the same data Worker. Only /app, /app/*, /roadmap/api/* and the script chunks reach this script (assets.run_worker_first in wrangler.jsonc): they are the open app,
+// /roadmap/api/* (public ideas and votes) and /share/api/* (public progress links) go to the same data Worker; /share gets its link preview here. Only /app, /app/*, /roadmap/api/* and the script chunks reach this script (assets.run_worker_first in wrangler.jsonc): they are the open app,
 // answered by the data Worker (workers/trello-sheet-sync) through a service binding. Everything else, and
 // every static file the app pages load, is served by the assets binding exactly as before.
+
+/** Writes the link's title and percent into the og/twitter tags of share.html. Any failure keeps the static tags. */
+async function withShareMeta(request, env, res) {
+  const url = new URL(request.url);
+  const id = url.searchParams.get('v') || '';
+  if (!/^[A-Za-z0-9]{8,32}$/.test(id) || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+  let view = null;
+  try {
+    const r = await env.DATA.fetch(new Request(new URL('/share/api/views/' + id, url).href));
+    if (r.ok) view = (await r.json()).view;
+  } catch (e) {
+    return res;
+  }
+  if (!view || typeof view.title !== 'string') return res;
+  const percent = typeof view.percent === 'number' ? view.percent : null;
+  const title = view.title + (percent === null ? '' : ' · ' + percent + ' %');
+  const desc = percent === null ? 'Avancement partagé avec Blue List' : 'Avancement : ' + percent + ' %, partagé avec Blue List';
+  const set = (value) => ({ element(el) { el.setAttribute('content', value); } });
+  return new HTMLRewriter()
+    .on('title', { element(el) { el.setInnerContent(title); } })
+    .on('meta[property="og:title"]', set(title))
+    .on('meta[name="description"]', set(desc))
+    .on('meta[property="og:description"]', set(desc))
+    .on('meta[property="og:url"]', set('https://bluelist.io/share?v=' + id))
+    .transform(res);
+}
 
 export default {
   async fetch(request, env) {
@@ -17,6 +43,9 @@ export default {
     }
     if (pathname === '/app' || pathname.startsWith('/app/')) return env.DATA.fetch(request);
     if (pathname === '/roadmap/api' || pathname.startsWith('/roadmap/api/')) return env.DATA.fetch(request);
+    if (pathname.startsWith('/share/api/')) return env.DATA.fetch(request);
+    // A pasted progress link previews its own title and percent (the page itself is static, share.html).
+    if (pathname === '/share' || pathname === '/share.html') return withShareMeta(request, env, await env.ASSETS.fetch(request));
     // /docs is two pages: the documentation for a browser visit, the Documents view for Trello's iframe and for
     // the data Worker (which sends no Sec-Fetch-Dest). The view's file is documents.html (build-site.js).
     if (pathname === '/docs' || pathname === '/docs.html') {

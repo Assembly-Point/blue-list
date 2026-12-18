@@ -18,6 +18,8 @@
       ]);
     };
     M.setStatus = function setStatus(text, kind, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; kind = ''; }
       M.state.status = text || '';
       M.state.statusKind = kind || '';
       M.state.statusOpen = kind === 'ok' ? openHistory || null : null;
@@ -76,16 +78,21 @@
       });
     };
     M.renderBar = function renderBar() {
-      var filter = S.h('input', {
-        class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', value: M.state.filter,
-        'aria-label': 'Rechercher',
-      });
-      filter.addEventListener('input', function () {
-        M.state.filter = filter.value;
-        clearTimeout(filter._t);
-        filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
-      });
-      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      // One input node for the life of the view: re-rendering the bar re-attaches it, so fast typing keeps its value
+      // and caret, and the shared search listener is bound once.
+      var filter = M.filterEl;
+      if (!filter) {
+        filter = M.filterEl = S.h('input', {
+          class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher',
+        });
+        filter.addEventListener('input', function () {
+          M.state.filter = filter.value;
+          clearTimeout(filter._t);
+          filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
+        });
+        if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      }
+      if (filter.value !== M.state.filter) filter.value = M.state.filter;
       var tasks = M.state.graph.nodes.filter(function (n) { return n.kind === 'task'; }).length;
       var kids = [
         S.h('span', { class: 'mm-search tp-search' }, [S.icon('search'), filter]),
@@ -1271,6 +1278,7 @@
       M.added = 0;
       var addLine = global.AddRow.line({
         float: true,
+        rest: true,
         onSubmit: function (title, input) {
           var r = M.els.canvas.getBoundingClientRect();
           var k = M.state.view.k || 1;
@@ -1279,9 +1287,6 @@
           input.value = '';
         },
       });
-      // the bar rests as a small +: a click on it takes focus, which opens it
-      addLine.addEventListener('click', function () { var inp = addLine.querySelector('input'); if (inp) inp.focus(); });
-      addLine.title = 'Nouvelle carte';
       M.els.canvas.appendChild(addLine);
     }
     M.zoomTools = global.GraphCanvas.zoomTools({
