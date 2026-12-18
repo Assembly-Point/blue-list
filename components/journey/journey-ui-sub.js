@@ -1164,10 +1164,24 @@
       });
       var s = M.live.gc.size();
       var gc = M.live.gc;
-      var to = M.GC().fitView(box, s.w, s.h, 40, 1, 0.3);
-      // opening a tall route: stay readable and start at its top; "Tout voir" still shows everything
+      // the floating "new card" box covers the bottom of the map: fit into what is left free
+      var add = document.querySelector('.jy-map .ar-line--float');
+      var bottom = 0;
+      if (add && add.offsetHeight) {
+        var mr = add.closest('.jy-map') ? add.closest('.jy-map').getBoundingClientRect() : null;
+        bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
+      }
+      var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
+      // opening a tall route: stay readable and start at its top left; "Tout voir" still shows everything
       var readable = 0.65;
-      if (!smooth && to.k < readable) to = { k: readable, x: s.w / 2 - ((box.x0 + box.x1) / 2) * readable, y: 40 - box.y0 * readable };
+      if (!smooth) {
+        var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
+        if (kFit < readable) {
+          opts.minK = readable;
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 40) / readable };
+        }
+      }
+      var to = M.GC().fitViewIn(box, s.w, s.h, opts);
       if (smooth) M.GC().glide(gc.view, to, gc.setView);
       else gc.setView(to);
     };

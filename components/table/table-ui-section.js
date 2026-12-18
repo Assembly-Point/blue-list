@@ -759,6 +759,7 @@
           M.state.categoryFieldId = data.categoryFieldId;
           M.state.categoryAvailable = data.categoryAvailable;
           M.state.columns = res[1].columns;
+          M.state.sorts = M.loadSorts();
           M.state.widths = res[1].widths || {};
           M.state.sheet = res[2];
           M.state.authOk = !!res[3];

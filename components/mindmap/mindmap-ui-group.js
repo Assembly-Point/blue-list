@@ -622,6 +622,23 @@
       M.state.view = global.GraphCanvas.zoomAt(M.state.view, cx, cy, f, 0.1, 3);
       M.applyView();
     };
+    // Pixels of the canvas that overlays cover: the card panel on the right, the legend and add bar at the bottom.
+    M.freeInsets = function freeInsets() {
+      var c = M.els.canvas.getBoundingClientRect();
+      var ins = { l: 0, t: 0, r: 0, b: 0 };
+
+      var panel = M.els.panel;
+      if (panel && !panel.hidden) {
+        var pr = panel.getBoundingClientRect();
+        if (pr.width) ins.r = Math.max(0, Math.round(c.right - pr.left + 8));
+      }
+      ['.mm-legend', '.ar-line--float'].forEach(function (sel) {
+        var el = M.els.canvas.querySelector(sel);
+        var r = el && el.getBoundingClientRect();
+        if (r && r.height) ins.b = Math.max(ins.b, Math.round(c.bottom - r.top + 8));
+      });
+      return ins;
+    };
     M.fit = function fit(smooth) {
       var nodes = M.state.graph.nodes;
       var w = M.els.canvas.clientWidth || 800;
@@ -633,8 +650,15 @@
         x0 = Math.min(x0, n.x - b.w / 2); x1 = Math.max(x1, n.x + b.w / 2);
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
-      // Never open below 55 %: a big map may run past the edge, but its titles stay readable (handoff 061).
-      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, FIT_MIN_K);
+      // Fit into the free area: the legend, the add bar and the card panel are overlays (handoff mindmap-journey).
+      // Never open below 55 % (35 % on a narrow canvas): a big map may run past the edge, but its titles stay readable
+      // and the view anchors on where the cards are, not on the empty middle of a radial hull (handoff 061).
+      var xs = nodes.map(function (n) { return n.x; }).sort(function (a, b) { return a - b; });
+      var ys = nodes.map(function (n) { return n.y; }).sort(function (a, b) { return a - b; });
+      var focus = { x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
+      var to = global.GraphCanvas.fitViewIn({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, {
+        pad: 24, maxFit: 1.2, minK: w < 600 ? 0.35 : FIT_MIN_K, insets: M.freeInsets(), focus: focus,
+      });
       function show(v) { M.state.view = v; M.applyView(); }
       if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);
       else show(to);

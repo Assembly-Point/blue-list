@@ -230,6 +230,8 @@
         var cardId = res && res.cardId;
         // "… demain": the date is lifted out of the title into the card's due date.
         if (cardId && q.dueDate && global.GanttTrello) global.GanttTrello.saveCardDates(M.t, cardId, { dueDate: q.dueDate }).catch(function () { /* the card exists; the date can be set by hand */ });
+        // A new card always shows at once, even in a column the "hide completed" filter closes.
+        if (cardId) (M.state.reveal = M.state.reveal || {})[cardId] = true;
         if (cardId) M.record({ type: 'create', targetId: cardId, title: name, after: list.name });
         // Trello's client-side card cache can lag right after a REST create: retry before giving up.
         function present() { return !cardId || M.state.rows.some(function (r) { return r.id === cardId; }); }
@@ -239,7 +241,10 @@
             return new Promise(function (resolve) { setTimeout(resolve, 600); }).then(function () { return again(attempt + 1); });
           });
         }
-        return again(0).then(function () { M.setStatus('Carte créée dans « ' + list.name + ' »' + (q.dueDate ? ' · échéance ' + q.dueDate : ''), 'ok'); });
+        return again(0).then(function () {
+          var made = cardId && M.els.board.querySelector('.kb-card[data-id="' + cardId + '"]');
+          if (made) made.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          M.setStatus('Carte créée dans « ' + list.name + ' »' + (q.dueDate ? ' · échéance ' + q.dueDate : ''), 'ok'); });
       });
     };
     M.writeProgress = function writeProgress(cardId, pct) {
@@ -275,14 +280,18 @@
         })
         .then(function (done) {
           var known = typeof prev === 'number';
-          if (prev !== pct) {
+          // One user action is one undo step: completing a card records a single move that also restores the progress.
+          if (done) {
+            M.record({
+              type: 'move', targetId: row.id, title: row.name, key: 'statut', before: from.statut, after: done.name,
+              beforeVal: from.listId, afterVal: done.id, beforePos: from.pos, afterPos: 'bottom',
+              progressFrom: known ? prev : 0, progressTo: pct,
+            });
+          } else if (prev !== pct) {
             M.record({
               type: known ? 'progress' : 'field', label: 'Progrès', targetId: row.id, title: row.name,
               before: known ? prev + ' %' : '', after: pct + ' %', beforeVal: prev, afterVal: pct,
             });
-          }
-          if (done) {
-            M.record({ type: 'move', targetId: row.id, title: row.name, key: 'statut', before: from.statut, after: done.name, beforeVal: from.listId, afterVal: done.id, beforePos: from.pos, afterPos: 'bottom' });
           }
           M.setStatus(done ? 'Carte terminée — déplacée dans « ' + done.name + ' »' : 'Enregistré', 'ok');
           return M.reload({ quiet: true });
@@ -522,6 +531,12 @@
       if (!M.els.root || !document.body.contains(M.els.root)) return;
       if (M.typingTarget(e.target) && !(e.key === 'Escape' && e.target.classList.contains('sel-box'))) return;
       if (e.target && e.target.closest && e.target.closest('.kb-detail')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === 'a' && !M.state.detailId && !document.querySelector('.tp-context-menu')) {
+        e.preventDefault();
+        M.shownIds().forEach(function (id) { M.state.multi[id] = true; });
+        M.paintPicks();
+        return;
+      }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if ((global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen())) return;
       if (document.querySelector('.tp-context-menu')) return;
