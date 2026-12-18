@@ -352,7 +352,7 @@
   }
 
   function emptyIndex() {
-    return { v: 1, folders: [], docs: {}, parents: {}, archived: {}, order: {}, layout: cleanLayout(null) };
+    return { v: 1, folders: [], docs: {}, parents: {}, archived: {}, order: {}, filed: {}, layout: cleanLayout(null) };
   }
 
   /* The sidebar sections, their order and the names people gave them (board-wide, in the folder index). */
@@ -455,6 +455,9 @@
     Object.keys(order).forEach(function (k) {
       if (k && typeof order[k] === 'number' && isFinite(order[k])) idx.order[k] = order[k];
     });
+    // root documents kept in the Documents section instead of Notes
+    var filed = raw.filed && typeof raw.filed === 'object' ? raw.filed : {};
+    Object.keys(filed).forEach(function (k) { if (filed[k] === true) idx.filed[k] = true; });
     idx.layout = cleanLayout(raw.layout);
     return idx;
   }
@@ -462,6 +465,7 @@
   function packFolderIndex(idx) {
     var out = { v: 1, folders: idx.folders, docs: idx.docs, parents: idx.parents || {}, archived: idx.archived || {} };
     if (idx.order && Object.keys(idx.order).length) out.order = idx.order;
+    if (idx.filed && Object.keys(idx.filed).length) out.filed = idx.filed;
     var lay = cleanLayout(idx.layout);
     if (lay.order.join() !== SECTION_KEYS.join() || Object.keys(lay.names).length) out.layout = lay;
     return JSON.stringify(out);
@@ -707,7 +711,7 @@
 
   /* ── Undoable index edits ─────────────────────────────────────────── */
 
-  var DIFF_MAPS = ['docs', 'parents', 'archived', 'order'];
+  var DIFF_MAPS = ['docs', 'parents', 'archived', 'order', 'filed'];
 
   function sameJson(a, b) {
     return JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
