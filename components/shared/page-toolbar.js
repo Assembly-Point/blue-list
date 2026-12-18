@@ -30,7 +30,8 @@
 
   /* ── phones: what does not fit moves into one "more" panel (the nodes keep their handlers) ─────────── */
 
-  var PHONE = '(max-width: 640px)';
+  // A phone held sideways (short, touch) has the width but not the height for wrapped rows: same treatment.
+  var PHONE = '(max-width: 640px), (max-height: 500px) and (pointer: coarse)';
   var ACTIVE = '.is-active, .is-on, [aria-pressed="true"]';
 
   function zonesOf(bar) { return Array.prototype.filter.call(bar.children, function (c) { return c.classList.contains('pt-left') || c.classList.contains('pt-right'); }); }

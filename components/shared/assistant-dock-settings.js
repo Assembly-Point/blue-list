@@ -71,8 +71,11 @@
       return g.options || models;
     }
 
+    /** A model already listed under a placeholder name (its raw id) takes the provider's label once it loads. */
     function addModel(id, label) {
-      if (!models.some(function (m) { return m.id === id; })) models.push({ id: id, label: label });
+      var hit = models.filter(function (m) { return m.id === id; })[0];
+      if (!hit) models.push({ id: id, label: label });
+      else if (label && hit.label !== label && hit.id !== 'auto') hit.label = label;
     }
 
     function valueText(g) {
@@ -165,7 +168,7 @@
       }, function () { providerLoaded = false; });
     }
 
-    addModel(prefs.model, prefs.model);
+    addModel(prefs.model, P().modelLabel ? P().modelLabel(prefs.model) : prefs.model);
 
     GROUPS.forEach(function (g) {
       var button = el('button', 'ad-dock-chip');

@@ -37,6 +37,9 @@
     return { closed: false, width: clampWidth(width + step) };
   }
 
+  /** Landscape phone: short and touch. Same query as the short-screen rules in mobile-nav.css and assistant-dock.css. */
+  var SHORT_TOUCH = '(max-height: 500px) and (pointer: coarse)';
+
   function read(key) {
     try { return global.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -48,7 +51,11 @@
   function apply() {
     var html = global.document.documentElement;
     html.style.setProperty('--sn-open-w', clampWidth(read(WIDTH_KEY)) + 'px');
-    html.classList.toggle('sn-closed', read(CLOSED_KEY) === '1');
+    // A landscape phone wider than 761 px gets the side panel too: there it starts as the icon rail, so the view
+    // keeps its width. The person's own open or closed choice always wins.
+    var stored = read(CLOSED_KEY);
+    var shortTouch = !!(global.matchMedia && global.matchMedia(SHORT_TOUCH).matches);
+    html.classList.toggle('sn-closed', stored === '1' || (stored == null && shortTouch));
     html.classList.toggle('tp-hide-keys', read(KEYS_KEY) === '0');
   }
 
@@ -301,15 +308,21 @@
   }
 
   /** Right, bottom and top panels get the same resize and fold handles (panel-resize.js, loaded once). */
+  /** A file loaded from here carries the deploy's version (?v=), like the page's own tags: no stale copy after a deploy. */
+  function built(url) {
+    var B = global.PriorityBrand;
+    return B && typeof B.withBuild === 'function' ? B.withBuild(url) : url;
+  }
+
   function loadPanelResize(doc) {
     if (global.PanelResize || doc.getElementById('pr-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/panel-resize.css';
+    css.href = built('./components/shared/panel-resize.css');
     doc.head.appendChild(css);
     var js = doc.createElement('script');
     js.id = 'pr-script';
-    js.src = './components/shared/panel-resize.js';
+    js.src = built('./components/shared/panel-resize.js');
     doc.body.appendChild(js);
   }
 
@@ -334,14 +347,14 @@
     if (doc.getElementById('fb-script')) return;
     var css = doc.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './components/shared/focus-bar.css';
+    css.href = built('./components/shared/focus-bar.css');
     doc.head.appendChild(css);
     var model = doc.createElement('script');
-    model.src = './components/shared/focus-bar-model.js';
+    model.src = built('./components/shared/focus-bar-model.js');
     model.onload = function () {
       var js = doc.createElement('script');
       js.id = 'fb-script';
-      js.src = './components/shared/focus-bar.js';
+      js.src = built('./components/shared/focus-bar.js');
       js.onload = function () { if (global.FocusBar) mount(); };
       doc.body.appendChild(js);
     };
@@ -388,6 +401,9 @@
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
+    // Turning the phone changes the short-screen default (icon rail in landscape).
+    var shortTouch = global.matchMedia && global.matchMedia(SHORT_TOUCH);
+    if (shortTouch && typeof shortTouch.addEventListener === 'function') shortTouch.addEventListener('change', apply);
   }
 
   var VT = global.ViewTabs;
