@@ -37,6 +37,9 @@
     return { closed: false, width: clampWidth(width + step) };
   }
 
+  /** Landscape phone: short and touch. Same query as the short-screen rules in mobile-nav.css and assistant-dock.css. */
+  var SHORT_TOUCH = '(max-height: 500px) and (pointer: coarse)';
+
   function read(key) {
     try { return global.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -48,7 +51,11 @@
   function apply() {
     var html = global.document.documentElement;
     html.style.setProperty('--sn-open-w', clampWidth(read(WIDTH_KEY)) + 'px');
-    html.classList.toggle('sn-closed', read(CLOSED_KEY) === '1');
+    // A landscape phone wider than 761 px gets the side panel too: there it starts as the icon rail, so the view
+    // keeps its width. The person's own open or closed choice always wins.
+    var stored = read(CLOSED_KEY);
+    var shortTouch = !!(global.matchMedia && global.matchMedia(SHORT_TOUCH).matches);
+    html.classList.toggle('sn-closed', stored === '1' || (stored == null && shortTouch));
     html.classList.toggle('tp-hide-keys', read(KEYS_KEY) === '0');
   }
 
@@ -313,6 +320,12 @@
     doc.body.appendChild(js);
   }
 
+  /** Shows the search box again: it stays invisible (but keeps its place) until the focus bar has taken its width. */
+  function revealSearch() {
+    var top = global.document.querySelector('.sn-top');
+    if (top) top.classList.remove('sn-pending');
+  }
+
   /** The focus bar (top centre): its model, then the bar, once per page. */
   function loadFocusBar(doc, container) {
     var slot = doc.querySelector('.sn-focus');
@@ -320,6 +333,9 @@
     var mount = function () {
       global.FocusBar.mount(slot);
       placeFocusBar(doc, container, slot);
+      // The search was waiting for the bar's width: two frames later followContent has aligned it.
+      var raf = global.requestAnimationFrame || function (fn) { global.setTimeout(fn, 16); };
+      raf(function () { raf(revealSearch); });
     };
     if (global.FocusBar) { mount(); return; }
     if (doc.getElementById('fb-script')) return;
@@ -370,11 +386,18 @@
     container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
+    // Without this the search is drawn at full width, then shrinks when the focus bar (loaded after first paint) appears.
+    var topBarEl = doc.querySelector('.sn-top');
+    if (topBarEl) topBarEl.classList.add('sn-pending');
+    global.setTimeout(revealSearch, 2000); // never stay hidden if the focus bar cannot load
     loadFocusBar(doc, container);
-    followContent(doc.querySelector('.sn-top'));
+    followContent(topBarEl);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
+    // Turning the phone changes the short-screen default (icon rail in landscape).
+    var shortTouch = global.matchMedia && global.matchMedia(SHORT_TOUCH);
+    if (shortTouch && typeof shortTouch.addEventListener === 'function') shortTouch.addEventListener('change', apply);
   }
 
   var VT = global.ViewTabs;
