@@ -271,7 +271,8 @@
       ].map(function (f) {
         return { icon: f[1], label: f[2], action: function () { M.openFieldFor(row, f[0]); } };
       });
-      if (key && spec && spec.kind !== 'link' && editable && key !== 'statut') {
+      // The title has its own "Renommer" line at the top level (same entry in every view).
+      if (key && spec && spec.kind !== 'link' && editable && key !== 'statut' && key !== 'name') {
         modify.push({ icon: 'pencil', label: spec.header, hint: 'F2', action: function () { M.beginEdit(row.id, key); } });
       }
       if (key && spec && spec.kind !== 'link' && editable && key !== 'statut' && key !== 'name') {
@@ -286,6 +287,8 @@
         modify.push({ icon: 'eraser', label: 'Effacer', hint: 'Suppr', disabled: !row[key], action: function () { M.commitEdit(row, key, ''); } });
       }
       items.push({ sep: true });
+      // F2 edits the selected cell, so the key is only shown when that cell is the title.
+      items.push({ id: 'rename', icon: 'pencil', label: 'Renommer', hint: key === 'name' ? 'F2' : undefined, action: function () { M.beginEdit(row.id, 'name'); } });
       items.push({ icon: 'pencil', label: 'Modifier', children: modify });
       if (key && spec && spec.kind !== 'link') {
         items.push({ icon: 'copy', label: 'Copier la valeur', action: function () { M.copyText(S.TM().cellText(row, key)); } });
