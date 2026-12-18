@@ -232,18 +232,32 @@
     };
     M.renderBar = function renderBar() {
       var connected = S.SH().isConnected(M.state.sheet);
-      var filter = S.h('input', {
-        class: 'tb-filter tp-search-input',
-        type: 'search',
-        placeholder: 'Rechercher…',
-        'aria-label': 'Rechercher',
-        value: M.state.filter,
-        oninput: function (e) {
-          M.state.filter = e.target.value;
-          M.renderGrid({ keepFocus: 'filter' });
-        },
-      });
-      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid(); });
+      // One search input for the life of the view: rebuilding it per key lost letters, the caret and any
+      // composition in progress (accents, dead keys). The bar is re-arranged around the same node.
+      var filter = M.els.filter;
+      if (!filter) {
+        filter = M.els.filter = S.h('input', {
+          class: 'tb-filter tp-search-input',
+          type: 'search',
+          placeholder: 'Rechercher…',
+          'aria-label': 'Rechercher',
+          value: M.state.filter,
+          oninput: function (e) {
+            M.state.filter = e.target.value;
+            M.renderGrid({ keepFocus: 'filter' });
+          },
+          onkeydown: function (e) {
+            if (e.key !== 'Escape' || e.isComposing || !e.target.value) return;
+            e.preventDefault();
+            e.stopPropagation(); // clears the text first; a second Escape reaches the rest of the page
+            e.target.value = '';
+            e.target.dispatchEvent(new Event('input', { bubbles: true }));
+          },
+        });
+        if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid({ keepFocus: 'filter' }); });
+      } else if (filter.value !== M.state.filter && document.activeElement !== filter) filter.value = M.state.filter;
+      var hadFocus = document.activeElement === filter;
+      var caret = hadFocus ? [filter.selectionStart, filter.selectionEnd] : null;
       var left = [
         S.h('label', { class: 'tb-search tp-search' }, [S.icon('search'), filter]),
         S.btn('columns-3', 'Colonnes', {
@@ -300,6 +314,10 @@
         })
       );
       window.PageToolbar.arrange(M.els.bar, left, right);
+      if (hadFocus) { // moving the node blurred it: give the focus and the caret back
+        filter.focus({ preventScroll: true });
+        try { filter.setSelectionRange(caret[0], caret[1]); } catch (e) { /* a search field may refuse */ }
+      }
       M.els.bar.appendChild(S.h('div', { class: 'tb-menu', hidden: !M.state.menuOpen, id: 'tbMenu' }));
       M.paintStatus();
       M.paintCount();

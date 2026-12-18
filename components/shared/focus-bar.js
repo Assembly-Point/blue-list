@@ -133,7 +133,9 @@
     var id = prev.id;
     var next = normalize(data);
     state.cards[id] = next;
-    show(t, id, next);
+    // A save of a task that was already finished (a sync, a re-save) is not work in hand: it must not take the bar.
+    var finishedBefore = prev.data && percentOf(prev.data) >= 100 && percentOf(next) >= 100;
+    if (!finishedBefore || state.id === id) show(t, id, next);
     if (state.id) writeJson(FOCUS_KEY, { board: state.board, id: state.id, name: state.name, at: Date.now() });
     Promise.resolve(t.get(id, 'shared', PRIORITY_KEY)).catch(function () { return null; }).then(function (priority) {
       return nameOf(t, id).then(function (name) {
@@ -147,9 +149,14 @@
     });
   }
 
+  var lastGesture = 0;
+  ['pointerdown', 'keydown'].forEach(function (n) { if (global.addEventListener) global.addEventListener(n, function () { lastGesture = Date.now(); }, true); });
+
   /** The bar shows the task that moved, or its parent when the task is a linked step of the one in hand. */
   function show(t, id, next) {
     var pct = percentOf(next);
+    // Only a person at work takes the bar for another task: a save made by a sync or a page load does not.
+    if (state.id !== id && Date.now() - lastGesture > 6000) return;
     if (state.id === id) {
       setData(next, true);
       return;

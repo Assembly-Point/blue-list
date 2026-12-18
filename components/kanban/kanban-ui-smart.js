@@ -1072,7 +1072,7 @@
             if (folded) delete M.state.projFolded[id];
             else M.state.projFolded[id] = true;
             S.writeStored(S.PROJ_FOLDED_KEY, M.state.projFolded);
-            M.renderBoard();
+            M.renderBoard({ flip: 'projects' });
           },
         }, [S.icon(folded ? 'chevron-right' : 'chevron-down')]),
         M.projectGlyph(block.project),

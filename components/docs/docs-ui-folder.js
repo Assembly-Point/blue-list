@@ -291,7 +291,7 @@
       var key = M.taskById(cur) || M.taskParentOf(cur) ? 'tasks' : '';
       var top = 'notes';
       rows.forEach(function (r) {
-        if (!r.depth) top = r.type === 'folder' ? 'docs' : 'notes';
+        if (!r.depth) top = M.rootSection(r);
         if (!key && r.type !== 'folder' && r.doc.id === cur) key = top;
       });
       if (!key) return;
@@ -468,7 +468,7 @@
       var filed = [];
       var bucket = notes;
       rows.forEach(function (r) {
-        if (!r.depth) bucket = r.type === 'folder' ? filed : notes;
+        if (!r.depth) bucket = M.rootSection(r) === 'docs' ? filed : notes;
         bucket.push(r);
       });
       function paintRow(r) {
@@ -1123,6 +1123,7 @@
         if (folderId && S.DM().folderById(idx, folderId)) idx.docs[docId] = folderId;
         else delete idx.docs[docId];
         if (idx.parents) delete idx.parents[docId];
+        if (folderId && idx.filed) delete idx.filed[docId];
       }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (ok && folderId) M.setFolderOpen(folderId, true);
         if (ok) M.paintList({ enter: true });

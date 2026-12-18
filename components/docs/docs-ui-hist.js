@@ -475,7 +475,7 @@
         );
       }
     };
-    M.newDoc = function newDoc(title, body, folderId, parentDocId, cover) {
+    M.newDoc = function newDoc(title, body, folderId, parentDocId, cover, opts) {
       if (M.state.busy) return;
       var go = M.state.current ? M.saveNow() : Promise.resolve(true);
       go.then(function () {
@@ -496,6 +496,8 @@
               M.moveDocToFolder(doc.id, folderId);
             } else if (parentDocId) {
               placed = M.nestDoc(doc.id, parentDocId) || Promise.resolve();
+            } else if (opts && opts.filed) {
+              placed = M.editFolders(function (idx) { (idx.filed = idx.filed || {})[doc.id] = true; });
             }
             placed.then(function () {
               M.openDoc(doc.id, { skipSave: true, focusTitle: !title });
