@@ -113,6 +113,8 @@
       completed: sum('completed'),
       open: (cards || []).filter(function (c) { return !c.done; }).length,
       total: (cards || []).length,
+      // Cards whose id says nothing about when they were made: left out of every created / open figure.
+      unknownCreated: (cards || []).filter(function (c) { return !createdAt(c.id); }).length,
       velocity: velocity(cards, now, 4),
       cycleDays: medianCycleDays(cards),
     };

@@ -63,6 +63,8 @@
     return mapped;
   }
 
+  var NO_CREATED = 'Certaines cartes n’ont pas de date de création exacte : le nombre ne serait pas fiable';
+
   function kpi(label, value, unit, title) {
     return h('div', { class: 'st-kpi', title: title || '' }, [
       h('div', { class: 'st-kpi-value' }, [h('span', { text: value }), unit ? h('span', { class: 'st-kpi-unit', text: unit }) : null]),
@@ -173,13 +175,16 @@
     var v = stats.velocity;
     root.appendChild(h('div', { class: 'st-kpis' }, [
       kpi('Vélocité', fmt(v.perWeek), 'cartes / semaine', 'Moyenne des ' + v.weeks + ' dernières semaines complètes'),
-      kpi('Créées', String(stats.created), '', 'Sur la période, par ' + per),
+      stats.unknownCreated ? kpi('Créées', '–', '', NO_CREATED) : kpi('Créées', String(stats.created), '', 'Sur la période, par ' + per),
       kpi('Terminées', String(stats.completed), '', 'Sur la période'),
       kpi('Ouvertes', String(stats.open), 'sur ' + stats.total, 'Cartes pas encore terminées, maintenant'),
       kpi('Délai médian', stats.cycleDays == null ? '–' : fmt(stats.cycleDays), stats.cycleDays == null ? '' : 'jours', 'De la création à la dernière activité des cartes terminées'),
     ]));
     root.appendChild(chartFrame('Créées et terminées par ' + per, legend([['created', 'Créées'], ['completed', 'Terminées']]), flowChart(stats)));
     root.appendChild(chartFrame('Cartes ouvertes', legend([['open', 'Ouvertes en fin de ' + per]]), openChart(stats)));
+    if (stats.unknownCreated) {
+      root.appendChild(h('p', { class: 'st-source', text: stats.unknownCreated + (stats.unknownCreated > 1 ? ' cartes sans date de création exacte, non comptées' : ' carte sans date de création exacte, non comptée') + ' dans les graphiques de création et de cartes ouvertes.' }));
+    }
     if (global.StatisticsInsights && global.StatisticsUIExtra) {
       global.StatisticsUIExtra.render(root, global.StatisticsInsights.compute(cards, Date.now(), cards.ctx));
     }
