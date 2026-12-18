@@ -1,0 +1,104 @@
+/* Focus bar (focus-bar.js): the task in hand and its points, top centre of the side-nav top bar. */
+.sn-focus {
+  position: absolute; top: 0; bottom: 0;
+  /* Centred on the page area, right of the side panel. */
+  left: calc(var(--sn-w, 0px) + (100% - var(--sn-w, 0px)) / 2);
+  transform: translateX(-50%);
+  display: flex; align-items: center;
+  width: min(440px, 34vw);
+  --fb-star: #c98a00;
+}
+html[data-color-mode="dark"] .sn-focus { --fb-star: #f5c542; }
+.sn-focus:empty { display: none; }
+
+.fb { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.fb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.fb-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.fb-name {
+  flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--tp-text); font: inherit;
+  font-size: 13px; font-weight: 600; line-height: 16px; text-align: left; cursor: default;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.fb-count { flex: none; font-size: 12px; color: var(--tp-text-muted); font-variant-numeric: tabular-nums; }
+
+.fb-track {
+  position: relative; height: 8px; border-radius: 4px; overflow: hidden;
+  background: var(--tp-surface-hover, rgba(9, 30, 66, 0.08));
+  box-shadow: inset 0 0 0 1px var(--tp-border, rgba(9, 30, 66, 0.12));
+}
+.fb-chip, .fb-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: inherit; }
+/* The light chip lands first, the fill catches up: each finished step reads as a hit. */
+.fb-chip { background: color-mix(in srgb, var(--tp-primary) 35%, transparent); transition: width 0.25s ease-out; }
+.fb-fill { background: var(--tp-primary); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s; }
+.fb-track.is-hit::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: color-mix(in srgb, var(--tp-primary) 30%, transparent); animation: fb-flash 0.5s ease-out forwards;
+}
+.fb.no-anim .fb-chip, .fb.no-anim .fb-fill { transition: none; }
+
+.fb-pct { flex: none; min-width: 40px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Done: the bar turns green, and glows once when it was just won. */
+.fb.is-done .fb-fill { background: var(--tp-success); }
+.fb.is-done .fb-chip { background: color-mix(in srgb, var(--tp-success) 35%, transparent); }
+.fb.is-done .fb-pct { color: var(--tp-success); }
+.fb.is-won .fb-track { animation: fb-won 0.8s ease-out 2; }
+
+.fb-star {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+  border: 0; border-radius: 15px; background: transparent; color: var(--tp-text); font: inherit;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.fb-star:hover, .fb-star[aria-expanded="true"] { background: var(--tp-surface-hover); }
+.fb-star .ti { color: var(--fb-star); font-size: 18px; }
+.fb-star.is-gain .ti { animation: fb-star 0.9s ease-out; }
+
+.fb-gain {
+  position: absolute; right: 8px; top: 50%; pointer-events: none; opacity: 0;
+  font-size: 13px; font-weight: 700; color: var(--fb-star);
+}
+.fb-gain.is-up { animation: fb-gain 1.4s ease-out forwards; }
+
+/* Nothing in hand: the name says how to pick a task, dimmed like every placeholder. */
+.fb.is-empty .fb-name { color: var(--tp-text-muted); font-weight: 500; opacity: 0.55; cursor: pointer; }
+.fb.is-empty .fb-name:hover { opacity: 0.8; }
+.fb.is-empty .fb-name .ti { margin-right: 6px; }
+.fb.is-empty .fb-track { opacity: 0.5; }
+
+.fb-pop {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 70; width: 300px; padding: 12px;
+  border: 1px solid var(--tp-border); border-radius: 12px; background: var(--tp-surface);
+  box-shadow: 0 8px 28px rgba(9, 30, 66, 0.18); color: var(--tp-text); font-size: 13px;
+}
+.fb-pop-total { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+.fb-pop-total .ti { color: var(--fb-star); font-size: 18px; align-self: center; }
+.fb-pop-total strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.fb-pop-total span { color: var(--tp-text-muted); }
+.fb-pop-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.fb-pop-list li { display: grid; grid-template-columns: 40px 18px 1fr; align-items: baseline; gap: 6px; padding: 4px 0; }
+.fb-pop-p { color: var(--fb-star); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.fb-pop-list .ti { color: var(--tp-text-muted); font-size: 14px; }
+.fb-pop-list li.is-task .ti { color: var(--tp-success); }
+.fb-pop-label { min-width: 0; overflow-wrap: anywhere; }
+.fb-pop-empty, .fb-pop-how { margin: 0; color: var(--tp-text-muted); font-size: 12px; line-height: 1.4; }
+.fb-pop-empty { margin-bottom: 8px; }
+
+@keyframes fb-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fb-won { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tp-success) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes fb-star { 0% { transform: rotate(0); } 40% { transform: rotate(-18deg) scale(1.25); } 100% { transform: rotate(0); } }
+@keyframes fb-gain { 0% { opacity: 0; transform: translate(0, -50%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -180%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-chip, .fb-fill { transition: none; }
+  .fb-track.is-hit::after, .fb.is-won .fb-track, .fb-star.is-gain .ti, .fb-gain.is-up { animation: none; }
+}
+/* The top bar only exists on wide screens (side-nav.css). */
+/* Narrow: no room for the middle, so the bar sits in the row, just before the buttons on the right. */
+@media (max-width: 1100px) {
+  .sn-focus { position: static; transform: none; order: 1; flex: 0 1 300px; width: auto; min-width: 150px; margin-left: auto; }
+  .sn-focus ~ .sn-actions { order: 2; margin-left: 0; }
+  .fb-pct { display: none; }
+  .fb-name { -webkit-line-clamp: 1; }
+  .sn-focus ~ .sn-search { overflow: hidden; }
+  .sn-focus ~ .sn-search .sn-key { display: none; }
+}
