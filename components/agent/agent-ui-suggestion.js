@@ -136,20 +136,27 @@
       if (!host) return null;
       return AgentBlocks.appendResultBlocks(host, blocks);
     };
-    M.appendChatError = function appendChatError(text) {
-      var row = M.appendMessage('assistant', text || 'Erreur de l\'assistant', {
-        note: 'Erreur',
-        error: true
-      });
-      if (row && /crédits|quota|api.?key|unauthorized|user not found/i.test(String(text || ''))) {
-        var swap = S.el('button', 'tp-button agent-btn', { type: 'button' });
-        swap.textContent = 'Changer de fournisseur';
-        swap.addEventListener('click', function () {
+    /** One panel per error (TpErrors.card): the cause, the fix and its button, then retry, copy, ignore.
+     *  `onRetry` is given by the turn code when the message can be sent again. */
+    M.appendChatError = function appendChatError(text, onRetry) {
+      var message = text || 'Erreur de l\'assistant';
+      var row = M.appendMessage('assistant', message, { error: true });
+      var bubble = row && row.querySelector('.agent-msg-bubble');
+      if (!bubble || !global.TpErrors || !global.TpErrors.card) return row;
+      function leave() {
+        if (row.parentNode) row.parentNode.removeChild(row);
+        M.notifyLayout();
+      }
+      var card = global.TpErrors.card(message, {
+        ctx: { source: 'assistant' },
+        onProvider: function () {
           M.setSettingsOpen(true);
           if (M.openProviderFold) M.openProviderFold();
-        });
-        row.appendChild(swap);
-      }
+        },
+        onRetry: onRetry ? function () { leave(); onRetry(); } : null,
+        onIgnore: leave
+      });
+      row.replaceChild(card, bubble);
       return row;
     };
     M.closeToolVerifyTips = function closeToolVerifyTips(exceptWrap) {
