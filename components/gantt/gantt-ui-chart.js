@@ -1144,7 +1144,7 @@
           M.state.error =
             'Impossible de charger le Gantt\u00a0: ' +
             (err && err.message ? err.message : String(err));
-          M.setStatus(M.state.error, true);
+          M.setStatus(''); // the chart area shows the error panel
           M.render();
         });
     };

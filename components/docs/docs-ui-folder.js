@@ -109,6 +109,13 @@
       M.state.saveState = kind;
       M.state.saveMsg = msg || '';
       M.paintStatus();
+      // The status keeps the "not saved" state; the shared error panel says why and offers the retry.
+      if (kind === 'error' && global.TpErrors) {
+        global.TpErrors.notify(msg || 'Échec de l’enregistrement', {
+          title: 'Document non enregistré',
+          onRetry: function () { M.saveNow({ retry: true }); }
+        });
+      }
     };
     M.paintStatus = function paintStatus() {
       var s = M.els.status;
@@ -125,9 +132,9 @@
       else if (k === 'saving') s.appendChild(S.icon('loader-2', 'dc-spin'));
       else s.appendChild(S.icon('alert-triangle'));
       var label =
-        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : M.state.saveMsg || 'Échec de l’enregistrement';
+        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : global.TpErrors ? 'Non enregistré' : M.state.saveMsg || 'Échec de l’enregistrement';
       s.appendChild(S.h('span', { text: label }));
-      if (k === 'error') {
+      if (k === 'error' && !global.TpErrors) {
         s.appendChild(S.h('button', { class: 'dc-link', onclick: function () { M.saveNow({ retry: true }); } }, ['Réessayer']));
       }
     };
@@ -284,7 +291,7 @@
       var key = M.taskById(cur) || M.taskParentOf(cur) ? 'tasks' : '';
       var top = 'notes';
       rows.forEach(function (r) {
-        if (!r.depth) top = r.type === 'folder' ? 'docs' : 'notes';
+        if (!r.depth) top = M.rootSection(r);
         if (!key && r.type !== 'folder' && r.doc.id === cur) key = top;
       });
       if (!key) return;
@@ -461,7 +468,7 @@
       var filed = [];
       var bucket = notes;
       rows.forEach(function (r) {
-        if (!r.depth) bucket = r.type === 'folder' ? filed : notes;
+        if (!r.depth) bucket = M.rootSection(r) === 'docs' ? filed : notes;
         bucket.push(r);
       });
       function paintRow(r) {
@@ -1116,6 +1123,7 @@
         if (folderId && S.DM().folderById(idx, folderId)) idx.docs[docId] = folderId;
         else delete idx.docs[docId];
         if (idx.parents) delete idx.parents[docId];
+        if (folderId && idx.filed) delete idx.filed[docId];
       }, '', { type: 'move', targetId: docId, title: S.DM().cleanTitle(M.docTitle(docId)) || S.DM().UNTITLED, verb: 'déplacé' }).then(function (ok) {
         if (ok && folderId) M.setFolderOpen(folderId, true);
         if (ok) M.paintList({ enter: true });

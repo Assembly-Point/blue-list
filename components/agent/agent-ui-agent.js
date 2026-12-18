@@ -582,6 +582,8 @@
       M.notifyLayout();
     };
     M.setError = function setError(msg) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant', title: 'Assistant indisponible' }); msg = ''; }
       if (!msg) {
         M.errorEl.hidden = true;
         M.errorEl.textContent = '';
@@ -592,6 +594,8 @@
       M.notifyLayout();
     };
     M.setSettingsStatus = function setSettingsStatus(msg, tone) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && tone === 'fail' && global.TpErrors) { global.TpErrors.notify(msg, { scope: 'assistant' }); msg = ''; }
       if (!msg) {
         M.settingsStatus.hidden = true;
         M.settingsStatus.textContent = '';
