@@ -97,7 +97,7 @@
 }
 .tri-desc-rich.is-blank { position: relative; }
 .tri-desc-rich.is-blank::before {
-  content: 'Cliquer pour ajouter…';
+  content: 'Ajouter une description…';
   position: absolute;
   left: 0;
   top: 0;
