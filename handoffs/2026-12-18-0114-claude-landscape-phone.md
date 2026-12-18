@@ -20,6 +20,7 @@ Alex sent a landscape iPhone screenshot of Gantt (no rows visible, composer over
 ## Decisions
 - Kept the 760 px phone breakpoint (about 30 files use it); large landscape phones get the rail instead of the phone layout.
 - Short-screen rules need touch, so a short desktop window keeps its wrapped toolbars.
+- main gained a "more" panel for phone toolbars (page-toolbar.js) during this task: landscape phones use it too (its PHONE query), instead of my swipeable row.
 
 ## Files touched
 - `components/shared/{mobile-nav,assistant-dock,page-toolbar,view-shell,side-nav}.css`, `components/shared/side-nav.js`
