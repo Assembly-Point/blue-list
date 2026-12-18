@@ -46,20 +46,11 @@
     return n;
   }
 
-  /** Same peach face as the assistant chat, still (no blink, no glow). */
+  /** The assistant's blob, still (no blink, no glow). */
   function avatar() {
     var face = el('span', 'ad-dock-avatar');
     face.setAttribute('aria-hidden', 'true');
-    face.innerHTML =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="28" height="28" focusable="false">' +
-      '<ellipse cx="20" cy="20" rx="19.2" ry="19.2" fill="#f5b58a"/>' +
-      '<ellipse cx="20" cy="20" rx="19.2" ry="19.2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>' +
-      '<ellipse cx="14.2" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-      '<ellipse cx="25.8" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-      '<circle cx="15" cy="16.7" r="0.7" fill="#fff"/>' +
-      '<circle cx="26.6" cy="16.7" r="0.7" fill="#fff"/>' +
-      '<path d="M14.4 24.4c1.8 2.4 4.2 3.5 5.6 3.5s3.8-1.1 5.6-3.5" fill="none" stroke="#6b3f2a" stroke-width="1.55" stroke-linecap="round"/>' +
-      '</svg>';
+    face.innerHTML = global.UserProfile.berryAvatarSvg('blue', { size: 28 });
     return face;
   }
 
@@ -95,7 +86,7 @@
 
   /** Thrown before a message is sent when no model is connected; the text stays in the box for later. */
   function notConnected() {
-    var err = new Error('Connectez un modèle IA pour écrire à l’assistant. Votre message est conservé.');
+    var err = new Error('Connectez une IA pour écrire à l’assistant.');
     err.reason = 'not-connected';
     return err;
   }
@@ -156,7 +147,20 @@
     schedPop.hidden = true;
     bar.appendChild(schedBtn);
     composer.appendChild(schedPop);
+    // Phones: the box rests as one line (text, "…", send); "…" opens the files and settings under it (assistant-dock.css).
+    var more = el('button', 'ad-dock-btn ad-dock-more');
+    more.type = 'button';
+    more.title = 'Plus d’options';
+    more.setAttribute('aria-label', 'Plus d’options');
+    more.setAttribute('aria-expanded', 'false');
+    more.appendChild(icon('dots'));
+    function setMore(on) {
+      root.classList.toggle('is-more', on);
+      more.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    more.addEventListener('click', function () { setMore(!root.classList.contains('is-more')); });
     bar.appendChild(stop);
+    bar.appendChild(more);
     bar.appendChild(send);
     var loadHost = el('div', 'ad-dock-load');
     loadHost.hidden = true;
@@ -288,14 +292,30 @@
       shown.forEach(function (m) {
         var row = el('div', 'ad-dock-msg is-' + m.who);
         if (m.who !== 'me') row.appendChild(avatar());
+        if (open && m.who === 'error' && m.err && global.TpErrors && global.TpErrors.card) {
+          // Open: the shared error panel (cause, fix, copy, ignore). The draft is back in the box to send again.
+          row.appendChild(global.TpErrors.card(m.text, {
+            err: { message: m.text, reply: m.err.reply },
+            scope: 'assistant',
+            ctx: { source: 'assistant' },
+            onIgnore: function () {
+              log = log.filter(function (x) { return x !== m; });
+              renderLog();
+            }
+          }));
+          logEl.appendChild(row);
+          return;
+        }
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
-        if (m.who === 'error' && global.TpErrors) {
+        if (m.who === 'error' && m.err && global.TpErrors) {
           // The message, the AI's unreadable reply and recent console lines, ready to paste.
           row.appendChild(global.TpErrors.copyButton({ message: m.text, reply: m.err && m.err.reply }, { source: 'assistant' }));
         }
         if (m.action) {
           var act = el('button', 'ad-dock-msg-act', m.action.label);
           act.type = 'button';
+          // Keep focus in the box: on a phone it folds when it loses focus, which moves the button away before the tap lands.
+          act.addEventListener('mousedown', function (e) { e.preventDefault(); });
           act.addEventListener('click', function () {
             log = log.filter(function (x) { return x !== m; });
             renderLog();
@@ -482,6 +502,7 @@
       var text = input.value.trim();
       var sending = box.list();
       if (busy || (!text && !sending.length)) return;
+      setMore(false);
       if (text && global.AgentGuides && typeof AgentGuides.matchIntent === 'function') {
         var guideIntent = AgentGuides.matchIntent(text);
         if (guideIntent) openDockGuide(guideIntent);
@@ -561,7 +582,12 @@
         input.value = text;
         grow();
         // The connect state is expected, not a bug: no copy-for-support button on it.
-        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err && err.reason === 'not-connected' ? null : err);
+        if (err && err.reason === 'not-connected') {
+          // Expected state, not a failure: say what to do and offer the one button that does it.
+          addLog('notice', err.message, { label: 'Connecter', run: function () { global.location.assign('./assistant.html'); } });
+          return;
+        }
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err);
       }).then(function () {
         if (stopped) return;
         stopTurn = null;

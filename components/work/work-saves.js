@@ -1,8 +1,8 @@
 /*
  * Role: save status of the open app (bluelist.io/app), top right, and the local copy behind it.
  *   - Database icon: the change is kept on this device (IndexedDB). Green when kept, red when the browser refuses.
- *   - Cloud icon: the change reached the server and the Google Drive copy. Green when both are up to date,
- *     amber while sending or offline (changes wait on this device), red when a save failed.
+ *   - Drive icon: the change reached the server and the Google Drive copy. Green when both are up to date,
+ *     amber with an hourglass badge while sending, amber when offline (changes wait on this device), red when a save failed.
  * Also holds the journal that makes "no change is ever lost" true: every write is stored here before it is sent,
  * removed only once the server accepted it, and replayed in order when the network is back (work-sdk.js drives it).
  * Browser only. Loaded before work-sdk.js; exposes window.WorkSaves (one core per tab, shared by the modals).
@@ -294,19 +294,21 @@
     if (S.local === 'saved') return { kind: 'ok', icon: 'database', text: 'Enregistré sur cet appareil · ' + clock(S.localAt) };
     return { kind: 'idle', icon: 'database', text: 'Copie locale en préparation' };
   }
+  // Drive states show the Drive logo; the small badge says what is happening to it.
+  var DRIVE = 'brand-google-drive';
   function cloudView() {
     var d = S.drive;
-    if (S.syncError) return { kind: 'error', icon: 'cloud-x', text: 'Erreur : ' + S.syncError };
+    if (S.syncError) return { kind: 'error', icon: 'cloud', badge: 'x', text: 'Erreur : ' + S.syncError };
     if (S.offline) {
       return { kind: 'warn', icon: 'cloud-off', text: S.pending ? 'Hors ligne : ' + S.pending + ' changement' + (S.pending > 1 ? 's' : '') + ' gardé' + (S.pending > 1 ? 's' : '') + ' sur cet appareil, envoi au retour du réseau' : 'Hors ligne : tout est gardé sur cet appareil' };
     }
-    if (S.pending) return { kind: 'busy', icon: 'cloud-upload', text: 'Envoi au serveur…' };
-    if (!d) return { kind: 'idle', icon: 'cloud', text: 'Vérification de Google Drive…' };
-    if (!d.connected) return { kind: 'off', icon: 'cloud', text: 'Enregistré sur le serveur. Google Drive n’est pas connecté : cliquer pour le connecter' };
-    if (d.error === 'revoked') return { kind: 'error', icon: 'cloud-x', text: 'Erreur : l’accès à Google Drive a été retiré. Cliquer pour se reconnecter' };
-    if (d.error) return { kind: 'error', icon: 'cloud-x', text: 'Erreur : la copie Google Drive a échoué, nouvel essai en cours' };
-    if (d.pending || !(d.drive && d.drive.savedAt)) return { kind: 'busy', icon: 'cloud-upload', text: 'Enregistrement dans Google Drive…' };
-    return { kind: 'ok', icon: 'cloud-check', text: 'Enregistré dans Google Drive · ' + ago(d.drive.savedAt) };
+    if (S.pending) return { kind: 'busy', icon: 'cloud', badge: 'hourglass', text: 'Envoi au serveur…' };
+    if (!d) return { kind: 'idle', icon: DRIVE, badge: 'hourglass', text: 'Vérification de Google Drive…' };
+    if (!d.connected) return { kind: 'off', icon: DRIVE, text: 'Enregistré sur le serveur. Google Drive n’est pas connecté : cliquer pour le connecter' };
+    if (d.error === 'revoked') return { kind: 'error', icon: DRIVE, badge: 'x', text: 'Erreur : l’accès à Google Drive a été retiré. Cliquer pour se reconnecter' };
+    if (d.error) return { kind: 'error', icon: DRIVE, badge: 'x', text: 'Erreur : la copie Google Drive a échoué, nouvel essai en cours' };
+    if (d.pending || !(d.drive && d.drive.savedAt)) return { kind: 'busy', icon: DRIVE, badge: 'hourglass', text: 'Enregistrement dans Google Drive…' };
+    return { kind: 'ok', icon: DRIVE, text: 'Enregistré dans Google Drive · ' + ago(d.drive.savedAt) };
   }
 
   /** Phones have room for one icon only: the worse of the two, shown as a badge on a floppy disk. */
@@ -323,26 +325,29 @@
 
   var CSS =
     '.wk-saves{display:inline-flex;align-items:center;gap:4px;margin-right:4px}' +
-    '.wk-save{display:inline-flex;align-items:center;justify-content:center;width:var(--vt-btn,32px);height:var(--vt-btn,32px);border-radius:50%;font-size:18px;line-height:1;color:var(--tp-muted,#65676b);text-decoration:none;background:#e4e6eb;border:0;padding:0}' +
-    'a.wk-save{cursor:pointer}a.wk-save:hover{background:#d8dadf}' +
-    'html[data-color-mode="dark"] .wk-save{background:#3a3b3c}html[data-color-mode="dark"] a.wk-save:hover{background:#4e4f50}' +
+    '.wk-save{display:inline-flex;align-items:center;justify-content:center;width:var(--vt-btn,32px);height:var(--vt-btn,32px);border-radius:50%;font-size:18px;line-height:1;color:var(--tp-muted,#65676b);text-decoration:none;--wk-bg:#e4e6eb;background:var(--wk-bg);border:0;padding:0}' +
+    '.wk-glyph{position:relative;display:inline-flex;flex:none}' +
+    '.wk-glyph>i+i{position:absolute;right:-.45em;bottom:-.35em;padding:1px;border-radius:50%;font-size:.62em;background:var(--wk-bg)}.wk-glyph>i[hidden]{display:none}' +
+    'a.wk-save{cursor:pointer}a.wk-save:hover{--wk-bg:#d8dadf}' +
+    'html[data-color-mode="dark"] .wk-save{--wk-bg:#3a3b3c}html[data-color-mode="dark"] a.wk-save:hover{--wk-bg:#4e4f50}' +
     '.wk-save[data-kind="ok"]{color:#1f845a}.wk-save[data-kind="busy"],.wk-save[data-kind="warn"]{color:#b38600}.wk-save[data-kind="error"]{color:#c9372c}' +
     'html[data-color-mode="dark"] .wk-save[data-kind="ok"]{color:#4bce97}html[data-color-mode="dark"] .wk-save[data-kind="busy"],html[data-color-mode="dark"] .wk-save[data-kind="warn"]{color:#e2b203}html[data-color-mode="dark"] .wk-save[data-kind="error"]{color:#f87168}' +
-    '.wk-save[data-kind="busy"] i{animation:wk-pulse 1s ease-in-out infinite}' +
+    '.wk-save:not(.wk-save-both)[data-kind="busy"] .wk-glyph>i:not([hidden]):last-of-type,.wk-save:not(.wk-save-both)[data-kind="busy"] .wk-glyph>i:has(+i[hidden]){animation:wk-pulse 1s ease-in-out infinite}' +
     '@keyframes wk-pulse{50%{opacity:.35}}' +
     '@media (prefers-reduced-motion:reduce){.wk-save[data-kind="busy"] i{animation:none}}' +
+    '.wk-save-berry{display:none}@media (max-width:640px){.wk-save-berry{display:block}}' +
     '.wk-saves button.wk-save-both{display:none}.wk-save-menu[hidden]{display:none}' +
-    '.wk-save-menu{position:fixed;z-index:100000;box-sizing:border-box;width:min(280px,calc(100vw - 16px));padding:4px;border-radius:8px;background:#fff;color:#172b4d;box-shadow:0 8px 24px rgba(9,30,66,.28);font:13px/1.35 system-ui,sans-serif}' +
+    '.wk-save-menu{position:fixed;z-index:100000;box-sizing:border-box;width:min(280px,calc(100vw - 16px));padding:4px;border-radius:8px;--wk-bg:#fff;background:var(--wk-bg);color:#172b4d;box-shadow:0 8px 24px rgba(9,30,66,.28);font:13px/1.35 system-ui,sans-serif}' +
     '.wk-save-row{display:flex;gap:8px;align-items:flex-start;box-sizing:border-box;width:100%;padding:8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}' +
-    '.wk-save-row>i{flex:none;font-size:18px}a.wk-save-row:hover,button.wk-save-row:hover{background:rgba(128,128,128,.16);cursor:pointer}' +
-    '.wk-save-row[data-kind="ok"]>i{color:#1f845a}.wk-save-row[data-kind="busy"]>i,.wk-save-row[data-kind="warn"]>i{color:#b38600}.wk-save-row[data-kind="error"]>i{color:#c9372c}' +
-    'html[data-color-mode="dark"] .wk-save-menu{background:#22272b;color:#dfe6ee}' +
+    '.wk-save-row>.wk-glyph{font-size:18px}a.wk-save-row:hover,button.wk-save-row:hover{background:rgba(128,128,128,.16);cursor:pointer}' +
+    '.wk-save-row[data-kind="ok"]>.wk-glyph{color:#1f845a}.wk-save-row[data-kind="busy"]>.wk-glyph,.wk-save-row[data-kind="warn"]>.wk-glyph{color:#b38600}.wk-save-row[data-kind="error"]>.wk-glyph{color:#c9372c}' +
+    'html[data-color-mode="dark"] .wk-save-menu{--wk-bg:#22272b;color:#dfe6ee}' +
     '@media (max-width:640px){.wk-saves .wk-save{display:none}.wk-saves button.wk-save-both{display:inline-flex;position:relative;cursor:pointer;color:var(--tp-muted,#8590a2)}' +
       'body:has(.wk-saves) .vt-hist [data-nav="history"]{display:none}' +
-      '.wk-save-both[data-kind="busy"] i{animation:none}' +
       '.wk-save-both::after{position:absolute;right:1px;bottom:1px;box-sizing:border-box;width:13px;height:13px;border-radius:50%;font:700 9px/13px system-ui,sans-serif;text-align:center;color:#fff}' +
       '.wk-save-both[data-kind="ok"]::after{content:"✓";background:#1f845a}' +
       '.wk-save-both[data-kind="error"]::after{content:"✕";background:#c9372c}' +
+      '.wk-save-berry{position:absolute;right:0;bottom:0;width:15px;height:15px}.wk-save-both:has(.wk-save-berry)::after{display:none}' +
       '.wk-save-both[data-kind="busy"]::after{content:"";border:2px solid rgba(179,134,0,.3);border-top-color:#b38600;animation:wk-spin .8s linear infinite}}' +
     '@keyframes wk-spin{to{transform:rotate(360deg)}}';
 
@@ -350,16 +355,64 @@
     var el = doc.createElement(tag);
     el.className = 'wk-save';
     el.setAttribute('role', 'status');
-    var i = doc.createElement('i');
-    i.setAttribute('aria-hidden', 'true');
-    el.appendChild(i);
+    el.appendChild(glyph(doc));
     return el;
+  }
+  /** An icon with an optional small badge at its bottom right (hourglass while it works, x on an error). */
+  function glyph(doc, view) {
+    var box = doc.createElement('span');
+    box.className = 'wk-glyph';
+    box.setAttribute('aria-hidden', 'true');
+    box.appendChild(doc.createElement('i'));
+    box.appendChild(doc.createElement('i'));
+    if (view) setGlyph(box, view);
+    return box;
+  }
+  function setGlyph(box, view) {
+    box.firstChild.className = 'ti ti-' + view.icon;
+    box.lastChild.className = view.badge ? 'ti ti-' + view.badge : '';
+    box.lastChild.hidden = !view.badge;
   }
   function paint(el, view) {
     el.setAttribute('data-kind', view.kind);
     el.title = view.text;
     el.setAttribute('aria-label', view.text);
-    el.firstChild.className = 'ti ti-' + view.icon;
+    setGlyph(el.firstChild, view);
+  }
+
+  /* The brand's berry badges (assets/badges, also on the brand page): flat at rest, they turn into a berry
+     and back each time the state changes. Until the file is there, the CSS check or x stands in. */
+  var BERRY = { ok: 'success', error: 'error' };
+  var berryFiles = {};
+  function berryFile(name) {
+    if (!berryFiles[name]) {
+      berryFiles[name] = fetch(BASE + 'assets/badges/' + name + '.svg').then(function (res) {
+        if (!res.ok) throw new Error('badge');
+        return res.text();
+      }).then(function (text) {
+        var svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        if (svg.nodeName !== 'svg') throw new Error('badge');
+        return svg;
+      });
+      berryFiles[name].catch(function () { delete berryFiles[name]; });
+    }
+    return berryFiles[name];
+  }
+  function paintBerry(el, kind) {
+    if (el.getAttribute('data-berry') === kind) return;
+    el.setAttribute('data-berry', kind);
+    var old = el.querySelector('.wk-save-berry');
+    if (old) old.remove();
+    if (!BERRY[kind]) return;
+    berryFile(BERRY[kind]).then(function (svg) {
+      if (el.getAttribute('data-berry') !== kind || el.querySelector('.wk-save-berry')) return;
+      var copy = el.ownerDocument.importNode(svg, true);
+      copy.setAttribute('class', 'wk-save-berry');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.removeAttribute('role');
+      copy.removeAttribute('aria-label');
+      el.appendChild(copy);
+    }, function () { el.removeAttribute('data-berry'); });
   }
 
   /** The phone menu behind the floppy disk: both save states, then the page's Historique. */
@@ -367,32 +420,27 @@
     var menu = doc.createElement('div');
     menu.className = 'wk-save-menu';
     menu.hidden = true;
-    function row(tag, icon, text, kind) {
+    function row(tag, view) {
       var el = doc.createElement(tag);
       el.className = 'wk-save-row';
-      el.setAttribute('data-kind', kind || 'idle');
-      var i = doc.createElement('i');
-      i.className = 'ti ti-' + icon;
-      i.setAttribute('aria-hidden', 'true');
+      el.setAttribute('data-kind', view.kind || 'idle');
       var label = doc.createElement('span');
-      label.textContent = text;
-      el.appendChild(i);
+      label.textContent = view.text;
+      el.appendChild(glyph(doc, view));
       el.appendChild(label);
       menu.appendChild(el);
       return el;
     }
     function fill() {
       menu.textContent = '';
-      var local = localView();
-      var cloud = cloudView();
-      row('div', local.icon, local.text, local.kind);
-      var link = row('a', cloud.icon, cloud.text, cloud.kind);
+      row('div', localView());
+      var link = row('a', cloudView());
       link.href = BASE + 'backup';
       link.target = '_top';
       // nav-tools.js owns the history button (hidden on phones): the row presses it.
       var history = doc.querySelector('.vt-hist [data-nav="history"]');
       if (history && !history.disabled) {
-        var open = row('button', 'history', 'Historique');
+        var open = row('button', { icon: 'history', text: 'Historique' });
         open.type = 'button';
         open.addEventListener('click', function () { setOpen(false); history.click(); });
       }
@@ -443,6 +491,11 @@
     box.appendChild(local);
     box.appendChild(cloud);
     box.appendChild(both);
+    function paintBoth() {
+      var view = bothView();
+      paint(both, view);
+      paintBerry(both, view.kind);
+    }
     function draw() {
       if (!box.isConnected) {
         subscribers = subscribers.filter(function (f) { return f !== draw; });
@@ -450,7 +503,7 @@
       }
       paint(local, localView());
       paint(cloud, cloudView());
-      paint(both, bothView());
+      paintBoth();
       refreshMenu();
     }
     subscribers.push(draw);
@@ -458,7 +511,7 @@
     setInterval(draw, 30000);
     paint(local, localView());
     paint(cloud, cloudView());
-    paint(both, bothView());
+    paintBoth();
     return box;
   }
 

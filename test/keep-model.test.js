@@ -128,6 +128,17 @@ describe('Notes model (Keep clone)', () => {
     assert.notEqual(KM.snapshot({ ...note, ord: 1 }), KM.snapshot(note));
   });
 
+  it('autosaves a composed draft only when it has content and changed since the last save', () => {
+    const blank = KM.blank('');
+    assert.equal(KM.draftDue(blank, KM.snapshot(blank)), false);
+    assert.equal(KM.draftDue({ ...blank, body: '- [ ] ' }, ''), false);
+    const typed = { ...blank, body: 'Ma note unique' };
+    assert.equal(KM.draftDue(typed, KM.snapshot(blank)), true);
+    assert.equal(KM.draftDue(typed, KM.snapshot(typed)), false);
+    assert.equal(KM.draftDue({ ...typed, body: 'Ma note unique et plus' }, KM.snapshot(typed)), true);
+    assert.equal(KM.draftDue({ ...blank, title: 'Titre seul' }, ''), true);
+  });
+
   it('sorts pinned first, then new notes (no ord) newest first, then by ord', () => {
     const sorted = KM.sortNotes([
       { id: 'o2', pin: false, ord: 2048, updatedAt: '2026-01-09' },

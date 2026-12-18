@@ -271,6 +271,8 @@
   /**
    * Clamp labels column width. `chartWidthOrEl` may be a pixel number or an element with clientWidth.
    */
+  var TIMELINE_W_MIN = 300;
+
   function clampLabelsWidth(width, chartWidthOrEl) {
     var chartW = 1000;
     if (typeof chartWidthOrEl === 'number' && chartWidthOrEl > 0) {
@@ -282,9 +284,15 @@
       global.ViewShell && typeof global.ViewShell.labelsMin === 'function'
         ? global.ViewShell.labelsMin(chartW)
         : LABELS_W_MIN;
-    var room = chartW < 640 ? 120 : 220;
-    var max = Math.max(min, chartW - room);
-    if (chartW < 640) max = Math.max(min, Math.min(max, Math.round(chartW * 0.46))); // phone: the timeline keeps more than half
+    var max;
+    if (chartW < 640) {
+      // Phone: the timeline keeps more than half.
+      max = Math.max(min, Math.min(chartW - 120, Math.round(chartW * 0.46)));
+    } else {
+      // The chart always keeps a usable width: the labels column is what gives way.
+      max = Math.max(1, chartW - TIMELINE_W_MIN);
+      min = Math.max(160, Math.min(min, max));
+    }
     var w = Math.round(Number(width) || LABELS_W_DEFAULT);
     return Math.max(min, Math.min(max, w));
   }

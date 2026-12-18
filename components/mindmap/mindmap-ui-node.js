@@ -18,6 +18,8 @@
       ]);
     };
     M.setStatus = function setStatus(text, kind, openHistory) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; kind = ''; }
       M.state.status = text || '';
       M.state.statusKind = kind || '';
       M.state.statusOpen = kind === 'ok' ? openHistory || null : null;
@@ -76,16 +78,21 @@
       });
     };
     M.renderBar = function renderBar() {
-      var filter = S.h('input', {
-        class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', value: M.state.filter,
-        'aria-label': 'Rechercher',
-      });
-      filter.addEventListener('input', function () {
-        M.state.filter = filter.value;
-        clearTimeout(filter._t);
-        filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
-      });
-      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      // One input node for the life of the view: re-rendering the bar re-attaches it, so fast typing keeps its value
+      // and caret, and the shared search listener is bound once.
+      var filter = M.filterEl;
+      if (!filter) {
+        filter = M.filterEl = S.h('input', {
+          class: 'mm-filter tp-search-input', type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher',
+        });
+        filter.addEventListener('input', function () {
+          M.state.filter = filter.value;
+          clearTimeout(filter._t);
+          filter._t = setTimeout(function () { M.rebuild({ relayout: true, keepFocus: true }); }, 180);
+        });
+        if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.rebuild({ relayout: true }); });
+      }
+      if (filter.value !== M.state.filter) filter.value = M.state.filter;
       var tasks = M.state.graph.nodes.filter(function (n) { return n.kind === 'task'; }).length;
       var kids = [
         S.h('span', { class: 'mm-search tp-search' }, [S.icon('search'), filter]),
@@ -173,7 +180,7 @@
       if (M.state.status) {
         var statusKids = M.state.statusKind === 'busy' ? [S.h('i', { class: 'ti ti-loader-2 mm-spin', 'aria-hidden': 'true' }), M.state.status] : [M.state.status];
         if (M.state.statusOpen) statusKids = [S.h('button', { class: 'hp-status-link', title: 'Ouvrir l’historique', onclick: M.state.statusOpen }, [M.state.status])];
-        right.push(S.h('span', { class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
+        right.push(S.h('span', { role: 'status', 'aria-live': 'polite', class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
       }
       right.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
       var doneCount = M.state.records.filter(function (r) { return S.MM().isClosed(r); }).length;
@@ -193,8 +200,62 @@
         if (f) { f.focus(); var l = f.value.length; f.setSelectionRange(l, l); }
       }
     };
+    /**
+     * A re-layout moves nodes: ease them from where they were to where they now are, redrawing the links every frame.
+     * Nodes are SVG groups placed by their own transform, so this tweens the coordinates instead of using Flip.
+     * A press on the canvas snaps to the end so a drag never fights the animation.
+     * Returns null (nothing to animate) or a function that starts it; call that after M.fit, which must measure the final positions.
+     */
+    M.glideNodes = function glideNodes(prev) {
+      M.endGlide();
+      if (!prev || !global.Flip || global.Flip.still()) return null; // no helper or reduced motion: no animation
+      var moved = [];
+      M.state.graph.nodes.forEach(function (n) {
+        var p = prev[n.id];
+        if (p && (Math.abs(p.x - n.x) > 0.5 || Math.abs(p.y - n.y) > 0.5)) moved.push({ n: n, x0: p.x, y0: p.y, x1: n.x, y1: n.y });
+      });
+      if (!moved.length || moved.length > 150) return null;
+      var start = null;
+      var done = false;
+      function put(t) {
+        var e = 1 - Math.pow(1 - t, 3);
+        moved.forEach(function (m) { m.n.x = m.x0 + (m.x1 - m.x0) * e; m.n.y = m.y0 + (m.y1 - m.y0) * e; });
+        M.positionAll();
+      }
+      function finish() {
+        if (done) return;
+        done = true;
+        M.svg.removeEventListener('pointerdown', finish, true);
+        M.glide = null;
+        put(1);
+      }
+      function frame(now) {
+        if (done) return;
+        if (start === null) start = now;
+        var t = Math.min(1, (now - start) / 320);
+        if (t >= 1) return finish();
+        put(t);
+        global.requestAnimationFrame(frame);
+      }
+      return function begin() {
+        M.glide = finish;
+        M.svg.addEventListener('pointerdown', finish, true);
+        put(0);
+        global.requestAnimationFrame(frame);
+      };
+    };
+    M.endGlide = function endGlide() { if (M.glide) M.glide(); };
+    /** Nodes that were not on the map before fade in, so a new card does not just appear. */
+    M.fadeInNew = function fadeInNew(prev) {
+      if (!prev || !Object.keys(prev).length || !global.Flip || global.Flip.still()) return;
+      M.state.graph.nodes.forEach(function (n) {
+        var g = M.nodeEls[n.id];
+        if (!prev[n.id] && g && g.animate) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      });
+    };
     M.rebuild = function rebuild(opts) {
       opts = opts || {};
+      M.endGlide();
       M.parkOrbit();
       var prev = Object.create(null);
       M.state.graph.nodes.forEach(function (n) { if (isFinite(n.x)) prev[n.id] = { x: n.x, y: n.y }; });
@@ -208,7 +269,7 @@
         else anyNew = true;
       });
       if (opts.relayout && M.state.layout === 'tree') {
-        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 280 });
+        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 200 });
         M.separate(g.nodes);
       } else if (opts.relayout || anyNew) {
         if (!opts.relayout) M.placeNearNeighbours(g);
@@ -239,7 +300,10 @@
       M.renderBar();
       M.renderGraph();
       M.renderPanel();
-      if (opts.relayout || !opts.keepView) M.fit();
+      var begin = opts.relayout ? M.glideNodes(prev) : null;
+      M.fadeInNew(prev);
+      if (opts.relayout || !opts.keepView) M.fit(begin ? true : undefined); // the view glides along with the nodes
+      if (begin) begin();
       if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
         global.ItemUrl.restore(kind, function (id) {
           var nodeId = kind === 'task' ? 't:' + id : id;
@@ -775,6 +839,8 @@
         });
       }
       M.poseGen++;
+      // the cards being dragged are drawn above all the others, so one never slides under a neighbour
+      nodes.forEach(function (m) { var el = M.nodeEls[m.id]; if (el && el.parentNode) el.parentNode.appendChild(el); });
       if (M.orbitFrame) clearInterval(M.orbitFrame);
       var hold = null;
       if (M.state.rest) {
@@ -1210,8 +1276,9 @@
     if (global.AddRow) {
       // New tasks land in the middle of what is on screen, fanned out so several do not stack.
       M.added = 0;
-      M.els.canvas.appendChild(global.AddRow.line({
+      var addLine = global.AddRow.line({
         float: true,
+        rest: true,
         onSubmit: function (title, input) {
           var r = M.els.canvas.getBoundingClientRect();
           var k = M.state.view.k || 1;
@@ -1219,12 +1286,13 @@
           M.createTaskAt(null, '', { x: (r.width / 2 - M.state.view.x) / k + fan, y: (r.height / 2 - M.state.view.y) / k + fan }, title);
           input.value = '';
         },
-      }));
+      });
+      M.els.canvas.appendChild(addLine);
     }
     M.zoomTools = global.GraphCanvas.zoomTools({
       zoomBy: function (f) { M.zoomBy(f); },
       reset: function () { M.zoomBy(1 / M.state.view.k); },
-      fit: function () { M.fit(true); },
+      fit: function () { M.fit(true, true); },
     });
     M.els.canvas.appendChild(M.zoomTools.el);
     // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).
@@ -1243,6 +1311,9 @@
       M.legendItem('at', 'Est fait à'),
     ]);
     M.els.canvas.appendChild(legend);
+    // folded by default: the map keeps the room, the toggle opens it
+    legend.classList.add('is-folded');
+    legend.firstChild.setAttribute('aria-expanded', 'false');
     M.root.appendChild(S.h('div', { class: 'mm-root', tabindex: '-1' }, [M.els.bar, M.els.hint, M.els.canvas]));
     }
   });

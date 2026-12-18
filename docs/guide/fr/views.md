@@ -4,6 +4,14 @@ Toutes les vues montrent les mêmes tâches : un changement dans l’une appara�
 
 Dans le menu de gauche, survolez une ligne : la maison en fait votre page d’accueil et l’œil la masque. Glissez les lignes (ou Alt+flèches) pour les réordonner ; « Masqués » les fait réapparaître.
 
+## Barre de progression et points
+
+En haut, au milieu, la barre montre la tâche ouverte et son avancement. Terminez une étape dans n’importe quelle vue : la barre avance, et l’étoile à droite ajoute les points gagnés. Les points se calculent seuls, d’après l’estimation, la difficulté (facilité), la portée (impact) et l’urgence ; une tâche entière vaut plus que ses étapes. Annuler une complétion retire ses points. Cliquez l’étoile pour voir les derniers gains. Ouvrir une autre tâche la montre dans la barre.
+
+## Partager l’avancement
+
+Le bouton Partager (dans les outils en haut de chaque vue) crée un lien public : donnez-lui un titre et un mot, cochez les projets, tâches et sous-tâches à montrer, puis Publier et Copier le lien. La personne voit une liste façon note, un cercle de progression par tâche et, en haut au milieu, la barre globale avec le temps restant. Le lien se met à jour seul quand vous ouvrez Partager, et au plus toutes les 10 minutes quand une vue se charge. Seul ce navigateur peut modifier ou retirer le lien.
+
 ## Tableau de bord
 
 Aujourd’hui, triage et orchestrateur : ce qui demande votre attention.

@@ -7,7 +7,7 @@ Un éditeur de texte partagé par tous les membres du tableau, organisé en doss
 - `@` mentionne une personne, `@@` lie une tâche, `@@@` ou `[[` lie un autre document.
 - `/` ouvre les commandes : titres, listes, tableaux, encadrés, images.
 - Sélectionnez du texte pour en faire une tâche.
-- Les raccourcis Markdown fonctionnent en tapant. L’enregistrement est automatique.
+- Organisez le panneau de gauche à votre façon : le `+` d’un dossier, d’un document ou d’une section crée un document, une liste à cocher, un tableau ou un dossier à cet endroit ; glissez un élément sur le bord haut ou bas d’un autre pour le placer (la liste passe en ordre manuel) ; un clic droit sur une section la renomme ou la monte et la descend.
 
 ![Documents](../../img/docs.png)
 

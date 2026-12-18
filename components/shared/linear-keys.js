@@ -35,40 +35,83 @@
     return { s: 'status', p: 'urgency', d: 'due', c: 'new' }[String(e.key || '').toLowerCase()] || null;
   }
 
-  /** Shortcut cheat sheet ("?"): one small dialog, closed by Escape, "?" or a click outside. */
-  var HELP_ROWS = [['C', 'Nouvelle carte'], ['S', 'Changer le statut'], ['P', 'Changer l’urgence'], ['D', 'Définir l’échéance'], ['Maj + P', 'Modifier la priorité'], ['?', 'Afficher cette aide']];
+  /** Shortcut cheat sheet ("?"): a real dialog, closed by Escape, "?", × or a click outside; focus stays inside and returns. */
+  function helpGroups() {
+    var jump = global.ViewJump && global.ViewJump.TARGETS;
+    var views = (global.ViewTabs && global.ViewTabs.VIEWS) || [];
+    var go = Object.keys(jump || {}).map(function (letter) {
+      var v = views.filter(function (x) { return x.key === jump[letter]; })[0];
+      return ['G puis ' + letter.toUpperCase(), 'Aller à ' + (v ? v.label : jump[letter])];
+    });
+    return [
+      { title: 'Cartes', rows: [['C', 'Nouvelle carte'], ['S', 'Changer le statut'], ['P', 'Changer l’urgence'], ['D', 'Définir l’échéance'], ['Maj + P', 'Modifier la priorité']] },
+      { title: 'Navigation', rows: go.concat([['Ctrl + K', 'Chercher'], ['Ctrl + Z', 'Annuler'], ['Ctrl + Maj + Z', 'Rétablir'], ['Alt + ↑ ou ↓', 'Déplacer une page du menu'], ['?', 'Afficher cette aide']]) },
+    ];
+  }
   function toggleHelp() {
     var doc = global.document;
     var old = doc.getElementById('lkHelp');
-    if (old) { old.remove(); return; }
+    if (old) { if (old.__close) old.__close(); else old.remove(); return; }
+    var before = doc.activeElement;
     var back = doc.createElement('div');
     back.id = 'lkHelp';
     back.className = 'lk-help';
-    back.setAttribute('role', 'dialog');
-    back.setAttribute('aria-label', 'Raccourcis clavier');
     var box = doc.createElement('div');
     box.className = 'lk-help-box';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'lkHelpTitle');
+    box.tabIndex = -1;
+    var head = doc.createElement('div');
+    head.className = 'lk-help-head';
     var title = doc.createElement('div');
+    title.id = 'lkHelpTitle';
     title.className = 'lk-help-title';
     title.textContent = 'Raccourcis clavier';
-    box.appendChild(title);
-    HELP_ROWS.forEach(function (r) {
-      var row = doc.createElement('div');
-      row.className = 'lk-help-row';
-      var k = doc.createElement('kbd');
-      k.textContent = r[0];
-      var t = doc.createElement('span');
-      t.textContent = r[1];
-      row.appendChild(t);
-      row.appendChild(k);
-      box.appendChild(row);
+    var x = doc.createElement('button');
+    x.type = 'button';
+    x.className = 'lk-help-x';
+    x.setAttribute('aria-label', 'Fermer');
+    x.innerHTML = '<i class="ti ti-x" aria-hidden="true"></i>';
+    head.appendChild(title);
+    head.appendChild(x);
+    box.appendChild(head);
+    helpGroups().forEach(function (g) {
+      var h = doc.createElement('div');
+      h.className = 'lk-help-group';
+      h.textContent = g.title;
+      box.appendChild(h);
+      g.rows.forEach(function (r) {
+        var row = doc.createElement('div');
+        row.className = 'lk-help-row';
+        var k = doc.createElement('kbd');
+        k.textContent = r[0];
+        var t = doc.createElement('span');
+        t.textContent = r[1];
+        row.appendChild(t);
+        row.appendChild(k);
+        box.appendChild(row);
+      });
     });
     back.appendChild(box);
-    function close() { back.remove(); doc.removeEventListener('keydown', onEsc, true); }
-    function onEsc(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    function close() {
+      doc.removeEventListener('keydown', onKey, true);
+      back.remove();
+      if (before && before.isConnected && before.focus) before.focus({ preventScroll: true });
+    }
+    back.__close = close;
+    // Focus never leaves the dialog: Tab alternates between the box and the close button.
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') {
+        e.preventDefault();
+        (doc.activeElement === x ? box : x).focus();
+      }
+    }
+    x.addEventListener('click', close);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
-    doc.addEventListener('keydown', onEsc, true);
+    doc.addEventListener('keydown', onKey, true);
     doc.body.appendChild(back);
+    box.focus({ preventScroll: true });
   }
 
   function typing() {

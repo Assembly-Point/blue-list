@@ -79,7 +79,7 @@
     } else {
       rows.push(row('database', T.empty));
     }
-    if (info.pending.length) rows.push(row('cloud-upload', T.pending + ' : ' + info.pending.length, 'a-envoyer', info.pending));
+    if (info.pending.length) rows.push(row('upload', T.pending + ' : ' + info.pending.length, 'a-envoyer', info.pending));
     if (info.lost.length) rows.push(row('history', T.lost + ' : ' + info.lost.length, 'remplacees', info.lost));
 
     // Redrawing only on a change keeps the focus on a button.
@@ -93,7 +93,7 @@
     if (document.hidden) return;
     saves.localInfo().then(render, function () {
       shown = '';
-      draw([row('database-exclamation', T.error)]);
+      draw([row('alert-triangle', T.error)]);
     });
   }
 

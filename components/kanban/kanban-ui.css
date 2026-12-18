@@ -38,9 +38,6 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-spacer { flex: 1; }
 .kb-count { font-size: 12px; color: var(--tp-text-muted); white-space: nowrap; }
-.kb-status { font-size: 12px; color: var(--tp-text-muted); display: inline-flex; align-items: center; gap: 4px; }
-.kb-status.is-ok { color: var(--tp-success); }
-.kb-status.is-error { color: var(--tp-danger-text); }
 .kb-spin { animation: kb-spin 0.9s linear infinite; }
 @keyframes kb-spin { to { transform: rotate(360deg); } }
 
@@ -312,6 +309,7 @@ html[data-color-mode] .tp-page--kanban {
 }
 .kb-card:hover { box-shadow: inset 0 0 0 1px var(--tp-border-strong); background: var(--tp-surface-hover); }
 .kb-title.is-blocked { color: var(--tp-danger-text); }
+.kb-card.is-blocked-done .kb-title.is-blocked { color: var(--tp-text-muted); }
 .kb-card:focus-visible { box-shadow: inset 0 0 0 2px var(--tp-primary); }
 .kb-card.is-selected,
 .kb-card.is-selected:hover,
@@ -335,6 +333,8 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-picked { background: color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface)); }
 .kb-card.is-complete.is-picked { opacity: 1; filter: none; }
 .kb-title { font-size: 13.5px; line-height: 1.35; word-break: break-word; }
+/* Inline rename: same box as the title, only an underline says it is a field. */
+.kb-title-edit { display: block; font-family: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--tp-primary); padding: 0; margin: 0; outline: none; resize: none; overflow: hidden; width: 100%; }
 .kb-badges { display: flex; flex-wrap: wrap; gap: 4px; }
 .kb-timer {
   display: inline-flex;
@@ -744,7 +744,7 @@ html[data-color-mode] .tp-page--kanban {
 .kb-proj-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 28px;
   padding: 2px 8px;
   cursor: grab;
@@ -767,9 +767,14 @@ html[data-color-mode] .tp-page--kanban {
   flex: 1 1 auto;
   min-width: 0;
   font-weight: 600;
+  /* Wraps (two lines at most) instead of cropping to a few letters next to the fixed priority and % columns. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  line-height: 1.25;
 }
 .kb-proj.is-guest .kb-proj-name { font-weight: 500; color: var(--tp-text-muted); }
 .kb-proj-pri,
@@ -782,7 +787,7 @@ html[data-color-mode] .tp-page--kanban {
   text-align: right;
 }
 .kb-proj-pri {
-  width: 32px;
+  width: 26px;
   height: 22px;
   padding: 0;
   border: 0;
@@ -794,7 +799,7 @@ html[data-color-mode] .tp-page--kanban {
   color: inherit;
   cursor: pointer;
 }
-.kb-proj-prog { width: 40px; color: var(--tp-text-muted); font-weight: 500; }
+.kb-proj-prog { width: 36px; color: var(--tp-text-muted); font-weight: 500; }
 .kb-proj-pri.is-empty,
 .kb-proj-prog.is-empty { opacity: 0.55; color: var(--tp-text-muted); font-weight: 500; }
 .kb-proj-prog.is-blocked { color: var(--tp-danger-text); opacity: 1; }
@@ -875,3 +880,22 @@ html[data-color-mode] .tp-page--kanban {
 .kb-card.is-dim { opacity: 0.35; filter: grayscale(0.6); transition: opacity 0.15s, filter 0.15s; }
 .kb-card.is-dim:hover { opacity: 0.8; filter: none; }
 .kb-card.is-match { box-shadow: inset 0 0 0 2px var(--tp-primary); }
+
+/* Column name edited in place, and the trailing "add a column" ghost (plus = create). */
+.kb-col-name-edit { flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 600; color: var(--tp-text); background: var(--tp-surface); border: 1px solid var(--tp-primary); border-radius: 4px; padding: 2px 6px; outline: none; }
+.kb-add-col, .kb-add-col-input {
+  flex: 0 0 264px;
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 40px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px dashed var(--tp-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-text-muted);
+  opacity: 0.55;
+}
+.kb-add-col { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; }
+.kb-add-col:hover, .kb-add-col:focus-visible { opacity: 1; color: var(--tp-text); background: var(--tp-surface-hover); }
+.kb-add-col-input { padding: 0 12px; opacity: 1; color: var(--tp-text); background: var(--tp-surface); border-style: solid; border-color: var(--tp-primary); outline: none; }

@@ -25,6 +25,16 @@ export function newId() {
 }
 
 /**
+ * A card id the way Trello makes one: the first 8 hex digits are the creation time in seconds, so Statistics can
+ * tell when a card was made. `at` (ms) is clamped to between 2011 and now; the demo seed uses it to spread cards over time.
+ */
+export function newCardId(at) {
+  const t = Number(at);
+  const ms = Math.min(Date.now(), Math.max(Date.UTC(2011, 0, 1), Number.isFinite(t) && t > 0 ? t : Date.now()));
+  return Math.floor(ms / 1000).toString(16).padStart(8, '0') + newId().slice(8);
+}
+
+/**
  * The ids that tie an account to its data: the member id and the board id derive from Google's account id
  * (`sub`), so they are stable between sessions and the Power-Up data buckets (board:<id>, member:<id>) line up.
  */
@@ -54,7 +64,7 @@ export function starterState(user, now = new Date()) {
     { id: newId(), name: 'Terminé', pos: 3000, closed: false },
   ];
   const welcome = {
-    id: newId(),
+    id: newCardId(now.getTime()),
     idShort: 1,
     name: 'Bienvenue dans Blue List',
     desc: 'Ajoutez vos tâches, classez-les par urgence, impact et facilité, puis choisissez quoi faire en premier.',
@@ -313,7 +323,7 @@ export class NativeBoard {
     if (seg.length === 1 && method === 'POST') {
       if (state.cards.length >= LIMITS.cards) return reply(400, 'too many cards');
       if (!this.listById(q.idList)) return reply(400, 'invalid value for idList');
-      const card = { id: newId(), idShort: state.nextShort, name: '', desc: '', idList: q.idList, pos: 0, closed: false, due: null, start: null, dueComplete: false, idMembers: [], idLabels: [], customFieldItems: [], dateLastActivity: '' };
+      const card = { id: newCardId(q._createdAt), idShort: state.nextShort, name: '', desc: '', idList: q.idList, pos: 0, closed: false, due: null, start: null, dueComplete: false, idMembers: [], idLabels: [], customFieldItems: [], dateLastActivity: '' };
       const error = this.applyCard(card, { pos: 'bottom', ...q });
       if (error) return reply(400, error);
       state.nextShort += 1;

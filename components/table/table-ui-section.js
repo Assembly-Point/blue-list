@@ -106,16 +106,40 @@
       delete f[key];
       try { localStorage.setItem('tp-table-folded', JSON.stringify(f)); } catch (e) { /* lasts until reload */ }
     };
+    M.projectName = function projectName(id) {
+      var p = M.projectCatalog().filter(function (n) { return n.id === id; })[0];
+      return id ? (p && p.name) || 'Projet' : 'Sans projet';
+    };
+    /** One history entry for a drop that moved a card to another project (and maybe to another place in its list). */
+    M.recordProjectDrop = function recordProjectDrop(moved, fromProject, toProject, fromPos, toPos) {
+      return M.record({
+        type: 'project', targetId: moved.id, title: moved.name, key: 'project',
+        before: M.projectName(fromProject), after: M.projectName(toProject),
+        beforeVal: { project: fromProject || '', pos: fromPos }, afterVal: { project: toProject || '', pos: toPos },
+      });
+    };
+    M.applyProjectEntry = function applyProjectEntry(e, back) {
+      var v = back ? e.beforeVal : e.afterVal;
+      if (!M.goalsReady()) return Promise.reject(new Error('Projets indisponibles'));
+      var next = global.WorkOS.withTaskProject(M.state.goals, e.targetId, v.project || null);
+      M.stageGoals(next);
+      return M.saveGoals(next).then(function () {
+        var cur = M.findRow(e.targetId);
+        if (v.pos != null && cur && cur.pos !== v.pos) return S.TT().reorderCard(M.t, e.targetId, v.pos);
+      });
+    };
     M.dropRow = function dropRow(dragId, targetRow, after) {
       M.state.dragId = null;
       var moved = M.findRow(dragId);
       if (!moved || !targetRow || moved.id === targetRow.id) return M.renderGrid();
       var nextProject = targetRow.projectId || '';
       var projectChanged = M.groupMode() === 'project' && (moved.projectId || '') !== nextProject;
-      var from = { listId: moved.listId, pos: moved.pos, statut: moved.statut };
+      var from = { listId: moved.listId, pos: moved.pos, statut: moved.statut, project: moved.projectId || '' };
       var pos = moved.pos;
       var listChanged = false;
-      if (M.canReorder()) {
+      // A drop between two groups never changes the Statut on its own: order only means something inside one Trello list.
+      var crossList = moved.listId !== targetRow.listId;
+      if (M.canReorder() && !crossList) {
         var siblings = M.state.rows
           .filter(function (r) { return r.listId === targetRow.listId && r.id !== moved.id; })
           .sort(function (a, b) { return a.pos - b.pos; });
@@ -138,7 +162,11 @@
         M.setStatus('Projets indisponibles', 'error');
         projectChanged = false;
       }
-      if (!projectChanged && !orderChanged) return M.renderGrid();
+      if (!projectChanged && !orderChanged) {
+        M.renderGrid();
+        if (crossList) M.setStatus('Statut inchangé (' + moved.statut + ') : l’ordre ne change qu’entre cartes du même statut', 'ok', 4000);
+        return;
+      }
       var nextGoals = null;
       if (projectChanged) {
         nextGoals = global.WorkOS.withTaskProject(M.state.goals, moved.id, nextProject || null);
@@ -153,14 +181,17 @@
         jobs.push(op.then(function () {
           if (listChanged) {
             M.record({ type: 'move', targetId: moved.id, title: moved.name, key: 'statut', before: from.statut, after: moved.statut, beforeVal: from.listId, afterVal: moved.listId, beforePos: from.pos, afterPos: pos });
+          } else if (projectChanged) {
+            M.recordProjectDrop(moved, from.project, nextProject, from.pos, pos);
           } else if (from.pos !== pos) {
             M.record({ type: 'reorder', targetId: moved.id, title: moved.name, after: moved.statut, beforeVal: from.pos, afterVal: pos });
           }
         }));
       }
+      if (projectChanged && !orderChanged) jobs.push(Promise.resolve().then(function () { M.recordProjectDrop(moved, from.project, nextProject, from.pos, from.pos); }));
       Promise.all(jobs).then(function () {
         M.renderGrid({ flip: 'rows' }); // keeps gliding from where the rows are, instead of cutting the motion
-        M.setStatus(projectChanged ? (nextProject ? 'Projet enregistré' : 'Projet retiré') : 'Ordre enregistré', 'ok');
+        M.setStatus((projectChanged ? (nextProject ? 'Projet enregistré' : 'Projet retiré') : 'Ordre enregistré') + (projectChanged && orderChanged ? ' et ordre' : ''), 'ok');
         if (orderChanged) M.schedulePush();
       }, function (err) {
         M.fail(err);
@@ -176,11 +207,13 @@
       if ((moved.projectId || '') === nextProject) return M.renderGrid();
       if (!M.goalsReady()) return M.setStatus('Projets indisponibles', 'error');
       M.unfoldSection(g.key);
+      var fromProject = moved.projectId || '';
       var nextGoals = global.WorkOS.withTaskProject(M.state.goals, moved.id, nextProject || null);
       M.stageGoals(nextGoals);
       M.renderGrid({ flip: 'rows' });
       M.setStatus('Enregistrement…', 'busy');
       M.saveGoals(nextGoals).then(function () {
+        M.recordProjectDrop(moved, fromProject, nextProject, moved.pos, moved.pos);
         M.renderGrid({ flip: 'rows' });
         M.setStatus(nextProject ? 'Projet enregistré' : 'Projet retiré', 'ok');
       }, function (err) {
@@ -271,7 +304,8 @@
       ].map(function (f) {
         return { icon: f[1], label: f[2], action: function () { M.openFieldFor(row, f[0]); } };
       });
-      if (key && spec && spec.kind !== 'link' && editable && key !== 'statut') {
+      // The title has its own "Renommer" line at the top level (same entry in every view).
+      if (key && spec && spec.kind !== 'link' && editable && key !== 'statut' && key !== 'name') {
         modify.push({ icon: 'pencil', label: spec.header, hint: 'F2', action: function () { M.beginEdit(row.id, key); } });
       }
       if (key && spec && spec.kind !== 'link' && editable && key !== 'statut' && key !== 'name') {
@@ -286,6 +320,8 @@
         modify.push({ icon: 'eraser', label: 'Effacer', hint: 'Suppr', disabled: !row[key], action: function () { M.commitEdit(row, key, ''); } });
       }
       items.push({ sep: true });
+      // F2 edits the selected cell, so the key is only shown when that cell is the title.
+      items.push({ id: 'rename', icon: 'pencil', label: 'Renommer', hint: key === 'name' ? 'F2' : undefined, action: function () { M.beginEdit(row.id, 'name'); } });
       items.push({ icon: 'pencil', label: 'Modifier', children: modify });
       if (key && spec && spec.kind !== 'link') {
         items.push({ icon: 'copy', label: 'Copier la valeur', action: function () { M.copyText(S.TM().cellText(row, key)); } });
@@ -386,6 +422,14 @@
       );
     };
     M.openDrawer = function openDrawer(kind, minLevel, force) {
+      // History is the shared popup in every view; this drawer keeps only the Sheet's Logs and Activités.
+      if (kind === 'history') {
+        if (M.state.drawer === 'history') M.state.drawer = null;
+        M.renderDrawer();
+        M.renderBar();
+        M.HP.open();
+        return;
+      }
       M.state.drawer = M.state.drawer === kind && !minLevel && !force ? null : kind;
       if (minLevel) M.journal.minLevel = minLevel;
       M.renderDrawer();
@@ -520,6 +564,7 @@
       if (e.type === 'create') return back ? S.TT().archiveCard(M.t, e.targetId) : S.TT().unarchiveCard(M.t, e.targetId);
       if (e.type === 'move') return S.TT().moveCard(M.t, e.targetId, val, back ? e.beforePos : e.afterPos);
       if (e.type === 'reorder') return S.TT().reorderCard(M.t, e.targetId, val);
+      if (e.type === 'project') return M.applyProjectEntry(e, back);
       if (e.type === 'progress') return M.writeProgress(e.targetId, val);
       if (e.type === 'merge') return global.CardMerge ? global.CardMerge.applyEntry(M.t, e, back) : Promise.reject(new Error('Fusion indisponible'));
       if (e.type === 'edit') {
@@ -536,6 +581,7 @@
       if (e.type === 'archive') return 'archivée';
       if (e.type === 'create') return 'créée' + (e.after ? ' dans « ' + e.after + ' »' : '');
       if (e.type === 'move') return 'déplacée';
+      if (e.type === 'project') return 'déplacée vers « ' + (e.after || '') + ' »';
       if (e.type === 'reorder') return 'réordonnée' + (e.after ? ' dans « ' + e.after + ' »' : '');
       if (e.type === 'merge') { var n = e.merge && e.merge.sources ? e.merge.sources.length : 0; return 'fusionnée avec ' + n + (n > 1 ? ' cartes' : ' carte'); }
       return (e.label || M.colName(e.key)) + ' modifié';
@@ -756,6 +802,7 @@
           M.state.categoryFieldId = data.categoryFieldId;
           M.state.categoryAvailable = data.categoryAvailable;
           M.state.columns = res[1].columns;
+          M.state.sorts = M.loadSorts();
           M.state.widths = res[1].widths || {};
           M.state.sheet = res[2];
           M.state.authOk = !!res[3];
@@ -774,7 +821,7 @@
         })
         .catch(function (err) {
           M.els.wrap.innerHTML = '';
-          M.els.wrap.appendChild(S.h('div', { class: 'tb-loading', text: 'Impossible de charger le tableau : ' + (err && err.message) }));
+          M.els.wrap.appendChild(global.TpErrors.block('Impossible de charger le tableau', err, M.reload));
         });
     };
     M.afterCreate = function afterCreate(cardId) {
@@ -890,7 +937,6 @@
         if (badge) { badge.hidden = !n; badge.textContent = String(Math.min(n, 99)); }
       },
       repaint: function () { if (M.state.drawer === 'history') M.renderDrawer(); },
-      openOwn: function () { M.openDrawer('history', null, true); },
     });
     document.addEventListener('click', function () {
       if (M.state.menuOpen) {

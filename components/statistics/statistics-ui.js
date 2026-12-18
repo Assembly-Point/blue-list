@@ -63,6 +63,8 @@
     return mapped;
   }
 
+  var NO_CREATED = 'Certaines cartes n’ont pas de date de création exacte : le nombre ne serait pas fiable';
+
   function kpi(label, value, unit, title) {
     return h('div', { class: 'st-kpi', title: title || '' }, [
       h('div', { class: 'st-kpi-value' }, [h('span', { text: value }), unit ? h('span', { class: 'st-kpi-unit', text: unit }) : null]),
@@ -83,25 +85,24 @@
     }));
   }
 
+  // W follows the page width (set in render) so the labels are drawn at their real size, never scaled down.
   var W = 720, H = 220, PAD = { l: 32, r: 8, t: 8, b: 24 };
 
   function frame(max, buckets, unit) {
     var svg = s('svg', { class: 'st-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
     var ih = H - PAD.t - PAD.b;
-    var ticks = 4;
-    // Whole-number labels only, each shown once: on a small max, 4 even steps would round to 1,1,1,0,0.
-    var seen = {};
-    for (var i = 0; i <= ticks; i++) {
-      var v = Math.round((max * i) / ticks);
+    // Whole, evenly spaced ticks (0, 2, 4, 6, 8): the top of the chart is the last tick.
+    var nice = global.StatisticsModel.niceTicks(max, 4);
+    max = nice.top;
+    for (var i = 0; i < nice.ticks.length; i++) {
+      var v = nice.ticks[i];
       var y = PAD.t + ih - ih * (v / max); // the line sits at the value it labels
-      if (seen[v]) continue;
-      seen[v] = true;
       svg.appendChild(s('line', { x1: PAD.l, x2: W - PAD.r, y1: y, y2: y, class: 'st-grid' }));
       var tx = s('text', { x: PAD.l - 6, y: y + 3, class: 'st-axis', 'text-anchor': 'end' });
       tx.textContent = String(v);
       svg.appendChild(tx);
     }
-    var step = Math.max(1, Math.ceil(buckets.length / 8));
+    var step = Math.max(1, Math.ceil((buckets.length * 64) / (W - PAD.l - PAD.r)));
     var bw = (W - PAD.l - PAD.r) / buckets.length;
     buckets.forEach(function (b, i) {
       if (i % step) return;
@@ -109,12 +110,13 @@
       tx.textContent = dateLabel(b.start, unit);
       svg.appendChild(tx);
     });
-    return { svg: svg, ih: ih, bw: bw };
+    return { svg: svg, ih: ih, bw: bw, top: max };
   }
 
   function flowChart(stats) {
     var max = Math.max(1, Math.max.apply(null, stats.buckets.map(function (b) { return Math.max(b.created, b.completed); })));
     var f = frame(max, stats.buckets, stats.unit);
+    max = f.top;
     var gap = Math.min(3, f.bw * 0.12);
     var bar = (f.bw - gap * 3) / 2;
     stats.buckets.forEach(function (b, i) {
@@ -136,6 +138,7 @@
   function openChart(stats) {
     var max = Math.max(1, Math.max.apply(null, stats.buckets.map(function (b) { return b.open; })));
     var f = frame(max, stats.buckets, stats.unit);
+    max = f.top;
     var pts = stats.buckets.map(function (b, i) {
       return [PAD.l + f.bw * i + f.bw / 2, PAD.t + f.ih - (f.ih * b.open) / max];
     });
@@ -156,6 +159,7 @@
   function render(root, cards, range, fetchedAt, onRange) {
     var M = global.StatisticsModel;
     var stats = M.build(cards, range, Date.now());
+    W = Math.max(260, Math.min(960, Math.round((root.clientWidth || 720) - 60)));
     root.textContent = '';
     var tabs = h('div', { class: 'st-range', role: 'tablist' }, Object.keys(RANGE_LABELS).map(function (k) {
       var b = h('button', { type: 'button', class: 'st-range-btn' + (k === stats.range ? ' is-on' : ''), role: 'tab', 'aria-selected': String(k === stats.range), text: RANGE_LABELS[k] });
@@ -172,14 +176,17 @@
     var per = stats.unit === 'day' ? 'jour' : 'semaine';
     var v = stats.velocity;
     root.appendChild(h('div', { class: 'st-kpis' }, [
-      kpi('Vélocité', fmt(v.perWeek), 'cartes / semaine', 'Moyenne des ' + v.weeks + ' dernières semaines complètes'),
-      kpi('Créées', String(stats.created), '', 'Sur la période, par ' + per),
+      kpi('Vélocité', fmt(v.perWeek), 'cartes / semaine', 'Cartes terminées sur la période (' + stats.completed + ') divisées par ' + fmt(v.weeks) + ' semaines, semaine en cours incluse'),
+      stats.unknownCreated ? kpi('Créées', '–', '', NO_CREATED) : kpi('Créées', String(stats.created), '', 'Sur la période, par ' + per),
       kpi('Terminées', String(stats.completed), '', 'Sur la période'),
       kpi('Ouvertes', String(stats.open), 'sur ' + stats.total, 'Cartes pas encore terminées, maintenant'),
       kpi('Délai médian', stats.cycleDays == null ? '–' : fmt(stats.cycleDays), stats.cycleDays == null ? '' : 'jours', 'De la création à la dernière activité des cartes terminées'),
     ]));
     root.appendChild(chartFrame('Créées et terminées par ' + per, legend([['created', 'Créées'], ['completed', 'Terminées']]), flowChart(stats)));
     root.appendChild(chartFrame('Cartes ouvertes', legend([['open', 'Ouvertes en fin de ' + per]]), openChart(stats)));
+    if (stats.unknownCreated) {
+      root.appendChild(h('p', { class: 'st-source', text: stats.unknownCreated + (stats.unknownCreated > 1 ? ' cartes sans date de création exacte, non comptées' : ' carte sans date de création exacte, non comptée') + ' dans les graphiques de création et de cartes ouvertes.' }));
+    }
     if (global.StatisticsInsights && global.StatisticsUIExtra) {
       global.StatisticsUIExtra.render(root, global.StatisticsInsights.compute(cards, Date.now(), cards.ctx));
     }
@@ -195,7 +202,11 @@
     var cards = null;
     var fetchedAt = 0;
     root.className = 'st-page';
+    var current = '';
+    var lastWidth = 0;
     function draw(range) {
+      current = range;
+      lastWidth = root.clientWidth;
       render(root, cards, range, fetchedAt, function (k) {
         var u = new URL(global.location.href);
         u.searchParams.set('range', k);
@@ -210,10 +221,13 @@
       fetchedAt = Date.now();
       root.classList.remove('is-loading');
       draw(rangeFromUrl());
+      if (global.ResizeObserver) new global.ResizeObserver(function () {
+        if (cards && Math.abs(root.clientWidth - lastWidth) > 24) draw(current);
+      }).observe(root);
     }).catch(function (err) {
       root.classList.remove('is-loading');
-      root.textContent = 'Impossible de charger les cartes. ' + (err && err.message ? err.message : '');
-      root.classList.add('is-error');
+      root.textContent = '';
+      root.appendChild(global.TpErrors.block('Impossible de charger les cartes', err, function () { global.location.reload(); }));
     });
   }
 

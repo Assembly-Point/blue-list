@@ -8,6 +8,7 @@ A rich text editor shared by everyone on the board, organised in folders and pro
 - `/` opens the commands: headings, lists, tables, callouts, images.
 - Select text to turn it into a task.
 - Markdown shortcuts work as you type. Saving is automatic.
+- Arrange the side panel your way: `+` on any folder, document or section creates a document, a checklist, a table or a folder right there; drag an item to the top or bottom edge of another to place it (the list switches to manual order); right-click a section to rename it or move it up or down.
 
 ![Documents](../../img/docs.png)
 

@@ -182,6 +182,7 @@
     if (row.due || row.dueVague) days.push({ id: 'plan:', label: 'Effacer la date', icon: 'calendar-off', danger: true });
     if (days.length) items.push({ id: 'due', label: 'Jour prévu', icon: 'calendar-event', group: 'Échéance', children: days });
 
+    items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', group: 'Modifier', hint: 'F2' });
     items.push({ id: 'priority', label: 'Priorité…', icon: 'flag', group: 'Modifier' });
     items.push({
       id: 'urgency',

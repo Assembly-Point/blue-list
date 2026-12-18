@@ -849,6 +849,7 @@
       if (role === 'user') {
         M.attachUserResumeControl(row);
         M.attachMessageCopyControl(row);
+        M.attachUserRetryControl(row);
       } else if (role === 'assistant') {
         emotion =
           (meta && meta.emotion) ||
@@ -865,9 +866,8 @@
         ) {
           M.attachFeedbackControls(row);
         }
-        if (meta && meta.error && global.TpErrors) {
-          // Errors get a visible "copy details" button (message + recent console) to paste to an AI.
-          row.appendChild(global.TpErrors.copyButton({ message: text }, { source: 'assistant' }));
+        if (meta && meta.error) {
+          // appendChatError turns the bubble into the error panel, which carries its own buttons.
         } else if (!(meta && meta.offer)) {
           M.attachMessageCopyControl(row);
         }
@@ -891,6 +891,9 @@
             canFeedback: canFeedback,
             onEditResume: function () {
               M.resumeFromUserMessage(row);
+            },
+            onRetry: function () {
+              M.retryFromUserMessage(row);
             },
             onCopy: function () {
               var text = M.messageBubblePlainText(row);

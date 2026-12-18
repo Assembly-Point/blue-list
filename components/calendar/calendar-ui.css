@@ -48,7 +48,7 @@ html[data-color-mode] body.tp-page.tp-page--calendar, body.tp-page--calendar { m
 .cal-account { display: flex; flex-direction: column; align-items: flex-start; margin-top: 12px; font-size: 0.8rem; color: var(--cal-muted); overflow-wrap: anywhere; }
 .cal .cal-link { padding: 4px 0; text-decoration: underline; }
 
-.cal-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--cal-line); border-radius: 20px; overflow: hidden; }
+.cal-stage { container-type: inline-size; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--cal-line); border-radius: 20px; overflow: hidden; }
 
 /* month */
 .cal-month { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -60,7 +60,7 @@ html[data-color-mode] body.tp-page.tp-page--calendar, body.tp-page--calendar { m
 .cal-cell.is-drop, .cal-allday-cell.is-drop { background: color-mix(in srgb, var(--cal-accent) 22%, transparent); }
 .cal-cell.is-selected { background: color-mix(in srgb, var(--cal-accent) 12%, transparent); }
 /* The day's hours in the right panel (calendar-ui.js dayPanel): the hours scroll inside the panel. */
-.cal-dock { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-right: 8px; }
+.cal.cal-dock { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-right: 8px; background: transparent; }
 .cal-dock-head { padding: 4px 8px 8px; font-weight: 600; color: var(--tp-text); }
 .cal-cell.is-out .cal-num { color: var(--cal-muted); }
 .cal-dow { font-size: 0.7rem; font-weight: 500; color: var(--cal-muted); margin-top: 4px; line-height: 1.2; }
@@ -162,13 +162,13 @@ body.cal-resizing-x, body.cal-resizing-x * { cursor: ew-resize !important; }
   .cal-side { position: absolute; z-index: 5; top: 0; bottom: 12px; left: 12px; padding: 8px; border-radius: 16px; background: var(--tp-surface, var(--tp-bg)); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
 }
 @media (max-width: 640px) {
+  #calendarMount { padding-bottom: 24px; box-sizing: border-box; } /* the assistant composer floats over the last row otherwise */
   .cal-main { padding: 0 4px 4px; }
   .cal-stage { border-radius: 12px; }
   .cal-title { font-size: 1.05rem; }
   .cal .cal-chip { margin: 0 2px; padding: 0 3px; gap: 2px; }
   .cal .cal-chip .cal-time, .cal .cal-chip i.ti, .cal .cal-chip .cal-dot { display: none; }
   .cal .cal-more { margin-left: 4px; padding: 0; }
-  .cal-more-word { display: none; }
 }
 .cal .cal-chip--card.cal-chip--bar, .cal .cal-chip--card.cal-chip--block { color: #fff; }
 
@@ -204,3 +204,12 @@ html[data-color-mode='light'] .cal .cal-chip--bar:hover { background: color-mix(
 @media (max-width: 640px) {
   html[data-color-mode='light'] .cal .cal-stage { border-radius: 12px; }
 }
+
+/* Narrow month cells: the word after "+N" would run into the next cell. */
+@container (max-width: 760px) {
+  .cal-more-word { display: none; }
+}
+
+/* Week and day: the empty right panel has nothing to show, so the grid takes its width. */
+body.tp-page--calendar.cal-no-dock .tf-panel.is-empty { display: none; }
+html body.tp-page.tp-page.tp-page--calendar.cal-no-dock:not(:has(.tf-panel:not(.is-empty))) { padding-right: 0 !important; }

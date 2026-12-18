@@ -1,5 +1,5 @@
 /*
- * Role: back, forward, undo, redo and history buttons in the tab strip of every page. Undo, redo and history act on
+ * Role: back, forward, undo, redo, history and share buttons in the tab strip of every page. Undo, redo and history act on
  * the page's HistoryPanel; records none of its own gets auto-history.js (standalone app). Exposes window.NavTools.
  */
 (function (global) {
@@ -67,6 +67,13 @@
     var undo = button('undo', 'arrow-back-up', 'Annuler', true, function () { if (panel()) panel().undoLast(); });
     var redo = button('redo', 'arrow-forward-up', 'Rétablir', true, function () { if (panel()) panel().redoLast(); });
     var history = button('history', 'history', 'Historique', true, function () { if (panel()) panel().toggleDrawer(); });
+    // Public progress links (share-dialog.js), on the pages that load the board.
+    var SD = global.ShareDialog;
+    if (SD && SD.available()) {
+      button('share', 'share', 'Partager l’avancement', false, function () { SD.open(); });
+      // Keeps the board's public links current, quietly and at most every 10 min.
+      global.setTimeout(function () { SD.autoSync().catch(function () {}); }, 8000);
+    }
 
     function sync() {
       var p = panel();

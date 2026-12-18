@@ -16,7 +16,9 @@
       for (var i = 0; i < cards.length; i++) if (cards[i] && String(cards[i].id) === String(id)) return cards[i];
       return null;
     };
-    M.toast = function toast(text) {
+    M.toast = function toast(text, kind) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && kind === 'error' && global.TpErrors) { global.TpErrors.notify(text); text = ''; }
       M.state.toast = text || '';
       var token = ++M.state.toastToken;
       M.paint();
@@ -37,6 +39,7 @@
         M.state.board = data || M.state.board;
         if (global.Isolation) global.Isolation.adopt(M.t, (M.state.board && M.state.board.cards) || [], M.state.board && M.state.board.goals);
         M.state.status = '';
+        M.state.loadError = null;
         if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
           global.ItemUrl.restore(kind, function (id) {
             var goals = (M.state.board.goals && M.state.board.goals.nodes) || [];
@@ -59,6 +62,7 @@
       } catch (e) {
         if (mine !== M.state.gen) return;
         M.state.status = 'Impossible de charger';
+        M.state.loadError = e;
       }
       if (mine === M.state.gen) {
         M.state.loading = false;
@@ -116,9 +120,11 @@
       }
       return true;
     };
-    M.remember = function remember(label, run) {
-      M.state.undo.push({ label: label, run: run });
+    // run undoes the change, redo (optional) does it again; a new change empties the redo stack
+    M.remember = function remember(label, run, redo) {
+      M.state.undo.push({ label: label, run: run, redo: redo });
       if (M.state.undo.length > 20) M.state.undo.shift();
+      M.state.redo = [];
     };
     M.complete = async function complete(id) {
       if (M.state.busy) return;
@@ -143,11 +149,14 @@
           if (typeof pt.restPutCard === 'function') {
             await pt.restPutCard(M.t, id, { dueComplete: beforeDue, idList: beforeList });
           }
+        }, async function () {
+          if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, next);
+          if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, body);
         });
         M.toast('Terminée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -162,11 +171,11 @@
         if (!(await M.authorize())) { M.toast('Autorisation requise'); M.state.busy = false; return; }
         var res = await gt.setCardBlocked(M.t, id, next);
         if (!res || res.ok === false) throw new Error('block');
-        M.remember(rec.name, async function () { await gt.setCardBlocked(M.t, id, !next); });
+        M.remember(rec.name, async function () { await gt.setCardBlocked(M.t, id, !next); }, async function () { await gt.setCardBlocked(M.t, id, next); });
         M.toast(next ? 'Bloquée' : 'Débloquée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -185,11 +194,11 @@
         M.remember(rec.name, async function () {
           await cq.setProgress(M.t, { id: id }, [], prev);
           if (moved && pt && typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, { idList: beforeList });
-        });
+        }, async function () { await cq.setProgress(M.t, rec, M.listsForNew(), pct); });
         M.toast(pct >= 100 ? 'Terminée' : 'Progrès ' + pct + ' %');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -202,11 +211,11 @@
       try {
         await tt.saveName(M.t, id, name);
         rec.name = name;
-        M.remember(name, async function () { await tt.saveName(M.t, id, before); });
+        M.remember(name, async function () { await tt.saveName(M.t, id, before); }, async function () { await tt.saveName(M.t, id, name); });
         M.toast('Renommée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -227,11 +236,11 @@
         await gg.save(M.t, { nodes: nodes, links: goals.links || [] });
         M.remember(name, async function () {
           await gg.save(M.t, { nodes: (nodes || []).map(function (g) { return g.id === id ? Object.assign({}, g, { name: before }) : g; }), links: goals.links || [] });
-        });
+        }, async function () { await gg.save(M.t, { nodes: nodes, links: goals.links || [] }); });
         M.toast('Renommé');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -246,11 +255,11 @@
         await tt.archiveCard(M.t, id);
         M.remember(rec.name, async function () {
           if (typeof tt.unarchiveCard === 'function') await tt.unarchiveCard(M.t, id);
-        });
+        }, async function () { await tt.archiveCard(M.t, id); });
         M.toast('Archivée');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -274,11 +283,14 @@
         M.remember(rec.name, async function () {
           if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, prev);
           if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, { dueComplete: beforeDue, idList: beforeList });
+        }, async function () {
+          if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, next);
+          if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, body);
         });
         M.toast('Rouverte');
         await M.reload();
       } catch (e) {
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
     };
@@ -303,12 +315,12 @@
         out = change(before);
         if (!out || !out.data) { M.state.busy = false; return null; }
         await ct.saveCardCompletionById(M.t, cardId, out.data);
-        M.remember(label, async function () { await ct.saveCardCompletionById(M.t, cardId, before); });
+        M.remember(label, async function () { await ct.saveCardCompletionById(M.t, cardId, before); }, async function () { await ct.saveCardCompletionById(M.t, cardId, out.data); });
         M.patchItems(cardId, out.data);
         M.toast(label);
       } catch (e) {
         out = null;
-        M.toast('Pas enregistré');
+        M.toast('Pas enregistré', 'error');
       }
       M.state.busy = false;
       if (out) M.reload();
@@ -438,7 +450,7 @@
           if (!cardId || !goal || goal.kind === 'bucket') { M.reload(); return; }
           M.linkTask(cardId, goal.id).then(function () { M.reload(); }, function () { M.reload(); });
         },
-        onError: function () { M.toast('Pas créée'); },
+        onError: function () { M.toast('Pas créée', 'error'); },
       });
     };
     M.linkTask = function linkTask(cardId, goalId) {
@@ -458,7 +470,7 @@
     M.connectGoals = function connectGoals() {
       var gg = S.GG();
       if (!gg || typeof gg.authorize !== 'function') return;
-      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré'); });
+      gg.authorize(M.t).then(function () { M.reload(); }, function () { M.toast('Pas enregistré', 'error'); });
     };
     M.undo = async function undo() {
       var entry = M.state.undo.pop();
@@ -466,10 +478,25 @@
       M.state.busy = true;
       try {
         await entry.run();
+        if (entry.redo) (M.state.redo = M.state.redo || []).push(entry);
         M.state.toast = '';
         await M.reload();
       } catch (e) {
-        M.toast('Pas annulé');
+        M.toast('Pas annulé', 'error');
+      }
+      M.state.busy = false;
+    };
+    M.redo = async function redo() {
+      var entry = (M.state.redo || []).pop();
+      if (!entry) return;
+      M.state.busy = true;
+      try {
+        await entry.redo();
+        M.state.undo.push(entry);
+        M.state.toast = '';
+        await M.reload();
+      } catch (e) {
+        M.toast('Pas rétabli', 'error');
       }
       M.state.busy = false;
     };
@@ -479,6 +506,11 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && !e.shiftKey && !typing) {
         e.preventDefault();
         M.undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !typing && (((e.key === 'z' || e.key === 'Z') && e.shiftKey) || e.key === 'y' || e.key === 'Y')) {
+        e.preventDefault();
+        M.redo();
         return;
       }
       if (e.key === '/' && !typing) {
@@ -512,13 +544,12 @@
         if (box) M.editName(box, n);
         return;
       }
+      // select at once; a second click on the same card within 400 ms renames it (the repaint swaps the node, so no dblclick event)
       M.pendingPick = {
         id: n.id,
-        timer: setTimeout(function () {
-          M.pendingPick = null;
-          M.inspect(n.kind === 'check' ? n.parent : n.id);
-        }, 260),
+        timer: setTimeout(function () { M.pendingPick = null; }, 400),
       };
+      M.inspect(n.kind === 'check' ? n.parent : n.id);
     };
     M.selectNode = function selectNode(id, zoom) {
       M.state.selected = id;
@@ -617,9 +648,11 @@
           items.push({ sep: true });
           ['priority', 'due', 'estimate', 'progress', 'blocked'].forEach(function (kind) {
             var labels = { priority: 'Priorité', due: 'Échéance', estimate: 'Effort', progress: 'Progrès', blocked: 'Blocage' };
+            var icons = { priority: 'flag', due: 'calendar', estimate: 'clock', progress: 'pie-chart', blocked: 'player-pause' };
             items.push({
               id: kind,
               label: labels[kind],
+              icon: icons[kind],
               action: function () { global.CardFields.open(kind, { t: M.t, cardId: id, anchor: anchor }); },
             });
           });
@@ -630,10 +663,10 @@
           label: 'Ouvrir dans',
           icon: 'app-window',
           children: [
-            { id: 'table', label: 'Tableau', action: function () { M.goView('./table.html', id); } },
-            { id: 'gantt', label: 'Gantt', action: function () { M.goView('./gantt.html', id); } },
-            { id: 'kanban', label: 'Kanban', action: function () { M.goView('./kanban.html', id); } },
-            { id: 'mindmap', label: 'Mindmap', action: function () { M.goView('./mindmap.html', id); } },
+            { id: 'table', label: 'Tableau', icon: 'table', action: function () { M.goView('./table.html', id); } },
+            { id: 'gantt', label: 'Gantt', icon: 'chart-gantt', action: function () { M.goView('./gantt.html', id); } },
+            { id: 'kanban', label: 'Kanban', icon: 'layout-kanban', action: function () { M.goView('./kanban.html', id); } },
+            { id: 'mindmap', label: 'Mindmap', icon: 'topology-star-3', action: function () { M.goView('./mindmap.html', id); } },
           ],
         });
       } else if (node.kind === 'goal') {
@@ -668,6 +701,7 @@
       M.container.jyScrollId = M.state.selected;
       var keepFocus = search && document.activeElement === search;
       var caret = keepFocus ? search.selectionStart : null;
+      var caretEnd = keepFocus ? search.selectionEnd : null;
       M.blurGuard = true;
       M.container.textContent = '';
       M.blurGuard = false;
@@ -677,7 +711,9 @@
         return;
       }
       if (M.state.status && empty) {
-        M.container.appendChild(S.el('div', 'jy-status', M.state.status));
+        M.container.appendChild(M.state.loadError
+          ? global.TpErrors.block('Impossible de charger le parcours', M.state.loadError, M.reload)
+          : S.el('div', 'jy-status', M.state.status));
         return;
       }
 
@@ -728,7 +764,7 @@
         var again = M.container.querySelector('.jy-search');
         if (again) {
           again.focus();
-          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caret);
+          if (caret != null && again.setSelectionRange) again.setSelectionRange(caret, caretEnd == null ? caret : caretEnd);
         }
       } else if (M.state.adding) {
         var draft = M.container.querySelector('.jy-add-input');
@@ -743,17 +779,41 @@
     };
     M.bar = function bar(graph) {
       var row = S.el('div', 'jy-bar');
-      var search = S.el('input', 'jy-search tp-search-input');
-      search.type = 'search';
-      search.placeholder = 'Rechercher…';
-      search.value = M.state.query;
-      search.setAttribute('aria-label', 'Rechercher');
-      search.addEventListener('input', function () {
-        M.state.query = search.value;
-        M.state.fitNext = true;
-        M.paint();
-      });
-      if (global.SearchScope) {
+      // One input node for the life of the view: a repaint re-attaches it, so the value, the caret, accents and
+      // composition in progress survive fast typing (a rebuilt input lost or reordered letters).
+      var search = M.searchEl;
+      if (!search) {
+        search = M.searchEl = S.el('input', 'jy-search tp-search-input');
+        search.type = 'search';
+        search.placeholder = 'Rechercher…';
+        search.setAttribute('aria-label', 'Rechercher');
+        search.addEventListener('input', function () {
+          if (search.dataset.composing === '1') return;
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('compositionstart', function () { search.dataset.composing = '1'; });
+        search.addEventListener('compositionend', function () {
+          search.dataset.composing = '0';
+          M.state.query = search.value;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && search.value) {
+            e.stopPropagation();
+            search.value = '';
+            if (global.SearchScope) global.SearchScope.set('', search);
+            M.state.query = '';
+            M.state.fitNext = true;
+            M.paint();
+          }
+        });
+      }
+      if (search.value !== M.state.query && search.dataset.composing !== '1') search.value = M.state.query;
+      if (global.SearchScope && !search.dataset.scoped) {
+        search.dataset.scoped = '1';
         global.SearchScope.bind(search, function (q) {
           M.state.query = q;
           M.state.fitNext = true;
@@ -1125,6 +1185,7 @@
       if (global.AddRow && M.openListId()) {
         wrap.appendChild(global.AddRow.line({
           float: true,
+          rest: true,
           onSubmit: function (title, input) { M.addTask(title, input); },
         }));
       }
@@ -1148,7 +1209,7 @@
         if (next) next.focus({ preventScroll: true });
       } catch (e) {
         input.disabled = false;
-        M.toast('Pas créée');
+        M.toast('Pas créée', 'error');
       }
     };
     M.fitNow = function fitNow(smooth) {
@@ -1160,10 +1221,25 @@
       });
       var s = M.live.gc.size();
       var gc = M.live.gc;
-      var to = M.GC().fitView(box, s.w, s.h, 40, 1, 0.3);
-      // opening a tall route: stay readable and start at its top; "Tout voir" still shows everything
+      // the floating "new card" box covers the bottom of the map: fit into what is left free
+      var add = document.querySelector('.jy-map .ar-line--float');
+      var bottom = 0;
+      if (add && add.offsetHeight) {
+        var mr = add.closest('.jy-map') ? add.closest('.jy-map').getBoundingClientRect() : null;
+        bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
+      }
+      var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
+      // opening a wide or tall route: stay readable (65 %), start at the top left so the goal and project columns lead,
+      // and let the rest run on to the right (the map edge fades); "Tout voir" still shows everything
       var readable = 0.65;
-      if (!smooth && to.k < readable) to = { k: readable, x: s.w / 2 - ((box.x0 + box.x1) / 2) * readable, y: 40 - box.y0 * readable };
+      if (!smooth) {
+        var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
+        if (kFit < readable) {
+          opts.minK = readable;
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 24) / readable };
+        }
+      }
+      var to = M.GC().fitViewIn(box, s.w, s.h, opts);
       if (smooth) M.GC().glide(gc.view, to, gc.setView);
       else gc.setView(to);
     };
@@ -1230,7 +1306,7 @@
       var before = M.state.pos;
       M.state.pos = {};
       M.savePos();
-      M.remember('Disposition', async function () { M.state.pos = before; M.savePos(); });
+      M.remember('Disposition', async function () { M.state.pos = before; M.savePos(); }, async function () { M.state.pos = {}; M.savePos(); });
       M.state.fitNext = true;
       M.toast('Boîtes réorganisées');
     };
@@ -1278,6 +1354,7 @@
       toast: '',
       toastToken: 0,
       undo: [],
+      redo: [],
       busy: false,
       loading: true,
       status: '',

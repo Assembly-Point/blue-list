@@ -7,12 +7,13 @@ import { DurableObject } from 'cloudflare:workers';
 import { LIMITS, NativeBoard, metaOf, normalizeState, starterState } from './native.js';
 import { GoogleAccessError, runSaves } from './google.js';
 import { applyRoadmap, emptyState } from '../roadmap.js';
+import { applyShare } from '../share.js';
 import { automationAlarm, automationOp } from './automations/account.js';
 import { BUCKETS as AUTOMATION_BUCKETS } from './automations/service.js';
 import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
-const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', ...AUTOMATION_BUCKETS];
+const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', ...AUTOMATION_BUCKETS];
 const GOOGLE_KEY = 'connection';
 /** A save waits this long after a change, so a burst of edits is one write to Drive. */
 const AUTOSAVE_DELAY_MS = 10 * 1000;
@@ -42,6 +43,15 @@ export class WorkStore extends DurableObject {
     const { result, changed } = applyRoadmap(state, op);
     if (changed) this.put('roadmap', { state });
     return result;
+  }
+
+  /** Public progress links (their own instance, named 'share'): one row per link in the 'share' bucket. */
+  shareApply(op) {
+    return applyShare(
+      (id) => this.getValue('share', id),
+      (id, value) => this.put('share', { [id]: value }),
+      op,
+    );
   }
 
   getBucket(bucket) {
@@ -189,7 +199,7 @@ export class WorkStore extends DurableObject {
     if (state.board.id !== current.board.id) throw new Error('backup_other_account');
     if (state.cards.length > LIMITS.cards || state.lists.length > LIMITS.lists) throw new Error('backup_too_large');
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa')");
+      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa')");
       this.writeBoard(state);
       // A restored board is older than Trello: forget the links, so nothing gets archived there for being absent here.
       const link = this.trelloLink();

@@ -10,6 +10,14 @@
   /* Dark: the bar and panel sit darker than the page, with white labels (contrast). */
   html[data-color-mode="dark"] { --sn-bg: color-mix(in srgb, var(--tp-elev-0) 55%, #000); --sn-text: #fff; }
   html.sn-closed { --sn-w: 68px; }
+  /* Landscape phone: a thinner top bar leaves the height to the view. */
+  /* The focus bar and the Dashboard's own strip (a lone + that repeats the round + button) give their room to
+     the search and the view; both stay on taller screens. */
+  @media (max-height: 500px) and (pointer: coarse) {
+    html { --sn-h: 44px; }
+    .sn-top .sn-focus { display: none; }
+    .has-side-nav .db-side.sp { display: none; }
+  }
 
   html body.has-side-nav {
     box-sizing: border-box !important;
@@ -49,6 +57,7 @@
   .sn-search-input::placeholder { color: var(--tp-text-muted); opacity: 1; }
   .sn-search-input::-webkit-search-cancel-button { display: none; }
   .sn-search:focus-within .sn-key { display: none; }
+  .sn-top.sn-pending .sn-search { visibility: hidden; }
   .sn-actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
   .sn-actions .vt-iso { margin: 0; }
   .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }

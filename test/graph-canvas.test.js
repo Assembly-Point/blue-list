@@ -114,3 +114,29 @@ it('wheelView: the wheel zooms at the pointer, a sideways scroll pans', () => {
   assert.ok(GC.wheelView(view, { deltaX: 0, deltaY: 4, ctrlKey: true }, 0, 0).k < 1);
   assert.deepEqual(GC.wheelView(view, { deltaX: 30, deltaY: 5 }, 0, 0), { k: 1, x: -30, y: -5 });
 });
+
+describe('GraphCanvas.fitViewIn', () => {
+  before(() => { loadComponent('shared/graph-canvas.js'); });
+  const box = { x0: 0, y0: 0, x1: 400, y1: 200 };
+
+  it('centres the content in the area left free by the insets', () => {
+    const v = global.GraphCanvas.fitViewIn(box, 1000, 600, { pad: 0, maxFit: 1, insets: { r: 400, b: 100 } });
+    assert.equal(v.k, 1);
+    assert.equal(v.x, 300 - 200);
+    assert.equal(v.y, 250 - 100);
+  });
+
+  it('keeps the content out of the covered strips', () => {
+    const v = global.GraphCanvas.fitViewIn(box, 600, 300, { pad: 10, maxFit: 5, insets: { b: 100 } });
+    assert.ok(v.y >= 0 && v.y + 200 * v.k <= 200, 'inside the top 200 px');
+    assert.ok(v.x >= 0 && v.x + 400 * v.k <= 600);
+  });
+
+  it('anchors on real content, not the empty middle, when it cannot be read smaller', () => {
+    const wide = { x0: -2000, y0: 0, x1: 2000, y1: 200 };
+    const v = global.GraphCanvas.fitViewIn(wide, 800, 400, { pad: 20, minK: 0.5, focus: { x: -1800, y: 100 } });
+    assert.equal(v.k, 0.5);
+    // the box starts at the left padding: the first content is on screen
+    assert.equal(v.x + wide.x0 * v.k, 20);
+  });
+});

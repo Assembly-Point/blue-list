@@ -116,6 +116,9 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <script src="./components/keep/keep-ai.js"></script>
   <script src="./components/keep/keep-rich.js"></script>
   <script src="./components/keep/keep-phone.js"></script>
@@ -140,11 +143,10 @@
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'notes' });
     PriorityTrello.initIframePage(function (t) {
+      DriveSync.hideFromNotes(); // imported Drive files live on the Drive page, not here
       var store = KeepStore.create();
       var sync = KeepSync.create({ store: store, api: KeepSync.trelloApi(t) });
       KeepUI.mount(document.getElementById('app'), { sync: sync, store: store, t: t });
-      // Imported Google Docs that changed are refreshed, then the notes are read again.
-      DriveSync.run(t).then(function (r) { if (r.changed) document.dispatchEvent(new Event('visibilitychange')); }, function () {});
     });
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>

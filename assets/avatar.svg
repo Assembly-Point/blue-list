@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 40 40" role="img" aria-label="Blue">
+  <!-- Blue, the assistant: a plump blueberry with eyes only and a beret.
+       Same drawing as berryAvatarSvg in components/profile/user-profile.js (shade "blue"). -->
+  <defs>
+    <radialGradient id="body" cx="38%" cy="26%" r="82%">
+      <stop offset="0%" stop-color="#b9cbff"/>
+      <stop offset="48%" stop-color="#7391f2"/>
+      <stop offset="100%" stop-color="#4f6bdc"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#body)" d="M20 5.5C29.5 5.5 37 12.5 38 22.5C38.8 31 34 35.5 20 35.5C6 35.5 1.2 31 2 22.5C3 12.5 10.5 5.5 20 5.5Z"/>
+  <ellipse cx="12.6" cy="12.8" rx="4.6" ry="2.2" fill="#fff" opacity="0.2" transform="rotate(-32 12.6 12.8)"/>
+  <ellipse cx="14.4" cy="19.6" rx="1.8" ry="2.6" fill="#1b2350"/>
+  <ellipse cx="25.6" cy="19.6" rx="1.8" ry="2.6" fill="#1b2350"/>
+  <circle cx="15" cy="18.7" r="0.55" fill="#fff"/>
+  <circle cx="26.2" cy="18.7" r="0.55" fill="#fff"/>
+  <g transform="rotate(-9 20 7)">
+    <path d="M20 3.6c.3-1.3 1.1-2 2.1-2.2" fill="none" stroke="#2a3170" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="20" cy="7.4" rx="11.6" ry="4.7" fill="#2a3170"/>
+    <ellipse cx="16.6" cy="5.8" rx="5" ry="1.5" fill="#fff" opacity="0.13"/>
+  </g>
+</svg>

@@ -765,6 +765,7 @@ var S = (global.CompletionTrelloParts = global.CompletionTrelloParts || {});
       name: item.text,
       idList: options.idList,
       pos: options.pos || 'bottom',
+      plan: false,
     });
     if (!createResult || !createResult.ok) {
       return {
@@ -838,8 +839,23 @@ var S = (global.CompletionTrelloParts = global.CompletionTrelloParts || {});
       itemCount: normalized.items.length,
       progress: progress.percent,
     });
-    await t.set(await cardPluginScope(t), 'shared', CARD_COMPLETION_KEY, normalized);
+    var scope = await cardPluginScope(t);
+    var before = await focusBarBefore(t, scope);
+    await t.set(scope, 'shared', CARD_COMPLETION_KEY, normalized);
+    focusBarAfter(t, before, normalized);
     return normalized;
+  }
+
+  /* The focus bar (shared/focus-bar.js) sees every progress save, from any view, to move its bar and give points. */
+  async function focusBarBefore(t, scope) {
+    var fb = global.FocusBar;
+    if (!fb || typeof fb.before !== 'function') return null;
+    try { return await fb.before(t, scope); } catch (e) { return null; }
+  }
+  function focusBarAfter(t, before, data) {
+    var fb = global.FocusBar;
+    if (!before || !fb || typeof fb.after !== 'function') return;
+    try { fb.after(t, before, data); } catch (e) { /* the bar never blocks a save */ }
   }
 
   async function saveCardCompletionById(t, cardId, data) {
@@ -848,7 +864,9 @@ var S = (global.CompletionTrelloParts = global.CompletionTrelloParts || {});
       throw new Error('saveCardCompletionById requires cardId');
     }
     var normalized = normalizeCompletionData(data);
+    var before = await focusBarBefore(t, id);
     await t.set(id, 'shared', CARD_COMPLETION_KEY, normalized);
+    focusBarAfter(t, before, normalized);
     return normalized;
   }
 

@@ -29,6 +29,11 @@
       // An error shows a plain sentence; the raw text stays in the tooltip for whoever needs it.
       M.state.statusRaw = kind === 'error' && msg ? String(msg) : '';
       if (M.state.statusRaw) msg = S.TM().friendlyError(String(msg).replace(/^(Sheet|Échec)\s*:\s*/, ''));
+      if (M.state.statusRaw && global.TpErrors) {
+        // The shared error panel says the plain sentence; the raw text goes in its copied details.
+        global.TpErrors.notify(msg, { err: { message: M.state.statusRaw } });
+        M.state.statusRaw = ''; msg = ''; kind = '';
+      }
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.state.statusAction = action || null;
@@ -162,6 +167,15 @@
     M.sortOf = function sortOf(key) {
       return M.state.sorts.filter(function (s) { return s.key === key; })[0] || null;
     };
+    // The sort is kept per device like the grouping and the hidden columns (a stale key is dropped).
+    M.saveSorts = function saveSorts() {
+      try { localStorage.setItem('tp-table-sort', JSON.stringify(M.state.sorts)); } catch (e) { /* lasts until reload */ }
+    };
+    M.loadSorts = function loadSorts() {
+      try {
+        return S.TM().normalizeSorts(JSON.parse(localStorage.getItem('tp-table-sort') || '[]'), M.state.columns);
+      } catch (e) { return []; }
+    };
     M.setSort = function setSort(key, dir, add) {
       if (!key) M.state.sorts = [];
       else if (!add) M.state.sorts = dir ? [{ key: key, dir: dir }] : [];
@@ -171,6 +185,7 @@
         if (dir) rest.splice(at === -1 ? rest.length : at, 0, { key: key, dir: dir });
         M.state.sorts = rest;
       }
+      M.saveSorts();
       M.renderGrid({ flip: 'rows' });
       M.renderBar();
     };
@@ -217,18 +232,32 @@
     };
     M.renderBar = function renderBar() {
       var connected = S.SH().isConnected(M.state.sheet);
-      var filter = S.h('input', {
-        class: 'tb-filter tp-search-input',
-        type: 'search',
-        placeholder: 'Rechercher…',
-        'aria-label': 'Rechercher',
-        value: M.state.filter,
-        oninput: function (e) {
-          M.state.filter = e.target.value;
-          M.renderGrid({ keepFocus: 'filter' });
-        },
-      });
-      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid(); });
+      // One search input for the life of the view: rebuilding it per key lost letters, the caret and any
+      // composition in progress (accents, dead keys). The bar is re-arranged around the same node.
+      var filter = M.els.filter;
+      if (!filter) {
+        filter = M.els.filter = S.h('input', {
+          class: 'tb-filter tp-search-input',
+          type: 'search',
+          placeholder: 'Rechercher…',
+          'aria-label': 'Rechercher',
+          value: M.state.filter,
+          oninput: function (e) {
+            M.state.filter = e.target.value;
+            M.renderGrid({ keepFocus: 'filter' });
+          },
+          onkeydown: function (e) {
+            if (e.key !== 'Escape' || e.isComposing || !e.target.value) return;
+            e.preventDefault();
+            e.stopPropagation(); // clears the text first; a second Escape reaches the rest of the page
+            e.target.value = '';
+            e.target.dispatchEvent(new Event('input', { bubbles: true }));
+          },
+        });
+        if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid({ keepFocus: 'filter' }); });
+      } else if (filter.value !== M.state.filter && document.activeElement !== filter) filter.value = M.state.filter;
+      var hadFocus = document.activeElement === filter;
+      var caret = hadFocus ? [filter.selectionStart, filter.selectionEnd] : null;
       var left = [
         S.h('label', { class: 'tb-search tp-search' }, [S.icon('search'), filter]),
         S.btn('columns-3', 'Colonnes', {
@@ -259,7 +288,7 @@
         }));
       }
       left.push(M.bulkNode());
-      var right = [S.h('span', { class: 'tb-status' }), S.h('span', { class: 'tb-count', 'aria-live': 'polite' })];
+      var right = [S.h('span', { class: 'tb-status', role: 'status', 'aria-live': 'polite' }), S.h('span', { class: 'tb-count', 'aria-live': 'polite' })];
       var doneCount = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var hideBtn = S.btn(M.HD.icon(M.state.hideDone), null, {
         active: M.state.hideDone,
@@ -285,6 +314,10 @@
         })
       );
       window.PageToolbar.arrange(M.els.bar, left, right);
+      if (hadFocus) { // moving the node blurred it: give the focus and the caret back
+        filter.focus({ preventScroll: true });
+        try { filter.setSelectionRange(caret[0], caret[1]); } catch (e) { /* a search field may refuse */ }
+      }
       M.els.bar.appendChild(S.h('div', { class: 'tb-menu', hidden: !M.state.menuOpen, id: 'tbMenu' }));
       M.paintStatus();
       M.paintCount();
@@ -630,15 +663,16 @@
       function renderRowTr(row) {
         var i = rowNo++;
         M.state.order.push(row.id);
-        var tr = S.h('tr', { 'data-id': row.id, 'data-iso-card': row.id, class: M.state.multi && M.state.multi[row.id] ? 'is-picked' : null });
+        var tr = S.h('tr', { 'data-id': row.id, 'data-iso-card': row.id, class: (M.state.multi && M.state.multi[row.id] ? 'is-picked' : '') + (M.HD.isDone(row) ? ' is-done' : '') || null });
         tr.addEventListener('dragover', function (e) {
           if (!M.state.dragId) return;
           var moved = M.findRow(M.state.dragId);
           if (!moved || moved.id === row.id) return;
           var otherProject = M.groupMode() === 'project' && (moved.projectId || '') !== (row.projectId || '');
-          if (!M.canReorder() && !otherProject) return;
+          var inList = M.canReorder() && moved.listId === row.listId; // order only exists inside one status
+          if (!inList && !otherProject) return;
           e.preventDefault();
-          if (M.canReorder()) {
+          if (inList) {
             tr.classList.remove('is-drop-on');
             tr.classList.toggle('is-drop-before', e.offsetY < tr.offsetHeight / 2);
             tr.classList.toggle('is-drop-after', e.offsetY >= tr.offsetHeight / 2);
@@ -1098,6 +1132,7 @@
       if (key === 'due' && global.WorkOS && global.WorkOS.dateKind(row) === 'hard') td.classList.add('is-hard');
 
       if (isEditing) {
+        if (key === 'name') td.classList.add('tb-cell--name');
         td.classList.add('is-editing');
         td.appendChild(M.editor(row, key, spec));
         return td;
@@ -1190,7 +1225,10 @@
         td.appendChild(rich);
       } else {
         td.textContent = key === 'desc' ? S.TM().plainMarkdown(S.TM().cellText(row, key)) : S.TM().cellText(row, key);
-        if (M.POP_KIND[key] && !td.textContent) td.appendChild(S.h('span', { class: 'tb-empty-hint', text: 'Définir' }));
+        if (M.POP_KIND[key] && !td.textContent) {
+          var hint = M.EMPTY_HINT[key] || 'Définir';
+          td.appendChild(S.h('span', { class: 'tb-empty-hint', title: hint, 'aria-label': hint }, [S.icon('pencil'), S.h('span', { class: 'tb-empty-label', text: hint })]));
+        }
       }
       var dragged = false;
       if (key === 'progress' && rich) M.bindProgressDrag(td, row, rich, function (d) { dragged = d; });
@@ -1373,6 +1411,8 @@
     M.GUTTER = '_num';
     M.GUTTER_W = 96;
     M.POP_KIND = { progress: 'progress', urgency: 'priority', priority: 'priority', tier: 'priority', due: 'due', desc: 'desc' };
+    // What an empty value would add: a dimmed pencil at rest, the words on hover (no sentence repeated down a column).
+    M.EMPTY_HINT = { urgency: 'Choisir l’urgence', priority: 'Évaluer', tier: 'Choisir un palier', due: 'Ajouter une échéance', desc: 'Ajouter une description' };
     M.URGENCY_TONE = { Aucun: 0, 'Bientôt': 1, 'Assez vite': 2, Vite: 3, 'Au plus vite': 4 };
     M.RING_C = 2 * Math.PI * 7;
     M.FIELD_KIND_LABELS = { progress: 'Progrès', priority: 'Priorité', due: 'Échéance' };
