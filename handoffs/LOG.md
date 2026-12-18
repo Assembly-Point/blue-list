@@ -125,3 +125,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-18 claude: focus-bar points: a card with no saved progress starts at 0, so finishing it in one go earns points, never 0 (components/shared/focus-bar.js, test/focus-bar-model.test.js)
 2026-12-18 claude: Table gets an Étoiles column (focus-bar points per task, min 1, blank for non-tasks) (components/table/table-model.js, table.html, components/shared/side-nav.js)
 2026-12-18 claude: focus bar (top): click the task name opens its card; click or drag the bar sets progress via CardQuick.setCardProgress, 100 % completes (components/shared/focus-bar.js, focus-bar.css, card-quick.js)
+2026-12-18 claude: Parcours canvas right-click 'Créer un nœud' and drag-a-link-and-release-on-empty-space creates a linked card there (components/shared/graph-canvas.js onContextMenu, components/journey/journey-ui-sub.js createNodeAt, e2e/specs/journey-create-node.spec.js)
