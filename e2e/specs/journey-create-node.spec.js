@@ -20,6 +20,7 @@ async function emptySpot(page) {
 test('right-click on the empty canvas offers Créer un nœud and creates the card', async ({ app, page }) => {
   await app.open('journey');
   await page.waitForSelector('.jy-node');
+  await page.waitForTimeout(800); // the view glides to fit the boxes first
   const spot = await emptySpot(page);
   expect(spot, 'an empty spot exists').not.toBeNull();
   await page.mouse.click(spot.x, spot.y, { button: 'right' });
@@ -36,6 +37,7 @@ test('right-click on the empty canvas offers Créer un nœud and creates the car
 test('releasing a dragged link on empty space creates a linked card there', async ({ app, page }) => {
   await app.open('journey');
   await page.waitForSelector('.jy-node .jy-pin');
+  await page.waitForTimeout(800);
   const spot = await emptySpot(page);
   const box = page.locator('.jy-node:has(.jy-pin.is-right)').first();
   await box.hover();

@@ -6,7 +6,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Barre du haut : cliquer sur le nom de la tâche ouvre sa carte, et cliquer ou glisser sur la barre de progression règle l'avancement (100 % termine la tâche).
 - Minuteur : une pastille Minuteur apparaît sur les cartes dans le Tableau, Gantt, Kanban, Mindmap et Documents, avec démarrer, pause et ajout de temps.
 - Tableau : le menu clic droit et le menu général proposent de créer une tâche ou une sous-tâche sur place.
-- Parcours : on peut créer un nœud directement depuis le canevas.
+- Parcours : clic droit sur le canevas vide, ou glisser un lien depuis une boîte et le relâcher dans le vide, crée un nœud à cet endroit (lié à la boîte de départ).
 - Tableau : nouvelle colonne Étoiles (à choisir dans Colonnes) avec les points que vaut chaque tâche une fois terminée, au moins 1; vide pour une carte qui n’est pas une tâche.
 - Points : terminer une tâche qui n’avait encore aucune progression enregistrée donne maintenant ses points (au moins 1 étoile), au lieu de 0.
 - Marque : la police Montserrat est maintenant incluse dans l’application et téléchargeable depuis la page Marque.
