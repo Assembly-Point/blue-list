@@ -601,6 +601,7 @@
       if (M.state.subSel) return;
       var ex = S.DM().exitForKey(e.key);
       var card = q.filter(function (r) { return r.id === M.state.selected; })[0];
+      if (e.key === 'F2' && card) { e.preventDefault(); return M.renameCard(card); }
       if (ex && card) {
         e.preventDefault();
         M.perform(card, ex.id, M.els.main.querySelector('[data-exit="' + ex.id + '"]'));
