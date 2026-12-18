@@ -70,6 +70,21 @@ describe('AgentBlocks', () => {
     assert.equal(blocks[0].cardIndex, 1);
   });
 
+  it('keeps card_ref blocks that only carry a name (no boardCards in chat context)', () => {
+    const blocks = AgentBlocks.normalizeBlocks(
+      [
+        { type: 'card_ref', name: 'Acheter DaVinci', list: 'À faire', due: '2026-11-01' },
+        { type: 'card_ref', title: 'Appeler le comptable' }
+      ],
+      {}
+    );
+    assert.equal(blocks.length, 2);
+    assert.equal(blocks[0].name, 'Acheter DaVinci');
+    assert.equal(blocks[0].list, 'À faire');
+    assert.equal(blocks[0].due, '2026-11-01');
+    assert.equal(blocks[1].name, 'Appeler le comptable');
+  });
+
   it('normalizes statut, project, diff, members, labels', () => {
     const blocks = AgentBlocks.normalizeBlocks(
       [
@@ -333,6 +348,40 @@ describe('AgentBlocks', () => {
     } finally {
       global.document.createElement = realCreate;
     }
+  });
+
+  it('labels the priority badge with its tier, urgency, impact and ease', () => {
+    const realCreate = global.document.createElement;
+    const nodes = [];
+    global.document.createElement = function () {
+      const node = {
+        className: '',
+        attrs: {},
+        childNodes: [],
+        setAttribute(name, value) {
+          this.attrs[name] = value;
+        },
+        appendChild(child) {
+          this.childNodes.push(child);
+        }
+      };
+      nodes.push(node);
+      return node;
+    };
+
+    try {
+      AgentBlocks.renderBlock({ type: 'priority', tier: 'Critique', urgency: 4, impact: 3, ease: 2 });
+    } finally {
+      global.document.createElement = realCreate;
+    }
+    const badge = nodes.find((n) => n.className.startsWith('agent-block-priority-badge '));
+    const word = global.PriorityUI.wordFor;
+    assert.equal(badge.attrs.role, 'img');
+    assert.equal(
+      badge.attrs['aria-label'],
+      'Priorité : niveau Critique, urgence : ' + word('urgency', 4) +
+        ', impact : ' + word('impact', 3) + ', facilité : ' + word('ease', 2)
+    );
   });
 
   it('fillMessageContent drops a {{n}} placeholder with no matching block', () => {

@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  var DEFAULT_APP_NAME = 'Trello Cerveau';
+  var DEFAULT_APP_NAME = 'Blue List';
 
   var Brand = {
     /** Display name shown in modals, badges, OAuth, and page titles. */
@@ -15,6 +15,31 @@
     iconPng: './assets/icon.png',
   };
 
+  /* DevTools greeting, styled like Facebook's self-XSS warning. Top window only:
+     inside Trello the console belongs to Trello and every iframe would repeat it. */
+  function consoleBanner() {
+    var nav = global.navigator;
+    if (!global.document || global.top !== global || !global.console || !nav) return;
+    var fr = !/^en\b/i.test(nav.language || 'fr');
+    var text = 'font: 18px/1.45 system-ui, sans-serif';
+    global.console.log(
+      '%c🫐 Blue List',
+      'font: 800 52px/1.3 system-ui, sans-serif; color: #4c7dff; -webkit-text-stroke: 1px #0b1f5c'
+    );
+    global.console.log(
+      '%c' + (fr
+        ? 'Cette console est destinée aux développeurs. Si quelqu’un vous a demandé d’y coller quelque chose, c’est une arnaque qui pourrait lui donner accès à vos cartes.'
+        : 'This console is meant for developers. If someone told you to paste something here, it is a scam that could give them access to your cards.'),
+      text
+    );
+    global.console.log(
+      '%c' + (fr ? 'Curieux de voir comment c’est fait ? ' : 'Curious how it is built? ') +
+        'https://github.com/Assembly-Point/blue-list',
+      text
+    );
+  }
+  consoleBanner();
+
   function withBuild(url) {
     var doc = typeof document !== 'undefined' ? document : null;
     var meta = doc && doc.querySelector && doc.querySelector('meta[name="cerveau-build"]');
@@ -23,6 +48,8 @@
     return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(v);
   }
 
+  // Files a page loads by itself (side-nav.js) get the deploy's version too: a new deploy shows at once.
+  Brand.withBuild = withBuild;
   Brand.iconSvg = withBuild(Brand.iconSvg);
   Brand.iconPng = withBuild(Brand.iconPng);
 
@@ -31,10 +58,16 @@
     return name || DEFAULT_APP_NAME;
   };
 
-  Brand.applyDocumentTitle = function (documentRef) {
+  /** Page title: "App · Page" (middle dot, app name first); just the app name when there is no page. */
+  Brand.pageTitle = function (pageName) {
+    var page = typeof pageName === 'string' ? pageName.trim() : '';
+    return page ? Brand.getAppName() + ' · ' + page : Brand.getAppName();
+  };
+
+  Brand.applyDocumentTitle = function (documentRef, pageName) {
     var doc = documentRef || (typeof document !== 'undefined' ? document : null);
-    if (!doc) return Brand.getAppName();
-    doc.title = Brand.getAppName();
+    if (!doc) return Brand.pageTitle(pageName);
+    doc.title = Brand.pageTitle(pageName);
     return doc.title;
   };
 

@@ -1,0 +1,51 @@
+/* The Notifications section of Settings (notify-ui.js). Builds on backup.css (bk-files, bk-switch, bk-btn). */
+
+/* Table-aligned: icon, name, detail, action, switch, each in its own column on every row. */
+.nt-row { display: grid; grid-template-columns: 20px 132px minmax(0, 1fr) 56px 44px; align-items: center; gap: 12px; min-height: 24px; padding: 12px 14px; }
+.nt-row + .nt-row,
+.nt-option + .nt-option { border-top: 1px solid var(--tp-border); }
+.nt-row > .ti,
+.nt-option > .ti,
+.nt-grid-row > .ti { font-size: 20px; opacity: 0.7; }
+.nt-name { overflow-wrap: anywhere; }
+.nt-detail { opacity: 0.55; font-size: 0.875rem; overflow-wrap: anywhere; }
+.nt-action { display: flex; justify-content: flex-end; }
+.nt-link,
+.bk-panel a.nt-link { border: 0; background: none; padding: 0; font: inherit; color: var(--tp-primary); text-decoration: none; cursor: pointer; }
+.nt-link:hover,
+.bk-panel a.nt-link:hover { color: var(--tp-primary-hover); }
+.nt-link:disabled { opacity: 0.55; cursor: default; }
+
+/* The Signal number, then its code, under the row. */
+.nt-form { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.nt-form .bk-input { flex: 1 1 180px; max-width: 240px; }
+
+/* What goes where: one column per channel that is on, the same width on every row. */
+.nt-grid { background: var(--tp-surface); border: 1px solid var(--tp-border); border-radius: var(--tp-r-panel); }
+.nt-grid-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) repeat(var(--nt-cols, 1), 44px); align-items: center; gap: 12px; min-height: 24px; padding: 12px 14px; }
+.nt-grid-row + .nt-grid-row { border-top: 1px solid var(--tp-border); }
+.nt-grid-head { display: flex; justify-content: center; font-size: 20px; opacity: 0.7; }
+.nt-check { display: flex; justify-content: center; align-items: center; height: 24px; cursor: pointer; }
+.nt-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--tp-primary); cursor: pointer; }
+.nt-empty { margin: 0; opacity: 0.55; }
+
+.nt-option { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 44px; align-items: center; gap: 12px; min-height: 24px; padding: 12px 14px; }
+.nt-option > .nt-select,
+.nt-option > .nt-time { grid-column: 3 / -1; justify-self: end; }
+.nt-select,
+.nt-time { padding: 6px 8px; border: 1px solid var(--tp-border); border-radius: var(--tp-r-ctl); background: var(--tp-surface); color: inherit; font: inherit; }
+.nt-hours { display: flex; align-items: center; gap: 6px; }
+.nt-hours[data-off='true'] { opacity: 0.55; }
+.nt-to { opacity: 0.55; }
+
+@media (max-width: 560px) {
+  /* The detail goes under the name; the columns stay where they are. */
+  .nt-row { grid-template-columns: 20px minmax(0, 1fr) 56px 44px; }
+  .nt-row > .nt-detail { grid-column: 2 / -1; grid-row: 2; }
+  .nt-row > .nt-detail:empty { display: none; }
+  .nt-form { grid-row: 3; }
+  .nt-option { grid-template-columns: 20px minmax(0, 1fr) 44px; }
+  .nt-option > .nt-select,
+  .nt-option > .nt-time { grid-column: 2 / -1; justify-self: start; }
+  .nt-option > .nt-hours { grid-column: 2 / -1; grid-row: 2; }
+}

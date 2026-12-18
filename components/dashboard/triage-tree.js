@@ -11,7 +11,7 @@
  *                 'sub'     { key, taskId, text, done, blocked, linked, depth, open, kids }
  *   TriageTree.render(built, ctx) -> DocumentFragment
  *     ctx: { taskEl(row) -> element (the existing Triage row), toggle(key), select(taskId),
- *            selectSub(node), selectedKey,
+ *            selectSub(node), selectedKey, subProgress(card, node),
  *            pickIcon(node, icon), selectProject(projectId), selectedProject, setProgress(node, pct) }
  *   TriageTree.pinAdd(row, info, ctx) / addField(node, ctx)  the left count, and the "+" that replaces it
  *     adding: 't:id' | 's:id:path' | { key, mode: 'task'|'sub' }  'task' inserts a sibling card
@@ -65,6 +65,7 @@
 
         text: it.text,
         done: isDone(it),
+        progress: typeof it.progress === 'number' ? Math.max(0, Math.min(100, Math.round(it.progress))) : it.done ? 100 : 0,
         blocked: it.blocked === true && !isDone(it),
         linked: !!it.linkedCardId,
         count: Array.isArray(it.items) ? it.items.length : 0,
@@ -170,10 +171,24 @@
     var tasks = [];
     if (!groups.length) {
       // No project in sight: the tree is the plain list, subtasks still hang under their task.
-      free.forEach(function (row) { taskNodes(row, 0, collapsed, nodes, tasks, adding); });
+      var plain = free;
+      if (global.TriageDnd && opts.order && opts.order.tasks && opts.order.tasks['']) {
+        plain = global.TriageDnd.applyOrder(free, opts.order.tasks[''], function (r) { return r.id; });
+      }
+      plain.forEach(function (row) { taskNodes(row, 0, collapsed, nodes, tasks, adding); });
       return { nodes: nodes, tasks: tasks };
     }
     groups.sort(function (a, b) { return a.first - b.first; });
+    // Manual order (drag and drop) wins over the order the rows came in; what it does not know keeps its place.
+    var DND = global.TriageDnd;
+    if (DND && opts.order) {
+      groups = DND.applyOrder(groups, opts.order.projects, function (g) { return g.id; });
+      groups.forEach(function (g) {
+        var mine = opts.order.tasks && opts.order.tasks[g.id];
+        if (mine) g.rows = DND.applyOrder(g.rows, mine, function (r) { return r.id; });
+      });
+      if (opts.order.tasks && opts.order.tasks['']) free = DND.applyOrder(free, opts.order.tasks[''], function (r) { return r.id; });
+    }
     if (free.length) groups.push({ id: '', name: FREE_NAME, rows: free, first: Infinity, free: true });
     groups.forEach(function (g) {
       var key = 'p:' + g.id;
@@ -465,10 +480,12 @@
           c.classList.toggle('is-done', cur >= 100);
         }
         function move(ev) { cur = at(ev.clientX); paint(); }
-        function up() {
+        function up(ev) {
           document.removeEventListener('pointermove', move);
           document.removeEventListener('pointerup', up);
           document.removeEventListener('pointercancel', up);
+          // pointercancel is the browser taking the gesture for a scroll, not the user letting go: put the value back.
+          if (ev && ev.type === 'pointercancel') { cur = pct; paint(); return; }
           if (cur !== pct) opts.onSet(cur);
         }
         move(e);
@@ -519,6 +536,7 @@
       tierI: n.tierI,
       blocked: n.blocked,
     }, ctx, { project: n }));
+    if (global.TriageDnd) global.TriageDnd.bindProject(row, n, ctx);
     // The rest of the line opens the project in the pane (the free group has none: it folds).
     row.addEventListener('click', function () {
       if (pickable) ctx.selectProject(n.id);
@@ -549,6 +567,7 @@
       depth: info.depth,
       choices: 'menu',
     }, ctx);
+    if (global.TriageDnd) global.TriageDnd.bindTask(rowEl, info, ctx);
     return rowEl;
   }
 
@@ -637,7 +656,8 @@
     return newEl;
   }
 
-  function subEl(n, ctx) {
+  /** A subtask line has its own bar; `card` is the task row it belongs to. A linked card's progress is read-only. */
+  function subEl(n, ctx, card) {
     var cls = 'db-row tt-sub' + (n.done ? ' is-done' : '') + (n.blocked ? ' is-blocked' : '');
     var row = el('div', cls, { role: 'treeitem', 'aria-level': String(n.depth + 1), 'data-key': n.key, 'data-task': n.taskId });
     if (n.kids) row.setAttribute('aria-expanded', String(n.open));
@@ -657,7 +677,8 @@
       if (typeof ctx.selectSub === 'function') ctx.selectSub(n);
       else ctx.select(n.taskId);
     });
-    row.appendChild(colsEl(null, ctx, { blank: true }));
+    var live = card && !n.linked && n.id && typeof ctx.subProgress === 'function' ? ctx.subProgress(card, n) : null;
+    row.appendChild(colsEl(n, ctx, { sub: true, live: live }));
     return row;
   }
 
@@ -681,13 +702,28 @@
     return cellLabel(row, key);
   }
 
+  // Empty cells say what they add (plus) or what to choose (pencil), keyed by the edit they open.
+  var EMPTY_CELL = {
+    places: { text: 'Ajouter un lieu', icon: 'plus' },
+    desc: { text: 'Ajouter une description', icon: 'plus' },
+    estimate: { text: 'Ajouter une estimation', icon: 'plus' },
+    due: { text: 'Choisir une échéance', icon: 'pencil' },
+    priority: { text: 'Choisir une priorité', icon: 'pencil' },
+  };
+
   function editButton(key, row, ctx, text) {
     var empty = !text;
+    var spec = EMPTY_CELL[COLUMNS[key] && COLUMNS[key].edit] || { text: 'Ajouter', icon: 'plus' };
     var b = el('button', 'tt-cell' + (empty ? ' is-empty' : ''), {
       type: 'button',
-      title: empty ? 'Cliquer pour ajouter…' : text,
+      title: empty ? spec.text : text,
     });
-    b.textContent = empty ? 'Cliquer pour ajouter…' : text;
+    if (empty) {
+      b.appendChild(icon(spec.icon));
+      b.appendChild(el('span', null, { text: spec.text }));
+    } else {
+      b.textContent = text;
+    }
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       if (typeof ctx.edit === 'function') ctx.edit(row, key, b);
@@ -696,7 +732,7 @@
   }
 
   function emptyPriority(row, ctx) {
-    var b = el('button', 'tt-cell is-empty', { type: 'button', title: 'Cliquer pour ajouter…', 'aria-label': 'Cliquer pour ajouter…' });
+    var b = el('button', 'tt-cell is-empty', { type: 'button', title: EMPTY_CELL.priority.text, 'aria-label': EMPTY_CELL.priority.text });
     b.appendChild(icon('flag'));
     b.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -711,12 +747,17 @@
     var w = widthOf(ctx && ctx.widths, key);
     var cell = el('span', 'tt-col' + (index % 2 ? ' is-alt' : '') + (w <= COLLAPSED + 2 ? ' is-collapsed' : ''), { 'data-col': key });
     sizeEl(cell, w);
+    if (opts.sub) {
+      if (key === 'progress') cell.appendChild(progressEl(row.progress, opts.live || { blocked: !!row.blocked }));
+      return cell;
+    }
     if (opts.blank || !row) return cell;
     if (key === 'progress') {
       var popts = opts.project
         ? {
           blocked: !!row.blocked,
           onSet: function (pct) { if (typeof ctx.setProgress === 'function') ctx.setProgress(opts.project, pct); },
+          onUnblock: function () { if (typeof ctx.unblockProject === 'function') ctx.unblockProject(opts.project); },
         }
         : (typeof ctx.taskProgress === 'function' ? ctx.taskProgress(row) : {});
       cell.appendChild(progressEl(row.progress, popts || {}));
@@ -810,6 +851,11 @@
     var keys = normalizeColumns(ctx.columns);
     var sorts = cleanSorts(ctx.sorts);
     var wrap = el('span', 'tt-cols');
+    if (ctx.customOrder && !sorts.length) {
+      var custom = el('button', 'tt-custom', { type: 'button', text: 'Personnalisé', title: 'Ordre choisi à la main · cliquer pour le retirer' });
+      custom.addEventListener('click', function () { if (typeof ctx.onResetOrder === 'function') ctx.onResetOrder(); });
+      head.appendChild(custom);
+    }
     keys.forEach(function (key, index) {
       var spec = COLUMNS[key];
       var w = widthOf(ctx.widths, key);
@@ -991,11 +1037,13 @@
   function render(built, ctx) {
     var frag = document.createDocumentFragment();
     frag.appendChild(colHead(ctx));
+    var card = null;
     built.nodes.forEach(function (n) {
+      if (n.kind === 'task') card = n.row;
       if (n.kind === 'project') frag.appendChild(projectEl(n, ctx));
       else if (n.kind === 'task') frag.appendChild(decorateTask(ctx.taskEl(n.row), n, ctx));
       else if (n.kind === 'add') frag.appendChild(addEl(n, ctx));
-      else frag.appendChild(subEl(n, ctx));
+      else frag.appendChild(subEl(n, ctx, card));
     });
     return frag;
   }

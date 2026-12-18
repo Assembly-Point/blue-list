@@ -20,6 +20,8 @@
   var KIND_LABEL = { project: 'Projet', task: 'Tâche', doc: 'Document', entity: 'Entité' };
   var KIND_ICON = { project: 'stack-2', task: 'checkbox', doc: 'file-text', entity: 'puzzle' };
   var KIND_ORDER = { project: 0, task: 1, doc: 2, entity: 3 };
+  // Headers over the result groups (plural, unlike the per-row KIND_LABEL).
+  var GROUP_LABEL = { project: 'Projets', task: 'Tâches', doc: 'Documents', entity: 'Entités' };
 
   var bound = null;
   var ui = null;
@@ -257,6 +259,7 @@
   function close() {
     if (!ui) return;
     var root = ui.root;
+    (ui.cleanup || []).forEach(function (fn) { fn(); });
     ui = null;
     if (root.parentNode) root.parentNode.removeChild(root);
   }
@@ -302,122 +305,323 @@
     return !!Dock.ask(q);
   }
 
-  function open() {
-    if (ui || !global.document || !document.body) return;
+  var PREVIEW = 6;
+  var FULL = 30;
+  var JUMPS = 12;
+
+  /** The views and actions of this page that match the words, so the same box also moves you around. */
+  function jumpsFor(query) {
+    var CP = global.CommandPalette;
+    var VT = global.ViewTabs;
+    if (!CP || typeof CP.buildItems !== 'function') return [];
+    var views = ((VT && VT.VIEWS) || []).concat((VT && VT.UTILS) || []);
+    var actions = bound && typeof bound.actions === 'function' ? bound.actions() || [] : [];
+    var words = wordsOf(query);
+    return CP.buildItems(views, actions, [], CP.activeViewKey(global.location)).filter(function (it) {
+      var n = norm(it.label);
+      return words.every(function (w) { return n.indexOf(w) !== -1; });
+    }).slice(0, JUMPS).map(function (it) {
+      var kind = it.id.slice(0, it.id.indexOf(':'));
+      var key = it.id.slice(kind.length + 1);
+      return {
+        label: it.label,
+        icon: it.icon,
+        kind: kind === 'act' ? 'Action' : 'Vue',
+        run: function () {
+          if (kind === 'act') {
+            var a = actions[Number(key)];
+            if (a) a.run();
+            return;
+          }
+          var v = views.filter(function (x) { return x.key === key; })[0];
+          if (v && VT) global.location.assign(VT.hrefFor(v.page, global.location));
+        },
+      };
+    });
+  }
+
+  /** Settings cards matching the words; picking one opens Paramètres on that card. */
+  function settingsFor(query) {
+    var SI = global.SettingsIndex;
+    var VT = global.ViewTabs;
+    if (!SI || !VT) return [];
+    return SI.search(query).map(function (s) {
+      return {
+        type: 'jump',
+        score: s.score,
+        jump: {
+          label: s.label,
+          icon: s.icon,
+          kind: 'Réglage',
+          run: function () {
+            var u = new URL(VT.hrefFor('./settings.html', global.location));
+            u.searchParams.set('section', s.section);
+            u.searchParams.set('open', s.id);
+            global.location.assign(u.href);
+          },
+        },
+      };
+    });
+  }
+
+  /**
+   * Writes `text` into `node` with the first occurrence of the query wrapped in <mark>. Text goes in as text nodes,
+   * never as HTML, so a name with markup in it stays plain.
+   */
+  function markMatch(node, text, query) {
+    var q = String(query || '').trim();
+    var at = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (at < 0) { node.textContent = text; return; }
+    node.appendChild(document.createTextNode(text.slice(0, at)));
+    var m = el('mark', '');
+    m.textContent = text.slice(at, at + q.length);
+    node.appendChild(m);
+    node.appendChild(document.createTextNode(text.slice(at + q.length)));
+  }
+
+  /** The row list under the query: what is on screen first (a few), "Voir plus", then jumps to views, then "Demander à l'IA". */
+  function rowsFor(index, query, expanded) {
+    var all = search(index, query, FULL, recent());
+    var jumps = jumpsFor(query);
+    var q = String(query || '').trim();
+    var settings = settingsFor(q);
+    var open = expanded || (!all.length && !settings.length && !!q);
+    var rows = [];
+    all.slice(0, open ? FULL : PREVIEW).forEach(function (h) { rows.push({ type: 'hit', hit: h }); });
+    // A setting named by the query comes first; a looser match comes after the items.
+    var shown = open ? settings : settings.slice(0, 3);
+    rows = shown.filter(function (s) { return s.score >= 4; }).concat(rows, shown.filter(function (s) { return s.score < 4; }));
+    var more = Math.max(0, all.length - PREVIEW) + settings.length - shown.length + jumps.length;
+    if (!open && more) rows.push({ type: 'more', count: more });
+    if (open) jumps.forEach(function (j) { rows.push({ type: 'jump', jump: j }); });
+    if (q) rows.push({ type: 'ask', query: q });
+    return rows;
+  }
+
+  /**
+   * Opens the results. With opts.input (the top search bar) the list drops under that box and the box stays the
+   * place you type; without it, a centred card with its own box (phones, and a view without a top bar).
+   */
+  function open(opts) {
+    opts = opts || {};
+    var external = opts.input || null;
+    if (ui && external && ui.external === external) return;
+    if (ui) close();
+    if (!global.document || !document.body) return;
     if (global.LinearPick && global.LinearPick.isOpen && global.LinearPick.isOpen()) global.LinearPick.close();
     var cards = bound && typeof bound.cards === 'function' ? bound.cards() : [];
     var index = buildIndex(collect(cards, domRecords()));
-    var root = el('div', 'qf-scrim');
-    var card = el('div', 'qf-card');
-    card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-label', 'Recherche');
-    var input = el('input', 'qf-input');
-    input.type = 'text';
-    input.placeholder = 'Projet ou tâche…';
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.setAttribute('aria-label', 'Recherche');
+    var root = el('div', external ? 'qf-pop' : 'qf-scrim');
+    var card = external ? root : el('div', 'qf-card');
+    var input = external;
     var list = el('div', 'qf-list');
     list.setAttribute('role', 'listbox');
-    card.appendChild(input);
+    if (!external) {
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', 'Recherche');
+      input = el('input', 'qf-input');
+      input.type = 'text';
+      input.placeholder = 'Rechercher…';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.setAttribute('aria-label', 'Recherche');
+      card.appendChild(input);
+      root.appendChild(card);
+    }
     card.appendChild(list);
-    root.appendChild(card);
     document.body.appendChild(root);
-    var hits = [];
-    var showAsk = false;
+    var rows = [];
     var active = 0;
-    ui = { root: root };
+    var expanded = false;
+    var cleanups = [];
+    ui = { root: root, external: external, input: input, cleanup: cleanups };
 
-    function count() { return hits.length + (showAsk ? 1 : 0); }
+    function place() {
+      if (!external) return;
+      var r = (opts.anchor || external).getBoundingClientRect();
+      root.style.left = Math.round(r.left) + 'px';
+      root.style.top = Math.round(r.bottom + 6) + 'px';
+      root.style.width = Math.round(r.width) + 'px';
+    }
+
+    function run(row) {
+      if (!row) return;
+      if (row.type === 'hit') return openHit(row.hit);
+      if (row.type === 'more') { expanded = true; active = 0; paint(); return; }
+      if (row.type === 'jump') { close(); row.jump.run(); return; }
+      if (askAI(row.query)) close();
+    }
 
     function paint() {
-      hits = search(index, input.value, LIMIT, recent());
-      showAsk = !!input.value.trim();
-      if (active >= count()) active = Math.max(0, count() - 1);
+      rows = rowsFor(index, input.value, expanded);
+      if (active >= rows.length) active = Math.max(0, rows.length - 1);
       list.textContent = '';
-      hits.forEach(function (h, i) {
-        var btn = el('button', 'qf-hit' + (i === active ? ' is-active' : ''));
+      var query = input.value;
+      // Group headers are DOM only: they are not rows, so arrow keys skip them.
+      var group = '';
+      if (query.trim() && !rows.some(function (r) { return r.type === 'hit' || r.type === 'jump'; })) {
+        var none = el('div', 'qf-empty');
+        none.setAttribute('role', 'status');
+        none.textContent = 'Aucun résultat';
+        list.appendChild(none);
+      }
+      rows.forEach(function (row, i) {
+        if (row.type === 'hit' && row.hit.kind !== group) {
+          group = row.hit.kind;
+          var head = el('div', 'qf-group');
+          head.textContent = GROUP_LABEL[group] || '';
+          list.appendChild(head);
+        }
+        var cls = 'qf-hit' + (row.type === 'ask' ? ' qf-ask' : '') + (i === active ? ' is-active' : '');
+        var btn = el('button', cls);
         btn.type = 'button';
         btn.setAttribute('role', 'option');
         btn.setAttribute('aria-selected', i === active ? 'true' : 'false');
-        btn.appendChild(icon(KIND_ICON[h.kind] || 'checkbox'));
+        var label = '';
+        var kind = '';
+        var hint = '';
+        var kindIcon = '';
+        if (row.type === 'hit') {
+          kindIcon = KIND_ICON[row.hit.kind] || 'checkbox';
+          label = row.hit.name;
+          kind = KIND_LABEL[row.hit.kind] || '';
+          hint = row.hit.hint || '';
+        } else if (row.type === 'jump') {
+          kindIcon = row.jump.icon || 'bolt';
+          label = row.jump.label;
+          kind = row.jump.kind;
+        } else if (row.type === 'more') {
+          btn.appendChild(icon('chevron-down'));
+          label = 'Voir plus';
+          hint = String(row.count);
+        } else {
+          btn.appendChild(icon('sparkles'));
+          label = 'Demander à l’IA';
+          hint = row.query;
+        }
         var name = el('span', 'qf-name');
-        name.textContent = h.name;
-        btn.title = h.name;
+        if (row.type === 'hit') markMatch(name, label, query);
+        else name.textContent = label;
+        btn.title = label;
         btn.appendChild(name);
-        var kind = el('span', 'qf-kind');
-        kind.textContent = KIND_LABEL[h.kind] || '';
-        btn.appendChild(kind);
-        var hint = el('span', 'qf-hint');
-        hint.textContent = h.hint || '';
-        btn.appendChild(hint);
+        var k = el('span', 'qf-kind');
+        if (kindIcon) k.appendChild(icon(kindIcon));
+        k.appendChild(document.createTextNode(kind));
+        btn.appendChild(k);
+        var h = el('span', 'qf-hint');
+        h.textContent = hint;
+        btn.appendChild(h);
         btn.addEventListener('mouseenter', function () { if (active !== i) { active = i; paint(); } });
-        btn.addEventListener('click', function () { openHit(h); });
+        btn.addEventListener('click', function () { run(row); });
         list.appendChild(btn);
       });
-      if (showAsk) {
-        var ai = el('button', 'qf-hit qf-ask' + (active === hits.length ? ' is-active' : ''));
-        ai.type = 'button';
-        ai.setAttribute('role', 'option');
-        ai.appendChild(icon('sparkles'));
-        var label = el('span', 'qf-name');
-        label.textContent = 'Demander à l’IA';
-        ai.appendChild(label);
-        ai.addEventListener('mouseenter', function () {
-          if (active !== hits.length) { active = hits.length; paint(); }
-        });
-        ai.addEventListener('click', function () {
-          var q = input.value.trim();
-          if (askAI(q)) close();
-        });
-        list.appendChild(ai);
-      }
       var on = list.querySelector('.is-active');
       if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
     }
 
-    function choose() {
-      if (showAsk && active === hits.length) {
-        if (askAI(input.value.trim())) close();
-        return;
-      }
-      if (hits[active]) openHit(hits[active]);
-    }
-
-    input.addEventListener('input', function () { active = 0; paint(); });
-    input.addEventListener('keydown', function (e) {
+    function onInput() { active = 0; expanded = false; paint(); }
+    function onKeydown(e) {
       e.stopPropagation();
-      var n = count();
+      var n = rows.length;
       if (e.key === 'ArrowDown') { e.preventDefault(); if (n) { active = (active + 1) % n; paint(); } }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (n) { active = (active - 1 + n) % n; paint(); } }
       else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         if (askAI(input.value.trim())) close();
       }
-      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); choose(); }
+      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(rows[active]); }
       else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    }
+    input.addEventListener('input', onInput);
+    input.addEventListener('keydown', onKeydown);
+    cleanups.push(function () {
+      input.removeEventListener('input', onInput);
+      input.removeEventListener('keydown', onKeydown);
     });
-    root.addEventListener('mousedown', function (e) {
-      if (e.target === root) close();
-    });
+    if (external) {
+      var outside = function (e) {
+        if (root.contains(e.target) || (opts.anchor || external).contains(e.target)) return;
+        close();
+      };
+      document.addEventListener('mousedown', outside, true);
+      global.addEventListener('resize', place);
+      cleanups.push(function () {
+        document.removeEventListener('mousedown', outside, true);
+        global.removeEventListener('resize', place);
+      });
+      place();
+    } else {
+      root.addEventListener('mousedown', function (e) {
+        if (e.target === root) close();
+      });
+    }
     paint();
-    try { input.focus(); } catch (err) { /* ignore */ }
+    if (!external) { try { input.focus(); } catch (err) { /* ignore */ } }
+  }
+
+  /** The search box of the top bar, when the page has one on screen: Ctrl+K and Ctrl+F go there. */
+  var field = null;
+  var fieldAnchor = null;
+
+  function attachField(input, anchor) {
+    field = input;
+    fieldAnchor = anchor || null;
+    input.addEventListener('focus', function () { open({ input: input, anchor: fieldAnchor }); });
+    input.addEventListener('input', function () { if (!ui) open({ input: input, anchor: fieldAnchor }); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || ui) return;
+      if (input.value) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      } else input.blur();
+    });
+  }
+
+  function fieldShown() {
+    return !!(field && field.isConnected && field.offsetParent);
+  }
+
+  function focusField() {
+    try { field.focus(); field.select(); } catch (err) { /* ignore */ }
+    open({ input: field, anchor: fieldAnchor });
+  }
+
+  function editable(t) {
+    return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')));
   }
 
   function onKey(e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
-    if (String(e.key || '').toLowerCase() !== 'f') return;
+    var key = String(e.key || '').toLowerCase();
+    if (key !== 'f' && key !== 'k') return;
+    if (key === 'k' && (e.defaultPrevented || (editable(e.target) && e.target !== field))) return;
+    if (bound && typeof bound.isBusy === 'function' && bound.isBusy()) return;
+    if (fieldShown()) {
+      e.preventDefault();
+      e.stopPropagation();
+      focusField();
+      return;
+    }
+    if (key === 'k') return; // no top bar: the palette of the view answers Ctrl+K
     if (e.repeat && !ui) return;
     if (ui) {
       e.preventDefault();
-      var field = ui.root && ui.root.querySelector('.qf-input');
-      if (field) try { field.focus(); } catch (err) { /* ignore */ }
+      var f = ui.root && ui.root.querySelector('.qf-input');
+      if (f) try { f.focus(); } catch (err) { /* ignore */ }
       return;
     }
-    if (bound && typeof bound.isBusy === 'function' && bound.isBusy()) return;
     e.preventDefault();
     e.stopPropagation();
     open();
+  }
+
+  /** Opens the search from a button (the phone's search icon), with the same guards as Ctrl+F. Returns whether it opened. */
+  function request() {
+    if (bound && typeof bound.isBusy === 'function' && bound.isBusy()) return false;
+    if (fieldShown()) { focusField(); return !!ui; }
+    if (ui || !global.document || !document.body) return false;
+    open();
+    return !!ui;
   }
 
   function hookPalette() {
@@ -447,5 +651,9 @@
     search: search,
     loose: loose,
     install: install,
+    request: request,
+    attachField: attachField,
+    open: open,
+    close: close,
   };
 })(typeof window !== 'undefined' ? window : global);

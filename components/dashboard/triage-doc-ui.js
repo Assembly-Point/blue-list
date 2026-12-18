@@ -540,7 +540,7 @@
         var list = ESTIMATES.slice();
         if (task.estimate && list.indexOf(task.estimate) < 0) { list.push(task.estimate); list.sort(function (a, c) { return a - c; }); }
         pick(b, 'Durée…', String(task.estimate || 0), [{ id: '0', label: 'Aucune durée', icon: 'circle-x' }].concat(list.map(function (m) {
-          return { id: String(m), label: minutesText(m), icon: 'clock' };
+          return { id: String(m), label: minutesText(m), icon: global.CardFields.estimateIcon(m) };
         })), function (it) { task.estimate = Number(it.id) || 0; paintReview(); });
       }, withSubs || locked);
       b.title = withSubs ? 'Durée des sous-tâches' : 'Durée';
@@ -983,6 +983,8 @@
     function paint() {
       ed.setAttribute('contenteditable', s.phase === 'write' ? 'true' : 'false');
       ed.classList.toggle('is-busy', s.phase === 'busy');
+      // The AI waits for the user's yes: the rest of the page goes dark (CSS, so it leaves with the pane).
+      root.classList.toggle('is-reviewing', s.phase === 'review' && !s.done && !!s.plan);
       if (s.phase === 'review' || s.phase === 'creating') {
         paintReview();
         return;

@@ -121,6 +121,32 @@
     return sections;
   }
 
+  /**
+   * One list per recipient, for Google Keep: "To bring to Kate in Kirkland Lake". Open tasks that go to
+   * a person (and/or a place) and do not come back from a place. Same rows as the "À apporter" groups.
+   * @returns {{title:string, items:{id:string,name:string,done:boolean}[]}[]}
+   */
+  function bringLists(rows) {
+    var groups = Object.create(null);
+    var order = [];
+    (rows || []).forEach(function (row) {
+      if (!row || !row.id || isDone(row) || place(row, 'from')) return;
+      var who = names(row.inputs && row.inputs.customAssignees)[0] || '';
+      var to = place(row, 'to');
+      if (!who && !to) return;
+      var title = 'To bring to ' + (who || to) + (who && to ? ' in ' + to : '');
+      var key = fold(title);
+      if (!groups[key]) {
+        groups[key] = { title: title, rows: [] };
+        order.push(key);
+      }
+      groups[key].rows.push(row);
+    });
+    return order.map(function (key) {
+      return { title: groups[key].title, items: groups[key].rows.sort(byOrder).map(item) };
+    });
+  }
+
   function label(name) {
     return String(name).replace(/[\\\[\]]/g, '\\$&');
   }
@@ -130,8 +156,8 @@
   }
 
   /** The page body. Empty "today" and "later" keep one blank checkbox: that is where the user types. */
-  function markdown(sections, notes) {
-    var out = ['> [!warning]', '> ' + WARNING, ''];
+  function markdown(sections, notes, opts) {
+    var out = opts && opts.warning === false ? [] : ['> [!warning]', '> ' + WARNING, ''];
     (sections || []).forEach(function (s) {
       var typed = s.kind === 'today' || s.kind === 'later';
       if (!s.items.length && !typed) return;
@@ -162,6 +188,12 @@
       if (RE_RULE.test(lines[i])) return { head: lines.slice(0, i), notes: lines.slice(i + 1).join('\n') };
     }
     return { head: lines, notes: '' };
+  }
+
+  /** False once the user closed the warning: the page was written before and no longer carries it. */
+  function keepsWarning(body) {
+    var b = String(body == null ? '' : body);
+    return !b.trim() || b.indexOf(WARNING) >= 0;
   }
 
   function parse(body) {
@@ -207,7 +239,9 @@
   global.DocsDaily = {
     TITLE: TITLE,
     WARNING: WARNING,
+    keepsWarning: keepsWarning,
     build: build,
+    bringLists: bringLists,
     markdown: markdown,
     parse: parse,
     reconcile: reconcile,

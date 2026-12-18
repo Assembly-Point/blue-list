@@ -57,6 +57,15 @@
   }
 
   /**
+   * Where a new card lands: the triage list; on a board without one, the first "to do" (or backlog) list; else the
+   * first list. Null only when the board has no list at all. (Without this fallback "+" and the C key did nothing.)
+   */
+  function newCardList(lists) {
+    lists = lists || [];
+    return listFor(lists, ['triage']) || listFor(lists, ['unstarted', 'backlog']) || lists[0] || null;
+  }
+
+  /**
    * Makes sure the board has a triage list: an existing list whose name reads like one ("Inbox", "À trier"...)
    * is assigned the triage Statut, otherwise an "Inbox" list is created at the left of the board.
    */
@@ -199,6 +208,12 @@
     var cur = (await pt.getCardInputsById(t, cardId)) || {};
     var saved = await pt.saveCardInputsById(t, cardId, Object.assign({}, cur, patch));
     return displayOf(t, saved);
+  }
+
+  /** The stored { impact, ease, empressement } of a card ({} when none), for the Facilité scale of the pane. */
+  async function priorityInputs(t, cardId) {
+    var pt = PT();
+    return (pt && (await pt.getCardInputsById(t, cardId))) || {};
   }
 
   async function saveEstimate(t, cardId, minutes) {
@@ -477,12 +492,14 @@
   global.DashboardTrello = {
     load: load,
     listFor: listFor,
+    newCardList: newCardList,
     ingest: ingest,
     ensureInbox: ensureInbox,
     attachFile: attachFile,
     attachUrl: attachUrl,
     moveToCategory: moveToCategory,
     savePriority: savePriority,
+    priorityInputs: priorityInputs,
     saveEstimate: saveEstimate,
     planDay: planDay,
     planAt: planAt,

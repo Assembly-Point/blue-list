@@ -204,3 +204,60 @@
     box-shadow: 4px 0 24px rgba(9, 30, 66, 0.25);
   }
 }
+
+/* Docked under the Assistant tab of the wide side panel: same indent and height as the Dashboard's children. */
+.agent-chats [hidden] { display: none !important; }
+.vt-tabs > .agent-chats.is-docked {
+  flex: none; width: auto; gap: 2px; padding: 0; overflow: visible; border: 0; background: transparent; font-size: 13.5px;
+}
+.is-docked .agent-chats-new,
+.is-docked .agent-chats-fold,
+.is-docked .agent-chats-more,
+.is-docked .agent-chats-archived-toggle {
+  flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 32px; margin: 0; padding: 0 4px 0 47px;
+  border: 0; border-radius: 0 10px 10px 0; background: transparent; color: var(--tp-text); font: inherit; text-align: left; cursor: pointer;
+}
+.is-docked .agent-chats-new .ti,
+.is-docked .agent-chats-fold .ti,
+.is-docked .agent-chats-archived-toggle .ti { font-size: 16px; color: inherit; opacity: 0.75; }
+.is-docked .agent-chats-new:hover,
+.is-docked .agent-chats-new.is-current,
+.is-docked .agent-chats-fold:hover,
+.is-docked .agent-chats-more:hover { background: var(--tp-surface-hover); }
+.is-docked .agent-chats-more,
+.is-docked .agent-chats-archived-toggle { padding-left: 75px; color: var(--tp-text-muted); font-size: 12px; }
+.is-docked .agent-chats-archived-toggle { gap: 6px; }
+.is-docked .agent-chats-group-title { padding: 8px 8px 2px 75px; }
+.is-docked .agent-chats-row { border-radius: 0 10px 10px 0; }
+.is-docked .agent-chats-item { padding-left: 75px; border-radius: 0 10px 10px 0; }
+.is-docked .agent-chats-note { padding-left: 75px; }
+.has-docked-chats .agent-chats-head-toggle,
+.has-docked-chats .agent-chats-head-new { display: none !important; }
+/* The side nav already names the page, so the chat header drops its "Assistant" title (it keeps the list buttons on phones). */
+.tp-page--priority.tp-page--assistant .variant-chat-section--standalone .agent-standalone-heading { display: none; }
+.tp-page--priority.tp-page--assistant.has-docked-chats .variant-chat-section--standalone .agent-standalone-head { display: none; }
+.tp-page--assistant .agent-standalone-head .agent-chats-head-new { margin-left: auto; }
+/* The list docks after the chat has loaded: hold its place under the tab (2 rows of 34 px, 1 row when the panel is folded)
+   so the tabs below do not jump. Measured: the docked list is 68 px tall plus the 2 px gap. */
+@media (min-width: 761px) {
+  .tp-page--assistant.has-side-nav:not(.has-docked-chats) .vt-tabs > .vt-tab.is-on { margin-bottom: 70px; }
+  html.sn-closed .tp-page--assistant.has-side-nav:not(.has-docked-chats) .vt-tabs > .vt-tab.is-on { margin-bottom: 34px; }
+}
+/* Folded panel (icon rail): only "new conversation" stays. */
+html.sn-closed .agent-chats.is-docked .agent-chats-new { font-size: 0; gap: 0; padding-left: 24px; }
+html.sn-closed .agent-chats.is-docked > :not(.agent-chats-new) { display: none !important; }
+
+/* Left badges: working (spinner) and new answer (dot). The 14px slot exists on every row. */
+.agent-chats-row { position: relative; }
+.agent-chats-badge { flex: 0 0 14px; width: 14px; height: 14px; margin: 10px 0 0 6px; border-radius: 50%; box-sizing: border-box; }
+.agent-chats-badge.is-working { border: 2px solid color-mix(in srgb, var(--tp-primary) 30%, transparent); border-top-color: var(--tp-primary); animation: agent-chats-spin 0.9s linear infinite; }
+.agent-chats-badge.is-unread { width: 8px; height: 8px; margin: 13px 3px 0 9px; flex-basis: 8px; background: var(--tp-primary); }
+.agent-chats-row[data-status="unread"] .agent-chats-item { font-weight: 600; }
+.agent-chats-fold-count:not(:empty) { margin-left: auto; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--tp-primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.is-docked .agent-chats-row { padding-left: 56px; }
+.is-docked .agent-chats-item { padding-left: 6px; }
+@keyframes agent-chats-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .agent-chats-badge.is-working { animation: none; } }
+
+/* Inline rename: same box as the title it replaces */
+.agent-chats-rename { border: 1px solid var(--tp-primary); background: var(--tp-surface); outline: none; }

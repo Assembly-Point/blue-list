@@ -7,7 +7,7 @@
   min-height: 420px;
   color: var(--tp-text, #172b4d);
   background: var(--tp-bg, transparent);
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--tp-font);
   font-size: 15px;
   position: relative;
 }
@@ -266,7 +266,7 @@
 
 .gantt-label-cell {
   display: grid;
-  grid-template-columns: 22px minmax(80px, 1fr) 104px 72px;
+  grid-template-columns: 22px minmax(80px, 1fr) 104px 96px;
   align-items: center;
   column-gap: 6px;
   padding: 0 8px;
@@ -487,12 +487,12 @@
 
 .gantt-row-actions {
   display: grid;
-  grid-template-columns: repeat(3, 22px);
+  grid-template-columns: repeat(4, 22px);
   align-items: center;
   justify-items: center;
   column-gap: 2px;
   flex-shrink: 0;
-  width: 70px;
+  width: 94px;
   opacity: 0.7;
 }
 
@@ -629,8 +629,6 @@
   padding-left: 8px;
   font-weight: 700;
   font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--tp-text-subtle, #44546f);
 }
 
@@ -712,10 +710,13 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
   opacity: 0.92;
 }
 
+.gantt-section-icon { flex: 0 0 auto; width: 16px; text-align: center; font-size: 15px; }
+.gantt-row--section.is-started .gantt-section-icon,
 .gantt-row--section.is-started .gantt-section-title {
   color: var(--tp-primary, #0c66e4);
 }
 
+.gantt-row--section.is-blocked .gantt-section-icon,
 .gantt-row--section.is-blocked .gantt-section-title {
   color: var(--tp-danger-text, #e34935);
 }
@@ -747,8 +748,12 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
   color: var(--tp-text-subtle, #44546f);
   cursor: pointer;
   padding: 0;
-  font-size: 18px;
-  line-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  font-size: 16px;
+  line-height: 1;
   border-radius: 4px;
 }
 
@@ -927,30 +932,41 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
   font-weight: 700;
 }
 
+/* Week header: the day name sits over its date, in the same 36px header row. */
+.gantt-col-head--stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  padding: 3px 2px;
+}
+
+.gantt-col-head--stacked .gantt-col-date {
+  margin-left: 0;
+  opacity: 1;
+  font-size: 12px;
+}
+
+/* Today's column is filled, so it reads at a glance in both themes. */
+.gantt-col-head--stacked.is-today {
+  background: var(--tp-primary, #0c66e4);
+  color: #fff;
+}
+
 .gantt-col-head.is-tomorrow,
 .gantt-col-head.is-yesterday {
   font-weight: 600;
   color: var(--tp-text, #172b4d);
 }
 
-.gantt-work-hours,
-.gantt-off-hours {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: rgba(9, 30, 66, 0.07);
-}
-
 /* Off-hours (morning / night) painted into row backgrounds so opaque fills
    cannot hide them. --gantt-off-* come from work day start/end. */
 .gantt-timeline--timed {
-  --gantt-off-hours-fill: rgba(9, 30, 66, 0.14);
-  --gantt-off-edge: rgba(9, 30, 66, 0.28);
+  --gantt-off-hours-fill: color-mix(in srgb, var(--tp-text, #172b4d) 3%, transparent);
+  --gantt-off-edge: transparent;
 }
 
-.gantt-timeline--timed.gantt-timeline--week .gantt-timeline-header,
 .gantt-timeline--timed.gantt-timeline--week .gantt-timeline-row {
   background-image:
     repeating-linear-gradient(
@@ -986,7 +1002,6 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
     var(--gantt-off-unit-w) 100%;
 }
 
-.gantt-timeline--timed.gantt-timeline--day .gantt-timeline-header,
 .gantt-timeline--timed.gantt-timeline--day .gantt-timeline-row {
   /* Hour columns are unequal under time-warp — skip the equal repeating grid.
      The off-hours band repeats once per day so a scrolled-in day matches the first. */
@@ -1521,41 +1536,23 @@ html:has(body.tp-page--gantt) body {
 }
 
 .gantt-prog-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'name pct' 'range range';
+  display: flex;
   align-items: center;
-  gap: 2px 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--tp-border, #091e4224);
-}
-
-.gantt-prog-row:last-child {
-  border-bottom: 0;
-}
-
-.gantt-prog-row.is-focus .gantt-prog-name {
-  color: var(--tp-primary, #0c66e4);
-}
-
-.gantt-prog-name {
-  grid-area: name;
-  font-size: 13px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: 10px;
+  padding: 4px 0;
 }
 
 .gantt-prog-pct {
-  grid-area: pct;
+  order: 1;
+  min-width: 4ch;
+  text-align: right;
   font-size: 13px;
   font-weight: 700;
 }
 
 .gantt-prog-range {
-  grid-area: range;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   margin: 0;
   accent-color: var(--tp-primary, #0c66e4);
 }
@@ -1581,8 +1578,6 @@ html:has(body.tp-page--gantt) body {
 .gantt-tb-caption {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--tp-text-subtle, #44546f);
   opacity: 0.8;
 }

@@ -44,6 +44,8 @@ Les données de Power-Up sont limitées à 4096 caractères par portée, c'est t
 - la carte est classée dans la **première liste** du tableau (une carte archivée a besoin d'une liste) ;
 - un bloc caché `<!--cerveau-meta type: document, rev: N -->` en fin de description porte un compteur de révision : si quelqu'un d'autre enregistre entre-temps, la sauvegarde est refusée et une barre propose *Charger sa version* ou *Écraser avec la mienne*.
 
+Une tâche du tableau est aussi un document. Son titre est le nom de la carte, son texte est la description (les données cachées de la carte restent en place). Elle apparaît dans la section **Tâches** de la liste. Cliquer la description dans le Tableau, le Tableau de bord, la Mindmap ou la carte rapide ouvre ce document. Les notes `📄` restent des cartes archivées. Si une ancienne page liée n’avait pas encore de description sur la carte, son texte est repris une fois, puis la page est masquée.
+
 Format Markdown : `# ## ###`, `**gras**`, `*italique*`, `++souligné++`, `~~barré~~`, `==surligné==`, `{c:red}texte{/c}` et `{h:green}texte{/h}` (gris, brun, orange, jaune, vert, bleu, violet, rose, rouge), `` `code` ``, `[texte](https://…)` ou `[texte](doc:ID)`, `![légende](https://…)`, listes imbriquées (2 espaces), `- [ ]` / `- [x]`, `>`, encadrés `> [!note]` / `> [!tip]` / `> [!warning]`, tableaux, `<!--align:center-->` ou `<!--align:right-->` sur la ligne suivante, blocs ```` ``` ````, `---`, et les mentions `[@Nom](person:ID)`, `[@Titre](task:ID_CARTE)`, `[@Titre](doc:ID_DOCUMENT)`, `[@texte](entity:ID)`.
 
 ## Limites
@@ -72,6 +74,19 @@ npm run setup:documents-drive
 Le script demande le dossier Drive (collez l'URL d'un dossier d'un **Drive partagé**, ou Entrée pour en créer un dans Mon Drive), le partage avec le compte de service, enregistre le secret `GOOGLE_DRIVE_FOLDER_ID`, redéploie le Worker et lance une première passe.
 
 **Limite** : un compte de service n'a aucun quota de stockage. Sur un compte Google personnel, les fichiers sont donc créés avec votre compte (autorisation Drive demandée une fois). Un dossier de Drive partagé fonctionne aussi, sans cette autorisation. Sans `GOOGLE_DRIVE_FOLDER_ID`, la copie Drive est simplement désactivée.
+
+## Synchronisation Google Keep
+
+Comptes **Google Workspace** seulement (l'API Keep refuse les Gmail personnels). Un document et une note Keep de même titre se suivent dans les deux sens (environ une minute). En cas de modification des deux côtés en même temps, Trello gagne.
+
+- Notes suivies : les titres du réglage `KEEP_LISTS` (par défaut « To sell/to buy », « Todo in Rouyn », « Things to pack for Cottage ») et toute liste « To bring to … ». Les autres notes ne sont jamais touchées.
+- Une note Keep suivie qui n'a pas de document en devient un. Une note Keep supprimée est réécrite depuis le document.
+- Listes automatiques : les tâches ouvertes à apporter à une personne ou à un lieu forment « To bring to Kate in Kirkland Lake ». Cocher une ligne (dans le document ou dans Keep) termine la tâche.
+- Format : `## Section` devient un élément parent dans Keep et ses cases ses sous-éléments (un seul niveau). Une note texte reste du texte.
+- **Limite de l'API Keep** : elle ne peut pas modifier une note. Un changement venu de Trello crée une nouvelle note puis supprime l'ancienne (couleur, épingle et étiquettes sont perdues).
+- `POST /keep/sync` force une passe ; `GET /info` donne `keep.status`.
+
+Installation, une fois (après `npm run setup:sheet-sync`) : `npm run setup:keep`. Un administrateur Workspace doit activer l'API Keep et autoriser le compte de service (délégation à l'échelle du domaine, scope `https://www.googleapis.com/auth/keep`) ; le script affiche l'ID client à saisir.
 
 ## Synchronisation Google Sheets
 

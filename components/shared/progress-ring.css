@@ -55,3 +55,14 @@ button:hover > .pg-ring .pg-track,
 .pg-ring.is-blocked .pg-check {
   display: none;
 }
+/* Blocked and complete at once: the completed look wins (muted, not red); the II stays and still unblocks. */
+.pg-ring.is-blocked.is-done .pg-pause {
+  fill: var(--tp-text-subtle);
+}
+.pg-ring.is-blocked.is-done:hover {
+  background: var(--tp-surface-hover);
+}
+/* Ring button being dragged to set a % (see ProgressRing.bindDrag): no size change, only the cursor. */
+.is-dragging > .pg-ring {
+  cursor: grabbing;
+}

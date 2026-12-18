@@ -40,13 +40,50 @@ describe('PriorityUI score breakdown (?)', () => {
     }
   });
 
+  it('tier line shows the inputs, the computed score and the resulting tier', () => {
+    const inputs = { impact: 7, ease: 4, empressement: 'bientot' };
+    const result = calcBaseline(inputs);
+    const display = PriorityUI.resolveDisplay(result, inputs);
+    assert.equal(
+      PriorityUI.format.priorityWhy(result, display, inputs).text,
+      'Urgence : Bientôt · Impact : 4/5 · Facilité : 4/10 · Score : 6.6/10 · Palier : Prioritaire'
+    );
+  });
+
+  it('tier line keeps the urgency level with the Eisenhower formula', () => {
+    const inputs = { impact: 8, ease: 2.5, empressement: 4 };
+    const result = PriorityUI.calc.eisenhower(inputs);
+    const why = PriorityUI.format.priorityWhy(result, PriorityUI.resolveDisplay(result, inputs), inputs);
+    assert.match(why.text, /^Urgence : Au plus vite · Impact : 4\/5 · Facilité : 2\.5\/10 /);
+    assert.ok(why.text.endsWith('Palier : ' + PriorityUI.tierFor(result.score).label));
+  });
+
+  it('tier line says the card is inutile when every input is at zero', () => {
+    const inputs = { impact: 0, ease: 0, empressement: 0 };
+    const result = calcBaseline(inputs);
+    const display = PriorityUI.resolveDisplay(result, inputs);
+    const why = PriorityUI.format.priorityWhy(result, display, inputs);
+    assert.equal(display.inutile, true);
+    assert.ok(why.text.endsWith('Score : 0.0/10 · Palier : ' + display.label));
+  });
+
+  it('badge label reads the score, the shown tier, urgency, impact and ease', () => {
+    const inputs = { impact: 7, ease: 4, empressement: 'bientot' };
+    const result = calcBaseline(inputs);
+    const display = PriorityUI.resolveDisplay(result, inputs);
+    assert.equal(
+      PriorityUI.format.priorityAriaLabel(result, display, inputs, 'Prioritaire'),
+      'Priorité : 6.6 sur 10, niveau Prioritaire, urgence : Bientôt, impact : 4 sur 5, facilité : 4 sur 10'
+    );
+  });
+
   it('baseline tooltip uses a plain formula and signed contributions (no Échéance/Empressement)', () => {
     const result = calcBaseline({ impact: 2, ease: 3, empressement: 0 });
     const breakdown = scoreBreakdown('baseline', result);
     assert.equal(breakdown.short, 'Comment ce score est calculé');
     assert.ok(breakdown.lines[0].includes('Comment ce score est calculé'));
     assert.equal(breakdown.lines[1], 'Impact + Facilité');
-    assert.match(breakdown.text, /Impact \(niveau 2\) → \+/);
+    assert.match(breakdown.text, /Impact \(niveau Un plus\) → \+/);
     assert.match(breakdown.text, /Facilité \(niveau 3\) → \+/);
     assert.match(breakdown.text, /Score = \d+\.\d \/ 10/);
     assert.equal(breakdown.text.includes('Urgence'), false);

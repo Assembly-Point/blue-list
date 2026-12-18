@@ -101,8 +101,8 @@ describe('StatutMatch / StatutTrello', () => {
 
   it('categoryStyle icons', () => {
     assert.equal(SM.categoryStyle('completed').icon, 'check');
-    assert.equal(SM.categoryStyle('blocked').icon, 'ban');
-    assert.equal(SM.categoryStyle('started').icon, 'play');
+    assert.equal(SM.categoryStyle('blocked').icon, 'pause');
+    assert.equal(SM.categoryStyle('started').icon, 'half');
   });
 
   it('normalizeStateColors returns lowercase hex for color inputs', () => {
@@ -245,5 +245,14 @@ describe('StatutMatch / StatutTrello', () => {
       }
       ST.restorePreviousStatutFromIncomplete = prevRestore;
     }
+  });
+
+  it('matches compound list names like "Completed / Cancelled"', () => {
+    const d = SM.detectFromLists([
+      { id: '1', name: 'Completed / Cancelled' },
+      { id: '2', name: 'Notes' },
+    ]);
+    assert.equal(d.roleLists.completed, '1');
+    assert.equal(d.listCategories['2'], null);
   });
 });

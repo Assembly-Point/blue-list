@@ -10,6 +10,12 @@
     return key === 'completed' || key === 'canceled';
   }
 
+  /** Shared "completed" rule (list, ticked, 100 %), see HideDone.isDone. */
+  function isDoneRow(row) {
+    if (global.HideDone && global.HideDone.isDone) return global.HideDone.isDone(row);
+    return !!row && (isClosedKey(row.statutKey) || (typeof row.progress === 'number' && row.progress >= 100));
+  }
+
   function isBlockedRow(row) {
     return !!(row && (row.blocked || row.statutKey === 'blocked'));
   }
@@ -25,6 +31,18 @@
    * Rows that pass the text search and the hide-completed rule.
    * Facets (blocked, overdue) are applied by the caller so chip counts stay stable while a facet is on.
    */
+  /**
+   * Cards the user just created stay on the board for the session (`reveal`: id map) whatever the search,
+   * facets or "hide completed" would do, so a new item always shows at once.
+   */
+  function withRevealed(rows, visible, reveal) {
+    if (!reveal) return visible;
+    var keep = Object.create(null);
+    visible.forEach(function (r) { keep[r.id] = true; });
+    var extra = (rows || []).filter(function (r) { return reveal[r.id] && !keep[r.id]; });
+    return extra.length ? visible.concat(extra) : visible;
+  }
+
   function rowsInView(rows, lists, opts) {
     opts = opts || {};
     var TM = global.TableModel;
@@ -35,9 +53,9 @@
       (lists || []).forEach(function (l) {
         if (isClosedKey(l.category)) closed[l.id] = true;
       });
-      visible = visible.filter(function (r) { return !closed[r.listId]; });
+      visible = visible.filter(function (r) { return !closed[r.listId] && !isDoneRow(r); });
     }
-    return visible;
+    return withRevealed(rows, visible, opts.reveal);
   }
 
   /** How many of `rows` are blocked, and how many are overdue on `today` (YYYY-MM-DD). */
@@ -89,8 +107,10 @@
   function buildColumns(rows, lists, opts) {
     opts = opts || {};
     var visible = rowsInView(rows, lists, opts);
+    var pre = visible;
     if (opts.blocked) visible = visible.filter(isBlockedRow);
     if (opts.overdue) visible = visible.filter(function (r) { return isOverdueRow(r, opts.today); });
+    if (opts.reveal) visible = withRevealed(pre, visible, opts.reveal);
     var byList = Object.create(null);
     visible.forEach(function (r) {
       (byList[r.listId] = byList[r.listId] || []).push(r);
@@ -100,8 +120,8 @@
         return r.listId === l.id;
       }).length;
       var closed = isClosedKey(l.category);
-      var cards = opts.hideDone && closed ? [] : (byList[l.id] || []).slice().sort(cardComparator(opts));
-      return { list: l, cards: cards, total: all, hidden: !!(opts.hideDone && closed && all) };
+      var cards = opts.hideDone && closed && !(opts.reveal && (byList[l.id] || []).length) ? [] : (byList[l.id] || []).slice().sort(cardComparator(opts));
+      return { list: l, cards: cards, total: all, hidden: !!(opts.hideDone && closed && all && !cards.length) };
     });
   }
 
@@ -340,7 +360,19 @@
     return true;
   }
 
+  /**
+   * A list named "📦 Backlog" carries its own glyph: split it from the name so the column header shows one
+   * icon (the emoji replaces the status icon) and the name without it. Returns { emoji, name }.
+   */
+  function splitLeadingEmoji(name) {
+    var text = String(name == null ? '' : name);
+    var m = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})(?:️|‍\p{Extended_Pictographic}️?|[\u{1F3FB}-\u{1F3FF}])*)\s*([\s\S]*)$/u.exec(text);
+    if (!m || !m[2].trim()) return { emoji: '', name: text };
+    return { emoji: m[1], name: m[2].trim() };
+  }
+
   global.KanbanModel = {
+    splitLeadingEmoji: splitLeadingEmoji,
     matchesSmart: matchesSmart,
     columnInsertIndex: columnInsertIndex,
     reorderLists: reorderLists,

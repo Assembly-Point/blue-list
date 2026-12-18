@@ -76,6 +76,29 @@
     return out;
   }
 
+  var syncing = Object.create(null);
+
+  /**
+   * A card in a Completed list is a finished card: shows 100 % right away and saves it in the background
+   * (subtasks included). Canceled lists are left alone. Shared by Table and Kanban through load().
+   */
+  function syncCompleted(t, rows) {
+    var todo = (rows || []).filter(function (r) {
+      return r && r.statutKey === 'completed' && !(typeof r.progress === 'number' && r.progress >= 100) && !syncing[r.id];
+    });
+    var CT = global.CompletionTrello;
+    todo.forEach(function (r) { r.progress = 100; });
+    if (!todo.length || !CT || typeof CT.saveProgressTree !== 'function') return Promise.resolve([]);
+    var chain = Promise.resolve();
+    todo.forEach(function (r) {
+      syncing[r.id] = true;
+      chain = chain.then(function () {
+        return CT.saveProgressTree(t, [{ id: r.id }], 100).catch(function () { /* retried at the next load */ });
+      }).then(function () { delete syncing[r.id]; });
+    });
+    return chain.then(function () { return todo.map(function (r) { return r.id; }); });
+  }
+
   /** Everything the grid needs: rows (board order), lists, category field info. */
   async function load(t) {
     var board = await GT().loadBoard(t);
@@ -85,9 +108,12 @@
     var rows = board.cards.map(function (rec) {
       return TM().rowFromRecord(rec, cats.map[rec.id]);
     });
+    var ordered = TM().orderByLists(rows, board.lists);
+    var enriched = TM().enrichLists(board.lists, board.settings, global.StatutMatch);
+    syncCompleted(t, ordered);
     return {
-      lists: TM().enrichLists(board.lists, board.settings, global.StatutMatch),
-      rows: TM().orderByLists(rows, board.lists),
+      lists: enriched,
+      rows: ordered,
       categoryFieldId: cats.fieldId,
       categoryAvailable: cats.available,
     };
@@ -116,7 +142,7 @@
     need(await PT().restPutCard(t, id, { name: name }));
   }
 
-  /** `row.fullDesc` still holds the hidden Cerveau metadata; only the visible text is replaced. */
+  /** `row.fullDesc` still holds the hidden Blue List metadata; only the visible text is replaced. */
   async function saveDesc(t, row, visible) {
     await ensureAuth(t);
     var dm = global.DescMeta;
@@ -163,6 +189,26 @@
     return { pos: pos, prevPos: moved ? moved.pos : null };
   }
 
+  /** Renames a list (Kanban column). */
+  async function renameList(t, listId, name) {
+    await ensureAuth(t);
+    need(await ST().trelloRest(t, '/lists/' + listId, 'PUT', { name: name }));
+  }
+
+  /** Creates a list at the end of the board; resolves { id }. */
+  async function createList(t, name) {
+    await ensureAuth(t);
+    var boardId = await t.board('id').then(function (b) { return b.id; });
+    var res = need(await ST().trelloRest(t, '/lists?name=' + encodeURIComponent(name) + '&idBoard=' + encodeURIComponent(boardId) + '&pos=bottom', 'POST'));
+    return { id: res.data && res.data.id };
+  }
+
+  /** Archives (closed = true) or restores a list; used to undo a created column. */
+  async function setListClosed(t, listId, closed) {
+    await ensureAuth(t);
+    need(await ST().trelloRest(t, '/lists/' + listId, 'PUT', { closed: !!closed }));
+  }
+
   async function saveCategory(t, cardId, fieldId, text) {
     await ensureAuth(t);
     var res = await ST().trelloRest(
@@ -197,6 +243,7 @@
   }
 
   global.TableTrello = {
+    syncCompleted: syncCompleted,
     getTableSettings: getTableSettings,
     saveColumns: saveColumns,
     load: load,
@@ -206,6 +253,9 @@
     moveCard: moveCard,
     reorderCard: reorderCard,
     moveList: moveList,
+    renameList: renameList,
+    createList: createList,
+    setListClosed: setListClosed,
     saveCategory: saveCategory,
     createRow: createRow,
     archiveCard: archiveCard,

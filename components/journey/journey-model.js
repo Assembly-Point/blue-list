@@ -31,11 +31,17 @@
   var MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   var NODE_W = 208;
   var NODE_H = 56;
-  var STEP_X = 248;
+  var STEP_X = 304; // column pitch: room for the wires between two columns
+  var GAP_Y = 36; // between two tasks (with what hangs under them) in a column
   var PAD = 28;
   var BABY_INDENT = 32;
+  var NEST_STEP = 20; // each level of subtask sits this much further in
+  var NAME_CHARS = 20; // characters per line in a box: the name,
+  var META_CHARS = 22; // and the smaller, indented details
   var PROGRESS_H = 14; // the progress row every task box carries under its name and details
   var BABY_CHARS = 20; // characters per line in a subtask box (its pause button takes the right-hand side)
+  var WRAP_H = 800; // a column of tasks taller than this is folded into a grid
+  var WRAP_COLS = 4;
   var ADD_SIZE = 24; // the "+" under a task's subtasks
 
   function levelById(id) {
@@ -191,11 +197,14 @@
 
     cards.forEach(function (rec) {
       var checks = [];
-      (Array.isArray(rec.items) ? rec.items : []).forEach(function (item) {
+      // A subtask can hold subtasks (one level, as the card stores them): they follow it in the list, one step deeper.
+      function pushCheck(item, depth, parentItemId) {
         if (!item || typeof item.text !== 'string' || !item.text.trim()) return;
         var done = !!(item.done || (typeof item.progress === 'number' && item.progress >= 100));
         checks.push({
           itemId: item.id != null ? String(item.id) : '',
+          depth: depth,
+          parentItemId: parentItemId || '',
           text: item.text.replace(/\s+/g, ' ').trim().slice(0, 160),
           done: done,
           blocked: !!item.blocked && !done,
@@ -204,7 +213,11 @@
           minutes: typeof item.estimatedMinutes === 'number' && item.estimatedMinutes > 0 ? item.estimatedMinutes : 0,
           linkedId: item.linkedCardId ? String(item.linkedCardId) : '',
         });
-      });
+        if (depth === 0 && Array.isArray(item.items) && !item.linkedCardId) {
+          item.items.forEach(function (sub) { pushCheck(sub, 1, item.id != null ? String(item.id) : ''); });
+        }
+      }
+      (Array.isArray(rec.items) ? rec.items : []).forEach(function (item) { pushCheck(item, 0, ''); });
       addNode({
         id: String(rec.id),
         kind: 'task',
@@ -600,6 +613,52 @@
     return 'ready';
   }
 
+  /**
+   * A long column of tasks is folded into up to four side-by-side columns, read top to bottom then left to right.
+   * A task moves with everything hanging under it (checklist boxes and "+"); later columns shift right.
+   */
+  function wrapColumns(cols, babies) {
+    var under = Object.create(null);
+    babies.forEach(function (b) { (under[b.parent] || (under[b.parent] = [])).push(b); });
+    var shift = 0;
+    Object.keys(cols).map(Number).sort(function (a, b) { return a - b; }).forEach(function (col) {
+      var blocks = cols[col].map(function (n) {
+        var kids = under[n.id] || [];
+        var bottom = kids.reduce(function (m, b) { return Math.max(m, b.y + b.h); }, n.y + n.h);
+        return { n: n, kids: kids, h: bottom - n.y };
+      });
+      var total = blocks.reduce(function (sum, b) { return sum + b.h + GAP_Y; }, 0);
+      var count = blocks[0].n.kind === 'task' && total > WRAP_H ? Math.min(WRAP_COLS, Math.ceil(total / WRAP_H)) : 1;
+      var target = total / count;
+      var sub = 0;
+      var done = 0;
+      var y = PAD;
+      blocks.forEach(function (b) {
+        if (sub < count - 1 && y > PAD && done + b.h / 2 > target * (sub + 1)) { sub += 1; y = PAD; }
+        var dx = (shift + (count > 1 ? sub : 0)) * STEP_X;
+        var dy = count > 1 ? y - b.n.y : 0;
+        [b.n].concat(b.kids).forEach(function (box) { box.x += dx; box.y += dy; });
+        y += b.h + GAP_Y;
+        done += b.h + GAP_Y;
+      });
+      shift += count - 1;
+    });
+  }
+
+  // Lines a text takes when wrapped between words at `per` characters (long words break anywhere).
+  function wrapLines(text, per) {
+    var lines = 1;
+    var used = 0;
+    String(text || '').split(/\s+/).forEach(function (word) {
+      var len = word.length;
+      if (used && used + 1 + len <= per) { used += 1 + len; return; }
+      if (used) lines += 1;
+      while (len > per) { len -= per; lines += 1; }
+      used = len;
+    });
+    return lines;
+  }
+
   function layout(graph, opts) {
     opts = opts || {};
     var empty = { zoom: opts.zoom || 'overview', focus: opts.focus || null, nodes: [], edges: [], width: 0, height: 0, truncated: 0 };
@@ -845,21 +904,24 @@
       });
       var y = PAD;
       list.forEach(function (n) {
-        var lines = Math.max(1, Math.ceil(String(n.name || '').length / 26));
-        n.h = 28 + lines * 16 + 18 + (n.kind === 'task' ? PROGRESS_H : 0);
+        // The box grows with what it shows: the name and the details under it both wrap.
+        var lines = wrapLines(n.name, NAME_CHARS);
+        var metaLines = opts.metaOf ? wrapLines(opts.metaOf(n), META_CHARS) : 1;
+        n.h = 29 + lines * 17 + metaLines * 16 + (n.kind === 'task' ? PROGRESS_H : 0);
         n.x = PAD + n.col * STEP_X;
         n.y = y;
-        y += n.h + 16;
+        y += n.h + GAP_Y;
         width = Math.max(width, n.x + n.w + PAD);
         height = Math.max(height, n.y + n.h + PAD);
         if (n.kind !== 'task') return;
         // The card's own checklist items hang under it as small nodes (items linked to a card are wired to that card instead).
         var below = n.y + n.h;
-        (n.checks || []).forEach(function (c, i) {
-          if (c.linkedId || (hideDone && c.done)) return;
+        var shown = Object.create(null); // top-level item id -> its box id, so nested ones hang under it
+        function putCheck(c, i, depth) {
           var key = c.itemId || String(i);
           var meta = subMeta(c, now);
-          var cl = Math.max(1, Math.ceil(String(c.text).length / BABY_CHARS));
+          var cl = Math.max(1, Math.ceil(String(c.text).length / (BABY_CHARS - depth * 4)));
+          var indent = BABY_INDENT + depth * NEST_STEP;
           var b = {
             id: 'chk:' + n.id + ':' + key,
             kind: 'check',
@@ -872,24 +934,66 @@
             here: false,
             parent: n.id,
             itemId: c.itemId,
+            depth: depth,
+            parentItemId: c.parentItemId || '',
             progress: c.progress,
             dueDate: c.dueDate,
             minutes: c.minutes,
             meta: meta.text,
             overdue: meta.overdue,
             col: n.col,
-            w: NODE_W - BABY_INDENT,
+            w: NODE_W - indent,
             h: 14 + cl * 16 + (meta.text ? 16 : 0),
-            offX: BABY_INDENT,
+            offX: indent,
             offY: below + 8 - n.y,
           };
           b.x = n.x + b.offX;
           b.y = n.y + b.offY;
           below = b.y + b.h;
           babies.push(b);
-          babyEdges.push({ id: 'check:' + n.id + ':' + key, kind: 'check', dep: null, from: n.id, to: b.id, cross: false });
+          var from = depth && shown[c.parentItemId] ? shown[c.parentItemId] : n.id;
+          babyEdges.push({ id: 'check:' + n.id + ':' + key, kind: 'check', dep: null, from: from, to: b.id, cross: false });
           width = Math.max(width, b.x + b.w + PAD);
           height = Math.max(height, below + PAD);
+          return b;
+        }
+        (n.checks || []).forEach(function (c, i) {
+          if (c.depth || c.linkedId || (hideDone && c.done)) return;
+          var top = putCheck(c, i, 0);
+          if (c.itemId) shown[c.itemId] = top.id;
+          (n.checks || []).forEach(function (k, j) {
+            if (k.depth && c.itemId && k.parentItemId === c.itemId && !(hideDone && k.done)) putCheck(k, j, 1);
+          });
+          // the field that adds a subtask under this one (opened from its menu)
+          if (c.itemId && opts.adding != null && String(opts.adding) === 'sub:' + n.id + ':' + c.itemId && !c.done) {
+            var nestIndent = BABY_INDENT + NEST_STEP;
+            var nest = {
+              id: 'add:' + n.id + ':' + c.itemId,
+              kind: 'add',
+              level: 'check',
+              name: '',
+              rec: null,
+              checks: [],
+              state: 'ready',
+              counts: null,
+              here: false,
+              parent: n.id,
+              under: c.itemId,
+              draft: true,
+              col: n.col,
+              w: NODE_W - nestIndent,
+              h: 30,
+              offX: nestIndent,
+              offY: below + 8 - n.y,
+            };
+            nest.x = n.x + nest.offX;
+            nest.y = n.y + nest.offY;
+            below = nest.y + nest.h;
+            babies.push(nest);
+            babyEdges.push({ id: 'check:' + n.id + ':add:' + c.itemId, kind: 'check', dep: null, from: top.id, to: nest.id, cross: false });
+            width = Math.max(width, nest.x + nest.w + PAD);
+            height = Math.max(height, below + PAD);
+          }
         });
         if (n.state !== 'done') {
           // the "+" that adds a subtask: a small button under the last one, an input once it is clicked
@@ -920,10 +1024,17 @@
           width = Math.max(width, adder.x + adder.w + PAD);
           height = Math.max(height, below + PAD);
         }
-        if (below > n.y + n.h) y = below + 16;
+        if (below > n.y + n.h) y = below + GAP_Y;
       });
     });
+    wrapColumns(byCol, babies);
     babies.forEach(function (b) { laid.push(b); });
+    width = PAD;
+    height = PAD;
+    laid.forEach(function (n) {
+      width = Math.max(width, n.x + n.w + PAD);
+      height = Math.max(height, n.y + n.h + PAD);
+    });
 
     var laidIds = Object.create(null);
     laid.forEach(function (n) { laidIds[n.id] = true; });
@@ -933,9 +1044,12 @@
       return { id: e.id, kind: e.kind, dep: e.dep, from: e.from, to: e.to, cross: !!e.cross };
     });
     babyEdges.forEach(function (e) { outEdges.push(e); });
-    orphans.forEach(function (id) {
-      outEdges.push({ id: 'serves:' + id + '>' + ORPHAN, kind: 'serves', dep: null, from: id, to: ORPHAN, cross: false });
-    });
+    // a fan of wires to "Sans projet" says nothing once the tasks sit in a grid: only a lone column keeps them
+    if (orphans.length <= 6) {
+      orphans.forEach(function (id) {
+        outEdges.push({ id: 'serves:' + id + '>' + ORPHAN, kind: 'serves', dep: null, from: id, to: ORPHAN, cross: false });
+      });
+    }
 
     return {
       zoom: zoom,

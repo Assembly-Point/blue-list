@@ -6,7 +6,7 @@ var vm = require('vm');
 
 var sandbox = { PriorityAgent: null, UserProfile: null };
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, '..', 'components', 'agent', 'agent.js'), 'utf8'),
+  require('./component-source').read('agent/agent.js'),
   sandbox
 );
 
@@ -25,7 +25,7 @@ if (!Agent || typeof Agent.executeAction !== 'function') {
 
 var stored = {
   agentName: 'Gold',
-  agentColor: 'yellow',
+  agentColor: 'sky',
   agentPersonality: 'Calme'
 };
 var bridge = {
@@ -56,13 +56,13 @@ Agent.executeAction(bridge, {
     check('detail has rename', !!(res && res.detail && /Gold.*Nova/.test(res.detail)));
     return Agent.executeAction(bridge, {
       tool: 'set_agent_color',
-      args: { color: 'rouge' }
+      args: { color: 'violet' }
     });
   })
   .then(function (res) {
     check('execute set_agent_color ok', !!(res && res.ok));
-    check('stores red from rouge', stored.agentColor === 'red');
-    check('color detail has transition', !!(res && res.detail && /yellow.*red/.test(res.detail)));
+    check('stores purple from violet', stored.agentColor === 'purple');
+    check('color detail has transition', !!(res && res.detail && /sky.*purple/.test(res.detail)));
     return Agent.executeAction(bridge, {
       tool: 'set_agent_color',
       args: { color: 'not-a-color' }
@@ -98,8 +98,8 @@ Agent.executeAction(bridge, {
       Agent.detectAgentColorInText('sois bleu') === 'blue'
     );
     check(
-      'detect red from English request',
-      Agent.detectAgentColorInText('change your color to red') === 'red'
+      'detect indigo from English request',
+      Agent.detectAgentColorInText('change your color to indigo') === 'indigo'
     );
     check(
       'color change request FR',

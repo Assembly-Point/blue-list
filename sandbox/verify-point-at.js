@@ -5,11 +5,11 @@ var vm = require('vm');
 
 var sandbox = { CelebrationEffects: null, PriorityAgent: null };
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, '..', 'components', 'shared', 'effects.js'), 'utf8'),
+  require('./component-source').read('shared/effects.js'),
   sandbox
 );
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, '..', 'components', 'agent', 'agent.js'), 'utf8'),
+  require('./component-source').read('agent/agent.js'),
   sandbox
 );
 
@@ -37,8 +37,8 @@ check('normalizePointField population alias', Agent.normalizePointField('populat
 check('normalizePointField urgency', Agent.normalizePointField('urgence') === 'urgency');
 check('normalizePointField ease', Agent.normalizePointField('facilité') === 'ease');
 
-check('normalizePointLevel Population', Agent.normalizePointLevel('Population') === 3);
-check('normalizePointLevel Global', Agent.normalizePointLevel('Global') === 4);
+check('normalizePointLevel Population', Agent.normalizePointLevel('Population') === 5);
+check('normalizePointLevel Global', Agent.normalizePointLevel('Global') === 5);
 check('normalizePointLevel 3', Agent.normalizePointLevel(3) === 3);
 check('normalizePointLevel null', Agent.normalizePointLevel(null) == null);
 
@@ -76,12 +76,12 @@ Agent.executeAction(bridge, {
     check('field population implies priority', !!(res && res.ok));
     var last = pointed[pointed.length - 1];
     check(
-      'population → impact level 3 + priority',
+      'population → impact level 5 + priority',
       !!(
         last &&
         last.section === 'priority' &&
         last.field === 'impact' &&
-        last.level === 3
+        last.level === 5
       )
     );
     return Agent.executeAction(bridge, {

@@ -217,6 +217,15 @@
     });
   }
 
+  /** Completes a card by id with the same write as the ring (used by the timer toast, which has no row at hand). */
+  function completeCard(t, cardId) {
+    return loadBoard(t, true).then(function (data) {
+      var row = rowFor(data.rows, cardId);
+      if (!row) throw new Error('Tâche introuvable');
+      return setProgress(t, row, data.lists, 100);
+    }).then(function (res) { invalidate(); return res; });
+  }
+
   /* ── Panel ──────────────────────────────────────────────────────── */
 
   function mount(host, opts) {
@@ -265,7 +274,10 @@
         paint();
       }, function (err) {
         if (!state.alive) return;
-        paintMessage('Aperçu indisponible : ' + msg(err));
+        root.textContent = '';
+        var head = bareHead();
+        if (head) root.appendChild(head);
+        root.appendChild(global.TpErrors.block('Aperçu indisponible', err, refresh));
       });
     }
 
@@ -505,11 +517,13 @@
           pct = pctFromX(r.left, r.width, ev.clientX, pct);
           paintPct();
         }
-        function up() {
+        function up(ev) {
           document.removeEventListener('pointermove', at);
           document.removeEventListener('pointerup', up);
           document.removeEventListener('pointercancel', up);
           wrap.classList.remove('is-dragging');
+          // pointercancel is the browser taking the gesture for a scroll, not the user letting go: put the value back.
+          if (ev && ev.type === 'pointercancel') { pct = info.pct; paintPct(); return; }
           if (pct !== info.pct) run(function () { return setProgress(t, row, state.lists, pct); }, pct >= 100 ? 'Carte terminée' : '');
         }
         wrap.classList.add('is-dragging');
@@ -570,6 +584,25 @@
       return el('div', 'cq-chips', null, chips);
     }
 
+    /* Minuteur: shared section (TimerSection); completing goes through the same write as the ring */
+    function timerBlock(row) {
+      if (!global.TimerSection) return null;
+      var box = el('div', 'cq-timer');
+      var section = global.TimerSection.mount(box, {
+        t: t,
+        cardId: row.id,
+        cardName: row.name,
+        done: describe(row, todayIso()).done,
+        onComplete: function () {
+          // Rejects on failure (unlike run): the section keeps its timer and shows the error.
+          return setProgress(t, row, state.lists, 100).then(function () { toast('Carte terminée', 'ok'); return saved(); });
+        },
+        onError: failed,
+      });
+      state.timer = section;
+      return box;
+    }
+
     /* People, places, labels: chips that open the shared picker (same as the Mindmap panel) */
     function entitiesBlock(row) {
       var CE = global.CardEntities;
@@ -615,21 +648,56 @@
         box.appendChild(body);
       } else {
         box.appendChild(ico('plus'));
-        box.appendChild(el('span', null, { text: 'Cliquer pour ajouter…' }));
+        box.appendChild(el('span', null, { text: 'Ajouter une description…' }));
       }
       box.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('a')) return; // links inside the text keep working
-        openField('desc', box, {
-          value: row.desc || '',
-          save: function (text) { return TT().saveDesc(t, row, text); },
-        });
+        editDesc(row, wrap, box);
       });
-      return box;
+      var wrap = el('div', 'cq-desc-wrap', null, [box]);
+      if (global.ViewTabs) {
+        var big = el('button', 'cq-desc-open', { type: 'button', title: 'Ouvrir dans Documents', 'aria-label': 'Ouvrir dans Documents' }, [ico('arrows-maximize')]);
+        big.addEventListener('click', function () { global.ViewTabs.openSubject('task', row.id); });
+        wrap.appendChild(big);
+      }
+      return wrap;
+    }
+
+    /** Edit the description in place: a plain text box (Markdown), saved on blur or Ctrl+Enter, Escape cancels. */
+    function editDesc(row, wrap, box) {
+      if (state.editingDesc) return;
+      state.editingDesc = true;
+      var input = el('textarea', 'cq-desc-input', { rows: '3', 'aria-label': 'Description', placeholder: 'Écrire…' });
+      input.value = row.desc || '';
+      box.replaceWith(input);
+      function fit() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 260) + 'px'; }
+      fit();
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      var finished = false;
+      function finish(save) {
+        if (finished) return;
+        finished = true;
+        state.editingDesc = false;
+        var next = input.value.replace(/\s+$/, '');
+        if (save && next !== String(row.desc || '').replace(/\s+$/, '')) {
+          run(function () { return TT().saveDesc(t, row, next); });
+        } else paint();
+      }
+      input.addEventListener('input', fit);
+      input.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); finish(true); }
+      });
+      input.addEventListener('blur', function () { finish(true); });
     }
 
     function paint() {
-      if (state.editingTitle) return;
+      if (state.editingTitle || state.editingDesc) return;
       var row = state.row;
+      if (state.timer) state.timer.destroy();
+      state.timer = null;
       root.textContent = '';
       if (!row) return paintMessage('Tâche introuvable (archivée ou supprimée).');
       var info = describe(row, todayIso());
@@ -643,6 +711,8 @@
       if (mentions) root.appendChild(mentions);
       root.appendChild(progressBlock(row, info));
       root.appendChild(chipsBlock(row, info));
+      var timerEl = timerBlock(row);
+      if (timerEl) root.appendChild(timerEl);
       var ents = entitiesBlock(row);
       if (ents) root.appendChild(ents);
       root.appendChild(descBlock(row, info));
@@ -674,7 +744,8 @@
     var firstHead = bareHead();
     if (firstHead) root.appendChild(firstHead);
     root.appendChild(el('div', 'cq-title', { text: opts.name || 'Carte' }));
-    root.appendChild(el('div', 'cq-note', { text: 'Chargement…' }));
+    var loader = global.Skeleton ? global.Skeleton.task({ noTitle: true, steps: [{ id: 'card', label: 'Lecture de la carte, de ses listes et de ses propriétés' }] }) : null;
+    root.appendChild(loader ? loader.el : el('div', 'cq-note', { text: 'Chargement…' }));
     if (!TT() || typeof TT().load !== 'function') {
       paintMessage('Aperçu indisponible.');
     } else {
@@ -685,6 +756,7 @@
       refresh: refresh,
       destroy: function () {
         state.alive = false;
+        if (state.timer) state.timer.destroy();
         if (root.parentNode) root.parentNode.removeChild(root);
       },
     };
@@ -699,5 +771,6 @@
     zoomAt: zoomAt,
     invalidate: invalidate,
     setProgress: setProgress,
+    completeCard: completeCard,
   };
 })(typeof window !== 'undefined' ? window : this);

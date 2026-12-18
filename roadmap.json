@@ -1,0 +1,329 @@
+{
+  "builtAt": "2026-12-16T17:04:38.789Z",
+  "projects": [
+    {
+      "id": "2026-12-16-1300-claude-chat-background",
+      "title": "Assistant: answers in the background",
+      "date": "2026-12-16",
+      "summary": "Left badges for notifications; AI answers later so several conversations run at once. Study Orville (vvd-photo-metadata) and improve the assistant.",
+      "done": 3,
+      "total": 4,
+      "percent": 75
+    },
+    {
+      "id": "2026-12-14-1358-claude-quality-audit",
+      "title": "Quality audit against the 43-item checklist, small fixes",
+      "date": "2026-12-14",
+      "summary": "Audit the repo against the owner's ensure-high-quality checklist (43 items), fix only the small safe failures, and open a PR on branch `quality-pass` without merging. Reading taken: \"/brand\" is verified, not rebuilt.",
+      "done": 9,
+      "total": 10,
+      "percent": 90
+    },
+    {
+      "id": "2026-12-10-1540-claude-landing-journey-variations",
+      "title": "Landing: 10 \"journey\" variations",
+      "date": "2026-12-10",
+      "summary": "10 rich variations of the landing page: iridescent electricity pulsing through 3D pylons, rhythmic. Concept: phone, cell tower, hub, satellite, satellite... until another (solarpunk) planet; also follow the data through the undersea cable w",
+      "done": 4,
+      "total": 5,
+      "percent": 80
+    },
+    {
+      "id": "2026-12-10-1037-claude-rename-blue-list",
+      "title": "Rename the app to Blue List",
+      "date": "2026-12-10",
+      "summary": "Rename the app from \"Trello Cerveau\" to \"Blue List\", and rename the GitHub repo too.",
+      "done": 4,
+      "total": 5,
+      "percent": 80
+    },
+    {
+      "id": "2026-12-10-1030-claude-bluelist-rename",
+      "title": "Rename to Blue List, deploy to bluelist.io",
+      "date": "2026-12-10",
+      "summary": "Rename the product to Blue List, deploy to the bluelist.io domains, script the Cloudflare setup and runner install like storage.",
+      "done": 4,
+      "total": 5,
+      "percent": 80
+    },
+    {
+      "id": "2026-12-16-1810-claude-error-panel",
+      "title": "Global error panel",
+      "date": "2026-12-16",
+      "summary": "Surface every error to the user and the console; fatal ones in a big centered panel with a \"Copy error details\" button for an AI.",
+      "done": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1800-claude-ux-quick-wins",
+      "title": "UX quick wins (Trello/Jira/Notion/Linear study)",
+      "date": "2026-12-16",
+      "summary": "Four quick wins from the UX study: friendly errors, \"?\" shortcut sheet, dim 0% bars, toolbar \"...\" menu.",
+      "done": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1800-claude-advanced-history-saves",
+      "title": "Historique and Sauvegardes in Avancé",
+      "date": "2026-12-16",
+      "summary": "In Advanced, show history and saves.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1745-claude-assistant-dock-controls",
+      "title": "Assistant box on every page, with controls",
+      "date": "2026-12-16",
+      "summary": "An AI chat box at the bottom of every page, with controls for tools access, power, context size and model. Reading taken: the box already docked on the 7 views; add the controls there, and mount the same box on the other Trello-backed pages",
+      "done": 5,
+      "total": 5,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1700-claude-mobile-nav",
+      "title": "Mobile bottom navigation",
+      "date": "2026-12-16",
+      "summary": "Make the app work very nicely on phones, with a layout like Linear, ClickUp, Trello.",
+      "done": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1700-claude-console-page",
+      "title": "Console page in Avancé",
+      "date": "2026-12-16",
+      "summary": "In Advanced, a Console showing the app's output logs.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1630-claude-advanced-group",
+      "title": "Advanced group in left panel",
+      "date": "2026-12-16",
+      "summary": "Advanced panel on left side with Performance, Statistiques, Entités.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1500-claude-statistics",
+      "title": "Statistics page",
+      "date": "2026-12-16",
+      "summary": "Statistics page at /app/statistics: velocity, tasks created and completed.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1500-claude-journey-nested-subtasks",
+      "title": "Parcours: nested subtasks",
+      "date": "2026-12-16",
+      "summary": "Allow subtasks to have subtasks (screenshot: Parcours view).",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1430-claude-multi-agent-setup",
+      "title": "Multi-agent setup and quality audit",
+      "date": "2026-12-16",
+      "summary": "/vvd:setup-multi-agent and /vvd:ensure-high-quality.",
+      "done": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1200-claude-shared-task-panel",
+      "title": "Shared task panel (Triage editor everywhere)",
+      "date": "2026-12-16",
+      "summary": "Use the Dashboard Triage task editor as the one task editor on every page, make the right panel expandable, and show it in Documents when a task is selected.",
+      "done": 5,
+      "total": 5,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1200-claude-more-statistics",
+      "title": "More statistics",
+      "date": "2026-12-16",
+      "summary": "Add way more statistics to /app/statistics.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1200-claude-assistant-settings",
+      "title": "Assistant settings in Settings, connect card",
+      "date": "2026-12-16",
+      "summary": "Assistant config panel belongs in Settings > Assistant; the full page is the chat only. \"Configurer le fournisseur\" becomes a sign-in UI (OpenRouter or other).",
+      "done": 2,
+      "total": 2,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1145-claude-history-everywhere",
+      "title": "History on every page",
+      "date": "2026-12-16",
+      "summary": "Add undo, redo and history to the six pages without them.",
+      "done": 2,
+      "total": 2,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1145-claude-banner-theme-button-icons",
+      "title": "Update notice theme and button icons",
+      "date": "2026-12-16",
+      "summary": "New-version notice matches the app style (light mode); icon on Actualiser and on all buttons.",
+      "done": 2,
+      "total": 2,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1142-claude-lexend-font",
+      "title": "Lexend everywhere",
+      "date": "2026-12-16",
+      "summary": "Make the app use the Lexend font. Read as: every page and every visual style.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1140-claude-side-rail",
+      "title": "Side panel drag-to-collapse, logo button",
+      "date": "2026-12-16",
+      "summary": "Make the left panel resizable into its collapsed state, and use the app logo instead of the hamburger icon.",
+      "done": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1140-claude-google-backup",
+      "title": "2026-12-16-1140-claude-google-backup",
+      "date": "2026-12-16",
+      "summary": "Google save page: ugly, makes no sense, should be continuous. Also: get rid of \"Google hasn't verified this app\".",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1140-claude-demo-environment",
+      "title": "Demo environment (blueberry farm)",
+      "date": "2026-12-16",
+      "summary": "\"Create demo environment\" in settings: entities, documents, information; about growing and selling blueberries.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1135-claude-mindmap-label-notes-menu",
+      "title": "2026-12-16-1135-claude-mindmap-label-notes-menu",
+      "date": "2026-12-16",
+      "summary": "Mindmap: \"Sans projet\" clickable, renameable, off the outline. Notes under Documents (Épinglées, Archive under Notes), app style instead of Keep.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1125-claude-side-panel",
+      "title": "Left side panel",
+      "date": "2026-12-16",
+      "summary": "App layout like the Google Cloud console: resizable left panel, search on top.",
+      "done": 2,
+      "total": 2,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1125-claude-profile-in-settings",
+      "title": "Mon profil dans les réglages",
+      "date": "2026-12-16",
+      "summary": "Mon profil modal is broken and ugly; make it part of Settings.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1120-claude-instant-tabs",
+      "title": "Instant tab switching and navigation buttons",
+      "date": "2026-12-16",
+      "summary": "Make switching tabs in bluelist.io/app instant; add back, forward, undo, redo and history on all pages.",
+      "done": 3,
+      "total": 3,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1115-claude-lieux-create",
+      "title": "2026-12-16-1115-claude-lieux-create",
+      "date": "2026-12-16",
+      "summary": "Create a place right inside the Lieux popover.",
+      "done": 2,
+      "total": 2,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-16-1000-claude-google-login-app",
+      "title": "Google sign-in and a Trello-free Blue List at bluelist.io/app",
+      "date": "2026-12-16",
+      "summary": "\"Make bluelist website allow us to log in using Google and start using it right away, with saves to Google Drive and Google Sheets optionally.\"",
+      "done": 9,
+      "total": 9,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-10-1700-claude-quality-pass-2",
+      "title": "Quality pass 2 (public pages, OpenGraph, API doc, launch.bat)",
+      "date": "2026-12-10",
+      "summary": "ensure-high-quality: fix failing dashboard checks (OpenGraph, changelog page, /status, quick-start .bat, OpenAPI, READMEs, settings).",
+      "done": 5,
+      "total": 5,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-10-1436-claude-landing-pylon-sky",
+      "title": "Landing page: Pylon sky",
+      "date": "2026-12-10",
+      "summary": "A good landing page in the Frutiger Aero style (grass, blue sky, electricity, connectivity, towers, satellites, mindmaps), no pixel art. Test many ideas with Haiku agents, then the owner picks. Pick: \"Pylon sky\".",
+      "done": 7,
+      "total": 7,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-10-1345-claude-landing-story",
+      "title": "Animated landing page, config and connector pages",
+      "date": "2026-12-10",
+      "summary": "Move the current bluelist.io landing (install guide) to its own config page and make the root an animated 8 second pitch. First brief was 8-bit space ending photorealistic; mid-task the user dropped the pixel art and asked for Frutiger Aero",
+      "done": 6,
+      "total": 6,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-09-1150-claude-quality-pass",
+      "title": "Quality pass (ensure-high-quality audit, small fixes)",
+      "date": "2026-12-09",
+      "summary": "A peer session asked to bring the project up to the owner's best practices with the vvd:ensure-high-quality and design skills, then land on main. Reading taken: audit all 43 items, fix the small fails, log the large ones in OPEN.md.",
+      "done": 5,
+      "total": 5,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-09-1135-claude-brand-page",
+      "title": "Brand page (/brand)",
+      "date": "2026-12-09",
+      "summary": "Add a /brand page showing the project's real logo, colours and typeface, modelled on assembly-point's brand page. PR on branch `add-brand-page`, not merged.",
+      "done": 5,
+      "total": 5,
+      "percent": 100
+    },
+    {
+      "id": "2026-12-07-1003-claude-kanban-calm",
+      "title": "Kanban calmer (ghost chips, one header icon, edge fade)",
+      "date": "2026-12-07",
+      "summary": "Apply the vvd UI design skill to the Kanban screenshot. Reading taken: audit it, then implement all five findings.",
+      "done": 5,
+      "total": 5,
+      "percent": 100
+    }
+  ]
+}

@@ -47,11 +47,17 @@
   function line(o) {
     o = o || {};
     var box = document.createElement('div');
-    box.className = 'ar-row ar-line' + (o.float ? ' ar-line--float' : '');
+    box.className = 'ar-row ar-line' + (o.float ? ' ar-line--float' : '') + (o.rest ? ' ar-line--rest' : '');
     var plus = document.createElement('i');
     plus.className = 'ti ti-plus ar-plus';
     box.appendChild(plus);
-    box.appendChild(input(o));
+    var field = input(o);
+    box.appendChild(field);
+    // resting as a small +: a click on it takes focus, which opens it
+    if (o.rest) {
+      box.title = LABEL || 'Nouvelle carte';
+      box.addEventListener('click', function () { field.focus(); });
+    }
     return box;
   }
 

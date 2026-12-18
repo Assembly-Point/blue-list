@@ -497,6 +497,7 @@ describe('ContextMenu', () => {
     assert.ok(gids.includes('mini-priority'));
     assert.ok(gids.includes('delete'));
     assert.equal(gantt[0].id, 'delete', 'Archiver comes first');
+    assert.equal(gantt[0].icon, 'archive', 'archiving a card uses the archive glyph, not the trash');
 
     const msg = ContextMenu.buildAgentMessageItems({
       role: 'assistant',
@@ -508,6 +509,17 @@ describe('ContextMenu', () => {
     });
     assert.ok(msg.some((i) => i.id === 'feedback-up'));
     assert.ok(msg.some((i) => i.id === 'copy'));
+    assert.ok(!msg.some((i) => i.id === 'retry'), 'only the person’s own messages can be sent again');
+    let retried = 0;
+    const mine = ContextMenu.buildAgentMessageItems({
+      role: 'user',
+      canCopy: true,
+      onEditResume() {},
+      onRetry: () => { retried += 1; },
+      onCopy() {},
+    });
+    mine.find((i) => i.id === 'retry').action();
+    assert.equal(retried, 1);
   });
 
   it('buildAgentChatItems opens and archives a conversation, or restores an archived one', () => {
@@ -530,6 +542,15 @@ describe('ContextMenu', () => {
     assert.deepEqual(calls, ['open', 'archive', 'open', 'restore']);
     assert.equal(ContextMenu.iconFor(live[0]), 'message-circle');
     assert.equal(ContextMenu.iconFor(archived[2]), 'archive-off');
+  });
+
+  it('buildAgentChatItems adds pin, rename, read, fork and copy id when their handlers are given', () => {
+    const noop = () => {};
+    const ids = (o) => ContextMenu.buildAgentChatItems(o).filter((i) => !i.sep).map((i) => i.id);
+    const all = { onPin: noop, onRename: noop, onToggleUnread: noop, onFork: noop, onCopyId: noop };
+    assert.deepEqual(ids(all), ['open-chat', 'pin-chat', 'rename-chat', 'unread-chat', 'fork-chat', 'copy-chat-id', 'archive-chat']);
+    assert.deepEqual(ids(Object.assign({ pinned: true, unread: true }, all)).slice(1, 4), ['unpin-chat', 'rename-chat', 'read-chat']);
+    assert.deepEqual(ids(Object.assign({ archived: true }, all)), ['open-chat', 'rename-chat', 'unread-chat', 'fork-chat', 'copy-chat-id', 'restore-chat']);
   });
 
   it('buildOverviewTaskItems and history entry items', () => {
@@ -650,6 +671,22 @@ describe('ContextMenu', () => {
     assert.equal(ContextMenu.levenshtein('kitten', 'sitting'), 3);
   });
 
+  it('developer mode adds "Copier l’ID" for the card under the cursor', () => {
+    const flag = { v: '1' };
+    global.localStorage = { getItem: () => flag.v };
+    const target = { closest: () => ({ getAttribute: (n) => (n === 'data-card-id' ? 'card42' : null) }) };
+    const labels = (m) => Array.from(m.querySelectorAll('.tp-context-menu-item')).map((b) => b.dataset.contextAction);
+    try {
+      const on = ContextMenu.show({ clientX: 1, clientY: 1, target }, [{ id: 'go', label: 'Go', action() {} }]);
+      assert.ok(labels(on).includes('copy-dev-id'));
+      flag.v = '0';
+      const off = ContextMenu.show({ clientX: 1, clientY: 1, target }, [{ id: 'go', label: 'Go', action() {} }]);
+      assert.ok(!labels(off).includes('copy-dev-id'));
+    } finally {
+      delete global.localStorage;
+    }
+  });
+
   it('search box filters and ranks the items', () => {
     const ran = [];
     const mk = (id, label) => ({ id, label, action() { ran.push(id); } });
@@ -684,7 +721,7 @@ describe('ContextMenu', () => {
         children: [{ id: 'add-person:1', label: 'Camille', action() { ran.push('camille'); } }],
       },
     ]);
-    assert.ok(menu.querySelector('.ti-user-plus'));
+    assert.ok(menu.querySelector('.vi-user-plus'));
     const input = menu.querySelector('.tp-context-menu-search-input');
     input.value = 'camile';
     input.dispatchEvent({ type: 'input' });
@@ -863,6 +900,85 @@ describe('ContextMenu', () => {
     return press('A').then(() => {
       assert.deepEqual(calls, []);
       assert.ok(global.document.body.querySelector('.tp-context-menu'));
+    });
+  });
+
+  describe('on a phone', () => {
+    const items = () => [
+      { id: 'a', label: 'Archiver', action() {} },
+      { id: 'b', label: 'Ouvrir', action() {} },
+      { id: 'c', label: 'Copier', action() {} },
+      { id: 'd', label: 'Modifier', action() {} },
+      { id: 'e', label: 'Déplacer', action() {} },
+    ];
+    const tick = () => new Promise((r) => setTimeout(r, 5));
+    let focusCalls;
+    let realMatchMedia;
+
+    function spyOnFocus() {
+      focusCalls = [];
+      const create = global.document.createElement;
+      global.document.createElement = (tag) => {
+        const el = create.call(global.document, tag);
+        if (tag === 'input') el.focus = () => focusCalls.push(el);
+        return el;
+      };
+    }
+
+    beforeEach(() => {
+      realMatchMedia = global.matchMedia;
+      spyOnFocus();
+    });
+    afterEach(() => {
+      global.matchMedia = realMatchMedia;
+      delete global.ViewShell;
+      global.innerWidth = 800;
+    });
+
+    it('the sheet keeps the home-bar inset instead of a plain 8px', () => {
+      global.ViewShell = { isNarrow: () => true };
+      const menu = ContextMenu.show({ clientX: 1, clientY: 1 }, items());
+      assert.ok(menu.classList.contains('is-sheet'));
+      assert.match(menu.style.bottom, /env\(safe-area-inset-bottom/);
+    });
+
+    it('the search field takes focus with a mouse, not with a finger (the keyboard would cover the sheet)', () => {
+      global.matchMedia = (q) => ({ matches: false });
+      ContextMenu.show({ clientX: 1, clientY: 1 }, items());
+      assert.equal(focusCalls.length, 1, 'fine pointer: focused');
+      ContextMenu.hide();
+      focusCalls.length = 0;
+      global.matchMedia = (q) => ({ matches: /coarse/.test(q) });
+      ContextMenu.show({ clientX: 1, clientY: 1 }, items());
+      assert.equal(focusCalls.length, 0, 'coarse pointer: not focused');
+    });
+
+    it('a tap outside closes it (pointerdown), a tap inside does not', async () => {
+      const menu = ContextMenu.show({ clientX: 1, clientY: 1 }, items());
+      await tick(); // the outside listeners are registered on the next tick
+      assert.equal((global._docListeners.mousedown || []).length, 0, 'no document mousedown listener');
+      global.document._dispatch('pointerdown', { type: 'pointerdown', target: menu.querySelector('.tp-context-menu-item') });
+      assert.equal(menu.parentNode, global.document.body, 'inside: stays');
+      global.document._dispatch('pointerdown', { type: 'pointerdown', target: global.document.body });
+      assert.equal(menu.parentNode, null, 'outside: closed');
+    });
+
+    it('a resize that only changes the height (the keyboard) keeps it open, a width change (rotation) closes it', async () => {
+      const menu = ContextMenu.show({ clientX: 1, clientY: 1 }, items());
+      await tick();
+      const realNow = Date.now;
+      Date.now = () => realNow() + 1000; // past the 400 ms grace after opening
+      try {
+        global.innerHeight = 300; // the on-screen keyboard
+        (global._winListeners.resize || []).slice().forEach((fn) => fn({ type: 'resize', target: global }));
+        assert.equal(menu.parentNode, global.document.body, 'height only: stays');
+        global.innerWidth = 1024; // rotation
+        (global._winListeners.resize || []).slice().forEach((fn) => fn({ type: 'resize', target: global }));
+        assert.equal(menu.parentNode, null, 'width changed: closed');
+      } finally {
+        Date.now = realNow;
+        global.innerHeight = 600;
+      }
     });
   });
 });

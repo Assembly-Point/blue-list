@@ -4,35 +4,107 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Parcours</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="../../components/shared/vvd-icons.generated.css">
   <link rel="stylesheet" href="/components/shared/trello-theme.css" />
   <link rel="stylesheet" href="/components/shared/context-menu.css" />
   <link rel="stylesheet" href="/components/shared/view-tabs.css" />
   <link rel="stylesheet" href="/components/shared/graph-canvas.css" />
-  <link rel="stylesheet" href="/components/journey/journey-ui.css" />
+  <link rel="stylesheet" href="/components/shared/card-entities.css">
+  <link rel="stylesheet" href="/components/shared/progress-ring.css">
+  <link rel="stylesheet" href="/components/dashboard/dashboard-ui.css">
+  <link rel="stylesheet" href="/components/dashboard/triage-ui.css">
+  <link rel="stylesheet" href="/components/shared/task-panel.css">
+  <link rel="stylesheet" href="/components/shared/markdown-dom.css" />
+  <link rel="stylesheet" href="/components/journey/journey-ui.css?v=canvas-1" />
   <link rel="stylesheet" href="/components/shared/view-shell.css?v=narrow-2" />
   <link rel="stylesheet" href="/components/shared/skeleton.css" />
+  <script src="../../components/shared/vvd-icons.generated.js"></script>
   <script src="/components/shared/skeleton.js"></script>
 </head>
 <body class="tp-page tp-page--journey">
   <div id="viewTabs"></div>
   <div id="journeyMount"></div>
   <script src="/components/shared/hide-done.js"></script>
-  <script src="/components/shared/context-menu.js"></script>
+  <script src="/components/shared/context-menu-core-menu.js"></script>
+  <script src="/components/shared/context-menu-core-agent.js"></script>
+  <script src="/components/shared/context-menu-builders.js"></script>
   <script src="/components/shared/isolation.js"></script>
   <script src="/components/shared/view-tabs.js"></script>
   <script src="/components/shared/view-shell.js?v=narrow-2"></script>
+  <script src="/components/shared/page-toolbar.js"></script>
   <script src="/components/shared/graph-canvas.js"></script>
+  <script src="/components/shared/graph-route.js?v=route-2"></script>
   <script src="/components/shared/card-quick.js"></script>
   <script src="/components/shared/add-row.js"></script>
   <link rel="stylesheet" href="/components/shared/add-row.css" />
-  <script src="/components/completion/completion-trello.js"></script>
+  <script src="/components/completion/completion-trello-estimate-scales-estimate.js"></script>
+  <script src="/components/completion/completion-trello-estimate-scales-complete.js"></script>
+  <script src="/components/completion/completion-trello-completion-data-completion.js"></script>
+  <script src="/components/completion/completion-trello-completion-data-completion-2.js"></script>
   <script src="/components/journey/journey-model.js"></script>
   <script src="/components/shared/task-focus.js"></script>
-  <script src="/components/journey/journey-ui.js"></script>
+  <script src="/components/table/table-model.js"></script>
+  <script src="/components/statut/statut-match.js"></script>
+  <script src="/components/priority/priority-matrix.js"></script>
+  <script src="/components/priority/priority-ui-catalogs-member.js"></script>
+  <script src="/components/priority/priority-ui-catalogs-place.js"></script>
+  <script src="/components/priority/priority-ui-markdown-icons-link.js"></script>
+  <script src="/components/priority/priority-ui-markdown-icons-markdown.js"></script>
+  <script src="/components/priority/priority-ui-color-schemes-due-blocked.js"></script>
+  <script src="/components/priority/priority-ui-color-schemes-due-due.js"></script>
+  <script src="/components/priority/priority-ui-scoring-due.js"></script>
+  <script src="/components/priority/priority-ui-scoring-urgency.js"></script>
+  <script src="/components/priority/priority-ui-score-help.js"></script>
+  <script src="/components/priority/priority-ui-statut-field.js"></script>
+  <script src="/components/priority/priority-ui-overview-field.js"></script>
+  <script src="/components/priority/priority-ui-info-field-desc.js"></script>
+  <script src="/components/priority/priority-ui-info-field-task.js"></script>
+  <script src="/components/priority/priority-ui-info-field-place.js"></script>
+  <script src="/components/priority/priority-ui-info-field-picker.js"></script>
+  <script src="/components/priority/priority-ui-info-field-person.js"></script>
+  <script src="/components/priority/priority-ui-info-field-label.js"></script>
+  <script src="/components/priority/priority-ui-info-field-task-2.js"></script>
+  <script src="/components/priority/priority-ui-info-field-desc-2.js"></script>
+  <script src="/components/priority/priority-ui-info-field.js"></script>
+  <script src="/components/priority/priority-ui-en-attente-field.js"></script>
+  <script src="/components/priority/priority-ui-due-date-field-time.js"></script>
+  <script src="/components/priority/priority-ui-due-date-field-refresh.js"></script>
+  <script src="/components/priority/priority-ui-due-date-field.js"></script>
+  <script src="/components/priority/priority-ui-variant-mount.js"></script>
+  <script src="/components/priority/priority-ui-mini-editors-api-mount.js"></script>
+  <script src="/components/priority/priority-ui-mini-editors-api-mini-editors-gantt-popovers.js"></script>
+  <script src="/components/priority/priority-trello-board-card-board.js"></script>
+  <script src="/components/priority/priority-trello-board-card-badge.js"></script>
+  <script src="/components/priority/priority-trello-badges-due-due.js"></script>
+  <script src="/components/priority/priority-trello-badges-due-start.js"></script>
+  <script src="/components/priority/priority-trello-sort-actions.js"></script>
+  <script src="/components/shared/card-fields.js"></script>
+  <script src="/components/shared/linear-pick.js"></script>
+  <script src="/components/shared/progress-ring.js"></script>
+  <script src="/components/shared/card-entities.js"></script>
+  <script src="/components/profile/user-profile.js"></script>
+  <script src="/components/people/people.js"></script>
+  <script src="/components/places/places.js"></script>
+  <script src="/components/entities/entities-model-core-max.js"></script>
+  <script src="/components/entities/entities-model-core-relation.js"></script>
+  <script src="/components/entities/entities-model-schema-graph.js"></script>
+  <script src="/components/entities/entities-trello.js"></script>
+  <script src="/components/dashboard/dashboard-model.js"></script>
+  <script src="/components/dashboard/dashboard-trello.js"></script>
+  <script src="/components/dashboard/triage-axes.js"></script>
+  <script src="/components/dashboard/triage-ui.js"></script>
+  <script src="/components/shared/markdown-dom.js"></script>
+  <script src="/components/docs/docs-model-core-constants-naming-packing.js"></script>
+  <script src="/components/docs/docs-model-core-html.js"></script>
+  <script src="/components/docs/docs-model-html-folders.js"></script>
+  <script src="/components/shared/task-panel.js"></script>
+  <script src="/components/journey/journey-ui-sub.js?v=route-2"></script>
+  <script src="/components/journey/journey-ui-edit.js"></script>
+  <script src="/components/journey/journey-ui-inspect.js"></script>
+  <script src="/components/journey/journey-ui.js?v=canvas-1"></script>
   <script>
     var cards = [
-      { id: 'pick', name: "Choisir l'entrepreneur", category: 'started', blocked: false, progress: 0, dueDate: '2026-10-12', estimatedMinutes: 30, priorityScore: 6, inputs: { dependsOn: [], depTypes: {} }, items: [{ id: 'pick-1', text: 'Demander trois soumissions', done: false, progress: 0 }, { id: 'pick-2', text: 'Comparer les prix', done: false, progress: 0, dueDate: '2026-10-15', estimatedMinutes: 30 }, { id: 'pick-3', text: 'Appeler les références', done: true, progress: 100 }, { id: 'pick-4', text: 'Prévoir la visite', done: false, progress: 0, linkedCardId: 'visit' }], assignees: [{ name: 'Ada' }] },
+      { id: 'pick', name: "Choisir l'entrepreneur", category: 'started', blocked: false, progress: 0, dueDate: '2026-10-12', estimatedMinutes: 30, priorityScore: 6, inputs: { dependsOn: [], depTypes: {} }, items: [{ id: 'pick-1', text: 'Demander trois soumissions', done: false, progress: 0 }, { id: 'pick-2', text: 'Comparer les prix', done: false, progress: 0, dueDate: '2026-10-15', estimatedMinutes: 30, items: [{ id: 'pick-2a', text: 'Tableau des soumissions', done: false, progress: 0 }, { id: 'pick-2b', text: 'Vérifier les taxes', done: true, progress: 100 }] }, { id: 'pick-3', text: 'Appeler les références', done: true, progress: 100 }, { id: 'pick-4', text: 'Prévoir la visite', done: false, progress: 0, linkedCardId: 'visit' }], assignees: [{ name: 'Ada' }] },
       { id: 'visit', name: 'Visiter le chantier', category: 'started', blocked: false, progress: 40, priorityScore: 3, inputs: { dependsOn: [], depTypes: {} }, items: [] },
       { id: 'order', name: 'Commander les armoires', category: 'started', blocked: false, progress: 0, dueDate: '2026-10-14', priorityScore: 5, inputs: { dependsOn: ['pick'], depTypes: { pick: 'needs' } }, items: [] },
       { id: 'paint', name: 'Peindre', category: 'started', blocked: false, progress: 0, estimatedMinutes: 10, priorityScore: 2, inputs: { dependsOn: ['order'], depTypes: { order: 'after' } }, items: [] },
@@ -104,6 +176,7 @@
       }
     };
     GanttTrello = {
+      loadBoard: function () { return Promise.resolve({ lists: lists, cards: cards, settings: settings }); },
       ensureRestAuthorized: function () { return Promise.resolve({ ok: true }); },
       removeTopLevelItem: function (data, itemId) {
         return CompletionTrello.normalizeCompletionData(Object.assign({}, data, { items: data.items.filter(function (i) { return i.id !== itemId; }) }));
