@@ -9,7 +9,8 @@
   var S = (global.MindmapUiParts = global.MindmapUiParts || {});
   var P = (global.MindmapUiPartsMountMount = global.MindmapUiPartsMountMount || { list: [] });
   // Smallest zoom the "fit" view opens at (handoff 061). Below FAR_K the map drops its small details (handoff 064).
-  var FIT_MIN_K = 0.55;
+  var FIT_MIN_K = 0.8; // the 'work' band: task titles are readable from here
+  var FIT_WHOLE_K = 0.45; // "Tout voir" may go down to the 'structure' band
   var FAR_K = 0.5;
 
   P.list.push({
@@ -288,6 +289,38 @@
       var byNode = Object.create(null);
       M.state.graph.nodes.forEach(function (n) { byNode[n.id] = n; });
       var k = M.state.view.k || 1;
+      // Group names are placed clear of every visible card and of each other: a name that would sit on a card moves up
+      // in steps, so it never hides a title (handoff mindmap-journey).
+      var obstacles = [];
+      M.state.graph.nodes.forEach(function (n) {
+        if (scene.hidden[n.id] || !isFinite(n.x) || !isFinite(n.y)) return;
+        var nb = M.nodeBox(n);
+        obstacles.push({ x0: n.x - nb.w / 2, x1: n.x + nb.w / 2, y0: n.y - nb.h / 2, y1: n.y + nb.h / 2 });
+      });
+      function clearLabel(x, y, text) {
+        var w = (String(text).length * 7.6 + 10) / k;
+        var h = 20 / k;
+        var best = null;
+        // try the natural spot, then up and down in label-high steps; keep the least covering spot if none is free
+        for (var step = 0; step < 9; step++) {
+          [step === 0 ? 0 : -step, step === 0 ? null : step].forEach(function (m) {
+            if (m === null) return;
+            var cy = y + m * (h + 2 / k);
+            var r = { x0: x - w / 2, x1: x + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
+            var area = 0;
+            obstacles.forEach(function (o) {
+              var ox = Math.min(r.x1, o.x1) - Math.max(r.x0, o.x0);
+              var oy = Math.min(r.y1, o.y1) - Math.max(r.y0, o.y0);
+              if (ox > 0 && oy > 0) area += ox * oy;
+            });
+            var cost = area + Math.abs(m) * 40;
+            if (!best || cost < best.cost) best = { cost: cost, y: cy, r: r, free: area === 0 };
+          });
+          if (best && best.free) break;
+        }
+        obstacles.push(best.r);
+        return best.y;
+      }
       scene.groups.forEach(function (g) {
         if (g.hidden) return;
         var pts = [];
@@ -309,7 +342,8 @@
           M.gGroups.appendChild(hit);
           var top = pts[0];
           pts.forEach(function (p) { if (p.y - p.h / 2 < top.y - top.h / 2) top = p; });
-          M.gTop.appendChild(M.hullLabel(g, top.x, top.y - top.h / 2 - 18 - 14 / k, g.label));
+          var ly = top.y - top.h / 2 - 18 - 14 / k;
+          M.gTop.appendChild(M.hullLabel(g, top.x, clearLabel(top.x, ly, g.label), g.label));
           return;
         }
         if (g.anchorId && byNode[g.anchorId] && !scene.hidden[g.anchorId]) {
@@ -337,7 +371,8 @@
         M.bindShape(chip, g);
         M.gGroups.appendChild(chip);
         // the name sits just above the chip, clear of the nodes it wraps (handoff 063): 22 px is its half height, 10 px the gap
-        M.gTop.appendChild(M.hullLabel(g, cx, cy - (22 + 10) * sc, g.label + (g.taskCount ? ' · ' + g.taskCount : '')));
+        var chipText = g.label + (g.taskCount ? ' · ' + g.taskCount : '');
+        M.gTop.appendChild(M.hullLabel(g, cx, clearLabel(cx, cy - (22 + 10) * sc, chipText), chipText));
       });
     };
     M.drawFacets = function drawFacets() {
@@ -622,7 +657,24 @@
       M.state.view = global.GraphCanvas.zoomAt(M.state.view, cx, cy, f, 0.1, 3);
       M.applyView();
     };
-    M.fit = function fit(smooth) {
+    // Pixels of the canvas that overlays cover: the card panel on the right, the legend and add bar at the bottom.
+    M.freeInsets = function freeInsets() {
+      var c = M.els.canvas.getBoundingClientRect();
+      var ins = { l: 0, t: 0, r: 0, b: 0 };
+
+      var panel = M.els.panel;
+      if (panel && !panel.hidden) {
+        var pr = panel.getBoundingClientRect();
+        if (pr.width) ins.r = Math.max(0, Math.round(c.right - pr.left + 8));
+      }
+      ['.mm-legend', '.ar-line--float'].forEach(function (sel) {
+        var el = M.els.canvas.querySelector(sel);
+        var r = el && el.getBoundingClientRect();
+        if (r && r.height) ins.b = Math.max(ins.b, Math.round(c.bottom - r.top + 8));
+      });
+      return ins;
+    };
+    M.fit = function fit(smooth, whole) {
       var nodes = M.state.graph.nodes;
       var w = M.els.canvas.clientWidth || 800;
       var hgt = M.els.canvas.clientHeight || 500;
@@ -633,8 +685,18 @@
         x0 = Math.min(x0, n.x - b.w / 2); x1 = Math.max(x1, n.x + b.w / 2);
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
-      // Never open below 55 %: a big map may run past the edge, but its titles stay readable (handoff 061).
-      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, FIT_MIN_K);
+      // Fit into the free area: the legend, the add bar and the card panel are overlays (handoff mindmap-journey).
+      // A map opens at a level where task titles are readable (80 %), filling the free area; when all of it cannot fit
+      // there, the view centres on where the cards are (median of the tasks), not on the empty middle of the box.
+      // "Tout voir" (whole) may go down to 45 %, where the map shows its groups.
+      var core = nodes.filter(function (n) { return n.kind === 'task' || n.kind === 'goal'; });
+      if (!core.length) core = nodes;
+      var xs = core.map(function (n) { return n.x; }).sort(function (a, b) { return a - b; });
+      var ys = core.map(function (n) { return n.y; }).sort(function (a, b) { return a - b; });
+      var focus = { x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
+      var to = global.GraphCanvas.fitViewIn({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, {
+        pad: 24, maxFit: 1.2, minK: whole ? FIT_WHOLE_K : FIT_MIN_K, insets: M.freeInsets(), focus: focus,
+      });
       function show(v) { M.state.view = v; M.applyView(); }
       if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);
       else show(to);
@@ -732,6 +794,28 @@
         }
       });
     };
+    // Arrow keys: the selection moves to the nearest card in that direction; with Alt the selected cards are nudged.
+    M.arrowKey = function arrowKey(dx, dy, nudge) {
+      var picked = M.pickedNodes();
+      if (!picked.length) return false;
+      if (nudge) {
+        var step = S.GRID || 18;
+        M.moveNodes(picked, function () { picked.forEach(function (n) { n.x += dx * step; n.y += dy * step; }); });
+        return true;
+      }
+      var cur = M.nodeById(M.state.selected) || picked[0];
+      var best = null, bestScore = Infinity;
+      M.state.graph.nodes.forEach(function (n) {
+        if (n === cur || (n.kind !== 'task' && n.kind !== 'goal')) return;
+        var along = (n.x - cur.x) * dx + (n.y - cur.y) * dy;
+        var across = Math.abs((n.x - cur.x) * dy) + Math.abs((n.y - cur.y) * dx);
+        if (along <= 1) return;
+        var score = along + across * 2;
+        if (score < bestScore) { bestScore = score; best = n; }
+      });
+      if (best) M.select(best.id);
+      return true;
+    };
     M.openMenu = function openMenu(ev) {
       ev.preventDefault();
       M.closeMenu();
@@ -820,11 +904,16 @@
       }
       items.push(['Coller', 'Ctrl+V', M.pasteClip, !M.state.clip, 'paste']);
       if (count) items.push(['Supprimer', 'Suppr', function () { M.deleteSelection({ force: true }); }, false, 'trash']);
-      items.push(null);
-      items.push(['Aligner horizontalement', '', function () { M.alignNodes('y'); }, count < 2, 'alignH']);
-      items.push(['Aligner verticalement', '', function () { M.alignNodes('x'); }, count < 2, 'alignV']);
-      items.push(['Répartir horizontalement', '', function () { M.distributeNodes('x'); }, count < 3, 'distH']);
-      items.push(['Répartir verticalement', '', function () { M.distributeNodes('y'); }, count < 3, 'distV']);
+      // align and distribute only appear when there is something to align (2) or spread (3)
+      if (count >= 2) {
+        items.push(null);
+        items.push(['Aligner horizontalement', '', function () { M.alignNodes('y'); }, false, 'alignH']);
+        items.push(['Aligner verticalement', '', function () { M.alignNodes('x'); }, false, 'alignV']);
+        if (count >= 3) {
+          items.push(['Répartir horizontalement', '', function () { M.distributeNodes('x'); }, false, 'distH']);
+          items.push(['Répartir verticalement', '', function () { M.distributeNodes('y'); }, false, 'distV']);
+        }
+      }
       items.push(null);
       var picked = M.pickedNodes();
       if (picked.length) {
@@ -1065,6 +1154,10 @@
       else if (mod && k === 'c') { if (M.copySelection()) ev.preventDefault(); }
       else if (mod && k === 'x') { if (M.copySelection()) { ev.preventDefault(); M.deleteSelection({ force: true }); } }
       else if (mod && k === 'v') { ev.preventDefault(); M.pasteClip(); }
+      else if (!mod && !ev.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(ev.key) && !(ev.target && ev.target.closest && ev.target.closest('.mm-bar, .mm-menu, .mm-panel, select, button')) && M.root.isConnected) {
+        var dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+        if (M.arrowKey(dir[0], dir[1], ev.altKey)) ev.preventDefault();
+      }
       else if ((ev.key === 'Delete' || ev.key === 'Backspace') && !M.state.selectedEdge && M.pickedNodes().length) { ev.preventDefault(); M.deleteSelection(); }
     });
     M.menuEl = null;

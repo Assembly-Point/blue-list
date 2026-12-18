@@ -849,6 +849,39 @@ var VIEW_MODES = ['day', 'week', 'month', 'year'];
     return { start: start, end: end, hasTime: true };
   }
 
+  function addMonthsClamped(date, n) {
+    var r = new Date(date.getTime());
+    var day = r.getDate();
+    r.setDate(1);
+    r.setMonth(r.getMonth() + n);
+    var last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+    r.setDate(Math.min(day, last));
+    return r;
+  }
+
+  /**
+   * One keyboard step of a bar: the unit is the grid of the current scale (a quarter of an hour in Jour and
+   * Semaine, a day in Mois, a month in Année). `action` is 'move', 'start' or 'end'; `dir` is -1 or 1.
+   * The end never goes before the start. Returns a new interval, or null when it cannot be stepped.
+   */
+  function stepInterval(interval, action, dir, mode) {
+    if (!interval || !interval.start || !interval.end) return null;
+    var sign = dir < 0 ? -1 : 1;
+    var m = normalizeViewMode(mode);
+    function bump(d) {
+      if (m === 'day' || m === 'week') return new Date(d.getTime() + sign * AGENDA_SNAP_MINUTES * MS_MINUTE);
+      if (m === 'year') return addMonthsClamped(d, sign);
+      return addDays(d, sign);
+    }
+    var start = interval.start;
+    var end = interval.end;
+    if (action === 'move' || action === 'start') start = bump(start);
+    if (action === 'move' || action === 'end') end = bump(end);
+    if (action === 'start' && start.getTime() > end.getTime()) start = new Date(end.getTime());
+    if (action === 'end' && end.getTime() < start.getTime()) end = new Date(start.getTime());
+    return { start: start, end: end, hasTime: m === 'day' || m === 'week' ? true : !!interval.hasTime };
+  }
+
   function orderedInterval(a, b, options) {
     options = options || {};
     var keepTime = !!options.keepTime;
@@ -991,6 +1024,7 @@ var VIEW_MODES = ['day', 'week', 'month', 'year'];
   S.shiftInterval = shiftInterval;
   S.shiftIntervalMs = shiftIntervalMs;
   S.snapDate = snapDate;
+  S.stepInterval = stepInterval;
   S.snapDateTime = snapDateTime;
   S.spanRange = spanRange;
   S.startOfDay = startOfDay;

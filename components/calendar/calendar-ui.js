@@ -500,7 +500,7 @@
      */
     function dayPanel() {
       if (state.mode !== 'month') return null;
-      var box = el('div', 'cal-dock');
+      var box = el('div', 'cal cal-dock');
       box.appendChild(el('div', 'cal-dock-head', cap(fmt(state.day, { weekday: 'long', day: 'numeric', month: 'long' }))));
       var ctx = {
         days: [state.day], items: items(), today: today, month: state.day.slice(0, 7),
@@ -516,8 +516,11 @@
       var grid = global.CalendarGrid.time(ctx);
       global.CalendarDrag.attach(grid, ctx);
       box.appendChild(grid);
-      var hours = grid.querySelector('.cal-hours');
-      if (hours) hours.scrollTop = dockScroll || 7 * global.CalendarGrid.HOUR_PX;
+      // The box is still detached here and a detached element ignores scrollTop: scroll once it is in the page.
+      global.requestAnimationFrame(function () {
+        var live = global.document.querySelector('.tf-panel.is-empty .cal-hours');
+        if (live) live.scrollTop = dockScroll || 7 * global.CalendarGrid.HOUR_PX;
+      });
       return box;
     }
 
@@ -529,6 +532,8 @@
     }
 
     function render() {
+      // Week and day have nothing to show in the empty dock, so it gives its width back to the grid.
+      global.document.body.classList.toggle('cal-no-dock', state.mode !== 'month');
       renderTop();
       renderSide();
       renderStage();

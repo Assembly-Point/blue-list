@@ -128,6 +128,15 @@
     apply: apply,
   };
 
+  // Views kept alive in other frames hear the change through storage, so one switch changes every one of them.
+  if (global.addEventListener) {
+    global.addEventListener('storage', function (e) {
+      if (e.key && e.key !== MODE_KEY && e.key !== STYLE_KEY && e.key !== COLOR_MODE_KEY) return;
+      if (e.key === MODE_KEY && mode() === 'auto' && global.document) global.document.documentElement.removeAttribute('data-color-mode');
+      apply();
+    });
+  }
+
   resetGreenOnce();
   apply();
 })(typeof window !== 'undefined' ? window : this);

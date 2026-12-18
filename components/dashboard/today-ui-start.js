@@ -42,6 +42,14 @@
         M.closePreview();
       }, true);
       document.addEventListener('keydown', function (e) {
+        // Today has no selected row: F2 renames the one under the pointer.
+        if (e.key === 'F2' && M.api.section() === 'today' && M.ui.root && M.ui.root.isConnected) {
+          var hov = M.ui.root.querySelector('.td-task:hover');
+          var hovRow = hov && M.findRow(hov.getAttribute('data-card'));
+          var tag = (e.target && e.target.tagName) || '';
+          if (hovRow && tag !== 'INPUT' && tag !== 'TEXTAREA' && M.api.rename) { e.preventDefault(); M.api.rename(hovRow, hov); }
+          return;
+        }
         if (e.key !== 'Escape') return;
         if (global.CardFields && typeof global.CardFields.isOpen === 'function' && global.CardFields.isOpen()) return;
         if (M.ui.preview && !M.ui.preview.hold) { M.closePreview(); return; }
@@ -1286,7 +1294,12 @@
       else if (M.ui.refocusAdd) {
         M.ui.refocusAdd = false;
         var add = page.querySelector('.td-add input');
-        if (add) add.focus({ preventScroll: true });
+        if (add) {
+          add.focus({ preventScroll: true });
+          // The card just created sits above the field: keep both in view.
+          add.scrollIntoView({ block: 'nearest' });
+          if (M.ui.listEl) M.ui.scrolls.tasks = M.ui.listEl.scrollTop;
+        }
       }
       M.celebrate(day);
       setTimeout(function () { S.WX().refresh(); }, 0);

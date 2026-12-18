@@ -415,6 +415,22 @@
 
   /* ── wiring ──────────────────────────────────────────────────────────── */
 
+  /** A remembered task that was finished since is not "the task in hand": the bar goes back to its empty state. */
+  function dropIfDone(id) {
+    client().then(function (t) {
+      if (!t || state.id !== id) return null;
+      return loadCard(t, id).then(function (d) {
+        if (state.id !== id || !d || percentOf(d) < 100) return;
+        state.id = '';
+        state.name = '';
+        state.data = null;
+        state.shownPct = null;
+        writeJson(FOCUS_KEY, { board: state.board, id: '', name: '' });
+        render(false);
+      });
+    }).catch(function () { /* keep the remembered task */ });
+  }
+
   function mount(slot) {
     if (!slot || ui || !M) return;
     build(slot);
@@ -424,6 +440,7 @@
     else if (saved && saved.id) {
       state.board = saved.board || state.board;
       focus(saved.id, saved.name || '');
+      dropIfDone(saved.id);
     } else render(false);
     renderPoints(false);
     client().then(function () { renderPoints(false); });

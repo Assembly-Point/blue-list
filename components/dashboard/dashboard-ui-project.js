@@ -201,13 +201,13 @@
           e.stopPropagation();
           M.estimateMenu(row, chip);
         },
-      }, [S.icon('clock'), document.createTextNode(empty ? 'Estimer…' : S.DM().formatMinutes(row.estimate))]);
+      }, [S.icon('clock'), S.h('span', { class: 'db-chip-t', text: empty ? 'Estimer…' : S.DM().formatMinutes(row.estimate) })]);
       return chip;
     };
     M.menuChip = function menuChip(cls, title, iconName, text, buildItems) {
       var kids = [];
       if (iconName) kids.push(S.icon(iconName));
-      kids.push(document.createTextNode(text));
+      kids.push(S.h('span', { class: 'db-chip-t', text: text }));
       var chip = S.h('button', {
         class: 'db-chip db-chip--btn' + (cls ? ' ' + cls : ''),
         type: 'button',
@@ -428,7 +428,16 @@
     M.exitComplete = function exitComplete(row, done) {
       row.dueDone = !!done;
       M.write(S.DT().complete(M.t, row, M.state.lists, !!done));
-      M.setStatus(done ? '« ' + row.name + ' » terminée' : '« ' + row.name + ' » rouverte', 'ok');
+      if (done) {
+        // One click completes: give the same way back as the other quick decisions.
+        var undo = function () {
+          if (M.state.undo !== undo) return;
+          M.state.undo = null;
+          M.exitComplete(row, false);
+        };
+        M.state.undo = undo;
+        M.setStatus('« ' + row.name + ' » terminée', 'ok', 8000, { label: 'Annuler', run: undo });
+      } else M.setStatus('« ' + row.name + ' » rouverte', 'ok');
       M.render();
     };
     M.exitArchive = function exitArchive(row) {
@@ -1237,6 +1246,8 @@
       status: S.h('div', { class: 'db-status' }),
     };
     M.shell = S.h('div', { class: 'db-root', tabindex: '-1' }, [M.els.side, S.h('div', { class: 'db-col' }, [M.els.main, M.els.status])]);
+    // A view kept hidden never took focus (its frame is inert); it takes it when shown.
+    global.addEventListener('viewstack:shown', function () { var a = document.activeElement; if (!a || a === document.body) M.shell.focus({ preventScroll: true }); });
     M.root.appendChild(M.shell);
     M.queues = {};
     M.buildSide();

@@ -115,7 +115,7 @@
     var query = '';
     var list = h('div', { class: 'hs-list', role: 'table' });
     var count = h('span', { class: 'cs-count' });
-    var search = h('input', { type: 'search', class: 'cs-search', placeholder: 'Chercher…', 'aria-label': 'Chercher dans l’historique' });
+    var search = h('input', { type: 'search', class: 'cs-search', placeholder: 'Chercher', 'aria-label': 'Chercher dans l’historique' });
 
     // The sort lives in the URL (?tri=vue&sens=asc is restored by a link).
     var params = new URLSearchParams((global.location && global.location.search) || '');
@@ -197,7 +197,7 @@
     // Relative times go stale on an open page.
     global.setInterval(draw, 60000);
     root.textContent = '';
-    root.appendChild(h('div', { class: 'st-head' }, [h('h1', { text: 'Historique' }), count, search]));
+    root.appendChild(h('div', { class: 'st-head' }, [h('h1', { text: 'Historique' }), count, h('label', { class: 'cs-search-box hs-search' }, [icon('search'), search])]));
     root.appendChild(list);
     draw();
   }

@@ -22,10 +22,8 @@
   /* The theme sets `.tp-page` padding with a stronger selector: repeat the class so the bar never covers the bottom. */
   body.has-mobile-nav,
   html body.has-mobile-nav.tp-page.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
-  /* The new-card button floats above the bar. */
-  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + 12px); }
-  /* The floating + covers the last row: the scroll area ends above it (48px button, 12px inset, 16px air). */
-  html body.has-mobile-nav.tp-page.has-mobile-nav:has(.lk-new) { padding-bottom: calc(var(--mn-h) + 76px); }
+  /* The new-card button floats above the bar and the composer; the content reaches down to the composer (no reserved band). */
+  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + var(--ad-dock-h, 0px) + 12px); }
   /* Demo visitors get a floating sign-in pill top right (work-account.js): keep the view name and history clear of it. */
   body.has-mobile-nav:has(.wk-acct.is-floating) .vt-bar { padding-right: 60px; }
   /* Notched phones: the top bar and the floating account pill clear the status bar (needs viewport-fit=cover). */
@@ -107,7 +105,7 @@
   /* The keyboard is up, or a full-height panel is open: the bar steps aside. */
   html:has(input:focus, textarea:focus, [contenteditable='true']:focus) .mn-bar { display: none; }
   html:has(input:focus, textarea:focus, [contenteditable='true']:focus) body.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: 0; }
-  html:has(.tf-panel) .mn-bar,
+  html:has(.tf-panel:not(.is-empty)) .mn-bar, /* an empty docked panel is hidden on a phone and must not take the bar with it */
   html:has(.kb-detail:not([hidden])) .mn-bar,
   html:has(.gantt-card-overlay) .mn-bar { display: none; }
 }

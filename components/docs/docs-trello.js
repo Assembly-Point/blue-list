@@ -528,6 +528,13 @@
     need(await ST().trelloRest(t, '/cards/' + enc(cardId), 'PUT', { closed: true }));
   }
 
+  /** Takes an archived task back onto the board (the undo of archiveTask). */
+  async function restoreTask(t, cardId) {
+    var cur = need(await ST().trelloRest(t, '/cards/' + enc(cardId) + '?fields=name'));
+    if (!cur || !isTaskName(cur.name)) throw fail('not-a-task');
+    need(await ST().trelloRest(t, '/cards/' + enc(cardId), 'PUT', { closed: false }));
+  }
+
   /**
    * When the card's visible description is empty, copy the linked page's text into it (hidden keys stay).
    * A description that already has text is left as it is.
@@ -1112,6 +1119,7 @@
     saveTask: saveTask,
     renameTask: renameTask,
     archiveTask: archiveTask,
+    restoreTask: restoreTask,
     adoptTaskPage: adoptTaskPage,
     loadCardFace: loadCardFace,
     saveCardDesc: saveCardDesc,

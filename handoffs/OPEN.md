@@ -9,9 +9,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-09 claude: browser console tagging, global error toast, crash report, health, backups (items 17 to 19, 2): audit says n/a or partial for a static Trello Power-Up; confirm with the owner before building them for the Worker (workers/trello-sheet-sync).
 - 2026-12-10 · claude: Deploy to bluelist.io fails at "Check the Cloudflare secrets exist" (run 48619909577): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are empty on Assembly-Point/trello-priority-powerup. Not a code bug; owner runs `.\setup-bluelist.bat` (signed in to gh as a repo admin), then re-runs the workflow.
 - 2026-12-10 · claude: optional, in the Trello Power-Up admin set the connector URL to `https://bluelist.io/connector.html` (saves the redirect from `/index.html`).
-2026-12-14 claude: item 10 health: `workers/trello-sheet-sync/src/index.js:112` returns only `{ ok: true }`; add version, builtAt and each dependency state, with a test in `test/`.
 2026-12-14 claude: items 17 and 18 logging: dev server logs to the console only (`scripts/dev-server.js`), and `components/shared/debug-log.js` is opt-in with no fetch/XHR wrap and no `window.onerror` capture. Follow ensure-high-quality items 17 and 18 (tagged `[app:net]` lines, error toast).
-2026-12-14 claude: item 31 `/changelog` (`changelog.html`): add search, one anchor per date, the build version per entry and the "unseen" mark. Data is already in `build-info.json` `releases`.
 2026-12-14 claude: item 32 `/tests`: no page. Write a JSON report from `scripts/run-tests.js` in CI, then render it at `/tests` (the owner's table rules apply).
 2026-12-14 claude: item 33 CI: only `.github/workflows/deploy.yml` (tests run on push to `main` only). Add `ci.yml` on `push` and `pull_request` with `npm run check` and `npm run test:unit`.
 2026-12-14 claude: item 36 OpenAPI: `openapi.json` exists but no browsable `/docs`. Add `docs.html` with Scalar pointing at `./openapi.json`, then a clean URL.
@@ -47,7 +45,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - Old unmerged remote branches (autobots/2be6565f, claude/admiring-bell, loving-carson, project-thread, relaxed-cannon, upbeat-noether): most features already on main; upbeat-noether's Notes slash menu is not. Decide: port it or delete the branches.
 - 2026-12-16 claude: owner: Cloudflare dashboard > Billing > Spend Management: spending limit Workers 3, Durable Objects 2 (USD), so the bill stays at about 10 with the 5 plan. Then check Analytics the next day: requests should be far down.
 2026-12-16 claude: Automations is a concept (components/automations/): build the Worker side (webhooks, encrypted secrets, runner) using the provider and action registry.
-- 2026-12-16 claude: sandbox/e2e/gantt.html crashes on load (missing page-toolbar.js, progress-ring.js/.css script tags): add them.
 2026-12-16 claude: ux100 partial or blocked (rg 'Status:.*(blocked|partial)' handoffs/ux100): card panel icon titles (093), search create action (008), Assistant page connect check (029), context menu shortcuts (095, 096), settings readouts (098). Most fixes were not looked at one by one.
 2026-12-16 claude: any Trello Power-Up still registered on assembly-point.github.io/trello-priority-powerup broke with the repo rename: set its connector URL to https://bluelist.io/connector.html in trello.com/power-ups/admin.
 2026-12-16 claude: Statistics on the demo data shows impossible values (median 9482 days, a negative figure): check the dates in demo-blueberry.js / demo backend against the statistics model.
@@ -58,9 +55,7 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: the hover prefetch inside Trello (components/shared/view-stack.js prefetch) and the bundled pages were not tried inside real Trello: open the board, hover Gantt, click it, and check the console.
 - 2026-12-17 claude: automations: try Telegram, Discord and the OpenRouter block with real accounts on bluelist.io/app/automations (only tested with a fake fetch and a local webhook).
 - 2026-12-17 claude: automations are not in the Drive backup or the export (hidden buckets), disconnecting Telegram does not call deleteWebhook, and "card late" / email / Slack triggers are not built.
-- 2026-12-17 claude: workers/trello-sheet-sync/src/work/store.js defines eraseAll twice (wrangler warns, the second wins): delete the dead one.
 2026-12-17 claude: "En cours" has three icons (Gantt player-play, Table circle-half-2, dropdowns half); unify in one shared statut icon map.
-- 2026-12-17 claude: Gantt ignores a second drag while a save is running (M.state.saving in gantt-ui-*.js): replace the lock with a per-card write queue like components/calendar/calendar-pending.js.
 - 2026-12-17 claude: assistant welcome suggestions not clicked with a real AI: open bluelist.io/app/assistant, new conversation, click one.
 - 2026-12-17 claude: roadmap vote identity is a client header (x-voter), spoofable. See handoffs/2026-12-17-1447-claude-roadmap-vote-identity.md
 - 2026-12-17 claude: Settings > Security has no account info or session list. See handoffs/2026-12-17-1447-claude-security-account-sessions.md
@@ -78,3 +73,11 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-18 claude: error panel everywhere was not seen on a failing view: run `npm run test:pw -- smoke`, then go offline on bluelist.io and open Tableau, Kanban, Gantt, Mindmap (panel plus Réessayer).
 2026-12-18 claude: errors still shown the old way: Parcours toasts (components/journey/journey-ui-sub.js M.toast has no error kind), about 85 one-line status messages (setStatus/say in gantt, mindmap, drive, settings.html), boot screens of popup.html and auth-return.html, and roadmap.html / backup.html which do not load components/shared/error-panel.js. Decide which should use TpErrors.notify.
 - 2026-12-18 claude: "Renommer" is in the card menus of Dashboard, Tableau, Gantt, Kanban and Mindmap, not yet in Calendrier (`menu` in components/calendar/calendar-ui.js), Parcours or the Documents task menu; subtask lines of the triage tree (`subEl` in components/dashboard/triage-tree.js) still rename only from the pane.
+- Statistiques: "Terminées" dates are the card's last activity, so editing a done card re-dates it. Needs Trello `updateCard:dueComplete` actions (new API call) or a stored completion date (calendar-stats, 2026-12-18).
+
+- 2026-12-18 claude: Gantt toolbar is cut off on a phone (sort, filters, completed toggle hidden, no hint it scrolls): belongs to the shared toolbar in components/shared/page-toolbar.css, left to the shell work; wrap or fade the `.pt-bar` overflow there.
+- Documents search with completed tasks hidden shows two flat lines ("Tâches terminées masquées." then "Aucun document ne correspond."); merge into "N terminées masquées" with the eye link in docs-ui-folder.js paintList (scout finding 6.4).
+- Notes: pin then Ctrl+Z restores the flag but not the manual-order position; include ord in the undo inverse in components/keep/keep-ui.js pin handler (scout finding 6.6).
+- Remaining "Cliquer pour ajouter…" empty values outside docs: components/priority/priority-ui-info-field-desc.js (ROW_EMPTY_PROMPTS), entities-ui-paint.js:738, entities-level-ui.js, mindmap-ui-edge.js:1002, automations-*.js; reword with + or pencil per AGENTS.md.
+- Phone header: breadcrumb (.vt-iso-label) overlaps the "Se connecter" pill at 390 px when a task is open (kanban); shell header fix, not the task sheet.
+- Tableau: Ctrl+C / Ctrl+V only checked with synthetic clipboard events (headless Edge fires none for real keys); try the real keys in a headed browser, Tableau and Kanban.

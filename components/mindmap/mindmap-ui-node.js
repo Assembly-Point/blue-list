@@ -173,7 +173,7 @@
       if (M.state.status) {
         var statusKids = M.state.statusKind === 'busy' ? [S.h('i', { class: 'ti ti-loader-2 mm-spin', 'aria-hidden': 'true' }), M.state.status] : [M.state.status];
         if (M.state.statusOpen) statusKids = [S.h('button', { class: 'hp-status-link', title: 'Ouvrir l’historique', onclick: M.state.statusOpen }, [M.state.status])];
-        right.push(S.h('span', { class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
+        right.push(S.h('span', { role: 'status', 'aria-live': 'polite', class: 'mm-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '') }, statusKids));
       }
       right.push(S.h('span', { class: 'mm-count' }, [tasks + (tasks > 1 ? ' tâches' : ' tâche')]));
       var doneCount = M.state.records.filter(function (r) { return S.MM().isClosed(r); }).length;
@@ -262,7 +262,7 @@
         else anyNew = true;
       });
       if (opts.relayout && M.state.layout === 'tree') {
-        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 280 });
+        S.MM().layoutHierarchy(g.nodes, g.edges, { cardW: 230, ringGap: 200 });
         M.separate(g.nodes);
       } else if (opts.relayout || anyNew) {
         if (!opts.relayout) M.placeNearNeighbours(g);
@@ -832,6 +832,8 @@
         });
       }
       M.poseGen++;
+      // the cards being dragged are drawn above all the others, so one never slides under a neighbour
+      nodes.forEach(function (m) { var el = M.nodeEls[m.id]; if (el && el.parentNode) el.parentNode.appendChild(el); });
       if (M.orbitFrame) clearInterval(M.orbitFrame);
       var hold = null;
       if (M.state.rest) {
@@ -1281,7 +1283,7 @@
     M.zoomTools = global.GraphCanvas.zoomTools({
       zoomBy: function (f) { M.zoomBy(f); },
       reset: function () { M.zoomBy(1 / M.state.view.k); },
-      fit: function () { M.fit(true); },
+      fit: function () { M.fit(true, true); },
     });
     M.els.canvas.appendChild(M.zoomTools.el);
     // The legend can fold to its toggle, so it never covers the map on a small screen (handoff 065).
@@ -1300,6 +1302,9 @@
       M.legendItem('at', 'Est fait à'),
     ]);
     M.els.canvas.appendChild(legend);
+    // folded by default: the map keeps the room, the toggle opens it
+    legend.classList.add('is-folded');
+    legend.firstChild.setAttribute('aria-expanded', 'false');
     M.root.appendChild(S.h('div', { class: 'mm-root', tabindex: '-1' }, [M.els.bar, M.els.hint, M.els.canvas]));
     }
   });

@@ -72,7 +72,10 @@
         return;
       }
       if (model) M.els.board.appendChild(M.lanesBoard(model));
-      else cols.forEach(function (c) { M.els.board.appendChild(M.column(c)); });
+      else {
+        cols.forEach(function (c) { M.els.board.appendChild(M.column(c)); });
+        if (!M.state.projects) M.els.board.appendChild(M.addColumnGhost());
+      }
       global.Skeleton.remember('kanban', { cols: cols.map(function (c) { return c.cards.length; }) });
       M.paintBulk();
       M.alignChips();
@@ -230,6 +233,8 @@
         var cardId = res && res.cardId;
         // "… demain": the date is lifted out of the title into the card's due date.
         if (cardId && q.dueDate && global.GanttTrello) global.GanttTrello.saveCardDates(M.t, cardId, { dueDate: q.dueDate }).catch(function () { /* the card exists; the date can be set by hand */ });
+        // A new card always shows at once, even in a column the "hide completed" filter closes.
+        if (cardId) (M.state.reveal = M.state.reveal || {})[cardId] = true;
         if (cardId) M.record({ type: 'create', targetId: cardId, title: name, after: list.name });
         // Trello's client-side card cache can lag right after a REST create: retry before giving up.
         function present() { return !cardId || M.state.rows.some(function (r) { return r.id === cardId; }); }
@@ -239,8 +244,84 @@
             return new Promise(function (resolve) { setTimeout(resolve, 600); }).then(function () { return again(attempt + 1); });
           });
         }
-        return again(0).then(function () { M.setStatus('Carte créée dans « ' + list.name + ' »' + (q.dueDate ? ' · échéance ' + q.dueDate : ''), 'ok'); });
+        return again(0).then(function () {
+          var made = cardId && M.els.board.querySelector('.kb-card[data-id="' + cardId + '"]');
+          if (made) made.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          M.setStatus('Carte créée dans « ' + list.name + ' »' + (q.dueDate ? ' · échéance ' + q.dueDate : ''), 'ok'); });
       });
+    };
+    /** Double-click a column name: edit it in place (Enter saves, Escape cancels, Ctrl+Z undoes). */
+    M.renameList = function renameList(list, nameEl) {
+      var head = nameEl && nameEl.closest('.kb-col-head');
+      if (!list || !head || nameEl.tagName === 'INPUT') return;
+      var input = S.h('input', { class: 'kb-col-name kb-col-name-edit', type: 'text', maxlength: '100', 'aria-label': 'Nom de la colonne' });
+      input.value = list.name || '';
+      var done = false;
+      function finish(save) {
+        if (done) return;
+        done = true;
+        head.setAttribute('draggable', 'true');
+        var prev = list.name || '';
+        var v = input.value.replace(/\s+/g, ' ').trim();
+        if (!save || !v || v === prev) { input.replaceWith(nameEl); return; }
+        list.name = v;
+        M.renderBoard();
+        M.setStatus('Enregistrement…', 'busy');
+        S.TT().renameList(M.t, list.id, v).then(function () {
+          M.record({ type: 'listname', label: 'Colonne', targetId: list.id, title: v, before: prev, after: v, beforeVal: prev, afterVal: v });
+          M.setStatus('Colonne renommée', 'ok');
+          return M.reload({ quiet: true });
+        }, function (err) {
+          list.name = prev;
+          M.renderBoard();
+          M.fail(err);
+        });
+      }
+      ['click', 'dblclick', 'mousedown', 'pointerdown', 'contextmenu'].forEach(function (type) {
+        input.addEventListener(type, function (e) { e.stopPropagation(); });
+      });
+      input.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', function () { finish(true); });
+      head.setAttribute('draggable', 'false');
+      nameEl.replaceWith(input);
+      input.focus();
+      input.select();
+    };
+    /** Trailing ghost column: type a name, Enter creates the list at the end of the board. */
+    M.addColumnGhost = function addColumnGhost() {
+      var ghost = S.h('button', { class: 'kb-add-col', type: 'button', title: 'Ajouter une colonne' }, [S.icon('plus'), S.h('span', { text: 'Ajouter une colonne' })]);
+      ghost.addEventListener('click', function () {
+        var input = S.h('input', { class: 'kb-add-col-input', type: 'text', maxlength: '100', 'aria-label': 'Nom de la colonne', placeholder: 'Nom de la colonne' });
+        var done = false;
+        function finish(save) {
+          if (done) return;
+          done = true;
+          var v = input.value.replace(/\s+/g, ' ').trim();
+          if (!save || !v) { input.replaceWith(ghost); return; }
+          input.disabled = true;
+          M.setStatus('Enregistrement…', 'busy');
+          S.TT().createList(M.t, v).then(function (res) {
+            if (res && res.id) M.record({ type: 'listcreate', label: 'Colonne', targetId: res.id, title: v, after: v });
+            M.setStatus('Colonne « ' + v + ' » créée', 'ok');
+            return M.reload({ quiet: true });
+          }).then(function () {
+            M.els.board.scrollLeft = M.els.board.scrollWidth;
+          }, function (err) { M.fail(err); M.renderBoard(); });
+        }
+        input.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', function () { finish(true); });
+        ghost.replaceWith(input);
+        input.focus();
+      });
+      return ghost;
     };
     M.writeProgress = function writeProgress(cardId, pct) {
       var CT = global.CompletionTrello;
@@ -275,14 +356,18 @@
         })
         .then(function (done) {
           var known = typeof prev === 'number';
-          if (prev !== pct) {
+          // One user action is one undo step: completing a card records a single move that also restores the progress.
+          if (done) {
+            M.record({
+              type: 'move', targetId: row.id, title: row.name, key: 'statut', before: from.statut, after: done.name,
+              beforeVal: from.listId, afterVal: done.id, beforePos: from.pos, afterPos: 'bottom',
+              progressFrom: known ? prev : 0, progressTo: pct,
+            });
+          } else if (prev !== pct) {
             M.record({
               type: known ? 'progress' : 'field', label: 'Progrès', targetId: row.id, title: row.name,
               before: known ? prev + ' %' : '', after: pct + ' %', beforeVal: prev, afterVal: pct,
             });
-          }
-          if (done) {
-            M.record({ type: 'move', targetId: row.id, title: row.name, key: 'statut', before: from.statut, after: done.name, beforeVal: from.listId, afterVal: done.id, beforePos: from.pos, afterPos: 'bottom' });
           }
           M.setStatus(done ? 'Carte terminée — déplacée dans « ' + done.name + ' »' : 'Enregistré', 'ok');
           return M.reload({ quiet: true });
@@ -522,6 +607,12 @@
       if (!M.els.root || !document.body.contains(M.els.root)) return;
       if (M.typingTarget(e.target) && !(e.key === 'Escape' && e.target.classList.contains('sel-box'))) return;
       if (e.target && e.target.closest && e.target.closest('.kb-detail')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === 'a' && !M.state.detailId && !document.querySelector('.tp-context-menu')) {
+        e.preventDefault();
+        M.shownIds().forEach(function (id) { M.state.multi[id] = true; });
+        M.paintPicks();
+        return;
+      }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if ((global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen())) return;
       if (document.querySelector('.tp-context-menu')) return;
@@ -551,6 +642,32 @@
       var row = card && M.findRow(card.getAttribute('data-id'));
       if (row) M.archiveRow(row);
       return !!row;
+    });
+    // Ctrl+C / Ctrl+V: the shared clipboard (components/shared/clip-cards.js). Cards paste into the column of the
+    // picked or focused card, else the first open column.
+    function focusedRow() {
+      var card = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.kb-card[data-id]') : null;
+      return card ? M.findRow(card.getAttribute('data-id')) : null;
+    }
+    global.ClipCards.install({
+      t: M.t,
+      root: M.els.root,
+      editing: function () { return !!M.state.detailId || !!document.querySelector('.tp-context-menu') || (global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen()); },
+      picked: M.pickedRows,
+      focused: function () { var r = focusedRow(); return r ? { row: r } : null; },
+      columns: function () { return ['name', 'statut', 'priority', 'progress', 'due']; },
+      pasteList: function () {
+        var at = M.pickedRows()[0] || focusedRow();
+        var own = at && M.listById(at.listId);
+        if (own) return own;
+        return M.state.lists.filter(function (l) { return l.category !== 'completed' && l.category !== 'canceled' && l.category !== 'blocked'; })[0] || M.state.lists[0];
+      },
+      createRow: function (name, listId) { return S.TT().createRow(M.t, name, listId); },
+      record: M.record,
+      reload: function () { return M.reload({ quiet: true }); },
+      toast: function (entries, label) { if (M.HP) M.HP.toast(entries, label); else M.setStatus(label, 'ok'); },
+      status: M.setStatus,
+      fail: M.fail,
     });
     M.renderBar();
     M.els.board.innerHTML = global.Skeleton.html('kanban.cols');

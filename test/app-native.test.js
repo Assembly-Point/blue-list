@@ -496,3 +496,15 @@ test('app: a session opened before the account was deleted is refused everywhere
   const fresh = await appEnv(store);
   assert.equal((await handleWork(new Request('https://bluelist.io/app/api/me', { headers }), fresh.env, {}, null)).status, 200);
 });
+
+test('native: a new card id carries its creation time like a Trello id, so Statistics can date it', async () => {
+  const { newCardId } = await load('native.js');
+  const { createdAt } = (() => { require('./helpers/load').loadComponent('statistics/statistics-model.js'); return global.StatisticsModel; })();
+  const now = Date.now();
+  const id = newCardId();
+  assert.match(id, /^[0-9a-f]{24}$/);
+  assert.ok(Math.abs(createdAt(id) - now) < 5000);
+  const old = now - 10 * 86400000;
+  assert.ok(Math.abs(createdAt(newCardId(old)) - old) < 1000);
+  assert.ok(createdAt(newCardId(now + 9e9)) <= now + 1000); // never in the future
+});
