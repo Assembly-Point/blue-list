@@ -59,6 +59,9 @@ function startServer(opts) {
     const url = new URL(req.url, 'http://localhost');
     const p = decodeURIComponent(url.pathname);
 
+    // The start page asks who is signed in; signed out, like the real Worker.
+    if (p === '/app/api/me') return send(res, 401, { error: 'unauthorized' });
+
     if (p.indexOf('/__fake/') === 0) {
       const sub = p.slice('/__fake/'.length);
       if (sub === 'power-up.min.js') {
