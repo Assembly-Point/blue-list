@@ -297,7 +297,8 @@
     };
     M.editRowTitle = function editRowTitle(r, nameEl) {
       if (nameEl.querySelector('input')) return;
-      var input = S.h('input', { class: 'db-row-name tri-row-edit', type: 'text', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
+      // Same classes as the name it replaces, so the line keeps its layout (list row or plan card).
+      var input = S.h('input', { class: nameEl.className + ' tri-row-edit', type: 'text', maxlength: '300', spellcheck: 'true', 'aria-label': 'Titre' });
       input.value = r.name || '';
       var done = false;
       function finish(save_) {
@@ -307,7 +308,13 @@
         if (save_ && v && v !== r.name) {
           r.name = v;
           M.save(r, function () { return global.TableTrello.saveName(M.t, r.id, v); });
+          // The open pane shows the same card: keep its title in step.
+          var paneTitle = M.state.selected === r.id ? M.els.main.querySelector('.tri-title[data-fk="title"]') : null;
+          if (paneTitle) paneTitle.value = v;
         }
+        // Put the name back ourselves: only the triage list has a row that refreshRow can rebuild.
+        nameEl.textContent = r.name || '';
+        if (input.isConnected) input.replaceWith(nameEl);
         M.refreshRow(r);
       }
       ['click', 'dblclick', 'mousedown', 'keyup'].forEach(function (ev) {
@@ -323,22 +330,42 @@
       input.focus();
       input.select();
     };
+    /** Rename where the card is shown: its line or plan card, else the title of the open pane. */
+    M.renameCard = function renameCard(row, anchor) {
+      if (!row) return;
+      var sel = '.db-row-name, .db-task-name';
+      var host = anchor && anchor.closest ? anchor.closest('[data-card]') : null;
+      var nameEl = host && host.getAttribute('data-card') === row.id ? host.querySelector(sel) : null;
+      if (!nameEl) {
+        var cards = M.els.main.querySelectorAll('[data-card]');
+        for (var i = 0; i < cards.length && !nameEl; i++) {
+          if (cards[i].getAttribute('data-card') === row.id) nameEl = cards[i].querySelector(sel);
+        }
+      }
+      if (nameEl) return M.editRowTitle(row, nameEl);
+      var title = M.els.main.querySelector('.tri-title[data-fk="title"]');
+      if (title && M.state.selected === row.id) { title.focus(); title.select(); }
+    };
     M.triageRow = function triageRow(r, selected) {
       var sub = (S.WO() && S.WO().stepText(r)) || S.DM().snippet(r.desc, 90);
       return S.h('div', {
         class: 'db-row tri-row' + (selected ? ' is-sel' : ''),
         'data-id': r.id,
         'data-card': r.id,
-        ondblclick: function (e) {
-          var nameEl = e.target && e.target.closest ? e.target.closest('.db-row-name') : null;
-          if (nameEl) M.editRowTitle(r, nameEl);
-        },
-        onclick: function () {
+        onclick: function (e) {
+          // A second click on the name area renames. The browser sends no dblclick here: the first click
+          // redraws the list, so the two clicks land on different elements. Count them ourselves.
+          var last = M.lastRowClick;
+          var now = Date.now();
+          var onName = !!(e && e.target && e.target.closest && e.target.closest('.db-row-main'));
+          var twice = onName && last && last.id === r.id && now - last.at < 450;
+          M.lastRowClick = twice ? null : { id: r.id, at: now };
           M.state.selected = r.id;
           M.state.projectSel = null;
           M.state.subSel = null;
           M.state.docOpen = false;
           M.render();
+          if (twice) { M.renameCard(r); return; }
           // On a phone the pane is above the list: bring it into view.
           if (global.matchMedia && global.matchMedia('(max-width: 760px)').matches) M.els.main.scrollTop = 0;
         },
