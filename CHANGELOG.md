@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
 - Documents : le panneau de gauche s’organise à votre façon. Un `+` sur chaque dossier, document et section crée un document, une liste à cocher, un tableau ou un dossier sur place, on glisse un élément au-dessus ou au-dessous d’un autre pour le placer (ordre manuel gardé pour tout le tableau), et les sections se renomment et se déplacent.
 - Erreurs : partout dans l’application, une erreur s’affiche dans le même panneau, qui dit ce qui s’est passé, comment corriger, avec Réessayer, Copier les détails et Ignorer.
 - Page Marque : deux icônes animées, Réussi (bleuet vert avec un crochet) et Erreur (bleuet rouge avec un x). Au survol, le signe monte sur la couronne comme dans le logo, puis revient au centre.

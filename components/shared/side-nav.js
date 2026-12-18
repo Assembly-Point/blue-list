@@ -94,6 +94,8 @@
     bar.appendChild(brand);
     // Back, forward, undo, redo and history sit top left, by the brand (placeActions fills it).
     bar.appendChild(el('div', 'sn-nav'));
+    // Top centre: the task in hand and its points (focus-bar.js, loaded below).
+    bar.appendChild(el('div', 'sn-focus'));
 
     // Only on pages that load Quick Find (Réglages has its own search).
     if (global.QuickFind || global.CommandPalette) {
@@ -156,7 +158,11 @@
   function alignFind(bar, find) {
     var nav = bar.querySelector('.sn-nav');
     var actions = bar.querySelector('.sn-actions');
+    var focusBar = bar.querySelector('.sn-focus');
+    var hasFocus = !!(focusBar && focusBar.offsetWidth);
     var span = contentSpan(global.document);
+    // With the focus bar in the middle, a page without content blocks still needs a right edge.
+    if (!span && hasFocus) span = { left: -Infinity, right: Infinity };
     var want = { flex: '', width: '', marginLeft: '', marginRight: '' };
     if (span && nav) {
       var gap = 8;
@@ -164,10 +170,15 @@
       var minLeft = find.getBoundingClientRect().left - (parseFloat(global.getComputedStyle(find).marginLeft) || 0);
       // From the bar's edge, not the buttons' position: they move when the search changes width.
       var maxRight = bar.getBoundingClientRect().right - 12 - (actions ? actions.offsetWidth : 0) - gap;
+      // Never under the focus bar in the middle.
+      if (hasFocus) maxRight = Math.min(maxRight, focusBar.getBoundingClientRect().left - gap * 2);
       var left = Math.max(span.left, minLeft);
       var right = Math.min(span.right, maxRight);
       if (right - left >= 160) {
         want = { flex: 'none', width: Math.round(right - left) + 'px', marginLeft: Math.round(left - minLeft) + 'px', marginRight: '0px' };
+      } else if (hasFocus) {
+        // Little room: the search keeps the space up to the bar, from where it starts.
+        want = { flex: 'none', width: Math.max(44, Math.round(maxRight - minLeft)) + 'px', marginLeft: '0px', marginRight: '0px' };
       }
     }
     // Write only what changed: the observer below watches the page, and an equal write must not wake it.
@@ -302,6 +313,28 @@
     doc.body.appendChild(js);
   }
 
+  /** The focus bar (top centre): its model, then the bar, once per page. */
+  function loadFocusBar(doc) {
+    var slot = doc.querySelector('.sn-focus');
+    if (!slot) return;
+    if (global.FocusBar) { global.FocusBar.mount(slot); return; }
+    if (doc.getElementById('fb-script')) return;
+    var css = doc.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = './components/shared/focus-bar.css';
+    doc.head.appendChild(css);
+    var model = doc.createElement('script');
+    model.src = './components/shared/focus-bar-model.js';
+    model.onload = function () {
+      var js = doc.createElement('script');
+      js.id = 'fb-script';
+      js.src = './components/shared/focus-bar.js';
+      js.onload = function () { if (global.FocusBar) global.FocusBar.mount(slot); };
+      doc.body.appendChild(js);
+    };
+    doc.body.appendChild(model);
+  }
+
   function decorate(container) {
     var doc = global.document;
     if (!container || !doc.body || doc.querySelector('.sn-top')) return;
@@ -312,6 +345,7 @@
     container.insertBefore(newTaskButton(), container.firstChild);
     container.appendChild(grip());
     placeActions(container);
+    loadFocusBar(doc);
     followContent(doc.querySelector('.sn-top'));
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
