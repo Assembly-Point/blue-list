@@ -1,0 +1,140 @@
+/* Phone navigation (mobile-nav.js): bottom bar + "Plus" sheet. Hidden from 761px up, where the side panel takes over. */
+.mn-bar, .mn-sheet, .mn-title { display: none; }
+
+@media (max-width: 760px) {
+  html { --mn-h: calc(56px + env(safe-area-inset-bottom, 0px)); }
+
+  /* The bottom bar replaces the tab strip; the top bar keeps the title, search and account. */
+  body.has-mobile-nav .vt-tabs { display: none; }
+  body.has-mobile-nav .vt-bar { align-items: center; min-height: 48px; padding-bottom: 0; gap: 8px; }
+  body.has-mobile-nav .vt-utils { margin-left: auto; }
+  body.has-mobile-nav.mn-has-search .vt-utils .vt-search { display: none; }
+  /* No gap: an empty history box would otherwise push the search icon off the edge the other pages use. */
+  body.has-mobile-nav .vt-utils,
+  body.has-mobile-nav .vt-hist { gap: 0; }
+  .mn-title {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0;
+    font-size: 17px; font-weight: 600; color: var(--tp-text);
+  }
+  .mn-title .ti { font-size: 20px; color: var(--tp-text-muted); flex: none; }
+  .mn-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* The theme sets `.tp-page` padding with a stronger selector: repeat the class so the bar never covers the bottom. */
+  body.has-mobile-nav,
+  html body.has-mobile-nav.tp-page.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
+  /* The new-card button floats above the bar. */
+  body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + 12px); }
+  /* The floating + covers the last row: the scroll area ends above it (48px button, 12px inset, 16px air). */
+  html body.has-mobile-nav.tp-page.has-mobile-nav:has(.lk-new) { padding-bottom: calc(var(--mn-h) + 76px); }
+  /* Demo visitors get a floating sign-in pill top right (work-account.js): keep the view name and history clear of it. */
+  body.has-mobile-nav:has(.wk-acct.is-floating) .vt-bar { padding-right: 60px; }
+  /* Notched phones: the top bar and the floating account pill clear the status bar (needs viewport-fit=cover). */
+  body.has-mobile-nav .vt-bar { padding-top: env(safe-area-inset-top, 0px); }
+  html body.has-mobile-nav .wk-acct.is-floating { top: calc(11px + env(safe-area-inset-top, 0px)); }
+  /* The assistant composer sits above the bottom bar (its height is reserved in the body padding). */
+  html body.has-mobile-nav.tp-page--assistant .agent-composer--dock { margin-bottom: var(--mn-h); }
+  /* Composer: one line at rest, grows when it has focus, so the chat keeps most of the screen. */
+  body.tp-page--assistant .agent-composer--dock .agent-composer-input { min-height: 0; max-height: 40px; }
+  body.tp-page--assistant .agent-composer--dock:focus-within .agent-composer-input { max-height: 40vh; }
+
+  .mn-bar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    height: var(--mn-h); box-sizing: border-box; padding: 0 4px env(safe-area-inset-bottom, 0px);
+    background: var(--tp-surface); border-top: 1px solid var(--tp-border);
+  }
+  /* The top bar already names the view: the page's own heading would repeat it. */
+  body.has-mn-title .st-head > h1 { display: none; }
+  .mn-item {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 0; border: 0; background: transparent; color: var(--tp-text-muted); font: inherit; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .mn-item .ti { font-size: 22px; padding: 2px 16px; border-radius: 14px; }
+  /* 10.5px so "Dashboard" fits a seven-slot bar at 390px, and the idle names keep full text colour (dimmed by opacity) so they read in both themes. */
+  .mn-label { font-size: 10.5px; letter-spacing: -0.2px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-item:not(.is-on) .mn-label { color: var(--tp-text); opacity: 0.8; }
+  /* Search gets a label like its neighbours, so every slot takes the same width. */
+  .mn-search { flex: 1 1 0; }
+  .mn-item.is-on { color: var(--tp-primary); font-weight: 600; }
+  .mn-item.is-on .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  .mn-item:active .ti { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  .mn-item:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: -2px; }
+
+  .mn-sheet { display: block; position: fixed; inset: 0; z-index: 46; }
+  .mn-sheet[hidden] { display: none; }
+  .mn-back { position: absolute; inset: 0; background: rgba(9, 30, 66, 0.45); }
+  .mn-card {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 75dvh; overflow-y: auto; overscroll-behavior: contain;
+    box-sizing: border-box; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--tp-surface); color: var(--tp-text); border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 32px rgba(9, 30, 66, 0.3);
+    animation: mn-up 0.18s ease-out;
+  }
+  .mn-grab { width: 36px; height: 4px; margin: 2px auto 8px; border-radius: 2px; background: var(--tp-border); }
+  .mn-row {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 14px;
+    border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+  }
+  .mn-row .ti { font-size: 22px; color: var(--tp-text-muted); }
+  .mn-row.is-on { color: var(--tp-primary); font-weight: 600; }
+  .mn-row.is-on .ti { color: inherit; }
+  .mn-depth-1 { padding-left: 38px; }
+  .mn-depth-2 { padding-left: 62px; font-size: 15px; }
+  .mn-depth-2 .ti { font-size: 18px; }
+  /* A folding heading (Avancé): a label, not a button. */
+  .mn-group { min-height: 36px; margin-top: 4px; color: var(--tp-text-muted); font-size: 13px; font-weight: 600; cursor: default; }
+  .mn-group .ti { font-size: 18px; }
+  /* Edit mode: small icon buttons at the end of each row. */
+  .mn-edit { cursor: default; min-height: 44px; }
+  .mn-edit.is-dim { opacity: 0.5; }
+  .mn-edit .mn-row-label { flex: 1; min-width: 0; }
+  .mn-ic { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px;
+    background: transparent; color: var(--tp-text-muted); cursor: pointer; }
+  .mn-ic .ti { font-size: 20px; color: inherit; }
+  .mn-ic:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  .mn-ic:disabled { opacity: 0.3; cursor: default; }
+  .mn-edit-head { margin: 10px 14px 2px; font-size: 12px; font-weight: 600; color: var(--tp-text-muted);}
+  .mn-edit-note { margin: 0 14px 4px; font-size: 12px; color: var(--tp-text-muted); }
+  .mn-edit-toggle, .mn-edit-reset { margin-top: 6px; border-top: 1px solid var(--tp-border); border-radius: 0 0 10px 10px; }
+  .mn-edit-reset { color: var(--tp-text-muted); font-size: 14px; }
+  .mn-row:active { background: var(--tp-surface-hover, rgba(0, 0, 0, 0.06)); }
+  @keyframes mn-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Kanban: one column per swipe, the next one peeking in (Trello mobile). */
+  .kb-board { scroll-snap-type: x mandatory; scroll-padding: 0 12px; }
+  .kb-col { scroll-snap-align: start; flex-basis: calc(100vw - 56px); width: calc(100vw - 56px); }
+
+  /* The keyboard is up, or a full-height panel is open: the bar steps aside. */
+  html:has(input:focus, textarea:focus, [contenteditable='true']:focus) .mn-bar { display: none; }
+  html:has(input:focus, textarea:focus, [contenteditable='true']:focus) body.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: 0; }
+  html:has(.tf-panel) .mn-bar,
+  html:has(.kb-detail:not([hidden])) .mn-bar,
+  html:has(.gantt-card-overlay) .mn-bar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .mn-card { animation: none; } }
+
+/* Phone: toolbars are one swipeable row, never four wrapped rows that eat the screen (Gantt). The row scrolls
+   sideways; scrollbars are hidden (view-shell.css), so the scroll is the swipe itself. */
+@media (max-width: 600px) {
+  .tb-bar, .gantt-toolbar, .kb-bar, .mm-bar, .jy-bar, .dc-toolbar {
+    flex-wrap: nowrap !important; height: auto !important; max-height: none !important;
+    overflow-x: auto !important; overflow-y: hidden !important; row-gap: 0; scrollbar-width: none;
+  }
+  .tb-bar > *, .gantt-toolbar > *, .kb-bar > *, .mm-bar > *, .jy-bar > *, .dc-toolbar > * { flex: none; }
+  .mn-card { max-height: 88dvh; }
+  .pt-bar .pt-left, .pt-bar .pt-right { flex-wrap: nowrap !important; min-width: 0; max-width: none; }
+}
+
+/* Phone dashboard: the sections are a horizontal tab row with their names, not a narrow icon column. */
+@media (max-width: 760px) {
+  /* The section strip sits above the page; in a row it would squeeze the page to a sliver. */
+  html body .db-root { flex-direction: column; }
+  html body .db-side.sp { width: auto; max-width: 100%; height: auto; flex: none; }
+  html body .db-side .sp-head, html body .db-side .sp-search, html body .db-side .db-badge { display: none; }
+  html body .db-side .db-nav-label { display: inline; flex: none; white-space: nowrap; }
+  html body .db-side .db-nav-list {
+    flex-direction: row; gap: 4px; padding: 4px 8px; overflow-x: auto; scrollbar-width: none;
+  }
+  html body .db-side .db-nav { flex: none; white-space: nowrap; }
+}

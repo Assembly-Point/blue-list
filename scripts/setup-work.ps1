@@ -17,6 +17,8 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding 
 $Root = Split-Path -Parent $PSScriptRoot
 $WorkerDir = Join-Path $Root "workers\trello-sheet-sync"
 $RedirectUri = "https://alderoberge.com/work/api/auth/google/callback"
+# The open app at bluelist.io/app uses the same Google client; it needs its own redirect URI.
+$AppRedirectUri = "https://bluelist.io/app/api/auth/google/callback"
 
 function Write-Step([string]$Text) { Write-Host "`n== $Text ==" -ForegroundColor Cyan }
 function Write-Info([string]$Text) { Write-Host "  $Text" -ForegroundColor DarkGray }
@@ -95,6 +97,7 @@ try {
   Write-Host "  Dans Google Cloud Console > APIs et services > Identifiants > Creer des identifiants > ID client OAuth (Application Web)"
   Write-Host "  ajoutez cette URI de redirection autorisee (aussi sur un client existant, ex. celui de /storage):"
   Write-Host "    $RedirectUri" -ForegroundColor Green
+  Write-Host "    $AppRedirectUri   (application ouverte bluelist.io/app)" -ForegroundColor Green
   try { Set-Clipboard -Value $RedirectUri; Write-Host "  (URI copiee dans le presse-papiers)" -ForegroundColor DarkGray } catch { }
   if (-not ($GoogleClientId -and $GoogleClientSecret)) {
     try { Start-Process "https://console.cloud.google.com/apis/credentials" } catch { Write-Host "  https://console.cloud.google.com/apis/credentials" }

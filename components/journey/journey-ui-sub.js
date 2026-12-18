@@ -37,6 +37,15 @@
         M.state.board = data || M.state.board;
         if (global.Isolation) global.Isolation.adopt(M.t, (M.state.board && M.state.board.cards) || [], M.state.board && M.state.board.goals);
         M.state.status = '';
+        if (global.ItemUrl) ['task', 'goal'].forEach(function (kind) {
+          global.ItemUrl.restore(kind, function (id) {
+            var goals = (M.state.board.goals && M.state.board.goals.nodes) || [];
+            if (!(kind === 'task' ? M.recOf(id) : goals.some(function (g) { return g.id === id; }))) return false;
+            M.state.selected = id;
+            M.state.focus = id;
+            M.state.scrollTo = id;
+          });
+        });
         if (!M.state.didHl && global.location) {
           var hl = new URLSearchParams(global.location.search).get('hl');
           if (hl && M.recOf(hl)) {
@@ -308,6 +317,11 @@
     M.itemOf = function itemOf(n) {
       var rec = M.recOf(n.parent);
       var items = (rec && rec.items) || [];
+      if (n.parentItemId) {
+        for (var p = 0; p < items.length; p++) {
+          if (items[p] && String(items[p].id) === n.parentItemId) items = items[p].items || [];
+        }
+      }
       for (var i = 0; i < items.length; i++) if (items[i] && String(items[i].id) === n.itemId) return items[i];
       return null;
     };
@@ -315,17 +329,23 @@
       if (!n.itemId) return null;
       var done = n.state !== 'done';
       return M.editItems(n.parent, done ? 'Sous-tâche terminée' : 'Sous-tâche rouverte', function (data) {
-        return { data: S.CT().applyItemProgress(data, n.itemId, done ? 100 : 0) };
+        return { data: M.subProgress(data, n, done ? 100 : 0) };
       });
     };
     M.setSubProgress = function setSubProgress(n, pct) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, pct >= 100 ? 'Sous-tâche terminée' : 'Progrès ' + pct + ' %', function (data) {
-        return { data: S.CT().applyItemProgress(data, n.itemId, pct) };
+        return { data: M.subProgress(data, n, pct) };
       });
     };
+    /** A nested subtask is set through its parent item; a first-level one directly. */
+    M.subProgress = function subProgress(data, n, pct) {
+      return n.parentItemId
+        ? S.CT().applyChecklistItemProgress(data, n.parentItemId, n.itemId, pct)
+        : S.CT().applyItemProgress(data, n.itemId, pct);
+    };
     M.blockSub = function blockSub(n) {
-      if (!n.itemId || n.state === 'done') return null;
+      if (!n.itemId || n.parentItemId || n.state === 'done') return null;
       var next = n.state !== 'blocked';
       return M.editItems(n.parent, next ? 'Sous-tâche bloquée' : 'Sous-tâche débloquée', function (data) {
         return { data: S.CT().setItemBlocked(data, n.itemId, next) };
@@ -334,14 +354,25 @@
     M.renameSub = function renameSub(n, text) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, 'Renommée', function (data) {
-        return { data: S.CT().applyItemText(data, n.itemId, text) };
+        return { data: n.parentItemId ? S.CT().applyChecklistItemText(data, n.parentItemId, n.itemId, text) : S.CT().applyItemText(data, n.itemId, text) };
+      });
+    };
+    /** Moves a first-level subtask under a sibling (one level of nesting, as the card stores it). */
+    M.nestSub = function nestSub(n, target) {
+      var gt = S.GT();
+      if (!n.itemId || n.parentItemId || !target.itemId || target.parentItemId || target.parent !== n.parent || !gt) return null;
+      return M.editItems(n.parent, 'Sous-tâche déplacée', function (data) {
+        var item = (data.items || []).filter(function (i) { return i && i.id === n.itemId; })[0];
+        if (!item || item.linkedCardId || (item.items && item.items.length)) { M.toast('Impossible : elle contient déjà des sous-tâches'); return null; }
+        var added = S.CT().addChecklistItem(data, target.itemId, item.text, { progress: item.progress, estimatedMinutes: item.estimatedMinutes });
+        return added.item ? { data: gt.removeTopLevelItem(added.data, n.itemId) } : null;
       });
     };
     M.deleteSub = function deleteSub(n) {
       var gt = S.GT();
       if (!n.itemId || !gt || typeof gt.removeTopLevelItem !== 'function') return null;
-      return M.editItems(n.parent, 'Sous-tâche supprimée', function (data) {
-        return { data: gt.removeTopLevelItem(data, n.itemId) };
+      return M.editItems(n.parent, 'Sous-tâche archivée', function (data) {
+        return { data: n.parentItemId ? S.CT().removeChecklistItem(data, n.parentItemId, n.itemId) : gt.removeTopLevelItem(data, n.itemId) };
       });
     };
     M.setSubDue = function setSubDue(n, day) {
@@ -349,20 +380,20 @@
       var item = M.itemOf(n) || {};
       var parts = { startDate: item.startDate, startTime: item.startTime, dueDate: day, dueTime: day ? item.dueTime : '' };
       return M.editItems(n.parent, day ? 'Échéance réglée' : 'Échéance retirée', function (data) {
-        return { data: S.CT().applyItemDates(data, n.itemId, null, parts) };
+        return { data: n.parentItemId ? S.CT().applyItemDates(data, n.parentItemId, n.itemId, parts) : S.CT().applyItemDates(data, n.itemId, null, parts) };
       });
     };
     M.setSubEstimate = function setSubEstimate(n, minutes) {
       if (!n.itemId) return null;
       return M.editItems(n.parent, minutes ? 'Effort réglé' : 'Effort retiré', function (data) {
-        return { data: S.CT().applyItemEstimate(data, n.itemId, minutes || null, { lock: true }) };
+        return { data: n.parentItemId ? S.CT().applyChecklistItemEstimate(data, n.parentItemId, n.itemId, minutes || null, { lock: true }) : S.CT().applyItemEstimate(data, n.itemId, minutes || null, { lock: true }) };
       });
     };
-    M.addSub = async function addSub(cardId, text) {
+    M.addSub = async function addSub(cardId, text, parentItemId) {
       var title = String(text || '').replace(/\s+/g, ' ').trim();
       if (!title) return null;
-      var out = await M.editItems(cardId, 'Sous-tâche ajoutée', function (data) {
-        var added = S.CT().addLocalItem(data, title);
+      var out = await M.editItems(cardId, parentItemId ? 'Sous-sous-tâche ajoutée' : 'Sous-tâche ajoutée', function (data) {
+        var added = parentItemId ? S.CT().addChecklistItem(data, parentItemId, title) : S.CT().addLocalItem(data, title);
         return added.item ? { data: added.data, item: added.item } : null;
       });
       return out;
@@ -372,6 +403,13 @@
       M.state.draftText = '';
       if (M.live && M.live.byPos['add:' + cardId]) M.paint();
       else M.selectNode(cardId, 'task');
+    };
+    /** Opens the field for a subtask under a subtask (one level, as the card stores it). */
+    M.startAddingUnder = function startAddingUnder(n) {
+      if (!n.itemId || n.parentItemId) return;
+      M.state.adding = 'sub:' + n.parent + ':' + n.itemId;
+      M.state.draftText = '';
+      M.paint();
     };
     M.openCard = function openCard(id) {
       var rec = M.recOf(id);
@@ -478,8 +516,7 @@
         id: n.id,
         timer: setTimeout(function () {
           M.pendingPick = null;
-          if (n.kind === 'check') M.selectNode(n.parent, 'task');
-          else M.selectNode(n.id, n.kind === 'task' ? 'task' : 'project');
+          M.inspect(n.kind === 'check' ? n.parent : n.id);
         }, 260),
       };
     };
@@ -501,13 +538,16 @@
       var items = [
         { id: 'done', label: done ? 'Rouvrir' : 'Terminer', icon: done ? 'circle' : 'circle-check', action: function () { M.toggleSub(n); } },
       ];
-      if (!done) {
+      if (!done && !n.parentItemId) {
         items.push({
           id: 'block',
           label: n.state === 'blocked' ? 'Débloquer' : 'Bloquer',
           icon: 'player-pause',
           action: function () { M.blockSub(n); },
         });
+      }
+      if (!done && !n.parentItemId) {
+        items.push({ id: 'subsub', label: 'Nouvelle sous-tâche', icon: 'plus', action: function () { M.startAddingUnder(n); } });
       }
       items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', action: function () { M.editName(node, n); } });
       items.push({ sep: true });
@@ -529,14 +569,14 @@
       if (n.dueDate) dues.push({ id: 'dnone', label: 'Retirer la date', icon: 'calendar-off', action: function () { M.setSubDue(n, ''); } });
       items.push({ id: 'due', label: 'Échéance', icon: 'calendar-event', children: dues });
       var efforts = [5, 15, 30, 60, 120, 240].map(function (m) {
-        return { id: 'e' + m, label: S.JM().formatMinutes(m), icon: 'clock', checked: n.minutes === m, action: function () { M.setSubEstimate(n, m); } };
+        return { id: 'e' + m, label: S.JM().formatMinutes(m), icon: global.CardFields.estimateIcon(m), checked: n.minutes === m, action: function () { M.setSubEstimate(n, m); } };
       });
       if (n.minutes) efforts.push({ id: 'enone', label: 'Non estimée', icon: 'clock-off', action: function () { M.setSubEstimate(n, 0); } });
       items.push({ id: 'estimate', label: 'Effort', icon: 'clock', children: efforts });
       items.push({ sep: true });
       items.push({ id: 'open', label: 'Ouvrir la carte', icon: 'external-link', action: function () { M.openCard(n.parent); } });
       items.push({ sep: true });
-      items.push({ id: 'delete', label: 'Supprimer', icon: 'trash', danger: true, action: function () { M.deleteSub(n); } });
+      items.push({ id: 'delete', label: 'Archiver la sous-tâche', icon: 'archive', danger: true, action: function () { M.deleteSub(n); } });
       if (global.Isolation && n.parent && n.itemId) {
         items = items.concat(global.Isolation.menuItems({
           cardId: n.parent,
@@ -614,8 +654,18 @@
       if (items.length) global.ContextMenu.show(point, items);
     };
     M.paint = function paint() {
+      if (global.ItemUrl && !M.state.loading) {
+        var sel = M.state.selected;
+        var card = sel && M.recOf(sel);
+        var goal = sel && !card && ((M.state.board.goals && M.state.board.goals.nodes) || []).filter(function (g) { return g.id === sel; })[0];
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl(card ? 'task' : 'goal', card || goal ? sel : '', card ? card.name : goal && (goal.label || goal.name || goal.title));
+      }
       M.live = null;
       var search = M.container.querySelector('.jy-search');
+      var shown = M.container.querySelector('.jy-insp-scroll');
+      M.container.jyScroll = shown && M.state.selected === M.container.jyScrollId ? shown.scrollTop : 0;
+      M.container.jyScrollId = M.state.selected;
       var keepFocus = search && document.activeElement === search;
       var caret = keepFocus ? search.selectionStart : null;
       M.blurGuard = true;
@@ -643,6 +693,7 @@
         now: now,
         hereId: here,
         adding: M.state.adding,
+        metaOf: function (n) { return n.kind === 'task' ? M.taskMeta(n) : S.countLabel(n.counts); },
       });
       var byPos = Object.create(null);
       view.nodes.forEach(function (n) {
@@ -664,11 +715,13 @@
       var body = S.el('div', 'jy-body');
       var stage = S.el('div', 'jy-stage');
       stage.appendChild(M.mapOf(graph, view, byPos));
-      stage.appendChild(M.detail(graph, full));
       body.appendChild(stage);
-      body.appendChild(M.queue(full, here));
+      var scrolled = M.container.jyScroll || 0;
+      var inspector = M.inspector(graph, full);
+      body.appendChild(inspector || M.queue(full, here));
       root.appendChild(body);
       M.container.appendChild(root);
+      if (inspector && scrolled) inspector.querySelector('.jy-insp-scroll').scrollTop = scrolled;
       global.Skeleton.remember('journey', { nodes: view.nodes.length, now: Math.min(full.now.length, 10), blocked: Math.min(full.blocked.length, 6) });
 
       if (keepFocus) {
@@ -700,10 +753,16 @@
         M.state.fitNext = true;
         M.paint();
       });
+      if (global.SearchScope) {
+        global.SearchScope.bind(search, function (q) {
+          M.state.query = q;
+          M.state.fitNext = true;
+          M.paint();
+        });
+      }
       var searchBox = S.el('label', 'tp-search');
       searchBox.appendChild(S.icon('search'));
       searchBox.appendChild(search);
-      row.appendChild(searchBox);
 
       var zoom = S.el('div', 'jy-zoom');
       zoom.setAttribute('role', 'group');
@@ -723,7 +782,6 @@
         });
         zoom.appendChild(b);
       });
-      row.appendChild(zoom);
 
       var eye = S.el('button', 'jy-iconbtn' + (M.state.hideDone ? '' : ' is-quiet'));
       eye.type = 'button';
@@ -733,7 +791,6 @@
         M.state.hideDone = global.HideDone ? global.HideDone.toggle() : !M.state.hideDone;
         M.paint();
       });
-      row.appendChild(eye);
 
       var tidy = S.el('button', 'jy-iconbtn' + (Object.keys(M.state.pos).length ? '' : ' is-quiet'));
       tidy.type = 'button';
@@ -741,30 +798,34 @@
       tidy.setAttribute('aria-label', 'Réorganiser');
       tidy.appendChild(S.icon('sitemap'));
       tidy.addEventListener('click', function () { M.resetPos(); });
-      row.appendChild(tidy);
 
+      var flag = null;
       if (M.state.authGoals === false) {
-        var flag = S.el('button', 'jy-iconbtn is-quiet');
+        flag = S.el('button', 'jy-iconbtn is-quiet');
         flag.type = 'button';
         flag.title = 'Objectifs';
         flag.appendChild(S.icon('flag-3'));
         flag.addEventListener('click', M.connectGoals);
-        row.appendChild(flag);
       }
 
+      // The crumb only shows while something is focused: its home icon goes back to the "Carte" zoom,
+      // so the word "Carte" is not repeated next to the zoom control (handoff 068).
       var crumb = S.el('div', 'jy-crumb');
-      var home = S.el('button', '', 'Carte');
-      home.type = 'button';
-      home.addEventListener('click', function () {
-        M.state.zoom = 'overview';
-        M.state.focus = null;
-        M.state.selected = null;
-        M.state.fitNext = true;
-        M.paint();
-      });
-      crumb.appendChild(home);
       var trailId = M.state.focus || M.state.selected;
       if (trailId && graph.byId[trailId]) {
+        var home = S.el('button', 'jy-crumb-home');
+        home.type = 'button';
+        home.title = 'Carte';
+        home.setAttribute('aria-label', 'Carte');
+        home.appendChild(S.icon('home'));
+        home.addEventListener('click', function () {
+          M.state.zoom = 'overview';
+          M.state.focus = null;
+          M.state.selected = null;
+          M.state.fitNext = true;
+          M.paint();
+        });
+        crumb.appendChild(home);
         S.JM().chain(graph, trailId).forEach(function (step) {
           crumb.appendChild(S.el('span', '', '/'));
           var b = S.el('button', '', step.name);
@@ -773,14 +834,13 @@
           crumb.appendChild(b);
         });
       }
-      row.appendChild(crumb);
 
       var key = S.el('div', 'jy-key');
       key.appendChild(M.keyItem('', 'Contribue'));
       key.appendChild(M.keyItem('is-needs', 'Nécessite'));
       key.appendChild(M.keyItem('is-after', 'Ensuite'));
       key.appendChild(M.keyItem('is-cross', 'Aussi'));
-      row.appendChild(key);
+      window.PageToolbar.arrange(row, [searchBox, '|', zoom, tidy, flag, '|', crumb], [key, eye, 'history']);
       return row;
     };
     M.keyItem = function keyItem(cls, label) {
@@ -794,7 +854,7 @@
     M.mapOf = function mapOf(graph, view, byPos) {
       var gcm = M.GC();
       var wrap = S.el('div', 'jy-map');
-      var pct = S.el('span', 'jy-zoomtools-pct', M.state.view ? Math.round(M.state.view.k * 100) + ' %' : '100 %');
+      var zoom = null;
       var nodeEls = Object.create(null);
       var refs = Object.create(null);
       var handles = [];
@@ -802,7 +862,7 @@
         view: M.state.view || undefined,
         onView: function (v) {
           M.state.view = v;
-          pct.textContent = Math.round(v.k * 100) + ' %';
+          if (zoom) zoom.sync(v.k);
         },
         onBackground: function (target) {
           var w = target && target.closest && target.closest('.jy-wire');
@@ -819,19 +879,48 @@
         if (!a || !b) return;
         if (M.isTree(ref.e)) {
           var tw = gcm.treeWire(a, b);
+          ref.route = null;
+          ref.solid = [{ fixed: true, pts: tw.pts }];
           ref.line.setAttribute('d', tw.d);
           ref.hit.setAttribute('d', tw.d);
           ref.arrow.setAttribute('d', '');
           ref.ends = [tw.p1, tw.p2];
           return;
         }
+        var around = global.GraphRoute.route(a, b, Object.keys(byPos).map(function (k) { return byPos[k]; }));
+        if (around) {
+          ref.route = around; // painted by spreadWires, with the others
+          ref.ends = [around.p1, around.p2];
+          return;
+        }
+        ref.route = null;
         var w = gcm.wireBetween(a, b);
         var dist = Math.sqrt(Math.pow(w.p2.x - w.p1.x, 2) + Math.pow(w.p2.y - w.p1.y, 2));
+        ref.solid = global.GraphRoute.stubs(w.p1, w.p2);
         var j = gcm.arrowJoin(w.p2, dist);
         ref.line.setAttribute('d', gcm.wirePath(w.p1, { x: j.base.x, y: j.base.y, nx: j.base.nx, ny: j.base.ny }));
         ref.hit.setAttribute('d', w.d);
         ref.arrow.setAttribute('d', j.d);
         ref.ends = [w.p1, w.p2];
+      }
+
+      /** Draw the routed wires, pulled apart from each other and from the fixed ones. */
+      function spreadWires() {
+        var routed = [];
+        var wires = [];
+        Object.keys(refs).forEach(function (k) {
+          var ref = refs[k];
+          if (ref.route) routed.push(ref);
+          else wires = wires.concat(ref.solid || []);
+        });
+        var fixed = wires.length;
+        var out = global.GraphRoute.spread(wires.concat(routed.map(function (ref) { return { pts: ref.route.pts }; })));
+        routed.forEach(function (ref, i) {
+          var d = global.GraphRoute.draw(ref.route, out[fixed + i]);
+          ref.line.setAttribute('d', d.line);
+          ref.hit.setAttribute('d', d.hit);
+          ref.arrow.setAttribute('d', d.arrow);
+        });
       }
 
       view.edges.forEach(function (e) {
@@ -852,11 +941,11 @@
         refs[e.id] = { e: e, g: g, hit: hit, line: line, arrow: arrow, ends: null };
         drawEdge(refs[e.id]);
       });
+      spreadWires();
 
-      function redrawAround(id) {
-        Object.keys(refs).forEach(function (k) {
-          if (nodeIds(refs[k].e).indexOf(id) >= 0) drawEdge(refs[k]);
-        });
+      function redrawAround() {
+        Object.keys(refs).forEach(function (k) { drawEdge(refs[k]); });
+        spreadWires();
         drawHandles();
       }
 
@@ -942,15 +1031,31 @@
         }
         if (n.kind === 'check') {
           // a subtask moves on its own (the card's drag takes it along); a click selects its card (a double-click renames it)
+          // dropping a first-level subtask on a sibling nests it under that one (as dropping a card on a goal sets its parent)
+          var subTarget = function (ev) {
+            if (n.parentItemId || !ev || !global.document) return null;
+            var els = global.document.elementsFromPoint(ev.clientX, ev.clientY);
+            for (var i = 0; i < els.length; i++) {
+              var hit = els[i].closest && els[i].closest('.jy-node.is-check:not(.is-add)');
+              var tn = hit && byPos[hit.getAttribute('data-id')];
+              if (tn && tn.id !== n.id && tn.kind === 'check' && tn.parent === n.parent && tn.itemId && !tn.parentItemId) return tn;
+            }
+            return null;
+          };
           gc.dragNode(node, {
             node: n,
-            onMove: function (x, y) {
+            onMove: function (x, y, ev) {
               node.style.left = x + 'px';
               node.style.top = y + 'px';
+              var tn = subTarget(ev);
+              mark(tn ? tn.id : null);
               redrawAround(n.id);
             },
-            onEnd: function (moved) {
+            onEnd: function (moved, ev) {
+              mark(null);
               if (!moved) return;
+              var into = subTarget(ev);
+              if (into) { M.nestSub(n, into); return; }
               var owner = byPos[n.parent];
               if (!owner) return;
               n.offX = n.x - owner.x;
@@ -993,21 +1098,20 @@
       });
       drawHandles();
 
-      var tools = S.el('div', 'jy-zoomtools gc-nodrag');
-      function tool(name, title, fn) {
-        var b = S.el('button', 'jy-zoomtools-btn');
-        b.type = 'button';
-        b.title = title;
-        b.setAttribute('aria-label', title);
-        b.appendChild(S.icon(name));
-        b.addEventListener('click', fn);
-        tools.appendChild(b);
-      }
-      tool('zoom-out', 'Dézoomer', function () { gc.zoomBy(1 / 1.25); });
-      tools.appendChild(pct);
-      tool('zoom-in', 'Zoomer', function () { gc.zoomBy(1.25); });
-      tool('focus-2', 'Tout voir', function () { M.fitNow(); });
-      wrap.appendChild(tools);
+      var tools = gcm.zoomTools({
+        zoomBy: function (f) { gc.zoomBy(f); },
+        reset: function () { gc.zoomBy(1 / gc.view.k); },
+        fit: function () { M.fitNow(true); },
+      });
+      zoom = tools;
+      tools.sync(gc.view.k);
+      wrap.appendChild(tools.el);
+      // double-click on empty canvas: type the new card right away
+      gc.el.addEventListener('dblclick', function (ev) {
+        if (ev.target.closest && ev.target.closest('.gc-node, .gc-nodrag, .jy-wire, button, input')) return;
+        var add = wrap.querySelector('.ar-input');
+        if (add) add.focus({ preventScroll: true });
+      });
 
       if (M.state.toast) {
         var tip = S.el('div', 'jy-toast');
@@ -1047,7 +1151,7 @@
         M.toast('Pas créée');
       }
     };
-    M.fitNow = function fitNow() {
+    M.fitNow = function fitNow(smooth) {
       if (!M.live || !M.live.view.nodes.length) return;
       var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
       M.live.view.nodes.forEach(function (n) {
@@ -1055,7 +1159,13 @@
         box.x1 = Math.max(box.x1, n.x + n.w); box.y1 = Math.max(box.y1, n.y + n.h);
       });
       var s = M.live.gc.size();
-      M.live.gc.setView(M.GC().fitView(box, s.w, s.h, 40, 1, 0.3));
+      var gc = M.live.gc;
+      var to = M.GC().fitView(box, s.w, s.h, 40, 1, 0.3);
+      // opening a tall route: stay readable and start at its top; "Tout voir" still shows everything
+      var readable = 0.65;
+      if (!smooth && to.k < readable) to = { k: readable, x: s.w / 2 - ((box.x0 + box.x1) / 2) * readable, y: 40 - box.y0 * readable };
+      if (smooth) M.GC().glide(gc.view, to, gc.setView);
+      else gc.setView(to);
     };
     M.revealSmoothly = function revealSmoothly(gc, n) {
       var s = gc.size();
@@ -1162,8 +1272,9 @@
       zoom: 'overview',
       focus: null,
       selected: null,
-      query: '',
+      query: global.SearchScope ? global.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: global.HideDone ? global.HideDone.get() : true,
+      sideFolded: false, // the queue or inspector panel is folded to its rail (handoff 067)
       toast: '',
       toastToken: 0,
       undo: [],

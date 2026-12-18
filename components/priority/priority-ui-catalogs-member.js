@@ -1,5 +1,5 @@
 /**
- * Priority UI + scoring for the Cerveau / Priorité Power-Up.
+ * Priority UI + scoring for the Blue List / Priorité Power-Up.
  * Loaded via <script> — exposes window.PriorityUI (no module bundler).
  *
  * Role: pure UI + math for the card popup editor (popup.html). Does NOT talk
@@ -132,6 +132,85 @@ function playPriorityUiSound(name, opts) {
    */
   var URGENCY_MIGRATION_MODE = 'part_b';
   var URGENCY_REVIEW_THRESHOLD_10 = 8;
+
+  /** Impact as shown: levels 0..5. Stored values stay 0-10 (level x 2), so scoring is unchanged. */
+  var IMPACT_LEVELS = [
+    { label: 'Zéro', icon: 'number-0', detail: 'Aucun effet.' },
+    { label: 'Un plus', icon: 'thumb-up', detail: 'Un petit plus, appréciable.' },
+    { label: 'Une personne', icon: 'user', detail: 'Aide une personne.' },
+    { label: 'Équipe', icon: 'users-group', detail: 'Touche toute l’équipe.' },
+    { label: 'Organisation', icon: 'building', detail: 'Touche toute l’organisation.' },
+    { label: 'Monde', icon: 'world', detail: 'Touche le monde.' }
+  ];
+
+  function impactLevelOf(value) {
+    var n = Number(value);
+    return isFinite(n) ? Math.max(0, Math.min(5, Math.round(n / 2))) : 0;
+  }
+
+  /** Facilité keeps its 0..10 digits; each pair of values shares a battery icon. */
+  var EASE_ICONS = ['battery', 'battery', 'battery-low', 'battery-low', 'battery-half',
+    'battery-half', 'battery-full', 'battery-full', 'battery-charging', 'battery-charging', 'battery-charging'];
+
+  /** Buttons showing the scale digit and its icon; onPick and set() speak stored values (0-10). */
+  function createLevelPicker(key, label, onPick) {
+    var impact = key === 'impact';
+    var items = impact
+      ? IMPACT_LEVELS.map(function (l, n) {
+          // Level 0's icon is the digit itself, so it is not drawn twice.
+          return { value: n * 2, digit: n, icon: n ? l.icon : '', title: l.label };
+        })
+      : EASE_ICONS.map(function (icon, n) { return { value: n, digit: n, icon: icon, title: n + ' sur 10' }; });
+    var el = document.createElement('div');
+    el.className = 'level-picker';
+    el.setAttribute('role', 'radiogroup');
+    el.setAttribute('aria-label', label);
+    var buttons = items.map(function (item) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-pick';
+      btn.setAttribute('role', 'radio');
+      btn.title = item.title;
+      btn.setAttribute('aria-label', item.digit + ' ' + item.title);
+      var digit = document.createElement('span');
+      digit.textContent = String(item.digit);
+      btn.appendChild(digit);
+      if (item.icon) {
+        var glyph = document.createElement('i');
+        glyph.className = 'ti ti-' + item.icon;
+        glyph.setAttribute('aria-hidden', 'true');
+        btn.appendChild(glyph);
+      }
+      btn.addEventListener('click', function () { onPick(item.value); });
+      el.appendChild(btn);
+      return btn;
+    });
+    function set(value) {
+      var on = impact ? impactLevelOf(value) : Math.max(0, Math.min(10, Math.round(value)));
+      buttons.forEach(function (btn, n) { btn.setAttribute('aria-checked', n === on ? 'true' : 'false'); });
+    }
+    return { el: el, set: set };
+  }
+
+  /** Impact and Facilité replace their range slider with the buttons; the input keeps the value. */
+  function mountLevelPicker(input, wrap, key, label, onPick) {
+    input.hidden = true;
+    var picker = createLevelPicker(key, label, onPick);
+    wrap.appendChild(picker.el);
+    return picker;
+  }
+
+  function formatSliderLevel(n) {
+    return Math.abs(n - Math.round(n)) < 0.01 ? String(Math.round(n)) : n.toFixed(1);
+  }
+
+  function formatSignedPoints(value) {
+    var n = Number(value);
+    var abs = Math.abs(n).toFixed(1);
+    if (n > 0.0005) return '+' + abs;
+    if (n < -0.0005) return '\u2212' + abs;
+    return '0.0';
+  }
 
   var EMPRESSEMENT_OPTIONS = [
     { id: 'aucun', label: 'Aucun', index: 0 },
@@ -583,7 +662,7 @@ function playPriorityUiSound(name, opts) {
    * Card-local one-offs live in cardPriority.memberRoleCustoms (custom-* ids).
    */
   var BUILTIN_MEMBER_ROLES = [
-    { id: 'subtitles', label: 'Sous-titres', icon: 'captions' },
+    { id: 'subtitles', label: 'Sous-titres', icon: 'badge-cc' },
     { id: 'coloring', label: '\u00c9talonnage', icon: 'palette' },
     { id: 'editing', label: 'Montage', icon: 'scissors' },
     { id: 'music', label: 'Musique et effets sonores', icon: 'music' }
@@ -655,6 +734,8 @@ function playPriorityUiSound(name, opts) {
   }
 
   function normalizeMemberRoleIconKey(raw, fallback) {
+    // Boards saved 'captions', which is not a Tabler glyph (blank icon).
+    if (raw === 'captions') return 'badge-cc';
     return normalizeTaskTypeIconKey(raw, fallback || 'tag');
   }
 
@@ -985,6 +1066,12 @@ function playPriorityUiSound(name, opts) {
   S.HARD_PENALTY_FLOOR = HARD_PENALTY_FLOOR;
   S.IMPACT_EXP = IMPACT_EXP;
   S.IMPACT_FACTOR_DEFS = IMPACT_FACTOR_DEFS;
+  S.IMPACT_LEVELS = IMPACT_LEVELS;
+  S.impactLevelOf = impactLevelOf;
+  S.EASE_ICONS = EASE_ICONS;
+  S.mountLevelPicker = mountLevelPicker;
+  S.formatSliderLevel = formatSliderLevel;
+  S.formatSignedPoints = formatSignedPoints;
   S.IMPACT_SYNERGY_PER_EXTRA = IMPACT_SYNERGY_PER_EXTRA;
   S.MAX_CUSTOM_ASSIGNEES = MAX_CUSTOM_ASSIGNEES;
   S.MAX_CUSTOM_ASSIGNEE_NAME_LEN = MAX_CUSTOM_ASSIGNEE_NAME_LEN;

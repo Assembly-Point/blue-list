@@ -1,5 +1,5 @@
 /**
- * Member profile — personal preferences & feature flags for a custom Cerveau
+ * Member profile - personal preferences & feature flags for a custom Blue List
  * experience. Stored at member/private (same privacy lane as agentProvider).
  * Exposes window.UserProfile (no bundler).
  *
@@ -26,7 +26,7 @@
 
   var STORAGE_KEY = 'userProfile';
   var MAX_NAME = 80;
-  var MAX_ROLE = 80;
+  var MAX_ROLE = 340; // several role tags joined by ", "
   var MAX_NOTES = 400;
   var MAX_AGENT_NAME = 40;
   var MAX_AGENT_PERSONALITY = 900;
@@ -100,6 +100,12 @@
     sky: { hi: '#dff4ff', mid: '#8ec8e8', lo: '#5aa8d0', glow: '#3f8ab3' }
   };
 
+  /** Blueberry calyx drawn on top of the 40x40 avatar face, whatever its colour. */
+  var BERRY_CROWN =
+    '<path class="agent-face-crown" d="M20 2.4l1.6 2.9 3.6.1-2.4 2.3 1.1 3.3-3.9-1.7-3.9 1.7 1.1-3.3-2.4-2.3 3.6-.1z" ' +
+    'fill="rgba(16,32,84,0.62)" stroke="rgba(16,32,84,0.62)" stroke-width="0.8" stroke-linejoin="round"/>' +
+    '<circle class="agent-face-crown" cx="20" cy="7" r="1.5" fill="rgba(8,16,48,0.7)"/>';
+
   /** Permanent face shape / feature set (independent of emotion & color). */
   var AGENT_FACE_KEYS = ['classic', 'soft', 'bold', 'sly', 'calm', 'spark'];
 
@@ -118,7 +124,7 @@
     yellow: ['Soleil', 'Lemon', 'Banana', 'Honey', 'Gold', 'Butter', 'Canary'],
     green: ['Lime', 'Pea', 'Kiwi', 'Moss', 'Clover', 'Jade', 'Olive'],
     purple: ['Plum', 'Grape', 'Fig', 'Violet', 'Lilac', 'Orchid', 'Raisin'],
-    blue: ['Blueberry', 'Ocean', 'Sky', 'Azure', 'Cobalt', 'Indigo', 'Denim'],
+    blue: ['Blue', 'Blueberry', 'Ocean', 'Sky', 'Azure', 'Cobalt', 'Indigo', 'Denim'],
     pink: ['Cherry', 'Blush', 'Rose', 'Peony', 'Berry', 'Cotton', 'Petal'],
     red: ['Apple', 'Tomato', 'Paprika', 'Ruby', 'Cherry', 'Berry', 'Cranberry'],
     teal: ['Mint', 'Aqua', 'Lagoon', 'Seafoam', 'Jade', 'Tide', 'Foam'],
@@ -128,7 +134,7 @@
 
   /**
    * Personality seeds for the dice button.
-   * Sound like a real person you'd actually want help from — not a persona costume.
+   * Sound like a real person you'd actually want help from - not a persona costume.
    * Keep each under MAX_AGENT_PERSONALITY. FR.
    */
   var AGENT_PERSONALITIES = [
@@ -216,14 +222,16 @@
   };
 
   /** Opt-in beta features (default off). */
-  var EXPERIMENTAL_KEYS = ['objectif'];
+  var EXPERIMENTAL_KEYS = ['objectif', 'landing'];
 
   var EXPERIMENTAL_LABELS = {
-    objectif: 'Objectifs (objectifs et projets)'
+    objectif: 'Objectifs (objectifs et projets)',
+    landing: 'Page d’accueil détaillée'
   };
 
   var EXPERIMENTAL_HINTS = {
-    objectif: 'Section Objectif sur les cartes, badges et paramètres Objectifs → Projets'
+    objectif: 'Section Objectif sur les cartes, badges et paramètres Objectifs → Projets',
+    landing: 'Affiche l’aperçu des vues et les fonctionnalités sous le haut de la page d’accueil'
   };
 
   var TONE_KEYS = ['concise', 'detailed', 'friendly'];
@@ -331,7 +339,9 @@
       agentFace: 'classic',
       /** Opt-in console diagnostics (member-scoped; not sent to the LLM). */
       debugLogging: false,
-      /** Open the Cerveau editor modal automatically when a card is opened. */
+      /** Shows technical details and copy-ID tools (member-scoped). */
+      developerMode: false,
+      /** Open the Blue List editor modal automatically when a card is opened. */
       autoOpenCerveau: true,
       updatedAt: ''
     };
@@ -644,7 +654,7 @@
   }
 
   /**
-   * Fill missing agent color / name with a random color-based identity.
+   * Fill missing agent color / name: the default is Blue, a blueberry.
    * Does not overwrite a custom name unless forceName is true.
    */
   function ensureAgentIdentity(profile, options) {
@@ -652,7 +662,7 @@
     var p = normalizeProfile(profile);
     var changed = false;
     if (!p.agentColor || options.forceColor) {
-      p.agentColor = pickRandomAgentColor();
+      p.agentColor = 'blue';
       changed = true;
     }
     var needName =
@@ -660,7 +670,7 @@
       !p.agentName ||
       (options.resyncStockName && isStockAgentName(p.agentName));
     if (needName) {
-      p.agentName = pickAgentNameForColor(p.agentColor);
+      p.agentName = p.agentColor === 'blue' ? 'Blue' : pickAgentNameForColor(p.agentColor);
       changed = true;
     }
     return { profile: p, changed: changed };
@@ -843,7 +853,8 @@
       agentColor: normalizeAgentColor(src.agentColor),
       agentFace: normalizeAgentFace(src.agentFace),
       debugLogging: src.debugLogging === true,
-      // Default ON — only an explicit false disables auto-open.
+      developerMode: src.developerMode === true,
+      // Default ON - only an explicit false disables auto-open.
       autoOpenCerveau: src.autoOpenCerveau !== false,
       updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : ''
     };
@@ -859,6 +870,10 @@
     var p = normalizeProfile(profile);
     if (EXPERIMENTAL_KEYS.indexOf(key) === -1) return false;
     return p.experimental[key] === true;
+  }
+
+  function isDeveloperMode(profile) {
+    return normalizeProfile(profile).developerMode === true;
   }
 
   function isDebugLoggingEnabled(profile) {
@@ -1160,6 +1175,14 @@
     return loadCache.inflight;
   }
 
+  /** The public landing page reads this flag from localStorage (same origin), since visitors have no profile. */
+  function mirrorLanding(profile) {
+    try {
+      if (profile.experimental && profile.experimental.landing === true) localStorage.setItem('bluelist.landingDetails', '1');
+      else localStorage.removeItem('bluelist.landingDetails');
+    } catch (e) { /* storage unavailable */ }
+  }
+
   async function save(t, profile) {
     if (!t || typeof t.set !== 'function') {
       dbgLog('userProfile', 'save', { ok: false, reason: 'no-client' });
@@ -1169,6 +1192,7 @@
     next.updatedAt = new Date().toISOString();
     await t.set('member', 'private', STORAGE_KEY, next);
     rememberProfile(next);
+    mirrorLanding(next);
     dbgLog('userProfile', 'save', { ok: true });
     return next;
   }
@@ -1220,6 +1244,7 @@
     AGENT_PERSONALITIES: AGENT_PERSONALITIES,
     AGENT_FACE_KEYS: AGENT_FACE_KEYS,
     AGENT_FACE_LABELS: AGENT_FACE_LABELS,
+    BERRY_CROWN: BERRY_CROWN,
     MAX_AGENT_NAME: MAX_AGENT_NAME,
     MAX_AGENT_PERSONALITY: MAX_AGENT_PERSONALITY,
     emptyProfile: emptyProfile,
@@ -1242,6 +1267,7 @@
     ensureAgentIdentity: ensureAgentIdentity,
     isFeatureEnabled: isFeatureEnabled,
     isExperimentalEnabled: isExperimentalEnabled,
+    isDeveloperMode: isDeveloperMode,
     isDebugLoggingEnabled: isDebugLoggingEnabled,
     isAutoOpenCerveauEnabled: isAutoOpenCerveauEnabled,
     applyFeaturesToCard: applyFeaturesToCard,

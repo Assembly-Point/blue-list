@@ -1,0 +1,55 @@
+/* Assistant page chat: the dock's message box (assistant-dock.css) over the agent composer's own styles. */
+.tp-page--priority.tp-page--assistant .agent-composer.agent-composer--dock {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 6px;
+}
+.tp-page--priority.tp-page--assistant .agent-composer--dock .tp-tab-complete-wrap,
+.tp-page--priority.tp-page--assistant .agent-composer--dock .tp-tab-complete-wrap:focus-within {
+  flex: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.tp-page--priority.tp-page--assistant .agent-composer--dock .agent-composer-input,
+.tp-page--priority.tp-page--assistant .agent-composer--dock .tp-tab-complete-wrap .agent-composer-input:focus,
+.tp-page--priority.tp-page--assistant .agent-composer--dock .tp-tab-complete-wrap .agent-composer-input:focus-visible {
+  min-height: 40px;
+  max-height: 220px;
+  padding: 9px 10px 7px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  line-height: 22px;
+  resize: none;
+}
+.tp-page--priority.tp-page--assistant .agent-composer--dock .tp-tab-complete-ghost {
+  padding: 9px 10px 7px;
+  line-height: 22px;
+}
+.tp-page--priority.tp-page--assistant .agent-composer--dock .ad-dock-send { flex: none; margin-left: auto; }
+.tp-page--priority.tp-page--assistant .agent-composer--dock .agent-send-btn-label { display: none; }
+.tp-page--assistant .ad-dock-atts { max-width: 880px; width: 100%; margin: 0 auto; }
+/* The chips replace the old mode select. */
+.tp-page--priority.tp-page--assistant .agent-composer-foot .agent-model-mode-wrap { display: none; }
+.tp-page--priority.tp-page--assistant .agent-composer--dock .agent-send-btn.ad-dock-send {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tp-text) !important;
+  color: var(--tp-surface) !important;
+}
+.tp-page--priority.tp-page--assistant .agent-composer--dock:not(.has-files):has(.agent-composer-input:placeholder-shown) .ad-dock-send { opacity: 0.55; }
+.tp-page--priority.tp-page--assistant .agent-composer--dock .ad-dock-send .ti { color: inherit !important; }
+/* The composer's own stop button replaces the pill on the waiting row. */
+.tp-page--priority.tp-page--assistant .agent-turn-status .agent-turn-btn { display: none; }

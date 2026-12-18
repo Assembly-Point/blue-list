@@ -146,6 +146,7 @@
         M.state.filter = M.els.search.value;
         M.paintList();
       });
+      if (window.SearchScope) window.SearchScope.bind(M.els.search, function (q) { M.state.filter = q; M.paintList(); });
       M.els.side.appendChild(S.SP().search(M.els.search));
       M.els.side.appendChild(M.els.sideList);
       // empty area of the list: drop = move to the root, right-click = create / sort menu
@@ -220,12 +221,54 @@
         return true;
       });
     };
+    var SEC_KEY = 'bl.docs.shut';
+    var shut = {};
+    try { shut = JSON.parse(global.localStorage.getItem(SEC_KEY)) || {}; } catch (err) { shut = {}; }
+    function setShut(key, on) {
+      if (on) shut[key] = 1;
+      else delete shut[key];
+      S.remember(SEC_KEY, JSON.stringify(shut));
+    }
+    // A search looks inside closed sections too.
+    function isShut(key) { return !!shut[key] && !String(M.state.filter || '').trim(); }
+    M.sectionHead = function sectionHead(key, label, iconName) {
+      var closed = isShut(key);
+      return S.h('div', { class: 'dc-sec' }, [
+        S.h('button', {
+          class: 'dc-sec-head',
+          type: 'button',
+          'data-sec': key,
+          'aria-expanded': closed ? 'false' : 'true',
+          onclick: function () {
+            setShut(key, !shut[key]);
+            M.paintList();
+            var again = M.els.sideList.querySelector('[data-sec="' + key + '"]');
+            if (again) again.focus();
+          },
+        }, [S.icon(iconName), S.h('span', { class: 'dc-sec-label', text: label }), S.icon(closed ? 'chevron-right' : 'chevron-down')]),
+      ]);
+    };
+    // Opening or creating an item unfolds its section, so it is never hidden on arrival.
+    var shownId = '';
+    function revealCurrent(rows) {
+      var cur = M.state.current && M.state.current.id;
+      if (!cur || cur === shownId) return;
+      var key = M.taskById(cur) || M.taskParentOf(cur) ? 'tasks' : '';
+      var top = 'notes';
+      rows.forEach(function (r) {
+        if (!r.depth) top = r.type === 'folder' ? 'docs' : 'notes';
+        if (!key && r.type !== 'folder' && r.doc.id === cur) key = top;
+      });
+      if (!key) return;
+      shownId = cur;
+      if (shut[key]) setShut(key, false);
+    }
     M.paintTaskSection = function paintTaskSection(list) {
       var all = M.state.tasks || [];
       if (!all.length) return;
       var hide = global.HideDone ? global.HideDone.get() : true;
       var done = all.filter(function (d) { return d.dueComplete; }).length;
-      var head = S.h('div', { class: 'dc-sec' }, [S.h('span', { class: 'dc-sec-label', text: 'Tâches' })]);
+      var head = M.sectionHead('tasks', 'Tâches', 'checkbox');
       if (done && global.HideDone) {
         var hdBtn = S.h('button', {
           class: 'dc-sec-toggle',
@@ -243,6 +286,7 @@
         head.appendChild(hdBtn);
       }
       list.appendChild(head);
+      if (isShut('tasks')) return;
       var tasks = M.visibleTasks();
       if (!tasks.length) {
         list.appendChild(S.h('p', {
@@ -287,7 +331,51 @@
           ]),
           more,
         ]));
+        // Sub-documents live under their task, indented like nested notes.
+        M.state.docs.filter(function (k) { return M.taskParentOf(k.id) === d.id; }).forEach(function (k) {
+          var kOn = M.state.current && M.state.current.id === k.id;
+          var kMore = S.h('button', {
+            class: 'dc-item-more',
+            title: 'Actions',
+            'aria-label': 'Actions du document',
+            onclick: function (e) {
+              e.stopPropagation();
+              M.openDocMenu(kMore, k.id);
+            },
+          }, [S.icon('dots')]);
+          var kRow = S.h('div', {
+            class: 'sp-row dc-item' + (kOn ? ' is-on' : ''),
+            style: 'padding-left:24px',
+            role: 'option',
+            'aria-selected': kOn ? 'true' : 'false',
+            tabindex: '0',
+            'data-id': k.id,
+            onclick: function () { M.openDoc(k.id); },
+            onkeydown: function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                M.openDoc(k.id);
+              }
+            },
+            oncontextmenu: function (e) {
+              e.preventDefault();
+              M.openDocMenu(kMore, k.id);
+            },
+          }, [
+            M.itemIcon(k, M.subjectGlyph(k.subject)),
+            S.h('span', { class: 'dc-item-main' }, [
+              S.h('span', { class: 'dc-item-title', text: k.title }),
+              S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(k.updatedAt) }),
+            ]),
+            kMore,
+          ]);
+          list.appendChild(kRow);
+        });
       });
+    };
+    M.taskParentOf = function taskParentOf(docId) {
+      var p = M.state.idx && M.state.idx.parents && M.state.idx.parents[docId];
+      return p && (M.state.tasks || []).some(function (t) { return t.id === p; }) ? p : '';
     };
     M.taskById = function taskById(id) {
       return (M.state.tasks || []).filter(function (x) { return x.id === id; })[0]
@@ -297,19 +385,22 @@
       return !!((opts && opts.asTask) || M.taskById(id));
     };
     M.paintList = function paintList() {
+      if (M.state.current) M.syncDocUrl(); // a rename changes the slug
       var list = M.els.sideList;
       list.textContent = '';
       if (!M.state.docsLoaded) {
         list.innerHTML = global.Skeleton.html('docs.list');
         return;
       }
-      var rows = S.DM().folderRows(M.state.docs, M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
+      var rows = S.DM().folderRows(M.state.docs.filter(function (d) { return !M.taskParentOf(d.id); }), M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
       global.Skeleton.remember('docs', { items: rows.length + (M.state.tasks ? M.state.tasks.length : 0) });
       var pend = M.state.pendingFolder;
       if (pend && pend.parent && !rows.some(function (r) { return r.type === 'folder' && r.folder.id === pend.parent; })) pend = M.state.pendingFolder = null;
+      revealCurrent(rows);
+      if (pend && !pend.parent && shut.docs) setShut('docs', false);
       M.paintTaskSection(list);
-      if (pend && !pend.parent) list.appendChild(M.newFolderRow(0));
       if (!rows.length && !pend) {
+        shownId = '';
         if (M.state.filter || !(M.state.tasks || []).length) {
           list.appendChild(
             S.h('p', {
@@ -321,8 +412,15 @@
         M.appendAddRow(list);
         return;
       }
-      if ((M.state.tasks || []).length) list.appendChild(S.h('div', { class: 'dc-sec' }, [S.h('span', { class: 'dc-sec-label', text: 'Notes' })]));
+      // Loose documents are the notes; each folder and what it holds is under Documents.
+      var notes = [];
+      var filed = [];
+      var bucket = notes;
       rows.forEach(function (r) {
+        if (!r.depth) bucket = r.type === 'folder' ? filed : notes;
+        bucket.push(r);
+      });
+      function paintRow(r) {
         if (r.type === 'folder') {
           list.appendChild(M.folderRow(r));
           if (pend && pend.parent === r.folder.id) list.appendChild(M.newFolderRow(r.depth + 1));
@@ -368,7 +466,18 @@
         ]);
         M.wireDrag(row, 'doc', d.id, M.docFolderOf(d.id));
         list.appendChild(row);
-      });
+      }
+      if (notes.length) {
+        list.appendChild(M.sectionHead('notes', 'Notes', 'post-it'));
+        if (!isShut('notes')) notes.forEach(paintRow);
+      }
+      if (filed.length || (pend && !pend.parent)) {
+        list.appendChild(M.sectionHead('docs', 'Documents', 'file-text'));
+        if (!isShut('docs')) {
+          if (pend && !pend.parent) list.appendChild(M.newFolderRow(0));
+          filed.forEach(paintRow);
+        }
+      }
       M.appendAddRow(list);
       M.bindDocInsert();
     };
@@ -794,6 +903,7 @@
     M.newFolder = function newFolder(parentId) {
       M.state.filter = '';
       M.els.search.value = '';
+      if (window.SearchScope) window.SearchScope.set('', M.els.search);
       if (parentId) M.setFolderOpen(parentId, true);
       M.state.pendingFolder = { parent: parentId || '', value: '' };
       M.paintList();
@@ -1184,7 +1294,7 @@
       openFolders: S.loadOpenFolders(),
       sort: S.loadSort(),
       docsLoaded: false,
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       current: null, // {id,title,body,rev,updatedAt} as last loaded / saved
       authOk: true,
       sources: null,
@@ -1244,13 +1354,14 @@
       links: S.h('div', { class: 'dc-backlinks', hidden: true }),
       empty: S.h('div', { class: 'dc-empty', hidden: true }),
       outline: S.h('aside', { class: 'dc-outline', 'aria-label': 'Plan du document' }),
+      task: S.h('aside', { class: 'dc-taskpanel', 'aria-label': 'Tâche', hidden: true }),
       suggest: S.h('div', { class: 'dc-suggest', hidden: true, role: 'listbox' }),
       toast: S.h('div', { class: 'dc-toast', hidden: true, role: 'status', 'aria-live': 'polite' }),
       status: S.h('span', { class: 'dc-status' }),
     };
     M.shell = S.h('div', { class: 'dc-root is-booting', tabindex: '-1' }, [
       M.els.banner,
-      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline]),
+      S.h('div', { class: 'dc-main' }, [M.els.side, M.els.main, M.els.outline, M.els.task]),
       M.els.suggest,
       M.els.toast,
     ]);

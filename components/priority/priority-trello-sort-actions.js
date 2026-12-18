@@ -192,8 +192,23 @@
     });
   }
 
+  // A view opened directly on bluelist.io has no Trello around it, so the handshake can never finish.
+  // The same view without Trello lives under /app/. Returns '' when the page must stay where it is.
+  var APP_VIEWS = /^\/(dashboard|gantt|table|kanban|mindmap|journey|docs|entities|notes|assistant|statistics|automations|settings)(\.html)?$/;
+  function standaloneAppUrl(win) {
+    var loc = win && win.location;
+    if (!loc || loc.hostname !== 'bluelist.io' || win.parent !== win) return '';
+    if (!APP_VIEWS.test(loc.pathname)) return '';
+    return '/app' + loc.pathname + (loc.search || '') + (loc.hash || '');
+  }
+
   // Shared iframe bootstrap: DOM-ready client + post-handshake callback.
   function initIframePage(onReady) {
+    var appUrl = standaloneAppUrl(global);
+    if (appUrl) {
+      global.location.replace(appUrl);
+      return new Promise(function () {});
+    }
     dbgLog('iframe.init.start');
     return createIframeClientDeferred().then(function (t) {
       dbgLog('iframe.client.ready');
@@ -1390,6 +1405,7 @@
     createIframeClient: createIframeClient,
     createIframeClientDeferred: createIframeClientDeferred,
     initIframePage: initIframePage,
+    standaloneAppUrl: standaloneAppUrl,
     runWhenIframeReady: runWhenIframeReady,
     syncIframeTheme: syncIframeTheme,
     COLOR_MODE_STORAGE_KEY: COLOR_MODE_STORAGE_KEY,
@@ -1418,6 +1434,7 @@
   S.getCardNeighborhood = getCardNeighborhood;
   S.indexByPos = indexByPos;
   S.initIframePage = initIframePage;
+  S.standaloneAppUrl = standaloneAppUrl;
   S.isLikelyRestToken = isLikelyRestToken;
   S.isPluginDataConflict = isPluginDataConflict;
   S.isRestAuthorized = isRestAuthorized;

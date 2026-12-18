@@ -49,7 +49,10 @@
     if (M.resolvedModel && M.resolvedModel !== M.p.model) {
       M.p = S.normalizeProvider(Object.assign({}, M.p, { model: M.resolvedModel }));
     }
+    M.llm = M.options.llm || {};
+    if (M.llm.model) M.p = S.normalizeProvider(Object.assign({}, M.p, { model: M.llm.model }));
     M.context = S.buildContext(M.bridge);
+    if (M.options.contextCards === 0) M.context.boardDigest = '';
     M.live = S.localClock();
     M.context.today = M.live.today;
     M.context.nowTime = M.live.nowTime;
@@ -62,6 +65,8 @@
         content: S.systemPrompt(M.context, { userText: M.userText })
       }
     ];
+    if (M.options.access === 'read') M.messages[0].content += '\nL’utilisateur a coupé l’accès aux outils : ne modifie jamais le tableau, réponds seulement et renvoie actions [].';
+    else if (M.options.access === 'write') M.messages[0].content += '\nL’utilisateur interdit les suppressions.';
     (M.history || []).forEach(function (entry) {
       if (!entry || !entry.role || !entry.content) return;
       if (entry.role === 'user' || entry.role === 'assistant') {
@@ -86,7 +91,7 @@
     M.response;
     try {
       try {
-        M.response = await S.chatCompletions(M.p, M.messages, {
+        M.response = await S.chatCompletions(M.p, M.messages, { ...M.llm,
           jsonMode: true,
           stream: true,
           onDelta: function (_piece, accumulated) {
@@ -97,7 +102,7 @@
       } catch (err) {
         M.recordAttempt('stream + json', err);
         if (err && err.message && /response_format|json_object|json mode/i.test(err.message)) {
-          M.response = await S.chatCompletions(M.p, M.messages, {
+          M.response = await S.chatCompletions(M.p, M.messages, { ...M.llm,
             jsonMode: false,
             stream: true,
             onDelta: function (_piece, accumulated) {
@@ -113,12 +118,12 @@
           });
           // Provider rejected streaming — fall back to a blocking call.
           try {
-            M.response = await S.chatCompletions(M.p, M.messages, { jsonMode: true, stream: false });
+            M.response = await S.chatCompletions(M.p, M.messages, { ...M.llm, jsonMode: true, stream: false });
             M.recordAttempt('non-stream + json', M.response);
           } catch (err2) {
             M.recordAttempt('non-stream + json', err2);
             if (err2 && err2.message && /response_format|json_object|json mode/i.test(err2.message)) {
-              M.response = await S.chatCompletions(M.p, M.messages, { jsonMode: false, stream: false });
+              M.response = await S.chatCompletions(M.p, M.messages, { ...M.llm, jsonMode: false, stream: false });
               M.recordAttempt('non-stream (sans json mode)', M.response);
             } else {
               throw err2;

@@ -257,8 +257,8 @@ describe('JourneyModel', () => {
     assert.ok(view.truncated > 0);
     const byCol = {};
     tasks.forEach((n) => {
-      if (!byCol[n.col]) byCol[n.col] = [];
-      byCol[n.col].push(n.y);
+      if (!byCol[n.x]) byCol[n.x] = [];
+      byCol[n.x].push(n.y);
     });
     Object.keys(byCol).forEach((col) => {
       assert.equal(new Set(byCol[col]).size, byCol[col].length, 'column ' + col);
@@ -359,6 +359,22 @@ describe('JourneyModel', () => {
       assert.ok(by('i2').h > by('i1').h, 'a box with a details line is taller');
     });
 
+    it('hangs a subtask’s own subtasks under it, one step deeper, and opens a field for one on request', () => {
+      const nested = [{ id: 'p', text: 'Parent', progress: 0, items: [{ id: 'c1', text: 'Enfant', progress: 100, done: true }, { id: 'c2', text: 'Autre', progress: 0 }] }];
+      const cards = [card({ id: 'a', name: 'Semaine', items: nested })];
+      const all = layoutOf(cards);
+      const by = (id) => all.nodes.find((n) => n.id === id);
+      assert.deepEqual(all.nodes.filter((n) => n.kind === 'check').map((n) => n.id), ['chk:a:p', 'chk:a:c1', 'chk:a:c2']);
+      assert.equal(by('chk:a:c1').parentItemId, 'p');
+      assert.ok(by('chk:a:c1').offX > by('chk:a:p').offX, 'nested box is indented');
+      assert.ok(all.edges.some((e) => e.kind === 'check' && e.from === 'chk:a:p' && e.to === 'chk:a:c1'));
+      assert.ok(!layoutOf(cards, { hideDone: true }).nodes.some((n) => n.id === 'chk:a:c1'));
+      const open = layoutOf(cards, { adding: 'sub:a:p' });
+      const field = open.nodes.find((n) => n.id === 'add:a:p');
+      assert.ok(field && field.draft && field.under === 'p');
+      assert.ok(open.edges.some((e) => e.from === 'chk:a:p' && e.to === 'add:a:p'));
+    });
+
     it('a done subtask is never blocked', () => {
       const all = layoutOf([card({ id: 'a', name: 'Semaine', items: [{ id: 'x', text: 'Fini', progress: 100, done: true, blocked: true }] })]);
       assert.equal(all.nodes.find((n) => n.id === 'chk:a:x').state, 'done');
@@ -395,4 +411,27 @@ describe('JourneyModel', () => {
       });
     });
   });
+
+  describe('layout: a long column folds into a grid', () => {
+    const cards = Array.from({ length: 24 }, (_, i) => card({ id: 't' + i, name: 'Tâche ' + String(i).padStart(2, '0') }));
+    const view = () => JM.layout(JM.prepare(cards, { nodes: [], links: [] }), { zoom: 'all', hideDone: false, now: NOW });
+
+    it('spreads the tasks over several columns without overlaps', () => {
+      const boxes = view().nodes.filter((n) => n.kind === 'task' || n.kind === 'add');
+      assert.equal(new Set(boxes.filter((n) => n.kind === 'task').map((n) => n.x)).size, 4);
+      for (const a of boxes) {
+        for (const b of boxes) {
+          if (a === b) continue;
+          assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, a.id + ' / ' + b.id);
+        }
+      }
+    });
+  });
+});
+
+it('a box grows when the details under its name wrap', () => {
+  const JourneyModel = global.JourneyModel;
+  const graph = JourneyModel.prepare([{ id: 'a', name: 'Test' }], []);
+  const height = (meta) => JourneyModel.layout(graph, { metaOf: () => meta }).nodes.find((n) => n.id === 'a').h;
+  assert.ok(height('23 déc. · Alexandre Demers-Roberge') > height('23 déc.'));
 });

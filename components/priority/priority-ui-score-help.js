@@ -145,17 +145,8 @@
     );
   }
 
-  function formatSliderLevel(n) {
-    return Math.abs(n - Math.round(n)) < 0.01 ? String(Math.round(n)) : n.toFixed(1);
-  }
-
-  function formatSignedPoints(value) {
-    var n = Number(value);
-    var abs = Math.abs(n).toFixed(1);
-    if (n > 0.0005) return '+' + abs;
-    if (n < -0.0005) return '\u2212' + abs;
-    return '0.0';
-  }
+  var formatSliderLevel = S.formatSliderLevel;
+  var formatSignedPoints = S.formatSignedPoints;
 
   function breakdownRowTitle(text) {
     return { kind: 'title', text: text };
@@ -335,7 +326,7 @@
     var rows = [
       breakdownRowTitle('Comment ce score est calcul\u00e9'),
       breakdownRowFormula(formulaParts.join(' + ')),
-      breakdownRowTerm('Impact', formatSliderLevel(t.I), formatSignedPoints(impPts)),
+      breakdownRowTerm('Impact', S.IMPACT_LEVELS[S.impactLevelOf(t.I)].label, formatSignedPoints(impPts)),
       breakdownRowTerm('Facilit\u00e9', formatSliderLevel(t.F), formatSignedPoints(easePts))
     ];
     if (hasDatePts) {
@@ -404,7 +395,7 @@
     return breakdownFromRows([
       breakdownRowTitle('Comment ce score est calcul\u00e9'),
       breakdownRowFormula('(Impact \u00d7 Urgence) \u00f7 taille'),
-      breakdownRowInfo('Impact', formatSliderLevel(t.I)),
+      breakdownRowInfo('Impact', S.IMPACT_LEVELS[S.impactLevelOf(t.I)].label),
       breakdownRowInfo('Urgence', formatSliderLevel(t.U)),
       breakdownRowTerm('Facilit\u00e9', formatSliderLevel(t.F), t.jobSize.toFixed(0), 'Taille'),
       breakdownRowInfo(
@@ -435,7 +426,7 @@
     var t = result.terms;
     var items = [
       { label: 'Urgence', value: empressementOptionByIndex(empressementIndex(inputs)).label },
-      { label: 'Impact', value: formatSliderLevel(t.I) + '/10' },
+      { label: 'Impact', value: S.impactLevelOf(t.I) + '/5' },
       { label: 'Facilité', value: formatSliderLevel(t.F) + '/10' },
       { label: 'Score', value: formatScore(display.score) + '/10' },
       { label: 'Palier', value: display.inutile ? display.label : result.tier.label }
@@ -449,7 +440,7 @@
     var text = 'Priorité : ' + formatScore(display.score) + ' sur 10, niveau ' + tierLabel;
     var why = formatPriorityWhy(result, display, inputs);
     (why ? why.items.slice(0, 3) : []).forEach(function (item) {
-      text += ', ' + item.label.toLowerCase() + ' : ' + item.value.replace('/10', ' sur 10');
+      text += ', ' + item.label.toLowerCase() + ' : ' + item.value.replace('/10', ' sur 10').replace('/5', ' sur 5');
     });
     return text;
   }
@@ -640,7 +631,7 @@
       '<div class="help-modal-backdrop" data-close></div>' +
       '<div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">' +
         '<header class="help-modal-header">' +
-          '<button type="button" class="help-modal-close help-modal-close--top" aria-label="Fermer">&times;</button>' +
+          '<button type="button" class="help-modal-close help-modal-close--top" aria-label="Fermer"><i class="ti ti-x" aria-hidden="true"></i></button>' +
           '<h3 class="help-modal-title" id="help-modal-title"></h3>' +
           '<blockquote class="help-modal-quote" hidden></blockquote>' +
         '</header>' +
@@ -764,7 +755,8 @@
     var start = 0;
     var end = entry.short.length - 1;
     var selectable = typeof modalContext.onSelect === 'function';
-    for (var i = start; i <= end; i++) {
+    var step = wordsKey === 'impact' ? 2 : 1;
+    for (var i = start; i <= end; i += step) {
       var rowText = affirmationDisplayText(wordsKey, i);
       if (!rowText && !entry.detail[i]) continue;
       var li = document.createElement('li');
@@ -1106,6 +1098,10 @@
 
     sliderWrap.appendChild(inputEl);
 
+    var picker = wordsKey === 'impact' || wordsKey === 'ease'
+      ? S.mountLevelPicker(inputEl, sliderWrap, wordsKey, label, function (v) { setValue(v); onChange(v); })
+      : null;
+
     var fieldHead = document.createElement('div');
     fieldHead.className = 'field-head';
     fieldHead.appendChild(lblWrap);
@@ -1136,6 +1132,7 @@
         ? 'Choisir le niveau de ' + label + '. Actuellement : ' + shortLabel
         : 'Choisir le niveau de ' + label);
       inputEl.value = String(v);
+      if (picker) picker.set(v);
     }
 
     function setValue(v) {
@@ -1467,8 +1464,6 @@
   S.formatPriorityAriaLabel = formatPriorityAriaLabel;
   S.formatPriorityWhy = formatPriorityWhy;
   S.formatScoreBreakdown = formatScoreBreakdown;
-  S.formatSignedPoints = formatSignedPoints;
-  S.formatSliderLevel = formatSliderLevel;
   S.formatValueEffort = formatValueEffort;
   S.formatValueEffortBreakdown = formatValueEffortBreakdown;
   S.formatWSJF = formatWSJF;

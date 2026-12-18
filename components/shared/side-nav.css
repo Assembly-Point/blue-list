@@ -1,0 +1,214 @@
+@import url('./brand.css');
+/* Wide screens: top bar + resizable left panel built from the view tab strip (side-nav.js). */
+.sn-top { display: none; }
+.sn-new { display: none; }
+.sn-grip { display: none; }
+.vt-sub { display: none; } /* phones: the Dashboard has its own list */
+
+@media (min-width: 761px) {
+  html { --sn-open-w: 240px; --sn-w: var(--sn-open-w); --sn-h: 56px; --sn-bg: var(--tp-surface); --sn-text: var(--tp-text); }
+  /* Dark: the bar and panel sit darker than the page, with white labels (contrast). */
+  html[data-color-mode="dark"] { --sn-bg: color-mix(in srgb, var(--tp-elev-0) 55%, #000); --sn-text: #fff; }
+  html.sn-closed { --sn-w: 68px; }
+
+  html body.has-side-nav {
+    box-sizing: border-box !important;
+    padding: var(--sn-h) 0 0 var(--sn-w) !important;
+  }
+
+  .sn-top {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--sn-h); z-index: 60;
+    display: flex; align-items: center; gap: 8px; box-sizing: border-box; padding: 0 12px 0 16px;
+    background: var(--sn-bg); color: var(--sn-text);
+  }
+  /* The rounded corner where the page meets the bar and the panel. */
+  .sn-top::after {
+    content: ''; position: absolute; top: 100%; left: var(--sn-w); width: 14px; height: 14px; pointer-events: none;
+    background: radial-gradient(circle at 100% 100%, transparent 13px, var(--sn-bg) 14px);
+  }
+  .sn-menu {
+    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none;
+    border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
+  }
+  .sn-menu:hover { background: var(--tp-surface-hover); }
+  .sn-logo { width: 26px; height: 26px; pointer-events: none; }
+  .sn-brand { font-size: 18px; margin-right: 16px; text-decoration: none; }
+  .sn-nav { display: flex; flex: none; margin-right: 8px; }
+  .sn-brand:hover { color: var(--bl-blue); }
+  .sn-search {
+    display: flex; align-items: center; gap: 8px; flex: 1; max-width: 640px; height: 36px; margin: 0 auto;
+    padding: 0 10px 0 14px; border: 1px solid var(--tp-border); border-radius: 8px; background: var(--tp-surface-hover);
+    color: var(--tp-text-muted); font: inherit; font-size: 14px; text-align: left; cursor: text;
+  }
+  .sn-search:hover,
+  .sn-search:focus-within { color: var(--tp-text); border-color: var(--tp-text-muted); }
+  .sn-search-input {
+    flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent;
+    color: var(--tp-text); font: inherit; -webkit-appearance: none; appearance: none;
+  }
+  .sn-search-input::placeholder { color: var(--tp-text-muted); opacity: 1; }
+  .sn-search-input::-webkit-search-cancel-button { display: none; }
+  .sn-search:focus-within .sn-key { display: none; }
+  .sn-actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
+  .sn-actions .vt-iso { margin: 0; }
+  .sn-key { margin-left: auto; font: inherit; font-size: 11px; opacity: 0.55; }
+  /* Filter chip: shown only while the shared search text is set (side-nav.js). */
+  .sn-scope {
+    display: inline-flex; align-items: center; gap: 4px; flex: none; height: 24px; padding: 0 6px;
+    border: 0; border-radius: 6px; background: color-mix(in srgb, var(--tp-primary) 16%, transparent);
+    color: var(--tp-text); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .sn-scope[hidden] { display: none; }
+  .sn-scope .ti { font-size: 14px; }
+  .sn-scope .ti-x { opacity: 0.6; }
+  .sn-scope:hover { background: var(--tp-surface-hover); }
+
+
+  html body.has-side-nav .vt-bar {
+    position: fixed; top: var(--sn-h); left: 0; bottom: 0; right: auto; width: var(--sn-w); height: auto; z-index: 55;
+    display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box;
+    padding: 8px 8px 8px 0; border: 0; background: var(--sn-bg);
+  }
+  .has-side-nav .vt-tabs {
+    flex: 1; min-height: 0; flex-direction: column; gap: 2px; margin: 0; padding: 0; overflow: hidden auto;
+  }
+  .has-side-nav .vt-tab {
+    gap: 14px; height: 36px; margin: 0; padding: 0 12px 0 23px; box-sizing: border-box; font-size: 14px;
+    border: 0; border-left: 3px solid transparent; border-radius: 0 18px 18px 0; color: var(--sn-text);
+  }
+  /* Settings sits at the bottom of the panel; its sections follow it (side-nav-items.js keeps them last). */
+  .has-side-nav .vt-tabs > [data-view="settings"] { margin-top: auto; }
+  /* Children of the Dashboard tab. */
+  .has-side-nav .vt-sub {
+    display: flex; align-items: center; flex: none; gap: 12px; height: 32px; padding: 0 12px 0 50px; box-sizing: border-box;
+    border-left: 3px solid transparent; border-radius: 0 16px 16px 0; font-size: 14px; font-weight: 500; text-decoration: none;
+    color: var(--sn-text); white-space: nowrap;
+  }
+  /* Children of a folding header (Avancé), and their own children one step further in. */
+  .has-side-nav .vt-tab.vt-child { padding-left: 43px; }
+  .has-side-nav .vt-sub--deep { padding-left: 70px; }
+  /* Paramètres' own pages line up with its sections; one filed under a section (Console) goes one step further in. */
+  .has-side-nav .vt-tab.vt-child[data-view="about"] { gap: 12px; padding-left: 50px; }
+  .has-side-nav .vt-tab.vt-child.vt-grand { gap: 12px; padding-left: 70px; }
+  html.sn-closed .has-side-nav .vt-tab.vt-child[data-view="about"],
+  html.sn-closed .has-side-nav .vt-tab.vt-child.vt-grand { gap: 0; padding-left: 0; }
+  html.sn-closed .has-side-nav .vt-tab.vt-child { padding-left: 0; }
+  .has-side-nav .vt-sub .ti { font-size: 18px; flex: none; opacity: 0.9; }
+  .has-side-nav .vt-sub:hover { background: var(--tp-surface-hover); }
+  .has-side-nav .vt-sub.is-on { background: color-mix(in srgb, var(--tp-primary) 12%, transparent); }
+  .vt-sub-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .vt-count { font-size: 11px; opacity: 0.6; visibility: hidden; }
+.vt-bar:hover .vt-count, .vt-bar:focus-within .vt-count, .vt-filtered .vt-count { visibility: visible; }
+.has-side-nav .vt-sub.is-zero { opacity: 0.55; }
+.has-side-nav .vt-sub.is-zero:hover { opacity: 0.8; }
+  html.sn-closed .has-side-nav .vt-sub,
+  html.sn-closed .has-side-nav .vt-sub--deep { font-size: 0; gap: 0; padding-left: 24px; }
+  html.sn-closed .has-side-nav .vt-sub-label,
+  html.sn-closed .has-side-nav .vt-count { display: none; }
+
+  /* The list moved into the panel above: what is left of the Dashboard's own panel is a toolbar. */
+  .has-side-nav .db-root { flex-direction: column; }
+  .has-side-nav .db-side.sp {
+    flex: none; flex-direction: row-reverse; align-items: center; gap: 8px; width: auto; height: auto; min-height: 0;
+    padding: 6px 16px; border: 0; border-bottom: 1px solid var(--tp-border);
+  }
+  .has-side-nav .db-side .sp-head { flex: none; padding: 0; margin: 0; }
+  .has-side-nav .db-side .sp-title,
+  .has-side-nav .db-side .db-nav-list,
+  .has-side-nav .db-side .sp-grip { display: none; }
+  .has-side-nav .db-side .sp-search { width: 260px; margin: 0; padding: 0; }
+
+  .has-side-nav .vt-tab .ti { font-size: 18px; flex: none; opacity: 0.9; }
+  /* Current view: accent bar, stronger tint and a heavier label; hover stays the neutral surface tint. */
+  .has-side-nav .vt-tab.is-on,
+  .has-side-nav .vt-tab.is-on:hover {
+    border-left-color: var(--tp-primary);
+    background: color-mix(in srgb, var(--tp-primary) 36%, transparent);
+    font-weight: 700;
+  }
+  .has-side-nav .vt-tab.is-on .ti { opacity: 1; }
+  .has-side-nav .vt-tab:focus-visible { border-radius: 0 18px 18px 0; }
+
+  /* "Nouvelle tâche", the app's one primary action (like Gmail's Compose). */
+  .has-side-nav .sn-new {
+    display: inline-flex; align-items: center; align-self: flex-start; gap: 12px; flex: none; height: 52px;
+    margin: 4px 0 14px 12px; padding: 0 24px 0 18px; border: 0; border-radius: 16px; cursor: pointer;
+    background: var(--sn-text); color: var(--sn-bg); font: inherit; font-size: 15px; font-weight: 600;
+  }
+  .has-side-nav .sn-new:hover { background: color-mix(in srgb, var(--sn-text) 85%, var(--tp-primary)); }
+  .has-side-nav .sn-new .ti { font-size: 20px; }
+  html.sn-closed .has-side-nav .sn-new { width: 46px; height: 46px; margin-left: 7px; padding: 0; justify-content: center; }
+  html.sn-closed .has-side-nav .sn-new span { display: none; }
+
+  /* History buttons: icons only, here and in the top bar. */
+  .has-side-nav .vt-utils { flex-wrap: wrap; margin: 0; padding: 8px 0 0 12px; align-self: stretch; }
+  .has-side-nav .vt-utils .vt-search { display: none; }
+  .has-side-nav .vt-hist { flex-wrap: wrap; margin: 0; }
+  .has-side-nav .vt-hist-btn span { display: none; }
+
+  /* Rail: bigger icons, centred in a taller hit area. */
+  html.sn-closed .has-side-nav .vt-tab { font-size: 0; gap: 0; height: 44px; padding: 0; justify-content: center; }
+  html.sn-closed .has-side-nav .vt-tab .ti { font-size: 24px; }
+  html.sn-closed .has-side-nav .vt-utils { padding-left: 8px; }
+  html.sn-closed .has-side-nav .vt-utils .vt-iso-label,
+  html.sn-closed .has-side-nav .vt-utils .vt-iso-x { display: none; }
+
+  /* The page lost the width of the panel: toolbars go to a second line instead of being cut. */
+  .has-side-nav .kb-bar { flex-wrap: wrap; row-gap: 6px; }
+
+  .has-side-nav .sn-grip {
+    display: block; position: absolute; top: 0; right: 0; bottom: 0; width: 6px; cursor: col-resize; touch-action: none;
+  }
+  .has-side-nav .sn-grip:hover,
+  .has-side-nav .sn-grip:focus-visible,
+  html.sn-resizing .sn-grip { background: color-mix(in srgb, var(--tp-primary) 55%, transparent); outline: none; }
+  html.sn-resizing * { cursor: col-resize !important; user-select: none !important; }
+}
+html.is-embed .sn-top { display: none !important; }
+html.is-embed body.has-side-nav { padding: 0 !important; }
+
+/* Folding groups in the side panel (view-tabs.js collapsible) */
+.vt-collapsed { display: none !important; }
+/* 24px hit area; focus ring inside the box so the panel does not clip it. */
+/* Hide and home buttons float over the row in a fixed column: hover never moves or resizes anything. */
+.has-side-nav .vt-tab,
+.has-side-nav .vt-sub { position: relative; }
+.sn-acts { display: none; }
+@media (min-width: 761px) {
+  .has-side-nav .sn-acts { display: flex; position: absolute; top: 0; bottom: 0; right: 34px; align-items: center; gap: 2px; }
+  html.sn-closed .has-side-nav .sn-acts { display: none; }
+}
+.sn-act { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; visibility: hidden; color: var(--tp-text-muted); background: var(--tp-surface); }
+.has-side-nav .vt-tabs .sn-act .ti { font-size: 15px; opacity: 1; }
+.sn-act:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+.sn-act:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--tp-text-muted); }
+.has-side-nav .vt-tabs > a:hover .sn-act,
+.has-side-nav .vt-tabs > a:focus-within .sn-act { visibility: visible; }
+/* The eye is the last column, so the home mark keeps the same place on every row. */
+.has-side-nav .vt-tabs > a.sn-is-home .sn-act--home { visibility: visible; color: var(--tp-primary); }
+.has-side-nav .vt-tabs > a.sn-is-hidden { display: none !important; }
+.has-side-nav .vt-tabs > a.sn-is-dim { opacity: 0.5; }
+.has-side-nav .vt-tabs > a.sn-drop-before { box-shadow: inset 0 2px 0 var(--tp-primary); }
+.has-side-nav .vt-tabs > a.sn-drop-after { box-shadow: inset 0 -2px 0 var(--tp-primary); }
+.sn-hidden { display: none; }
+@media (min-width: 761px) {
+  .has-side-nav .sn-hidden { display: flex; flex-direction: column; flex: none; }
+  html.sn-closed .has-side-nav .sn-hidden { display: none; }
+}
+.sn-hidden-btn { display: flex; align-items: center; gap: 12px; height: 30px; padding: 0 12px 0 20px; border: 0; background: none; color: var(--tp-text-muted); font: inherit; font-size: 13px; cursor: pointer; border-radius: 0 10px 10px 0; }
+.sn-hidden-btn:hover { background: var(--tp-surface-hover); color: var(--tp-text); }
+
+.has-side-nav .vt-chev { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; opacity: 0.55; cursor: pointer; }
+.has-side-nav .vt-chev:hover { opacity: 1; background: var(--tp-surface-hover); }
+.has-side-nav .vt-chev:focus { outline: none; }
+.has-side-nav .vt-chev:focus-visible { opacity: 1; box-shadow: inset 0 0 0 1px var(--tp-text-muted); }
+.has-side-nav .vt-chev .ti { font-size: 14px; opacity: 1; }
+html.sn-closed .has-side-nav .vt-chev { display: none; }
+
+/* Settings > Apparence > "Afficher les raccourcis" off: no keyboard hints anywhere. */
+html.tp-hide-keys .sn-key,
+html.tp-hide-keys .tp-tab-hint,
+html.tp-hide-keys .tp-context-menu-key,
+html.tp-hide-keys .lp-key,
+html.tp-hide-keys .db-btn kbd,
+html.tp-hide-keys .mm-menu-item kbd { display: none; }

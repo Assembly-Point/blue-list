@@ -1,8 +1,55 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "e2e-static", "runtimeExecutable": "npm", "runtimeArgs": ["run", "test:e2e", "--", "--serve"], "port": 4173 },
-    { "name": "fake-trello", "runtimeExecutable": "npm", "runtimeArgs": ["run", "test:pw:serve"], "port": 4300 },
-    { "name": "work", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:work"], "port": 8787 }
+    {
+      "name": "e2e-static",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "test:e2e",
+        "--",
+        "--serve"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "fake-trello",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "test:pw:serve"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "work",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:work"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "demo",
+      "port": 4174,
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/build-demo.js",
+        "--serve"
+      ]
+    },
+    {
+      "name": "relday",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4391",
+        "--directory",
+        "../trello-priority-powerup-relday"
+      ],
+      "port": 4391
+    }
   ]
 }

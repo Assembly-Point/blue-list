@@ -374,9 +374,10 @@ var EDGE_LABELS = {
         if (g.icon) n.icon = g.icon;
       });
       goals.links.forEach(function (l) {
-        var a = nodeById[l.from];
+        // Tableau, Kanban and Gantt link a task by its card id; this graph calls it t:<id>.
+        var a = nodeById[l.from] || nodeById['t:' + l.from];
         var b = nodeById[l.to];
-        if (a && b && rankOf(a) > rankOf(b) && rankOf(b) >= 0) addEdge('serves', l.from, l.to);
+        if (a && b && rankOf(a) > rankOf(b) && rankOf(b) >= 0) addEdge('serves', a.id, l.to);
       });
     }
 
@@ -697,14 +698,14 @@ var EDGE_LABELS = {
   }
 
   var LENSES = [
-    { id: 'hierarchy', label: 'Hiérarchie' },
-    { id: 'vision', label: 'Vision' },
-    { id: 'mission', label: 'Mission' },
-    { id: 'goal', label: 'But' },
-    { id: 'objective', label: 'Objectif' },
-    { id: 'project', label: 'Projet' },
-    { id: 'type', label: 'Type' },
-    { id: 'manual', label: 'Manuel' },
+    { id: 'hierarchy', icon: 'sitemap', label: 'Hiérarchie' },
+    { id: 'vision', icon: 'eye', label: 'Vision' },
+    { id: 'mission', icon: 'rocket', label: 'Mission' },
+    { id: 'goal', icon: 'flag', label: 'But' },
+    { id: 'objective', icon: 'target', label: 'Objectif' },
+    { id: 'project', icon: 'stack-2', label: 'Projet' },
+    { id: 'type', icon: 'tag', label: 'Type' },
+    { id: 'manual', icon: 'pencil', label: 'Manuel' },
   ];
 
   function lensById(id) {

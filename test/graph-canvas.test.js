@@ -92,9 +92,25 @@ describe('GraphCanvas helpers', () => {
     assert.ok(big.k < 0.4);
   });
 
+  it('a minimum zoom keeps a big box readable (the Mindmap opens its fit at 75 %)', () => {
+    const big = GC.fitView({ x0: 0, y0: 0, x1: 2000, y1: 1400 }, 800, 600, 40, 1.2, 0.75);
+    assert.equal(big.k, 0.75);
+    const small = GC.fitView({ x0: 0, y0: 0, x1: 100, y1: 100 }, 800, 600, 40, 1.2, 0.75);
+    assert.equal(small.k, 1.2);
+  });
+
   it('centers a world point', () => {
     assert.deepEqual(GC.centerOn(100, 50, 800, 600, 2), { k: 2, x: 200, y: 200 });
   });
 
   function pick(a) { return { x: a.x, y: a.y, nx: a.nx, ny: a.ny }; }
+});
+
+it('wheelView: the wheel zooms at the pointer, a sideways scroll pans', () => {
+  loadComponent('shared/graph-canvas.js');
+  const GC = global.GraphCanvas;
+  const view = { x: 0, y: 0, k: 1 };
+  assert.ok(Math.abs(GC.wheelView(view, { deltaX: 0, deltaY: -100 }, 50, 50).k - 1.12) < 1e-9);
+  assert.ok(GC.wheelView(view, { deltaX: 0, deltaY: 4, ctrlKey: true }, 0, 0).k < 1);
+  assert.deepEqual(GC.wheelView(view, { deltaX: 30, deltaY: 5 }, 0, 0), { k: 1, x: -30, y: -5 });
 });

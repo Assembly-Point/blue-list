@@ -223,6 +223,32 @@ var VIEW_MODES = ['day', 'week', 'month', 'year'];
   }
 
   /**
+   * Name of the day / week / month / year holding `date`, relative to `now`
+   * ("Aujourd'hui" for the current one, then "Semaine prochaine", "Dans 3 semaines"…).
+   */
+  function periodLabel(mode, date, now) {
+    var n = now || new Date();
+    if (!(date instanceof Date) || isNaN(date.getTime())) return "Aujourd'hui";
+    var m = normalizeViewMode(mode);
+    var diff;
+    if (m === 'day') diff = dayDiff(startOfDay(date), startOfDay(n));
+    else if (m === 'week') diff = Math.round(dayDiff(startOfWeek(date), startOfWeek(n)) / 7);
+    else if (m === 'month') diff = (date.getFullYear() - n.getFullYear()) * 12 + date.getMonth() - n.getMonth();
+    else diff = date.getFullYear() - n.getFullYear();
+    if (!diff) return "Aujourd'hui";
+    var next = diff > 0;
+    var count = Math.abs(diff);
+    if (count === 1) {
+      if (m === 'day') return next ? 'Demain' : 'Hier';
+      if (m === 'week') return next ? 'Semaine prochaine' : 'Semaine dernière';
+      if (m === 'month') return next ? 'Mois prochain' : 'Mois dernier';
+      return next ? 'Année prochaine' : 'Année dernière';
+    }
+    var unit = { day: 'jours', week: 'semaines', month: 'mois', year: 'ans' }[m];
+    return (next ? 'Dans ' + count + ' ' + unit : 'Il y a ' + count + ' ' + unit);
+  }
+
+  /**
    * @returns {null|'today'|'tomorrow'|'yesterday'}
    */
   function relativeDayKey(date, now) {
@@ -953,6 +979,7 @@ var VIEW_MODES = ['day', 'week', 'month', 'year'];
   S.parseIsoDate = parseIsoDate;
   S.parseTime = parseTime;
   S.rangeDayCount = rangeDayCount;
+  S.periodLabel = periodLabel;
   S.realFracToVisual = realFracToVisual;
   S.relativeDayKey = relativeDayKey;
   S.relativeDayLabel = relativeDayLabel;

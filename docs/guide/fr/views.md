@@ -1,0 +1,45 @@
+# Les vues
+
+Toutes les vues montrent les mêmes tâches : un changement dans l’une apparaît dans les autres. Les éléments terminés sont masqués par défaut, et Ctrl+Z annule. Retour arrière ou Suppr archive les cartes choisies (le Gantt demande d’abord).
+
+Dans le menu de gauche, survolez une ligne : la maison en fait votre page d’accueil et l’œil la masque. Glissez les lignes (ou Alt+flèches) pour les réordonner ; « Masqués » les fait réapparaître.
+
+## Tableau de bord
+
+Aujourd’hui, triage et orchestrateur : ce qui demande votre attention.
+
+![Tableau de bord](../../img/dashboard.png)
+
+## Tableau
+
+Vos tâches comme dans un chiffrier, modifiables sur place.
+
+![Tableau](../../img/table.png)
+
+## Gantt
+
+Les tâches sur une ligne de temps, avec dépendances et dates.
+
+![Gantt](../../img/gantt.png)
+
+## Kanban
+
+Les listes en colonnes, avec glisser-déposer.
+
+![Kanban](../../img/kanban.png)
+
+## Mindmap
+
+Vision, objectifs et projets, reliés aux tâches qui les servent.
+
+![Mindmap](../../img/mindmap.png)
+
+## Parcours
+
+Ce qui bloque quoi, et quoi faire ensuite.
+
+![Parcours](../../img/journey.png)
+
+## Automatisations
+
+Dans bluelist.io/app, une automatisation enchaîne des blocs : « Quand… » (message Telegram, heure, webhook), « Si… » (le message contient un mot), puis « Alors… » (créer ou terminer une carte, demander à l’assistant, envoyer un message, attendre). Cliquez un bloc dans la liste pour l’ajouter à la suite, branchez les points, puis « Tester ». L’onglet Connecteurs liste Telegram, Discord, Slack, le webhook et l’assistant, avec leur statut ; cliquez une ligne pour la configurer. Les jetons et les adresses sont chiffrés sur le serveur.

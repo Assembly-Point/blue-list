@@ -29,9 +29,46 @@
   /** Which action a key triggers (pure; null when the key is not a shortcut or a modifier is held). */
   function actionFor(e) {
     if (!e || e.ctrlKey || e.metaKey || e.altKey) return null;
-    // Maj+P opens the full priority editor (P alone is the quick urgency picker).
+    // "?" (Maj+/) lists the shortcuts. Maj+P opens the full priority editor (P alone is the quick urgency picker).
+    if (e.key === '?') return 'help';
     if (e.shiftKey) return String(e.key || '').toLowerCase() === 'p' ? 'priority' : null;
     return { s: 'status', p: 'urgency', d: 'due', c: 'new' }[String(e.key || '').toLowerCase()] || null;
+  }
+
+  /** Shortcut cheat sheet ("?"): one small dialog, closed by Escape, "?" or a click outside. */
+  var HELP_ROWS = [['C', 'Nouvelle carte'], ['S', 'Changer le statut'], ['P', 'Changer l’urgence'], ['D', 'Définir l’échéance'], ['Maj + P', 'Modifier la priorité'], ['?', 'Afficher cette aide']];
+  function toggleHelp() {
+    var doc = global.document;
+    var old = doc.getElementById('lkHelp');
+    if (old) { old.remove(); return; }
+    var back = doc.createElement('div');
+    back.id = 'lkHelp';
+    back.className = 'lk-help';
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-label', 'Raccourcis clavier');
+    var box = doc.createElement('div');
+    box.className = 'lk-help-box';
+    var title = doc.createElement('div');
+    title.className = 'lk-help-title';
+    title.textContent = 'Raccourcis clavier';
+    box.appendChild(title);
+    HELP_ROWS.forEach(function (r) {
+      var row = doc.createElement('div');
+      row.className = 'lk-help-row';
+      var k = doc.createElement('kbd');
+      k.textContent = r[0];
+      var t = doc.createElement('span');
+      t.textContent = r[1];
+      row.appendChild(t);
+      row.appendChild(k);
+      box.appendChild(row);
+    });
+    back.appendChild(box);
+    function close() { back.remove(); doc.removeEventListener('keydown', onEsc, true); }
+    function onEsc(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    doc.addEventListener('keydown', onEsc, true);
+    doc.body.appendChild(back);
   }
 
   function typing() {
@@ -65,6 +102,7 @@
     function onKey(e) {
       var action = actionFor(e);
       if (!action || e.defaultPrevented || typing()) return;
+      if (action === 'help') { e.preventDefault(); return toggleHelp(); }
       if (blocked()) return;
       if (action === 'new') {
         if (typeof o.newCard !== 'function') return;
@@ -82,19 +120,7 @@
       }
       if (!global.LinearPick) return;
       if (action === 'status') {
-        var TM = global.TableModel;
-        global.LinearPick.open({
-          anchor: tg.anchor,
-          placeholder: 'Changer le statut…',
-          current: tg.row.listId,
-          items: o.lists().map(function (l) {
-            return { id: l.id, label: l.name, icon: TM && TM.statutIcon ? TM.statutIcon(l.category || '_none') : 'circle', color: l.color };
-          }),
-          onPick: function (it) {
-            var list = o.lists().filter(function (l) { return l.id === it.id; })[0];
-            if (list && list.id !== tg.row.listId) o.setStatus(tg.row, list);
-          },
-        });
+        openStatus({ anchor: tg.anchor, row: tg.row, lists: o.lists(), setStatus: o.setStatus, setBlocked: o.setBlocked });
       } else {
         var urgencies = (global.NewCard && global.NewCard.URGENCIES) || [];
         var colors = { bientot: '#9fadbc', 'assez-vite': '#e2b203', vite: '#f38a3f', 'au-plus-vite': '#e34935' };
@@ -113,13 +139,95 @@
     document.addEventListener('mouseover', onOver);
     document.addEventListener('mouseleave', onLeave);
     document.addEventListener('keydown', onKey);
+    var stopNew = typeof o.newCard === 'function' ? exposeNew(function () { if (!blocked()) o.newCard(); }, o.lists) : null;
     var unmountNew = typeof o.newCard === 'function' ? mountNewButton(function () { if (!blocked()) o.newCard(); }) : null;
     return function detach() {
       document.removeEventListener('mouseover', onOver);
       document.removeEventListener('mouseleave', onLeave);
       document.removeEventListener('keydown', onKey);
       if (unmountNew) unmountNew();
+      if (stopNew) stopNew();
     };
+  }
+
+  /* The side panel's "Nouvelle tâche" button (side-nav.js): the composer of the view on screen. */
+  var opener = null;
+  function newCard() {
+    if (!opener) return false;
+    opener();
+    return true;
+  }
+
+  /** Also opens the composer asked for from a page that has none, once the lists are loaded. */
+  function exposeNew(open, lists) {
+    opener = open;
+    var timer = null;
+    function pending() {
+      try { return global.sessionStorage.getItem('bluelist.newcard') === '1'; } catch (e) { return false; }
+    }
+    function consume(tries) {
+      if (timer) clearTimeout(timer);
+      var VS = global.ViewStack;
+      if (!pending() || (VS && !VS.isShown(global))) return;
+      if (!(lists && (lists() || []).length)) {
+        if (tries < 60) timer = setTimeout(function () { consume(tries + 1); }, 200);
+        return;
+      }
+      global.sessionStorage.removeItem('bluelist.newcard');
+      open();
+    }
+    function onShown() { consume(0); }
+    if (global.addEventListener) global.addEventListener('viewstack:shown', onShown);
+    consume(0);
+    return function () {
+      if (timer) clearTimeout(timer);
+      if (global.removeEventListener) global.removeEventListener('viewstack:shown', onShown);
+      opener = null;
+    };
+  }
+
+  /* "Bloqué" is a card flag, not a Trello list, yet it is picked like a status. A board that has its own
+   * Bloqué list keeps that one only. */
+  var BLOCKED_ID = '__blocked';
+
+  function statusChoices(lists, canBlock) {
+    var TM = global.TableModel;
+    var items = (lists || []).map(function (l) {
+      return { id: l.id, label: l.name, icon: TM && TM.statutIcon ? TM.statutIcon(l.category || '_none') : 'circle', color: l.color };
+    });
+    var hasList = (lists || []).some(function (l) { return l.category === 'blocked'; });
+    if (canBlock && !hasList) items.push({ id: BLOCKED_ID, label: 'Bloqué', icon: 'player-pause', color: '#e34935' });
+    return items;
+  }
+
+  function currentStatus(row, lists) {
+    if (!row.blocked) return row.listId;
+    var own = (lists || []).filter(function (l) { return l.category === 'blocked'; })[0];
+    return own ? own.id : BLOCKED_ID;
+  }
+
+  /** Picking Bloqué blocks the card where it is; picking a list unblocks it, then moves it. */
+  function chooseStatus(o, id) {
+    var row = o.row;
+    if (id === BLOCKED_ID) {
+      if (!row.blocked) o.setBlocked(row, true);
+      return;
+    }
+    var list = (o.lists || []).filter(function (l) { return l.id === id; })[0];
+    if (!list) return;
+    var move = function () { if (list.id !== row.listId) o.setStatus(row, list); };
+    if (row.blocked && o.setBlocked && list.category !== 'blocked') return Promise.resolve(o.setBlocked(row, false)).then(move);
+    move();
+  }
+
+  function openStatus(o) {
+    global.LinearPick.open({
+      anchor: o.anchor,
+      placeholder: 'Changer le statut…',
+      current: currentStatus(o.row, o.lists),
+      items: statusChoices(o.lists, !!o.setBlocked),
+      onPick: function (it) { chooseStatus(o, it.id); },
+    });
   }
 
   /**
@@ -192,5 +300,5 @@
     return PT.saveCardInputsById(t, cardId, { empressement: urgencyId });
   }
 
-  global.LinearKeys = { attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID };
+  global.LinearKeys = { statusChoices: statusChoices, currentStatus: currentStatus, chooseStatus: chooseStatus, openStatus: openStatus, attach: attach, actionFor: actionFor, saveUrgency: saveUrgency, LABEL_TO_ID: LABEL_TO_ID, newCard: newCard };
 })(typeof window !== 'undefined' ? window : this);

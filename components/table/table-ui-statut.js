@@ -9,11 +9,26 @@
   var S = (global.TableUiParts = global.TableUiParts || {});
   var P = (global.TableUiPartsMountMount = global.TableUiPartsMountMount || { list: [] });
 
+  // Blank auto-hidden columns the user chose to keep showing (table-model.js AUTO_HIDE_WHEN_BLANK).
+  var KEPT_BLANK_FLAG = 'tp-table-kept-blank';
+  function readKeptBlank() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEPT_BLANK_FLAG) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function writeKeptBlank(list) {
+    try { localStorage.setItem(KEPT_BLANK_FLAG, JSON.stringify(list)); } catch (e) { /* lasts until reload */ }
+  }
+
   P.list.push({
     define: function (M) {
     M.record = function record(e) { return M.HP ? M.HP.record(e) : e; };
     M.toggleEntry = function toggleEntry(e) { if (M.HP) M.HP.toggle(e); };
     M.setStatus = function setStatus(msg, kind, keepMs, action) {
+      // An error shows a plain sentence; the raw text stays in the tooltip for whoever needs it.
+      M.state.statusRaw = kind === 'error' && msg ? String(msg) : '';
+      if (M.state.statusRaw) msg = S.TM().friendlyError(String(msg).replace(/^(Sheet|Échec)\s*:\s*/, ''));
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.state.statusAction = action || null;
@@ -31,6 +46,7 @@
       if (!s) return;
       s.className = 'tb-status' + (M.state.statusKind ? ' is-' + M.state.statusKind : '');
       s.innerHTML = '';
+      s.removeAttribute('title');
       if (M.state.statusKind === 'ok') s.appendChild(S.icon('check'));
       if (M.state.statusKind === 'busy') s.appendChild(S.icon(M.state.statusIcon || 'loader-2', 'tb-spin'));
       if (M.state.statusKind === 'error') s.appendChild(S.icon('alert-triangle'));
@@ -42,6 +58,7 @@
         }, [document.createTextNode(M.state.status)]));
       } else {
         s.appendChild(document.createTextNode(M.state.status));
+        if (M.state.statusRaw) s.title = M.state.statusRaw;
       }
       if (M.state.statusAction) {
         s.appendChild(
@@ -91,6 +108,40 @@
       if (M.state.hideDone) rows = rows.filter(function (r) { return !M.HD.isDone(r); });
       if (M.state.sorts.length) rows = S.TM().sortRowsMulti(rows, M.state.sorts, { lists: M.state.lists });
       return rows;
+    };
+    M.exportCsv = async function exportCsv() {
+      var model = S.TM();
+      var columns = M.shownColumns();
+      function csvLine(fields) {
+        return fields.map(function (value) { return '"' + value.replace(/"/g, '""') + '"'; }).join(';');
+      }
+      var lines = [csvLine(columns.map(function (key) { return model.COLUMNS[key].header; }))];
+      var rowsById = new Map(M.state.rows.map(function (row) { return [row.id, row]; }));
+      M.state.order.forEach(function (id) {
+        var row = rowsById.get(id);
+        if (!row) return;
+        lines.push(csvLine(columns.map(function (key) { return model.cellText(row, key); })));
+        if (M.state.expanded[id]) {
+          model.subtaskRows(row).forEach(function (sub) {
+            lines.push(csvLine(columns.map(function (key) { return model.cellText(sub, key); })));
+          });
+        }
+      });
+      var name;
+      try {
+        var context = M.t.getContext ? M.t.getContext() : {};
+        var list = M.listById(context.list);
+        var board = list ? null : await M.t.board('name');
+        name = list ? list.name : board && board.name;
+      } catch (err) { /* Use the fallback when the context is unavailable. */ }
+      var filename = (name || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').trim().replace(/\.+$/, '');
+      var blob = new global.Blob(['\uFEFF', lines.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
+      var url = global.URL.createObjectURL(blob);
+      var link = S.h('a', { href: url, download: (filename || 'Table') + '.csv', hidden: true });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { global.URL.revokeObjectURL(url); }, 1000);
     };
     M.canReorder = function canReorder() {
       return !M.state.sorts.length && !M.state.filter;
@@ -165,7 +216,6 @@
         });
     };
     M.renderBar = function renderBar() {
-      M.els.bar.innerHTML = '';
       var connected = S.SH().isConnected(M.state.sheet);
       var filter = S.h('input', {
         class: 'tb-filter tp-search-input',
@@ -178,9 +228,9 @@
           M.renderGrid({ keepFocus: 'filter' });
         },
       });
-      var kids = [
+      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderGrid(); });
+      var left = [
         S.h('label', { class: 'tb-search tp-search' }, [S.icon('search'), filter]),
-        S.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }),
         S.btn('columns-3', 'Colonnes', {
           onclick: function (e) {
             e.stopPropagation();
@@ -190,7 +240,8 @@
         }),
       ];
       var gm = M.groupMode();
-      kids.push(S.btn(M.groupSpec(gm).bar, M.groupSpec(gm).bar_label, {
+      left.push('|');
+      left.push(S.btn(M.groupSpec(gm).bar, M.groupSpec(gm).bar_label, {
         active: gm !== 'project',
         title: 'Grouper par…',
         onclick: function (e) {
@@ -200,42 +251,40 @@
         },
       }));
       if (M.state.sorts.length) {
-        kids.push(S.btn(M.state.sorts[0].dir === 'asc' ? 'sort-ascending' : 'sort-descending', 'Tri : ' + M.state.sorts.map(function (s) {
+        left.push(S.btn(M.state.sorts[0].dir === 'asc' ? 'sort-ascending' : 'sort-descending', 'Tri : ' + M.state.sorts.map(function (s) {
           return S.TM().COLUMNS[s.key].header + (s.dir === 'asc' ? ' ↑' : ' ↓');
         }).join(', '), {
           title: 'Trié ' + M.state.sorts.map(function (s) { return S.TM().COLUMNS[s.key].header + ' ' + S.TM().sortLabels(s.key)[s.dir]; }).join(', puis ') + ' · cliquer pour revenir à l’ordre du tableau',
           onclick: function () { M.setSort(null); },
         }));
       }
-      var bulk = M.bulkNode();
-      if (bulk) kids.push(bulk);
-      kids.push(S.h('span', { class: 'tb-status' }));
-      kids.push(S.h('span', { class: 'tb-spacer' }));
-      kids.push(S.h('span', { class: 'tb-count', 'aria-live': 'polite' }));
+      left.push(M.bulkNode());
+      var right = [S.h('span', { class: 'tb-status' }), S.h('span', { class: 'tb-count', 'aria-live': 'polite' })];
       var doneCount = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var hideBtn = S.btn(M.HD.icon(M.state.hideDone), null, {
         active: M.state.hideDone,
         onclick: function () { M.HD.set(!M.state.hideDone); },
       });
-      kids.push(M.HD.decorate ? M.HD.decorate(hideBtn, M.state.hideDone, doneCount) : hideBtn);
-      var histBtn = S.btn('history', 'Historique', { active: M.state.drawer === 'history', title: 'Tout ce qui a été modifié depuis ce tableau, avec annulation', onclick: function () { M.openDrawer('history'); } });
-      histBtn.appendChild(S.h('span', { class: 'tb-badge tb-badge--soft', hidden: !(M.HP && M.HP.count()), text: String(Math.min(M.HP ? M.HP.count() : 0, 99)) }));
-      kids.push(histBtn);
-      if (connected) {
-        var logBtn = S.btn('list-details', 'Logs', { title: 'Journal de la synchronisation', onclick: function () { M.openDrawer('logs'); } });
-        logBtn.appendChild(S.h('span', { class: 'tb-badge', hidden: !M.state.alerts.length, text: '!' }));
-        kids.push(logBtn);
-        kids.push(S.btn('activity', 'Activités', { title: 'Qui a fait quoi, dans Trello et dans le Sheet', onclick: function () { M.openDrawer('activities'); } }));
-      }
-      if (connected) kids.push(S.btn('refresh-dot', 'Synchroniser', { title: 'Forcer une synchronisation Trello ⇄ Sheet', onclick: M.syncNow }));
-      kids.push(
+      right.push(M.HD.decorate ? M.HD.decorate(hideBtn, M.state.hideDone, doneCount) : hideBtn);
+      right.push('|', S.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history');
+      // Rare actions (sync, logs, activities, export) live in one "…" menu, like Linear's Display menu.
+      var moreBtn = S.btn('dots', null, {
+        title: 'Plus d’actions',
+        onclick: function (e) {
+          var r = e.currentTarget.getBoundingClientRect();
+          S.MENU().show({ x: r.right - 230, y: r.bottom + 4 }, M.generalItems(), { minWidth: 230 });
+        },
+      });
+      moreBtn.appendChild(S.h('span', { class: 'tb-badge', hidden: !(connected && M.state.alerts.length), text: '!' }));
+      right.push(moreBtn);
+      right.push(
         S.btn(connected ? 'brand-google-drive' : 'plug-connected', null, {
           title: connected ? 'Afficher dans Google Sheet' : 'Connecter Google Sheets',
           primary: true,
           onclick: M.openSheet,
         })
       );
-      kids.forEach(function (c) { M.els.bar.appendChild(c); });
+      window.PageToolbar.arrange(M.els.bar, left, right);
       M.els.bar.appendChild(S.h('div', { class: 'tb-menu', hidden: !M.state.menuOpen, id: 'tbMenu' }));
       M.paintStatus();
       M.paintCount();
@@ -258,8 +307,10 @@
       menu.appendChild(S.h('div', { class: 'tbm-title', text: 'Colonnes (aussi celles du Google Sheet)' }));
       var all = Object.keys(S.TM().COLUMNS);
       var ordered = M.state.columns.concat(all.filter(function (k) { return M.state.columns.indexOf(k) === -1; }));
+      // A ticked box means "drawn". A blank auto-hidden column is listed but unticked until it is kept.
+      var drawn = M.shownColumns();
       ordered.forEach(function (key) {
-        var on = M.state.columns.indexOf(key) !== -1;
+        var on = drawn.indexOf(key) !== -1;
         var idx = M.state.columns.indexOf(key);
         menu.appendChild(
           S.h('div', { class: 'tb-menu-row' }, [
@@ -268,11 +319,20 @@
                 type: 'checkbox',
                 checked: on,
                 onchange: function (e) {
-                  var next = M.state.columns.slice();
-                  if (e.target.checked) next.push(key);
-                  else next = next.filter(function (k) { return k !== key; });
+                  var next = M.state.columns;
+                  var kept = M.state.keptBlank.filter(function (k) { return k !== key; });
+                  if (e.target.checked) {
+                    if (next.indexOf(key) === -1) next = next.concat([key]);
+                    kept.push(key);
+                  } else {
+                    next = next.filter(function (k) { return k !== key; });
+                  }
+                  M.state.keptBlank = kept;
+                  writeKeptBlank(kept);
                   if (!next.length) return M.renderMenu();
-                  M.applyColumns(next);
+                  if (next !== M.state.columns) return M.applyColumns(next);
+                  M.renderGrid();
+                  M.renderMenu();
                 },
               }),
               S.icon(S.TM().COLUMNS[key].icon, 'tb-col-icon'),
@@ -404,7 +464,13 @@
       var frac = Math.max(0, Math.min(1, v / spec.heat));
       // Blocked cards read red, like their pause icon and status pill; everything else is the green priority scale.
       var rgb = row.blocked || row.statutKey === 'blocked' ? '227,73,53' : '52,187,140';
+      // Progress is tinted like its own bar: blue while running, green when done, red when blocked.
+      if (key === 'progress') return 'background:' + M.progressTint(row, v);
       return 'background:rgba(' + rgb + ',' + (0.08 + frac * 0.5).toFixed(2) + ')';
+    };
+    M.progressTint = function progressTint(row, pct) {
+      var color = row.blocked || row.statutKey === 'blocked' ? '#e34935' : pct >= 100 ? 'var(--tp-success, #22a06b)' : 'var(--tp-primary)';
+      return 'color-mix(in srgb, ' + color + ' ' + Math.round(8 + Math.max(0, Math.min(100, pct)) * 0.3) + '%, transparent)';
     };
     M.colWidth = function colWidth(key) {
       var w = M.state.widths[key];
@@ -421,7 +487,7 @@
         onclick: function (e) { e.stopPropagation(); },
         // The header is draggable (column reorder): that native drag would swallow the resize gesture.
         onmouseenter: function (e) { e.currentTarget.parentNode.draggable = false; },
-        onmouseleave: function (e) { if (!document.body.classList.contains('tb-resizing')) e.currentTarget.parentNode.draggable = true; },
+        onmouseleave: function (e) { if (!document.body.classList.contains('tb-resizing')) e.currentTarget.parentNode.draggable = key !== M.GUTTER; },
         onmousedown: function (e) { e.preventDefault(); e.stopPropagation(); },
         ondragstart: function (e) { e.preventDefault(); e.stopPropagation(); },
         ondblclick: function (e) {
@@ -440,16 +506,17 @@
           var startTable = table.offsetWidth;
           document.body.classList.add('tb-resizing');
           function move(ev) {
-            var w = Math.max(M.MIN_COL, Math.round(startW + ev.clientX - startX));
+            var w = Math.max(key === M.GUTTER ? M.GUTTER_W : M.MIN_COL, Math.round(startW + ev.clientX - startX));
             th.style.width = th.style.minWidth = w + 'px';
             table.style.width = startTable + (w - startW) + 'px';
+            if (key === M.GUTTER) table.style.setProperty('--tb-gutter', w + 'px');
             M.state.widths[key] = w;
           }
           function up() {
             document.removeEventListener('pointermove', move);
             document.removeEventListener('pointerup', up);
             document.body.classList.remove('tb-resizing');
-            th.draggable = true;
+            th.draggable = key !== M.GUTTER;
             M.saveWidths();
           }
           document.addEventListener('pointermove', move);
@@ -461,7 +528,7 @@
       return !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
     };
     M.shownColumns = function shownColumns() {
-      var cols = M.state.columns;
+      var cols = S.TM().visibleColumnKeys(M.state.columns, M.state.rows, M.state.keptBlank);
       if (!M.isPhone()) return cols;
       // Phone: the title, then what a glance needs (status, progress, priority, due), then the rest in the user's order.
       var first = ['name', 'statut', 'progress', 'priority', 'due'].filter(function (k) { return cols.indexOf(k) >= 0; });
@@ -476,8 +543,9 @@
       else M.paintCount();
       var rows = M.visibleRows();
       var table = S.h('table', { class: 'tb-grid' });
-      var head = S.h('tr', {}, [S.h('th', { class: 'tb-corner' })]);
-      var tableWidth = M.isPhone() ? 44 : 96;
+      var gutter = M.isPhone() ? 44 : Math.max(M.GUTTER_W, M.state.widths[M.GUTTER] || 0);
+      var head = S.h('tr', {}, [S.h('th', { class: 'tb-corner', style: M.isPhone() ? null : 'min-width:' + gutter + 'px;width:' + gutter + 'px' }, [M.resizer(M.GUTTER)])]);
+      var tableWidth = gutter;
       M.shownColumns().forEach(function (key) {
         var spec = S.TM().COLUMNS[key];
         var width = M.colWidth(key);
@@ -543,10 +611,11 @@
               e.stopPropagation(); // the grid's own Enter handler is for the selected cell
               toggleSort(e);
             },
-          }, [S.icon(spec.icon, 'tb-th-icon'), S.h('span', { class: 'tb-th-text', text: spec.header }), S.icon(sortIcon, 'tb-sort'), M.state.sorts.length > 1 && active ? S.h('span', { class: 'tb-sort-n', text: String(M.state.sorts.indexOf(cur) + 1) }) : null, M.resizer(key)])
+          }, [key === 'name' ? global.TableMenu.selectBox(false, 'Tout sélectionner / désélectionner', function (e) { M.pickAll(e.target.checked); }) : null, S.icon(spec.icon, 'tb-th-icon'), S.h('span', { class: 'tb-th-text', text: spec.header }), S.icon(sortIcon, 'tb-sort'), M.state.sorts.length > 1 && active ? S.h('span', { class: 'tb-sort-n', text: String(M.state.sorts.indexOf(cur) + 1) }) : null, M.resizer(key)])
         );
       });
       table.style.width = tableWidth + 'px';
+      table.style.setProperty('--tb-gutter', gutter + 'px');
       table.appendChild(S.h('thead', {}, [head]));
 
       var body = S.h('tbody');
@@ -625,7 +694,7 @@
       if (!rows.length && M.state.filter) {
         body.appendChild(
           S.h('tr', { class: 'tb-empty-row' }, [
-            S.h('td', { colspan: String(M.state.columns.length + 1) }, [
+            S.h('td', { colspan: String(M.shownColumns().length + 1) }, [
               'Aucune carte ne correspond à « ' + M.state.filter + ' ». ',
               S.h('button', {
                 class: 'tb-empty-clear',
@@ -647,7 +716,7 @@
       body.appendChild(
         S.h('tr', { class: 'tb-add-row ar-row' }, [
           S.h('td', { class: 'tb-num' }, [S.icon('plus', 'ar-plus')]),
-          S.h('td', { colspan: String(M.state.columns.length) }, [addInput]),
+          S.h('td', { colspan: String(M.shownColumns().length) }, [addInput]),
         ])
       );
       if (global.InsertGap) {
@@ -662,7 +731,7 @@
             var td0 = document.createElement('td');
             td0.className = 'tb-num';
             var td1 = document.createElement('td');
-            td1.colSpan = String(M.state.columns.length);
+            td1.colSpan = String(M.shownColumns().length);
             td1.appendChild(input);
             tr.appendChild(td0);
             tr.appendChild(td1);
@@ -680,6 +749,10 @@
       table.appendChild(body);
       M.els.wrap.innerHTML = '';
       M.els.wrap.appendChild(table);
+      // Below a short list the grid keeps going to the bottom of the view, so the horizontal scrollbar
+      // sits at the foot of the table instead of floating under the last row (see .tb-fill in table-ui.css).
+      M.els.wrap.appendChild(S.h('div', { class: 'tb-fill', 'aria-hidden': 'true' }));
+      M.paintSelectAll();
       M.els.wrap.scrollTop = scrollTop;
       M.els.wrap.scrollLeft = scrollLeft;
       var ae = document.activeElement;
@@ -751,20 +824,22 @@
     M.pickStatut = function pickStatut(row, anchor, e) {
       if (!global.LinearPick || M.state.editing) return;
       if (e) e.stopPropagation();
-      global.LinearPick.open({
-        anchor: anchor,
-        placeholder: 'Changer le statut…',
-        current: row.listId,
-        items: M.state.lists.map(function (l) { return { id: l.id, label: l.name, icon: S.TM().statutIcon(l.category || '_none'), color: l.color }; }),
-        onPick: function (it) { M.commitEdit(row, 'statut', it.id); },
-      });
+      global.LinearKeys.openStatus(M.statusHooks(row, { anchor: anchor }));
+    };
+    M.statusHooks = function statusHooks(row, extra) {
+      return Object.assign({
+        row: row,
+        lists: M.state.lists,
+        setStatus: function (r, list) { M.commitEdit(M.findRow(r.id) || r, 'statut', list.id); },
+        setBlocked: function (r, on) { return M.setRowBlocked(r, on); },
+      }, extra);
     };
     M.statutPill = function statutPill(row) {
       var list = M.listById(row.listId);
-      var color = row.statutColor || (list && list.color) || '#626f86';
+      var color = row.blocked ? '#e34935' : row.statutColor || (list && list.color) || '#626f86';
       var pill = S.h('span', { class: 'tb-pill', style: '--pill:' + color, title: 'Changer le statut (S)', onclick: function (e) { M.pickStatut(row, e.currentTarget, e); } }, [
-        S.icon(S.TM().statutIcon(row.statutKey || (list && list.category) || '_none')),
-        S.h('span', { text: row.statut || '—' }),
+        S.icon(row.blocked ? 'player-pause' : S.TM().statutIcon(row.statutKey || (list && list.category) || '_none')),
+        S.h('span', { text: row.blocked ? 'Bloqué' : row.statut || '—' }),
       ]);
       return pill;
     };
@@ -798,7 +873,7 @@
           ring.setAttribute('aria-label', 'Bloqué — cliquer pour débloquer');
           ring.appendChild(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'title'), { textContent: 'Bloqué — cliquer pour débloquer' }));
         }
-        return S.h('span', { class: 'tb-prog' + (p >= 100 ? ' is-done' : '') }, [
+        return S.h('span', { class: 'tb-prog' + (p >= 100 ? ' is-done' : '') + (row.blocked || row.statutKey === 'blocked' ? ' is-blocked' : '') }, [
           ring,
           S.h('span', { class: 'tb-prog-bar' }, [S.h('i', { style: 'width:' + p + '%' })]),
           S.h('span', { class: 'tb-prog-num', text: p + '%' }),
@@ -847,6 +922,7 @@
           var ring = rich.querySelector('.tb-prog-ring');
           if (ring) M.setRing(ring, pct);
           rich.classList.toggle('is-done', pct >= 100);
+          if (td.style.background) td.style.background = M.progressTint(row, pct);
         }
         function move(ev) {
           td.classList.add('is-dragging');
@@ -870,6 +946,7 @@
     };
     // Block or unblock (same write as every view: GanttTrello.setCardBlocked).
     M.setRowBlocked = function setRowBlocked(row, on) {
+      if (row.itemId) return M.saveSubItem(row, function (CT, data) { return CT.setItemBlocked(data, row.itemId, on); });
       M.setStatus(on ? 'Blocage…' : 'Déblocage…');
       return global.GanttTrello.setCardBlocked(M.t, row.id, on).then(function (res) {
         if (!res || !res.ok) {
@@ -905,7 +982,29 @@
       });
       return chain;
     };
+    // A subtask (checklist item) has its own progress; the card total follows from its items.
+    M.saveSubItem = function saveSubItem(sub, change) {
+      var CT = global.CompletionTrello;
+      if (!CT || typeof CT.getCardCompletionById !== 'function') return M.setStatus('Éditeur de progrès indisponible', 'error');
+      return CT.getCardCompletionById(M.t, sub.parentId)
+        .then(function (data) { return CT.saveCardCompletionById(M.t, sub.parentId, change(CT, data || { items: [] })); })
+        .then(function () {
+          M.setStatus('Enregistré', 'ok');
+          M.schedulePush();
+          return M.reload({ quiet: true });
+        }, function (err) {
+          M.renderGrid();
+          M.fail(err);
+        });
+    };
     M.saveProgress = function saveProgress(row, pct) {
+      if (row.itemId) {
+        return M.saveSubItem(row, function (CT, data) {
+          return row.parentItemId
+            ? CT.applyChecklistItemProgress(data, row.parentItemId, row.itemId, pct)
+            : CT.applyItemProgress(data, row.itemId, pct);
+        });
+      }
       var CT = global.CompletionTrello;
       if (!CT || typeof CT.getCardCompletionById !== 'function') return M.setStatus('Éditeur de progrès indisponible', 'error');
       var prev = row.progress;
@@ -1020,6 +1119,9 @@
       if (key === 'name') {
         td.classList.add('tb-cell--name'); // frozen next to the row gutter (see table-ui.css)
         td.title = row.name;
+        td.appendChild(global.TableMenu.selectBox(M.state.multi && M.state.multi[row.id], 'Sélectionner', function (e) {
+          M.pickClick(row, { shiftKey: e.shiftKey, ctrlKey: true });
+        }));
         td.appendChild(M.subToggle(row));
         td.appendChild(S.h('span', { class: 'tb-name', text: row.name }));
         var stepText = global.WorkOS && global.WorkOS.stepText(row);
@@ -1100,13 +1202,13 @@
       return S.h('button', {
         class: 'tb-subtoggle',
         type: 'button',
-        title: open ? 'Replier les sous-tâches' : 'Déplier les sous-tâches',
+        title: (open ? 'Replier les sous-tâches' : 'Déplier les sous-tâches') + ' (' + count + ')',
         onclick: function (e) {
           e.stopPropagation(); // the click must not start renaming the card
           M.state.expanded[row.id] = !open;
           M.renderGrid();
         },
-      }, [S.icon(open ? 'chevron-down' : 'chevron-right'), S.h('span', { class: 'tb-subcount', text: String(count) })]);
+      }, [S.icon(open ? 'chevron-down' : 'chevron-right'), S.icon('list-check', 'tb-subicon'), S.h('span', { class: 'tb-subcount', text: String(count) })]);
     };
     M.renderSubRows = function renderSubRows(row, body) {
       S.TM().subtaskRows(row).forEach(function (sub) {
@@ -1128,24 +1230,29 @@
         td.classList.add('tb-cell--name');
         td.title = sub.name;
         // 36px matches the card's fold slot, then one step per nesting level.
-        td.style.paddingLeft = (8 + 36 + 16 * sub.depth) + 'px';
+        td.style.paddingLeft = (8 + 64 + 16 * sub.depth) + 'px'; // selection box + fold slot (= --tb-name-lead in table-ui.css)
         td.appendChild(S.icon(sub.done ? 'circle-check' : 'circle', 'tb-sub-icon'));
         td.appendChild(S.h('span', { class: 'tb-name' + (sub.done ? ' is-done' : ''), text: sub.name }));
       } else if (key === 'progress') {
-        td.textContent = S.TM().cellText(sub, 'progress');
+        var rich = M.richValue(sub, 'progress');
+        if (rich) {
+          td.appendChild(rich);
+          M.bindProgressDrag(td, sub, rich, function () {});
+        }
       } else if (key === 'due') {
         td.textContent = sub.due ? S.TM().formatDay(sub.due) : '';
       }
       return td;
     };
     M.statutItems = function statutItems(row) {
-      return M.state.lists.map(function (l) {
+      var current = global.LinearKeys.currentStatus(row, M.state.lists);
+      return global.LinearKeys.statusChoices(M.state.lists, true).map(function (c) {
         return {
-          icon: l.icon,
-          color: l.color,
-          label: l.name,
-          checked: l.id === row.listId,
-          action: function () { M.commitEdit(row, 'statut', l.id); },
+          icon: c.icon,
+          color: c.color,
+          label: c.label,
+          checked: c.id === current,
+          action: function () { global.LinearKeys.chooseStatus(M.statusHooks(row), c.id); },
         };
       });
     };
@@ -1218,10 +1325,11 @@
       places: {},
       goals: { nodes: [], links: [] },
       columns: S.TM().DEFAULT_COLUMNS.slice(),
+      keptBlank: readKeptBlank(),
       widths: {},
       sheetTheme: 'light',
       sorts: [], // [{key, dir}] — first is the main sort, the rest break ties
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       hideDone: M.HD.get(),
       categoryFieldId: null,
       categoryAvailable: false,
@@ -1252,6 +1360,9 @@
     M.shell = S.h('div', { class: 'tb-root', tabindex: '-1' }, [M.els.bar, M.els.banner, M.els.alert, M.els.wrap, M.els.drawer]);
     M.root.appendChild(M.shell);
     M.MIN_COL = 60;
+    // Row-number column: saved with the other widths, never narrower than its buttons.
+    M.GUTTER = '_num';
+    M.GUTTER_W = 96;
     M.POP_KIND = { progress: 'progress', urgency: 'priority', priority: 'priority', tier: 'priority', due: 'due', desc: 'desc' };
     M.URGENCY_TONE = { Aucun: 0, 'Bientôt': 1, 'Assez vite': 2, Vite: 3, 'Au plus vite': 4 };
     M.RING_C = 2 * Math.PI * 7;

@@ -210,6 +210,12 @@
     return displayOf(t, saved);
   }
 
+  /** The stored { impact, ease, empressement } of a card ({} when none), for the Facilité scale of the pane. */
+  async function priorityInputs(t, cardId) {
+    var pt = PT();
+    return (pt && (await pt.getCardInputsById(t, cardId))) || {};
+  }
+
   async function saveEstimate(t, cardId, minutes) {
     var ct = CT();
     var data = ct.normalizeCompletionData((await ct.getCardCompletionById(t, cardId)) || { items: [] });
@@ -493,6 +499,7 @@
     attachUrl: attachUrl,
     moveToCategory: moveToCategory,
     savePriority: savePriority,
+    priorityInputs: priorityInputs,
     saveEstimate: saveEstimate,
     planDay: planDay,
     planAt: planAt,

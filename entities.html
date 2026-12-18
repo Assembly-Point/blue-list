@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
     (function () {
@@ -23,31 +24,36 @@
     html[data-color-mode="dark"] { background: #1d2125; color-scheme: dark; }
     html[data-color-mode="light"] { color-scheme: light; }
   </style>
-  <title>Entités</title>
+  <title>Blue List · Entités</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
+  <link rel="stylesheet" href="./components/shared/side-nav.css" />
+ <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <link rel="stylesheet" href="./components/entities/entities-ui.css" />
   <link rel="stylesheet" href="./components/entities/entities-composer-ui.css" />
   <link rel="stylesheet" href="./components/entities/entities-interview-ui.css" />
   <link rel="stylesheet" href="./components/entities/entities-level-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
   <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
-  <link rel="stylesheet" href="./components/shared/assistant-dock.css?v=dock-8" />
+  <link rel="stylesheet" href="./components/shared/assistant-dock.css?v=dock-10" />
   <link rel="stylesheet" href="./components/shared/card-fields.css" />
   <link rel="stylesheet" href="./components/shared/progress-ring.css" />
   <link rel="stylesheet" href="./components/shared/card-entities.css" />
   <link rel="stylesheet" href="./components/shared/card-quick.css?v=dock-5" />
   <link rel="stylesheet" href="./components/shared/view-shell.css?v=phone-3" />
   <script src="./components/shared/brand.js"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
@@ -112,7 +118,14 @@
   <script src="./components/shared/add-row.js"></script>
   <link rel="stylesheet" href="./components/shared/add-row.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/search-scope.js"></script>
+  <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
+ <script src="./components/shared/mobile-nav.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
   <script src="./components/shared/view-shell.js?v=narrow-2"></script>
   <script src="./components/entities/entities-model-core-max.js"></script>
   <script src="./components/entities/entities-model-core-relation.js"></script>
@@ -158,6 +171,8 @@
   <script src="./components/agent/agent-stats.js?v=stats-1"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-guides.js?v=guide-4"></script>
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
   <script src="./components/agent/agent-ui-btn.js"></script>
   <script src="./components/agent/agent-ui-agent.js"></script>
   <script src="./components/agent/agent-ui-play.js"></script>
@@ -165,6 +180,7 @@
   <script src="./components/agent/agent-ui-listen.js"></script>
   <script src="./components/agent/agent-ui-suggestion.js"></script>
   <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
   <script src="./components/agent/agent-ui-lane.js"></script>
   <script src="./components/agent/agent-ui.js"></script>
   <script src="./components/agent/assistant-mount.js"></script>
@@ -173,8 +189,11 @@
   <script src="./components/shared/card-fields.js?v=imp-1"></script>
   <script src="./components/shared/work-os.js?v=os-1"></script>
   <script src="./components/shared/card-entities.js"></script>
-  <script src="./components/shared/card-quick.js?v=pdec-1"></script>
-  <script src="./components/shared/assistant-dock.js?v=dock-8"></script>
+  <script src="./components/shared/card-quick.js?v=task-1"></script>
+  <script src="./components/shared/assistant-dock-prefs.js"></script>
+  <script src="./components/shared/assistant-dock-settings.js"></script>
+  <script src="./components/shared/assistant-composer.js"></script>
+  <script src="./components/shared/assistant-dock.js?v=dock-10"></script>
   <script src="./components/kanban/kanban-ai.js?v=ai-6"></script>
   <script src="./components/shared/ai-complete.js"></script>
   <script src="./components/entities/entities-composer-ai.js"></script>
@@ -192,16 +211,25 @@
   <script src="./components/entities/entities-ui-section.js"></script>
   <script src="./components/entities/entities-ui-relations.js"></script>
   <script src="./components/entities/entities-ui.js"></script>
-  <link rel="stylesheet" href="./components/shared/skeleton.css" />
-  <script src="./components/shared/skeleton.js"></script>
+  <link rel="stylesheet" href="./components/shared/skeleton.css?v=task-1" />
+  <script src="./components/shared/skeleton.js?v=task-1"></script>
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/command-palette.js"></script>
   <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/settings-index.js"></script>
   <script src="./components/shared/quick-find.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page tp-page--entities">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Entities view -->
   <div id="entitiesMount">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('entities');</script>
   </div>
@@ -212,5 +240,6 @@
       EntitiesUI.mount(document.getElementById('entitiesMount'), t);
     });
   </script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

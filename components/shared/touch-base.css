@@ -38,6 +38,14 @@ body { overscroll-behavior: none; }
   button, a, label, select, summary, [role='button'] { touch-action: manipulation; }
 }
 
+/* Touch: small icon buttons get a 44px tap area from an invisible ::after, so nothing grows on screen. */
+@media (pointer: coarse) {
+  .tb-btn, .kb-btn, .gantt-btn, .vt-hist-btn, .mn-ic { position: relative; }
+  .tb-btn::after, .kb-btn::after, .gantt-btn::after, .vt-hist-btn::after, .mn-ic::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  }
+}
+
 /* Touch without a mouse: keyboard shortcut hints (⇧1, Tab, letters) mean nothing, hide them. */
 @media (hover: none) and (pointer: coarse) {
   .agent-suggestion-num,

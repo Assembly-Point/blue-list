@@ -865,7 +865,10 @@
         ) {
           M.attachFeedbackControls(row);
         }
-        if (!(meta && meta.offer)) {
+        if (meta && meta.error && global.TpErrors) {
+          // Errors get a visible "copy details" button (message + recent console) to paste to an AI.
+          row.appendChild(global.TpErrors.copyButton({ message: text }, { source: 'assistant' }));
+        } else if (!(meta && meta.offer)) {
           M.attachMessageCopyControl(row);
         }
       }
@@ -989,6 +992,11 @@
       S.fillMessageContent(bubble, text || '', blocks || [], { streaming: false });
     };
     M.endTurnStatus = function endTurnStatus(row) {
+      if (row && row._turnBar) {
+        clearTimeout(row._turnBarTimer);
+        row._turnBar.remove();
+        row._turnBar = null;
+      }
       if (!row || !row._turnStatus) return;
       var waited = row._turnStatus.elapsed();
       if (waited > 400) {

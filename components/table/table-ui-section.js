@@ -219,6 +219,7 @@
         items.push({ icon: 'list-details', label: 'Voir les logs', action: function () { M.openDrawer('logs'); } });
         items.push({ icon: 'activity', label: 'Voir les activités', action: function () { M.openDrawer('activities'); } });
       }
+      items.push({ icon: 'file-export', label: 'Exporter en CSV', action: M.exportCsv });
       items.push({ icon: connected ? 'brand-google-drive' : 'plug-connected', label: connected ? 'Afficher dans Google Sheet' : 'Connecter Google Sheets', action: M.openSheet });
       return items;
     };
@@ -762,6 +763,11 @@
           M.showNewHierarchyColumns();
           M.renderBanner();
           M.renderGrid();
+          if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+            var row = M.findRow(id);
+            if (!row) return false;
+            M.openCard(row);
+          });
           global.Skeleton.remember('table', { rows: M.visibleRows().length });
           M.schedulePush();
           M.loadAlerts();
@@ -884,6 +890,7 @@
         if (badge) { badge.hidden = !n; badge.textContent = String(Math.min(n, 99)); }
       },
       repaint: function () { if (M.state.drawer === 'history') M.renderDrawer(); },
+      openOwn: function () { M.openDrawer('history', null, true); },
     });
     document.addEventListener('click', function () {
       if (M.state.menuOpen) {
@@ -916,7 +923,8 @@
         lists: function () { return M.state.lists; },
         isBusy: function () { return !!M.state.editing; },
         anchorFor: function (id) { return M.els.wrap.querySelector('tr[data-id="' + id + '"] .tb-pill') || M.els.wrap.querySelector('td[data-row="' + id + '"]'); },
-        setStatus: function (row, list) { M.commitEdit(row, 'statut', list.id); },
+        setStatus: function (row, list) { M.commitEdit(M.findRow(row.id) || row, 'statut', list.id); },
+        setBlocked: function (row, on) { return M.setRowBlocked(row, on); },
         setUrgency: function (row, urgencyId) {
           M.setStatus('Enregistrement…', 'busy');
           global.LinearKeys.saveUrgency(M.t, row.id, urgencyId).then(function () {

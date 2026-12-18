@@ -381,6 +381,16 @@
       }
       return M.history.length > 0;
     };
+    M.syncChatUrl = function syncChatUrl() {
+      if (!global.ItemUrl || !M.chats || !/\/assistant(\.html)?$/.test((global.location && global.location.pathname) || '')) return;
+      global.ItemUrl.restore('chat', function (id) {
+        if (M.chatLocked()) return false;
+        M.openConversation(id);
+      });
+      var cur = M.chats.current();
+      if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+      M.trackUrl('chat', M.chats.view().isDraft && !M.history.length ? '' : cur.id, cur.title);
+    };
     M.restoreChatHistory = async function restoreChatHistory() {
       if (!M.t) return false;
       var loader = M.isProjectScope ? M.Agent.loadBoardChat : M.Agent.loadCardChat;
@@ -402,6 +412,53 @@
     };
     M.chatBusy = function chatBusy() {
       return !!(M.pending || M.messageQueue.length > 0 || M.activeLaneCount > 0 || M.interviewActive);
+    };
+    /** Only what cannot be left behind blocks switching: a plain answer in flight is parked and finishes in the background. */
+    M.chatLocked = function chatLocked() {
+      return !!(M.messageQueue.length > 0 || M.activeLaneCount > 0 || M.interviewActive);
+    };
+    M.turnStale = function turnStale(gen) {
+      return gen !== M.chatTurnGen && !M.parked[gen];
+    };
+    /** Leaves the running answer to finish on its own: the conversation shows "working" in the list, then "new answer". */
+    M.parkRunningTurn = function parkRunningTurn() {
+      if (!M.chats || !M.pending || M.apiTurnGen !== M.chatTurnGen) return;
+      var id = M.chats.current().id;
+      if (!M.chats.view().isDraft || M.history.length) {
+        M.parked[M.chatTurnGen] = id;
+        M.chats.setWorking(id, true);
+      }
+    };
+    /**
+     * A parked answer arrived: tool actions still apply, the reply is stored with the conversation and flagged unread.
+     * When the user came back to it meanwhile, the conversation is simply shown again.
+     */
+    M.finishParkedTurn = async function finishParkedTurn(gen, turn, err) {
+      var id = M.parked[gen];
+      delete M.parked[gen];
+      if (!id || !M.chats) return;
+      var msgs = M.chats.messagesOf(id);
+      var text = '';
+      if (turn) {
+        text = turn.message || '';
+        var actions = (turn.actions || []).filter(function (a) { return a; });
+        if (actions.length) {
+          try {
+            var done = await M.Agent.executeActions(M.bridge, actions);
+            if (done && done.summary && done.summary !== 'OK') text += (text ? '\n\n' : '') + done.summary;
+          } catch (e) {
+            text += (text ? '\n\n' : '') + 'Je n’ai pas pu appliquer les modifications.';
+          }
+        }
+      } else {
+        text = (err && err.message) || 'Erreur de l’assistant';
+      }
+      if (text) msgs.push({ role: 'assistant', content: text });
+      var chat = M.chats.saveBackground(id, msgs);
+      if (chat && M.chats.current().id === id) {
+        M.chats.open(id);
+        M.showConversation(chat);
+      }
     };
     M.chatsNarrow = function chatsNarrow() {
       return !!(global.matchMedia && global.matchMedia('(max-width: 759px)').matches);
@@ -483,6 +540,11 @@
         M.chatRestored = true;
         M.scrollMessagesToBottom();
       }
+      if (chat && M.chats && M.chats.isWorking(chat.id)) {
+        M.pending = true; // its answer is still on the way: the composer waits, like for a live answer
+        M.appendPendingMessage();
+        M.updateComposerEnabled();
+      }
       M.emptyState.classList.toggle('is-hidden', M.history.length > 0 || M.Agent.isConfigured(M.provider));
       if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
       M.notifyLayout();
@@ -490,8 +552,9 @@
       M.focusComposerInput();
     };
     M.newConversation = function newConversation() {
-      if (!M.chats || M.chatBusy()) return;
+      if (!M.chats || M.chatLocked()) return;
       M.flushChatPersist();
+      M.parkRunningTurn();
       if (M.chats.view().isDraft && !M.history.length) {
         M.focusComposerInput(); // already on an empty conversation
       } else {
@@ -501,13 +564,14 @@
       M.closeChatsOverlay();
     };
     M.openConversation = function openConversation(id) {
-      if (!M.chats || M.chatBusy()) return;
+      if (!M.chats || M.chatLocked()) return;
       if (M.chats.current().id === id) {
         M.focusComposerInput();
         M.closeChatsOverlay();
         return;
       }
       M.flushChatPersist();
+      M.parkRunningTurn();
       var chat = M.chats.open(id);
       if (!chat) return;
       M.showConversation(chat);
@@ -520,6 +584,21 @@
       M.flushChatPersist();
       var res = M.chats.archive(id);
       if (res.wasCurrent) M.showConversation(null);
+    };
+    M.pinConversation = function pinConversation(arg) {
+      if (M.chats && arg) M.chats.pin(arg.id, arg.on);
+    };
+    M.setConversationUnread = function setConversationUnread(arg) {
+      if (M.chats && arg) M.chats.setUnread(arg.id, arg.on);
+    };
+    M.renameConversation = function renameConversation(arg) {
+      if (M.chats && arg) M.chats.rename(arg.id, arg.title);
+    };
+    M.forkConversation = function forkConversation(id) {
+      if (!M.chats || M.chatLocked()) return;
+      M.flushChatPersist();
+      var copy = M.chats.fork(id);
+      if (copy) M.openConversation(copy.id);
     };
     M.restoreConversation = function restoreConversation(arg) {
       if (!M.chats || !arg) return;
@@ -597,7 +676,8 @@
       } else if (M.interviewActive) {
         M.input.placeholder = 'R\u00e9pondez \u00e0 la question\u2026';
       } else {
-        M.input.placeholder = 'Demandez ce que vous voulez';
+        // Same short placeholder as the dock box (assistant-dock.js), so the box reads the same on every page.
+        M.input.placeholder = 'Une tâche, une idée, une image…';
       }
     };
     M.clearAwaitingFeedback = function clearAwaitingFeedback(options) {
@@ -723,6 +803,13 @@
       var bubble = row.querySelector('.agent-msg-bubble');
       var text = bubble ? String(bubble.textContent || '') : '';
 
+      // A queued message was never sent: pull it back and leave the running turn alone.
+      if (row.classList.contains('is-queued')) {
+        M.dequeueRow(row);
+        M.insertComposerSuggestion(text);
+        return;
+      }
+
       // Invalidate any in-flight turn so its completion is ignored.
       M.chatTurnGen += 1;
       M.laneEpoch += 1;
@@ -740,25 +827,6 @@
         M.activeOffer = null;
         M.setListenBarState('idle');
         M.syncApplySummary();
-      }
-
-      if (row.classList.contains('is-queued')) {
-        var dropQueued = false;
-        var keptQueue = [];
-        for (var q = 0; q < M.messageQueue.length; q++) {
-          if (M.messageQueue[q] && M.messageQueue[q].row === row) dropQueued = true;
-          if (!dropQueued) keptQueue.push(M.messageQueue[q]);
-        }
-        M.messageQueue = keptQueue;
-        M.removeMessageRowsFrom(row);
-        M.pending = false;
-        M.updateComposerEnabled();
-        M.insertComposerSuggestion(text);
-        M.restoreSuggestionsFromHistoryEntry(M.assistantEntryBeforeIndex());
-        M.openAndFocusComposer();
-        if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
-        M.notifyLayout();
-        return;
       }
 
       var histIdx = M.historyIndexForUserRow(row);

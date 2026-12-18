@@ -53,6 +53,7 @@
       if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
     };
     M.notifyLayout = function notifyLayout() {
+      if (M.syncChatUrl) M.syncChatUrl();
       if (M.chatsUi) M.chatsUi.syncLock(); // runs whenever a turn starts or settles
       M.onLayoutChange();
     };
@@ -963,8 +964,8 @@
     M.fillSettingsForm = function fillSettingsForm() {
       M.apiKeyInput.value = M.provider.apiKey || '';
       M.baseUrlInput.value = M.provider.baseUrl || '';
-      // OpenAI / OpenRouter presets lock URL; custom unlocks.
-      if (M.provider.preset === 'openai' || M.provider.preset === 'openrouter') {
+      // Named presets lock the URL; custom unlocks.
+      if (M.provider.preset !== 'custom') {
         M.baseUrlInput.readOnly = true;
       } else {
         M.baseUrlInput.readOnly = false;
@@ -1028,6 +1029,14 @@
       M.fillSettingsForm();
     };
     M.setSettingsOpen = function setSettingsOpen(open) {
+      if (open && M.options.settingsHref) {
+        var url = new URL(M.options.settingsHref, global.location.href);
+        url.search = global.location.search;
+        url.searchParams.set('section', 'assistant');
+        url.hash = global.location.hash;
+        global.location.assign(url.href);
+        return;
+      }
       M.settingsOpen = !!open;
       M.settingsPanel.hidden = !M.settingsOpen;
       M.body.classList.toggle('is-settings-open', M.settingsOpen);
@@ -1040,7 +1049,8 @@
       // Keep the draft editable while a reply is pending.
       M.composer.hidden = !configured;
       M.composerFoot.hidden = !configured;
-      M.sendBtn.disabled = !configured || M.pending;
+      M.sendBtn.disabled = !configured;
+      if (M.syncStop) M.syncStop();
       M.modelModeSelect.disabled = !configured;
       M.input.disabled = !configured;
       if (!configured) {

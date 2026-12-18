@@ -333,7 +333,10 @@
       if (onClose) head.appendChild(btn('chevron-down', null, { title: 'Fermer', onclick: onClose }));
       d.appendChild(head);
       var counts = countsByFilter();
-      d.appendChild(h('div', { class: 'hp-chips' }, FILTERS.map(function (f) {
+      // A kind with nothing in it is not offered; if it was selected (its last entry undone), back to all.
+      var shown = FILTERS.filter(function (f) { return f.id === 'all' || counts[f.id] > 0; });
+      if (!shown.some(function (f) { return f.id === state.filter; })) state.filter = 'all';
+      d.appendChild(h('div', { class: 'hp-chips' }, shown.map(function (f) {
         return h('button', {
           class: 'hp-chip' + (state.filter === f.id ? ' is-on' : ''),
           type: 'button',
@@ -411,8 +414,15 @@
       listeners.forEach(function (fn) { fn(state.items.length, state.open); });
     }
 
-    return {
+    function announce() {
+      if (typeof document !== 'undefined' && document.dispatchEvent && global.CustomEvent) document.dispatchEvent(new global.CustomEvent('historypanel:change'));
+    }
+    listeners.push(announce);
+
+    var api = {
       record: record,
+      /** Keeps an entry the caller changed in place. */
+      save: function () { persist(); changed(); },
       toggle: toggle,
       undoLast: undoLast,
       redoLast: redoLast,
@@ -425,7 +435,8 @@
       close: function () { setOpen(false); },
       toast: toast,
       hideToast: hideToast,
-      toggleDrawer: function (parent) { setOpen(!state.open, parent); },
+      // A page with its own history drawer (Tableau) opens that one instead.
+      toggleDrawer: function (parent) { if (cfg.openOwn) cfg.openOwn(); else setOpen(!state.open, parent); },
       isOpen: function () { return state.open; },
       count: function () { return state.items.length; },
       items: function () { return state.items; },
@@ -445,6 +456,9 @@
         return b;
       },
     };
+    global.HistoryPanel.current = api;
+    announce();
+    return api;
   }
 
   global.HistoryPanel = { create: create, TYPES: TYPES, FILTERS: FILTERS, _relTime: relTime, _dayLabel: dayLabel };

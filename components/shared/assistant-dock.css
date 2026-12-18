@@ -4,22 +4,23 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--tp-border-strong, var(--tp-border));
-  background: var(--tp-surface-subtle);
+  gap: 8px;
+  padding: 8px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  background: transparent; /* no wide panel: only the centered column has a surface */
 }
 /* Top edge, the whole width: drag reveals more or less, the chevron folds. Quiet until hovered.
    Size stays put; only the line and the chevron change color. */
 .ad-dock-grip {
   position: relative;
-  align-self: stretch;
+  align-self: center;
+  width: 100%;
+  max-width: 880px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 18px;
-  margin: -8px -12px 0;
+  margin: -8px 0 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -79,10 +80,10 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
 }
-.ad-dock.is-open .ad-dock-log { overflow-y: auto; }
+.ad-dock.is-open .ad-dock-log { overflow-y: auto; gap: 10px; }
 .ad-dock:not(.is-open) .ad-dock-log {
   max-height: 32px;
   cursor: pointer;
@@ -161,9 +162,15 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 24px hit area: the remove cross is the only target on a file chip. */
 .ad-dock-att-x {
   display: inline-flex;
-  padding: 2px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  flex: none;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -175,41 +182,137 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   color: var(--tp-text);
 }
 
-/* Message box: paperclip · text · send */
+/* Conversation and box share one centered column, readable on wide screens. */
+.ad-dock-log,
+.ad-dock-load,
+.ad-dock-atts,
+.ad-dock-composer { box-sizing: border-box; width: 100%; max-width: 880px; align-self: center; }
+
+/* The conversation floats over the page, so it carries its own surface. */
+.ad-dock-log,
+.ad-dock-load { border-radius: 12px; background: var(--tp-surface); }
+.ad-dock-log:not(:empty) { padding: 4px 10px; border: 1px solid var(--tp-border); }
+.ad-dock.is-open .ad-dock-log:not(:empty) { padding: 12px 16px; }
+.ad-dock.is-open .ad-dock-msg.is-ai .ad-dock-msg-text { padding-top: 3px; white-space: pre-wrap; }
+
+/* Message box: one card, the text on top, the controls under it. */
 .ad-dock-composer {
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--tp-border-strong, var(--tp-border));
+  border-radius: 16px;
+  background: var(--tp-surface);
+  box-shadow: 0 2px 10px rgba(9, 30, 66, 0.1);
 }
+.ad-dock-composer:focus-within { border-color: var(--tp-primary); }
 .ad-dock-input {
-  flex: 1 1 auto;
-  min-width: 0;
   box-sizing: border-box;
-  min-height: 36px;
+  width: 100%;
+  min-height: 40px;
   max-height: 140px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 9px 10px 7px;
   resize: none;
   overflow-y: auto;
-  border: 1px solid var(--tp-border-strong, var(--tp-border));
-  border-radius: 8px;
-  background: var(--tp-surface);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--tp-text);
   font: inherit;
-  line-height: 1.4;
+  line-height: 22px;
 }
-.ad-dock-input:focus {
-  outline: 2px solid var(--tp-primary);
-  outline-offset: -1px;
+/* The placeholder stays on one line, so the box keeps the height of the buttons. */
+.ad-dock-input:placeholder-shown {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.ad-dock-input::placeholder {
-  color: var(--tp-text-muted);
-  opacity: 0.55;
-}
+.ad-dock-input:focus { outline: none; }
+.ad-dock-input::placeholder { color: var(--tp-text-muted); opacity: 0.55; }
 .ad-dock-input:hover::placeholder,
-.ad-dock-input:focus::placeholder {
-  opacity: 0.8;
+.ad-dock-input:focus::placeholder { opacity: 0.8; }
+.ad-dock-bar { display: flex; align-items: center; gap: 2px; }
+.ad-dock-chips {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
 }
+/* Controls (assistant-dock-settings.js): a chip per setting, its menu opens upward. */
+.ad-dock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--tp-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tp-text-subtle);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ad-dock-chip .ti { flex: none; font-size: 15px; }
+.ad-dock-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-dock-chip:hover,
+.ad-dock-chip[aria-expanded="true"] { background: var(--tp-surface-hover); color: var(--tp-text); }
+.ad-dock-chip.is-custom { border-color: var(--tp-primary); color: var(--tp-primary); }
+.ad-cfg-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 45;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(280px, calc(100vw - 32px));
+  max-height: min(50vh, 360px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--tp-border-strong, var(--tp-border));
+  border-radius: 12px;
+  background: var(--tp-surface);
+  box-shadow: 0 8px 24px rgba(9, 30, 66, 0.25);
+}
+.ad-cfg-menu[hidden] { display: none !important; }
+.ad-cfg-title { padding: 4px 8px; color: var(--tp-text-muted); font-size: 11px; font-weight: 600; }
+.ad-cfg-opt {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.ad-cfg-opt:hover { background: var(--tp-surface-hover); }
+.ad-cfg-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.ad-cfg-hint { color: var(--tp-text-muted); font-size: 11px; }
+.ad-cfg-opt .ti { flex: none; }
+.ad-cfg-lead { font-size: 16px; color: var(--tp-text-muted); }
+.ad-cfg-check { visibility: hidden; color: var(--tp-primary); }
+.ad-cfg-opt.is-on .ad-cfg-check { visibility: visible; }
+@media (max-width: 620px) {
+  .ad-dock { padding-left: 10px; padding-right: 10px; }
+  .ad-dock-chips { margin-left: 2px; flex-wrap: nowrap; }
+  .ad-dock-chip { width: 34px; justify-content: center; padding: 0; }
+  .ad-dock-chip-text { display: none; }
+}
+
 .ad-dock-guide[hidden] { display: none !important; }
 .ad-dock .ag-guide { margin: 0; }
 .ad-dock-sched { position: relative; }
@@ -235,11 +338,11 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--tp-text-subtle);
   font-size: 18px;
@@ -249,20 +352,47 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   background: var(--tp-surface-hover);
   color: var(--tp-text);
 }
-.ad-dock-send {
-  background: var(--tp-primary);
-  color: var(--tp-primary-text, #fff);
+/* Keyboard focus only (never on click): a ring from the theme's primary colour. */
+.ad-dock-btn:focus-visible,
+.ad-dock-chip:focus-visible,
+.ad-dock-att-x:focus-visible,
+.ad-dock-msg-act:focus-visible,
+.ad-cfg-opt:focus-visible {
+  outline: 2px solid var(--tp-primary);
+  outline-offset: 2px;
 }
-.ad-dock-send:hover {
-  background: var(--tp-primary-hover);
-  color: var(--tp-primary-text, #fff);
+.ad-dock-composer:has(.ad-dock-input:focus-visible) { outline: 2px solid var(--tp-primary); outline-offset: 1px; }
+/* Stop and send: two round buttons, a quiet one with a square and a high-contrast one with the arrow. */
+.ad-dock-send,
+.ad-dock-stop {
+  width: 40px;
+  height: 40px;
 }
+.ad-dock-send,
+.ad-dock-send:hover,
 .ad-dock-send:disabled {
-  background: var(--tp-surface-hover);
-  color: var(--tp-text-muted);
-  opacity: 0.7;
+  background: var(--tp-text);
+  color: var(--tp-surface);
+}
+.ad-dock-send:hover { opacity: 0.88; }
+.ad-dock-send:disabled {
+  opacity: 0.4;
   cursor: default;
 }
+.ad-dock-stop,
+.ad-dock-stop:hover {
+  background: var(--tp-surface-hover);
+  color: var(--tp-text);
+}
+.ad-dock-stop:hover { filter: brightness(1.2); }
+.ad-dock-stop::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: currentColor;
+}
+.ad-dock-stop[hidden] { display: none; }
 .ad-dock.is-busy .ad-dock-input {
   opacity: 0.6;
 }
@@ -329,4 +459,37 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .ad-dock-card { animation: none; }
+}
+
+/* Pages that are not board views (assistant-dock-boot.js): the box sits at the bottom of the window.
+   The empty sides let clicks through to the page. */
+.ad-dock-fixed {
+  position: fixed;
+  left: var(--sn-w, 0px); /* clear of the side panel, like the page content */
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.ad-dock-fixed > :not(.ad-dock-cards) { pointer-events: auto; }
+/* Room the page keeps clear under the box so the last rows, chart bars and cards stay reachable:
+   the box's own height (published as --ad-dock-h by assistant-dock.js) plus a breathing gap. */
+html { --ad-dock-clear: calc(var(--ad-dock-h, 0px) + 16px); }
+/* !important: side-nav.css sets the body padding shorthand with it. */
+html body.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { box-sizing: border-box; padding-bottom: var(--ad-dock-clear) !important; }
+/* Settings scrolls inside its column: the room goes at the end of that column, content passes beside the box. */
+html body.tp-page--settings.ad-dock-page.ad-dock-page.ad-dock-page.ad-dock-page { padding-bottom: 0 !important; }
+html body.ad-dock-page .tp-settings-main { padding-bottom: var(--ad-dock-clear); }
+/* Phone: the fixed box sits on top of the bottom bar, not over it (mobile-nav.css). */
+@media (max-width: 760px) {
+  body.has-mobile-nav .ad-dock-fixed { bottom: var(--mn-h, 0px); }
+  html body.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-clear) + var(--mn-h, 0px)); }
+  html body.tp-page--settings.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: var(--mn-h, 0px); }
+  html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
+}
+
+.ad-dock-msg.is-error .tp-err-inline-copy {
+  flex: none;
+  margin: 0;
+  align-self: center;
 }

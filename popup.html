@@ -2,14 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trello Cerveau</title>
+  <title>Blue List · Tâche</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css?v=polish-1" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/effects.css?v=fx-7" />
@@ -21,6 +23,7 @@
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
   <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css?v=memory-settings-1" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
@@ -32,6 +35,7 @@
   <script src="./components/shared/version.js"></script>
   <script src="./components/shared/debug-log.js"></script>
   <script src="./components/shared/trello-confirm.js"></script>
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
@@ -147,6 +151,8 @@
   <script src="./components/outlook/outlook-sync.js?v=desc-meta-1"></script>
   <script src="./components/shared/timers.js?v=1"></script>
   <script src="./components/agent/agent-guides.js?v=guide-4"></script>
+  <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
+  <script src="./components/agent/agent-connect.js?v=connect-1"></script>
   <script src="./components/agent/agent-ui-btn.js"></script>
   <script src="./components/agent/agent-ui-agent.js"></script>
   <script src="./components/agent/agent-ui-play.js"></script>
@@ -154,6 +160,7 @@
   <script src="./components/agent/agent-ui-listen.js"></script>
   <script src="./components/agent/agent-ui-suggestion.js"></script>
   <script src="./components/agent/agent-ui-chat.js"></script>
+  <script src="./components/agent/agent-ui-turn.js"></script>
   <script src="./components/agent/agent-ui-lane.js"></script>
   <script src="./components/agent/agent-ui.js"></script>
   <script src="./components/history/card-history-history.js"></script>
@@ -161,10 +168,23 @@
   <script src="./components/history/history-ui.js?v=history-5"></script>
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/nav-tools.js"></script>
+  <script src="./components/shared/back-button.js"></script>
+  <link rel="stylesheet" href="./components/shared/back-button.css" />
+  <script src="./components/shared/page-toolbar.js"></script>
+  <script src="./components/shared/view-stack.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
+  <link rel="stylesheet" href="./components/shared/page-toolbar.css" />
+  <link rel="stylesheet" href="./components/shared/card-fields.css" />
 </head>
 <body class="tp-page tp-page--priority tp-page--has-tabs is-booting">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
   <script>
     // Same tab strip as every view: the other tabs open on this card (id resolved once the page has booted).
@@ -184,6 +204,7 @@
     aria-live="polite"
     aria-busy="true"
   >
+    <!-- Loading placeholder -->
     <div class="tp-popup-boot-skeleton" aria-hidden="true">
       <div class="tp-popup-boot-skel-shell">
         <div class="tp-popup-boot-skel-main">
@@ -237,11 +258,12 @@
         </aside>
       </div>
     </div>
+    <!-- Loading spinner and message -->
     <div class="tp-popup-boot-inner">
       <span class="tp-popup-boot-spinner" aria-hidden="true">
         <i class="ti ti-loader-2"></i>
       </span>
-      <p class="tp-popup-boot-msg" id="popupBootMsg">Ouverture de Cerveau…</p>
+      <p class="tp-popup-boot-msg" id="popupBootMsg">Ouverture de Blue List…</p>
       <div
         class="tp-popup-boot-bar"
         id="popupBootBarTrack"
@@ -256,7 +278,9 @@
       <ul class="tp-popup-boot-steps" id="popupBootSteps"></ul>
     </div>
   </div>
+  <!-- Priority editor -->
   <div class="compare-page" id="popupMain">
+    <!-- Brain (Cerveau) shell -->
     <div class="cerveau-shell" id="cerveauShell">
       <div class="cerveau-main">
         <div class="compare-grid" id="priorityMount"></div>
@@ -273,6 +297,7 @@
       <aside class="cerveau-assistant" id="assistantRail" hidden></aside>
     </div>
   </div>
+  <!-- Version and build date -->
   <div class="tp-build-info tp-popup-build-info" id="buildInfo" hidden></div>
 
   <script>
@@ -321,6 +346,7 @@
     }
     // popup.html is opened as a fullscreen Trello modal (form + Assistant rail).
     document.body.classList.add('is-cerveau-fullscreen');
+    if (window.BackButton) BackButton.mount();
 
     var POPUP_BOOT_TIMEOUT_MS = 12000;
     var bootTimer = null;
@@ -404,7 +430,7 @@
       var icon = boot && boot.querySelector('.tp-popup-boot-spinner .ti');
       var steps = document.getElementById('popupBootSteps');
       var bar = document.getElementById('popupBootBarTrack');
-      if (msg) msg.textContent = text || 'Ouverture de Cerveau\u2026';
+      if (msg) msg.textContent = text || 'Ouverture de Blue List\u2026';
       if (boot) {
         boot.classList.toggle('is-error', !!isError);
         boot.setAttribute('aria-busy', isError ? 'false' : 'true');
@@ -483,7 +509,7 @@
         }
       });
       bootActiveId = null;
-      setBootMessage('Cerveau est pr\u00eat', false);
+      setBootMessage('Blue List est pr\u00eat', false);
       renderBootSteps();
       bootSettled = true;
       document.body.classList.remove('is-boot-error');
@@ -2450,10 +2476,9 @@
       var trimmed = typeof name === 'string' ? name.trim() : '';
       if (trimmed) cardNameCache = trimmed;
       document.title =
-        trimmed ||
-        (window.PriorityBrand && typeof PriorityBrand.getAppName === 'function'
-          ? PriorityBrand.getAppName()
-          : 'Trello Cerveau');
+        window.PriorityBrand && typeof PriorityBrand.pageTitle === 'function'
+          ? PriorityBrand.pageTitle(trimmed || 'Tâche')
+          : 'Blue List · ' + (trimmed || 'Tâche');
       if (infoUi && typeof infoUi.setTitle === 'function') {
         infoUi.setTitle(name || '');
       } else {
@@ -6179,7 +6204,7 @@
               // Popup width is fixed (narrow) by Trello; modal is wide enough for statut mapping.
               return t
                 .modal({
-                  title: 'Paramètres du Cerveau',
+                  title: 'Paramètres de Blue List',
                   url: PriorityTrello.pageUrl('./settings.html'),
                   fullscreen: true,
                   accentColor: '#22272B',
@@ -6221,7 +6246,7 @@
       selection = selection || {};
       return t
         .modal({
-          title: 'Paramètres du Cerveau',
+          title: 'Paramètres de Blue List',
           url: PriorityTrello.pageUrl('./settings.html'),
           fullscreen: true,
           accentColor: '#22272B',
@@ -7424,14 +7449,14 @@
         var presets = document.createElement('div');
         presets.className = 'priority-presets';
         [
-          { label: '🔥 Fire drill', empressement: 4, impact: 4, ease: 1 },
-          { label: '⚡ Quick win', empressement: 1, impact: 4, ease: 5 },
-          { label: '📅 Scheduled', empressement: 2, impact: 3, ease: 3 },
-          { label: '💡 Idea', empressement: 0, impact: 2, ease: 4 }
+          { icon: 'flame', label: 'Fire drill', empressement: 4, impact: 4, ease: 1 },
+          { icon: 'bolt', label: 'Quick win', empressement: 1, impact: 4, ease: 5 },
+          { icon: 'calendar', label: 'Scheduled', empressement: 2, impact: 3, ease: 3 },
+          { icon: 'bulb', label: 'Idea', empressement: 0, impact: 2, ease: 4 }
         ].forEach(function (preset) {
           var button = document.createElement('button');
           button.type = 'button';
-          button.textContent = preset.label;
+          button.innerHTML = '<i class="ti ti-' + preset.icon + '" aria-hidden="true"></i> ' + preset.label;
           button.addEventListener('click', function () {
             variant.setState({
               empressement: preset.empressement,
@@ -8519,5 +8544,8 @@
       }
     });
   </script>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

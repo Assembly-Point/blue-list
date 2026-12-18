@@ -1,3 +1,4 @@
+@import url('./lang-switch.css');
 /* Guide d'installation / Setup guide (landing page, outside the Trello iframe). */
 .tp-landing {
   flex-direction: column;
@@ -49,37 +50,6 @@
   letter-spacing: -0.02em;
 }
 
-.tp-lang {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px 3px 3px 9px;
-  border-radius: 8px;
-  border: 1px solid var(--tp-border-strong);
-  background: var(--tp-surface);
-  color: var(--tp-text-muted);
-}
-
-.tp-lang-btn {
-  cursor: pointer;
-  border: 0;
-  border-radius: 5px;
-  padding: 4px 9px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  background: transparent;
-  color: var(--tp-text);
-}
-
-.tp-lang-btn:hover { background: var(--tp-surface-hover); }
-
-.tp-lang-btn[aria-pressed="true"] {
-  background: var(--tp-text);
-  color: var(--tp-surface);
-}
-
 .tp-guide-intro {
   color: var(--tp-text);
   margin-bottom: 20px;
@@ -109,7 +79,6 @@
 .tp-btn:hover { background: var(--tp-surface-hover); }
 .tp-btn:active { transform: translateY(1px); box-shadow: none; }
 .tp-btn:focus-visible,
-.tp-lang-btn:focus-visible,
 .tp-tabs button:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
 
 .tp-btn.is-done {
@@ -147,8 +116,6 @@
 .tp-cfg h3 {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .tp-cfg-chips {
@@ -397,8 +364,6 @@
   display: inline-block;
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   padding: 2px 7px;
   border-radius: 999px;
   margin-left: 6px;

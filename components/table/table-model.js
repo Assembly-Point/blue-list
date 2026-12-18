@@ -30,8 +30,8 @@
     triage: 'circle-arrow-down',
     backlog: 'circle-dashed',
     unstarted: 'circle',
-    started: 'circle-half-2',
-    blocked: 'ban',
+    started: 'half',
+    blocked: 'player-pause',
     completed: 'circle-check',
     canceled: 'circle-x',
     _none: 'circle-dotted',
@@ -494,6 +494,27 @@
     return String(v);
   }
 
+  // Columns that disappear while no row has a value for them (Catégorie and Tâche parente were empty
+  // on most boards). Objet and Statut always show. The Colonnes menu still lists them: ticking one
+  // keeps it open, and the choice is remembered (see table-ui-statut.js).
+  var AUTO_HIDE_WHEN_BLANK = ['category', 'parent', 'project', 'lieu', 'tier', 'urgency', 'desc', 'due', 'link'];
+
+  function isBlankColumn(rows, key) {
+    if (AUTO_HIDE_WHEN_BLANK.indexOf(key) < 0) return false;
+    return !(rows || []).some(function (r) { return cellText(r, key) !== ''; });
+  }
+
+  /**
+   * The chosen columns that are drawn: a blank auto-hidden column is dropped unless the user kept it
+   * (keptBlank lists those keys). Order is kept.
+   */
+  function visibleColumnKeys(columns, rows, keptBlank) {
+    var kept = keptBlank || [];
+    return (columns || []).filter(function (k) {
+      return !isBlankColumn(rows, k) || kept.indexOf(k) !== -1;
+    });
+  }
+
   /** Menu wording for a column's two sort directions ("Trier " + phrase). */
   function sortLabels(key) {
     if (key === 'urgency') return { asc: 'du moins au plus urgent', desc: 'du plus au moins urgent' };
@@ -654,13 +675,16 @@
    */
   function subtaskRows(row) {
     var out = [];
-    (function walk(items, depth) {
+    (function walk(items, depth, parentItemId) {
       (items || []).forEach(function (it) {
         if (!it || it.linkedCardId) return;
         var itemId = it.id != null ? String(it.id) : String(out.length);
         out.push({
           id: 'sub:' + row.id + ':' + itemId,
           parentId: row.id,
+          itemId: itemId,
+          parentItemId: parentItemId,
+          blocked: it.blocked === true && !it.done,
           depth: depth,
           name: it.text || 'Sous-tâche',
           done: !!it.done,
@@ -668,13 +692,25 @@
           due: it.dueDate || '',
           start: it.startDate || '',
         });
-        walk(it.items, depth + 1);
+        walk(it.items, depth + 1, itemId);
       });
-    })(row.items, 0);
+    })(row.items, 0, '');
     return out;
   }
 
+  /** A raw failure ("Cannot read properties of undefined...") turned into a sentence a non-developer can act on. */
+  function friendlyError(raw) {
+    var r = String(raw == null ? '' : raw).trim();
+    if (!r) return 'Une erreur est survenue. Réessayez.';
+    if (/not-connected|not-authorized|no-token|auth-failed|401|403/i.test(r)) return 'La connexion a expiré. Reconnectez-vous puis réessayez.';
+    if (/network|failed to fetch|timeout|timed out|offline|ECONN|50\d/i.test(r)) return 'Le service ne répond pas. Réessayez dans un instant.';
+    if (/rate|429/i.test(r)) return 'Trop de demandes à la fois. Patientez quelques secondes.';
+    if (/cannot read|undefined|is not a function|unexpected token|null/i.test(r)) return 'Une erreur est survenue. Réessayez.';
+    return r;
+  }
+
   global.TableModel = {
+    friendlyError: friendlyError,
     subtaskRows: subtaskRows,
     withHierarchy: withHierarchy,
     groupByProject: groupByProject,
@@ -700,6 +736,8 @@
     normalizeColumns: normalizeColumns,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
+    isBlankColumn: isBlankColumn,
+    visibleColumnKeys: visibleColumnKeys,
     formatDay: formatDay,
     dueLabel: dueLabel,
     sortRows: sortRows,

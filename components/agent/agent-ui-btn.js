@@ -311,6 +311,8 @@
     M.pending = false;
     M.turnEstimateMs = 8000;
     M.chatTurnGen = 0;
+    M.apiTurnGen = 0;
+    M.parked = {};
     M.messageQueue = [];
     M.settingsOpen = false;
     M.testing = false;
@@ -408,10 +410,11 @@
     }
     M.section = S.el('div', 'variant-chat-section' + (M.standalone ? ' variant-chat-section--standalone' : ''));
     M.field = S.el('div', 'field field--chat' + (M.standalone ? ' is-enabled' : ''));
+    if (M.options.settingsOnly) M.field.classList.add('field--settings-only');
     M.agentIdentity = {
       agentName: '',
       agentPersonality: '',
-      agentColor: 'orange',
+      agentColor: 'blue',
       agentFace: 'classic'
     };
     M.settingsBtn = S.el('button', 'agent-settings-btn', {
@@ -592,7 +595,7 @@
     M.providerBody = S.el('div', 'agent-settings-fold-body');
     M.presetRow = S.el('div', 'agent-preset-row', { role: 'group', 'aria-label': 'Pr\u00e9r\u00e9glages' });
     M.presetButtons = {};
-    ['openai', 'openrouter', 'custom'].forEach(function (id) {
+    ['openai', 'openrouter', 'gemini', 'mistral', 'groq', 'deepseek', 'xai', 'together', 'custom'].forEach(function (id) {
       var preset = M.Agent.PRESETS[id];
       var btn = S.el('button', 'agent-preset-btn', { type: 'button', 'data-preset': id });
       btn.textContent = preset.label;
@@ -796,7 +799,7 @@
     M.composer = S.el('div', 'agent-composer');
     M.input = S.el('textarea', 'agent-composer-input', {
       rows: M.standalone ? '4' : '2',
-      placeholder: 'Demandez ce que vous voulez',
+      placeholder: 'Une tâche, une idée, une image…',
       'aria-label': 'Message \u00e0 l\'assistant'
     });
     M.MODEL_MODE_OPTIONS = [
@@ -917,6 +920,8 @@
     M.chatPanel.appendChild(M.guideHost);
     M.chatPanel.appendChild(M.suggestionsEl);
     M.chatPanel.appendChild(M.composer);
+    if (M.options.dockComposer && global.AssistantChatComposer) global.AssistantChatComposer.mount(M);
+    if (M.dockComposer && global.AssistantWelcome) global.AssistantWelcome.mount(M);
     M.chatPanel.appendChild(M.composerFoot);
     M.interviewBar = S.el('div', 'agent-interview-bar');
     M.interviewBar.hidden = true;
@@ -1084,11 +1089,15 @@
         getView: function () {
           return M.chats.view();
         },
-        isLocked: M.chatBusy,
+        isLocked: M.chatLocked,
         onNew: M.newConversation,
         onOpen: M.openConversation,
         onArchive: M.archiveConversation,
-        onRestore: M.restoreConversation
+        onRestore: M.restoreConversation,
+        onPin: M.pinConversation,
+        onSetUnread: M.setConversationUnread,
+        onRename: M.renameConversation,
+        onFork: M.forkConversation
       });
       M.chats.onChange(function () {
         M.chatsUi.render();

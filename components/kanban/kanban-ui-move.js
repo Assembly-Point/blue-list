@@ -67,6 +67,7 @@
       if (model) M.els.board.appendChild(M.lanesBoard(model));
       else cols.forEach(function (c) { M.els.board.appendChild(M.column(c)); });
       global.Skeleton.remember('kanban', { cols: cols.map(function (c) { return c.cards.length; }) });
+      M.paintBulk();
       M.alignChips();
       M.els.board.scrollLeft = scrollX;
       if (model) M.els.board.scrollTop = scrollY;
@@ -251,7 +252,7 @@
       var wasDone = row.statutKey === 'completed';
       row.progress = pct;
       M.setStatus('Enregistrement…', 'busy');
-      M.writeProgress(row.id, pct)
+      return M.writeProgress(row.id, pct)
         .then(function (ids) {
           var done = pct >= 100
             ? M.state.lists.filter(function (l) { return l.category === 'completed'; })[0]
@@ -327,6 +328,11 @@
         M.renderBanner();
         M.renderBar();
         M.renderBoard();
+        if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+          var row = M.state.rows.filter(function (r) { return r.id === id; })[0];
+          if (!row) return false;
+          M.openDetail(row);
+        });
       }).catch(function (err) {
         M.els.board.textContent = '';
         M.els.board.appendChild(S.h('div', { class: 'kb-loading', text: 'Impossible de charger le tableau : ' + (err && err.message) }));
@@ -429,6 +435,7 @@
           return M.els.board.querySelector('.kb-card[data-id="' + id + '"]') || M.els.detailBody;
         },
         setStatus: function (row, list) { M.dropCard(row.id, list.id, null); },
+        setBlocked: function (row, on) { return M.setRowBlocked(row, on); },
         setUrgency: function (row, urgencyId) {
           M.setStatus('Enregistrement…', 'busy');
           global.LinearKeys.saveUrgency(M.t, row.id, urgencyId).then(function () {
@@ -458,12 +465,13 @@
     }
     document.addEventListener('keydown', function (e) {
       if (!M.els.root || !document.body.contains(M.els.root)) return;
-      if (M.typingTarget(e.target)) return;
+      if (M.typingTarget(e.target) && !(e.key === 'Escape' && e.target.classList.contains('sel-box'))) return;
       if (e.target && e.target.closest && e.target.closest('.kb-detail')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if ((global.LinearPick && global.LinearPick.isOpen()) || (global.NewCard && global.NewCard.isOpen()) || (global.CardFields && global.CardFields.isOpen())) return;
       if (document.querySelector('.tp-context-menu')) return;
       if (e.key === 'Escape') {
+        if (M.pickedRows().length) { e.preventDefault(); M.clearPicks(); return; }
         if (!M.state.detailId) return;
         e.preventDefault();
         M.closeDetail();
@@ -473,6 +481,15 @@
       else if (e.key === 'ArrowUp') { e.preventDefault(); M.moveCardFocus(0, -1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); M.moveCardFocus(1, 0); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); M.moveCardFocus(-1, 0); }
+    });
+    // Picked cards, else the focused card.
+    global.TableMenu.onDeleteKey(M.els.root, function (target) {
+      if (target.closest && target.closest('.kb-detail')) return false;
+      if (M.pickedRows().length) { M.archivePicked(); return true; }
+      var card = target.closest && target.closest('.kb-card[data-id]');
+      var row = card && M.findRow(card.getAttribute('data-id'));
+      if (row) M.archiveRow(row);
+      return !!row;
     });
     M.renderBar();
     M.els.board.innerHTML = global.Skeleton.html('kanban.cols');

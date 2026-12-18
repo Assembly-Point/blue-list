@@ -16,12 +16,9 @@
   'use strict';
 
   var live = null; // the dock on this page, so Ctrl+F can ask without opening a second chat
-  var MAX_FILE_BYTES = 10 * 1048576; // Trello's attachment limit
-  var MAX_SHOTS = 4; // images sent to the model
-  var SHOT_EDGE = 1600; // longest edge sent to the model, in px
   var LOG_KEEP = 50; // lines kept for the session; folded, only the last one is shown
-  var LOG_MIN_H = 48;
-  var LOG_DEFAULT_H = 220;
+  var LOG_MIN_H = 160; // smaller than this, an answer is unreadable
+  var LOG_DEFAULT_H = 360;
   var LOG_MAX_H = 640;
   var COLLAPSE_UNDER = 28; // a drag below this folds the conversation
   var GRIP_KEY = 'tp.assistantDock.history';
@@ -39,11 +36,9 @@
 
   function logMax() {
     var view = global.innerHeight || 800;
-    return Math.max(LOG_MIN_H, Math.min(LOG_MAX_H, Math.round(view * 0.5) - 80));
+    return Math.max(LOG_MIN_H, Math.min(LOG_MAX_H, Math.round(view * 0.6) - 80));
   }
   var MAX_CARDS = 4; // task panels kept open above the box; the oldest closes first
-  var IMG_RE = /^image\/(png|jpe?g|gif|webp|bmp)$/;
-
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -79,38 +74,6 @@
     return ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2);
   }
 
-  /** Pasted screenshots are all called image.png: give them a readable, distinct name. */
-  function named(file) {
-    if (file.name && file.name !== 'image.png') return file;
-    var ext = ((file.type || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg');
-    try { return new File([file], 'Capture ' + stamp() + '.' + ext, { type: file.type }); } catch (e) { return file; }
-  }
-
-  /** Image File → downscaled JPEG data URL for the model ('' when it cannot be decoded). */
-  function toDataUrl(file) {
-    return new Promise(function (resolve) {
-      var url = global.URL && URL.createObjectURL ? URL.createObjectURL(file) : '';
-      if (!url) return resolve('');
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var k = Math.min(1, SHOT_EDGE / Math.max(img.naturalWidth, img.naturalHeight, 1));
-          var c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(img.naturalWidth * k));
-          c.height = Math.max(1, Math.round(img.naturalHeight * k));
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', 0.85));
-        } catch (e) { resolve(''); }
-        URL.revokeObjectURL(url);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); resolve(''); };
-      img.src = url;
-    });
-  }
-
   /**
    * What the box says about an AI result. A task that was just created is not repeated as a line: it opens as a
    * task panel (`created`, one per new card) when the page can show one (`rich`); otherwise it stays a line.
@@ -127,14 +90,19 @@
     if (rest.length) parts.push(rest.join(', '));
     else if (!made.length) parts.push(res.message || 'Rien à faire.');
     if (failed.length) parts.push('Échec : ' + failed.join(' ; '));
-    return { text: parts.join(' — '), kind: failed.length && !applied.length ? 'error' : 'ai', created: made };
+    return { text: parts.join(', '), kind: failed.length && !applied.length ? 'error' : 'ai', created: made };
+  }
+
+  /** Thrown before a message is sent when no model is connected; the text stays in the box for later. */
+  function notConnected() {
+    var err = new Error('Connectez un modèle IA pour écrire à l’assistant. Votre message est conservé.');
+    err.reason = 'not-connected';
+    return err;
   }
 
   function mount(opts) {
     opts = opts || {};
     var t = opts.t;
-    var files = []; // { id, file, thumb }
-    var seq = 0;
     var busy = false;
     var log = []; // { who: 'me' | 'ai' | 'error', text, at, action? }
     var cards = []; // task panels: { destroy }
@@ -146,17 +114,7 @@
     var logEl = el('div', 'ad-dock-log');
     logEl.setAttribute('role', 'log');
     logEl.setAttribute('aria-live', 'polite');
-    var attsEl = el('div', 'ad-dock-atts');
     var composer = el('div', 'ad-dock-composer');
-    var picker = el('input');
-    picker.type = 'file';
-    picker.multiple = true;
-    picker.hidden = true;
-    var clip = el('button', 'ad-dock-btn');
-    clip.type = 'button';
-    clip.title = 'Joindre des fichiers';
-    clip.setAttribute('aria-label', 'Joindre des fichiers');
-    clip.appendChild(icon('paperclip'));
     var input = el('textarea', 'ad-dock-input');
     input.setAttribute('data-ai', 'off');
     input.rows = 1;
@@ -167,8 +125,21 @@
     send.title = 'Envoyer (Entrée)';
     send.setAttribute('aria-label', 'Envoyer');
     send.appendChild(icon('arrow-up'));
-    composer.appendChild(clip);
+    var stop = el('button', 'ad-dock-btn ad-dock-stop');
+    stop.type = 'button';
+    stop.hidden = true;
+    stop.title = 'Arrêter (Échap)';
+    stop.setAttribute('aria-label', 'Arrêter');
+    var stopTurn = null; // set while a reply can still be stopped
     composer.appendChild(input);
+    // Appended to the dock below; attach() needs the composer to have a parent.
+    root.appendChild(composer);
+    var box = global.AssistantComposer.attach({
+      root: root, host: composer, input: input, t: t,
+      onChange: function () { refreshSend(); },
+      onError: function (message) { addLog('error', message); }
+    });
+    var bar = box.bar;
     var schedTasks = [];
     var schedTimer = null;
     var schedBtn = el('button', 'ad-dock-btn ad-dock-sched');
@@ -183,10 +154,10 @@
     schedBtn.appendChild(schedCount);
     var schedPop = el('div', 'agent-sched-pop');
     schedPop.hidden = true;
-    composer.appendChild(schedBtn);
+    bar.appendChild(schedBtn);
     composer.appendChild(schedPop);
-    composer.appendChild(send);
-    composer.appendChild(picker);
+    bar.appendChild(stop);
+    bar.appendChild(send);
     var loadHost = el('div', 'ad-dock-load');
     loadHost.hidden = true;
     var cardsEl = el('div', 'ad-dock-cards'); // task panels float above the box, so the view behind does not move
@@ -206,7 +177,7 @@
       if (saved) {
         open = !!saved.open;
         var restored = clampLog(saved.h, LOG_MAX_H);
-        if (restored.open) logH = restored.h;
+        if (restored.open && saved.h >= LOG_MIN_H) logH = restored.h; // a saved sliver gets the default
       }
     } catch (e) { /* storage unavailable: defaults */ }
     function persist() {
@@ -221,8 +192,9 @@
       gripIcon.className = 'ti ti-chevron-' + (open ? 'down' : 'up');
       if (open) {
         logEl.hidden = false;
-        logEl.style.height = logH + 'px';
-        logEl.style.maxHeight = logH + 'px';
+        // A cap, not a height: a short conversation never leaves a tall empty box.
+        logEl.style.height = '';
+        logEl.style.maxHeight = Math.min(logH, logMax()) + 'px';
       } else {
         logEl.style.height = '';
         logEl.style.maxHeight = '';
@@ -297,12 +269,12 @@
     root.appendChild(logEl);
     root.appendChild(loadHost);
     root.appendChild(guideHost);
-    root.appendChild(attsEl);
+    root.appendChild(box.atts);
     root.appendChild(composer);
     applyOpen();
 
-    function addLog(who, text, action) {
-      log.push({ who: who, text: text, at: Date.now(), action: action || null });
+    function addLog(who, text, action, err) {
+      log.push({ who: who, text: text, at: Date.now(), action: action || null, err: err || null });
       if (log.length > LOG_KEEP) log.shift();
       renderLog();
     }
@@ -317,6 +289,10 @@
         var row = el('div', 'ad-dock-msg is-' + m.who);
         if (m.who !== 'me') row.appendChild(avatar());
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
+        if (m.who === 'error' && global.TpErrors) {
+          // The message, the AI's unreadable reply and recent console lines, ready to paste.
+          row.appendChild(global.TpErrors.copyButton({ message: m.text, reply: m.err && m.err.reply }, { source: 'assistant' }));
+        }
         if (m.action) {
           var act = el('button', 'ad-dock-msg-act', m.action.label);
           act.type = 'button';
@@ -377,50 +353,6 @@
       return entry;
     }
 
-    function renderAtts() {
-      attsEl.innerHTML = '';
-      attsEl.hidden = !files.length;
-      files.forEach(function (a) {
-        var chip = el('span', 'ad-dock-att');
-        chip.title = a.file.name;
-        if (a.thumb) {
-          var im = el('img', 'ad-dock-att-img');
-          im.alt = '';
-          im.src = a.thumb;
-          chip.appendChild(im);
-        } else {
-          chip.appendChild(icon(a.file.type === 'application/pdf' ? 'file-type-pdf' : 'file'));
-        }
-        chip.appendChild(el('span', 'ad-dock-att-name', a.file.name));
-        var x = el('button', 'ad-dock-att-x');
-        x.type = 'button';
-        x.setAttribute('aria-label', 'Retirer');
-        x.appendChild(icon('x'));
-        x.addEventListener('click', function () {
-          if (a.thumb) try { URL.revokeObjectURL(a.thumb); } catch (e) { /* ignore */ }
-          files = files.filter(function (f) { return f !== a; });
-          renderAtts();
-          input.focus();
-        });
-        chip.appendChild(x);
-        attsEl.appendChild(chip);
-      });
-      refreshSend();
-    }
-
-    function addFiles(list) {
-      Array.prototype.forEach.call(list || [], function (raw) {
-        if (raw.size > MAX_FILE_BYTES) {
-          addLog('error', '« ' + raw.name + ' » dépasse 10 Mo (limite de Trello).');
-          return;
-        }
-        var file = named(raw);
-        var isImg = IMG_RE.test(file.type);
-        files.push({ id: ++seq, file: file, thumb: isImg && global.URL && URL.createObjectURL ? URL.createObjectURL(file) : '' });
-      });
-      renderAtts();
-    }
-
     var loadCtl = null;
     var turnEstimate = 8000;
 
@@ -449,14 +381,14 @@
     }
 
     function refreshSend() {
-      send.disabled = busy || (!input.value.trim() && !files.length);
+      send.disabled = busy || (!input.value.trim() && !box.list().length);
       input.disabled = busy;
       root.classList.toggle('is-busy', busy);
     }
 
     function grow() {
       input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+      input.style.height = Math.min(input.scrollHeight + input.offsetHeight - input.clientHeight, 140) + 'px';
     }
 
     function openDockGuide(spec) {
@@ -548,7 +480,8 @@
 
     function submit() {
       var text = input.value.trim();
-      if (busy || (!text && !files.length)) return;
+      var sending = box.list();
+      if (busy || (!text && !sending.length)) return;
       if (text && global.AgentGuides && typeof AgentGuides.matchIntent === 'function') {
         var guideIntent = AgentGuides.matchIntent(text);
         if (guideIntent) openDockGuide(guideIntent);
@@ -556,34 +489,56 @@
       var AI = global.KanbanAI;
       var TT = global.TableTrello;
       if (!AI || !TT) return addLog('error', 'Assistant indisponible sur cette page.');
-      var sending = files.slice();
       busy = true;
-      addLog('me', (text || '') + (sending.length ? (text ? ' ' : '') + '📎 ' + sending.length : ''));
+      var stopped = false;
+      stopTurn = function () {
+        stopped = true;
+        stopTurn = null;
+        stop.hidden = true;
+        stopLoad();
+        busy = false;
+        input.value = text;
+        grow();
+        refreshSend();
+        addLog('ai', 'Arrêté.');
+        input.focus();
+      };
+      addLog('me', (text || '') + (sending.length ? (text ? ' ' : '') + '+ ' + sending.length + (sending.length > 1 ? ' fichiers' : ' fichier') : ''));
       input.value = '';
       grow();
       refreshSend();
       var instant = !sending.length && ((AI.socialReply && AI.socialReply(text)) || (AI.arithmeticReply && AI.arithmeticReply(text)));
       if (!instant) startLoad();
-      var shots = sending.filter(function (a) { return IMG_RE.test(a.file.type); }).slice(0, MAX_SHOTS);
-      Promise.all(shots.map(function (a) { return toDataUrl(a.file); })).then(function (urls) {
-        var attachments = sending.map(function (a) {
-          var i = shots.indexOf(a);
-          return { name: a.file.name, type: a.file.type, dataUrl: i >= 0 ? urls[i] : '' };
-        });
-        return TT.load(t).then(function (board) {
+      stop.hidden = !!instant;
+      box.attachments(sending).then(function (attachments) {
+        var PA = global.PriorityAgent;
+        var providerP = box.prefs() && PA && PA.getProvider ? PA.getProvider(t).catch(function () { return null; }) : Promise.resolve(null);
+        return Promise.all([TT.load(t), providerP]).then(function (pair) {
+          var board = pair[0];
+          // No model connected: the submit handler restores the typed text and shows the connect state.
+          if (PA && PA.isConfigured && !PA.isConfigured(pair[1])) throw notConnected();
           if (loadCtl) loadCtl.setPhase('send');
+          var chosen = box.runOptions(pair[1]);
           return AI.run(t, {
+            llm: chosen.llm,
+            allow: chosen.allow,
+            access: chosen.access,
+            contextCards: chosen.contextCards,
             text: text,
             rows: board.rows,
             lists: board.lists,
             attachments: attachments,
             files: sending.map(function (a) { return a.file; }),
+            isStopped: function () { return stopped; },
             onStatus: function (phase) {
+              if (stopped) return;
+              if (phase === 'write') stop.hidden = true; // the board is being changed: too late to stop
               if (loadCtl) loadCtl.setPhase(phase);
             }
           });
         });
       }).then(function (res) {
+        if (stopped) return;
         var CQ = global.CardQuick;
         var out = outcome(res, !!(CQ && typeof CQ.mount === 'function'));
         if (out.text) addLog(out.kind, out.text);
@@ -595,19 +550,22 @@
           if (entries[0].scrollIntoView) entries[0].scrollIntoView({ block: 'start' }); // earlier panels scroll away
         }
         if (res.applied.length) {
-          sending.forEach(function (a) { if (a.thumb) try { URL.revokeObjectURL(a.thumb); } catch (e) { /* ignore */ } });
-          files = [];
-          renderAtts();
+          box.discard(sending);
           refreshView();
         } else if (!res.failed.length && AI.keepsDraft && AI.keepsDraft(text, res.message)) {
           input.value = text; // a real question came back: keep the draft so it can be edited
           grow();
         }
       }, function (err) {
+        if (stopped) return;
         input.value = text;
         grow();
-        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.');
+        // The connect state is expected, not a bug: no copy-for-support button on it.
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err && err.reason === 'not-connected' ? null : err);
       }).then(function () {
+        if (stopped) return;
+        stopTurn = null;
+        stop.hidden = true;
         stopLoad();
         busy = false;
         refreshSend();
@@ -621,37 +579,12 @@
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
       else if (e.key === 'Escape') input.blur();
     });
-    input.addEventListener('paste', function (e) {
-      var fl = e.clipboardData && e.clipboardData.files;
-      if (fl && fl.length) { e.preventDefault(); addFiles(fl); }
-    });
     send.addEventListener('click', submit);
-    clip.addEventListener('click', function () { picker.click(); });
-    picker.addEventListener('change', function () {
-      addFiles(picker.files);
-      picker.value = '';
-      input.focus();
-    });
-    root.addEventListener('dragover', function (e) {
-      if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) {
-        e.preventDefault();
-        root.classList.add('is-drop');
-      }
-    });
-    root.addEventListener('dragleave', function (e) {
-      if (!root.contains(e.relatedTarget)) root.classList.remove('is-drop');
-    });
-    root.addEventListener('drop', function (e) {
-      root.classList.remove('is-drop');
-      var fl = e.dataTransfer && e.dataTransfer.files;
-      if (!fl || !fl.length) return;
-      e.preventDefault();
-      addFiles(fl);
-      input.focus();
-    });
-
+    function halt() { if (stopTurn) stopTurn(); }
+    stop.addEventListener('click', halt);
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape') halt(); }, true);
     renderLog();
-    renderAtts();
+    refreshSend();
     function focus() { try { input.focus(); } catch (e) { /* ignore */ } }
     /** Send one search question. The board is not edited; the model only answers. */
     function ask(text) {
@@ -682,5 +615,6 @@
   }
 
   // toDataUrl / named are shared with the Triage document (images pasted there are read the same way).
-  global.AssistantDock = { mount: mount, ask: ask, toDataUrl: toDataUrl, named: named, IMG_RE: IMG_RE, outcome: outcome, clampLog: clampLog };
+  var C = global.AssistantComposer || {};
+  global.AssistantDock = { mount: mount, ask: ask, toDataUrl: C.toDataUrl, named: C.named, IMG_RE: C.IMG_RE, outcome: outcome, clampLog: clampLog };
 })(typeof window !== 'undefined' ? window : this);

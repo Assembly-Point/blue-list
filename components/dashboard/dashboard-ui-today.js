@@ -61,14 +61,39 @@
         step: '1',
         value: String(S.DM().zoomSlider(layout.pxPerDay)),
         'aria-label': 'Zoom',
-        title: label,
+        title: 'Zoom · ' + label,
       });
+      // The day-width readout: how many pixels one day takes at this zoom (079).
+      var pxText = Math.round(layout.pxPerDay) + ' px/j';
+      var pxReadout = S.h('span', { class: 'db-zoom-px', text: pxText, title: 'Largeur d’un jour' });
       range.addEventListener('input', function () {
-        if (M.zoomAnim.raf) { cancelAnimationFrame(M.zoomAnim.raf); M.zoomAnim.raf = 0; }
-        var p = S.DM().zoomFromSlider(range.value);
-        M.zoomAnim.cur = p;
-        M.zoomAnim.target = p;
-        M.applyZoom(p, null);
+        M.easeZoom(S.DM().zoomFromSlider(range.value), null);
+      });
+      // Changing scale rebuilds the page, and a rebuilt slider drops a native drag. So the drag is followed on the
+      // document instead, and each rebuilt slider is only repainted to where the pointer is.
+      range.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      range.addEventListener('pointerdown', function (e) {
+        if (e.button) return;
+        e.preventDefault();
+        M.zoomDrag = true;
+        function live() { return M.els.main.querySelector('.db-zoom-range') || range; }
+        function follow(ev) {
+          var box = live().getBoundingClientRect();
+          var t = (ev.clientX - box.left - 8) / Math.max(1, box.width - 16);
+          var v = Math.round(Math.max(0, Math.min(1, t)) * 1000);
+          live().value = String(v);
+          M.easeZoom(S.DM().zoomFromSlider(v), null);
+        }
+        function stop() {
+          M.zoomDrag = false;
+          document.removeEventListener('pointermove', follow);
+          document.removeEventListener('pointerup', stop);
+          document.removeEventListener('pointercancel', stop);
+        }
+        document.addEventListener('pointermove', follow);
+        document.addEventListener('pointerup', stop);
+        document.addEventListener('pointercancel', stop);
+        follow(e);
       });
       function nudge(dir) {
         var base = M.zoomAnim.raf ? M.zoomAnim.target : M.state.zoomP;
@@ -94,6 +119,7 @@
           S.icon(S.SCALE_ICON[scale] || 'calendar'),
           S.h('span', { class: 'db-zoom-name', text: label }),
         ]),
+        pxReadout,
       ]);
       function dayBar(d) {
         var pct = d.capacity > 0 ? Math.min(100, Math.round((d.used / d.capacity) * 100)) : 0;
@@ -200,7 +226,7 @@
         ]), spec);
       }
       function bucketLabel(b) {
-        if (b.time) return S.clockLabel(b.time);
+        if (b.time) return (b.date === M.today ? '' : S.dayLabel(b.date, M.today) + ' · ') + S.clockLabel(b.time);
         if (scale === 'vague') return M.VAGUE_SHORT[b.vague] || b.label || b.key;
         if (scale === 'day') return S.dayLabel(b.date, M.today);
         if (scale === 'week') {
@@ -214,6 +240,7 @@
           var thisY = new Date(M.today + 'T00:00:00').getFullYear();
           return M.MONTHS_FR[d.getMonth()] + (y === thisY ? '' : ' ' + y);
         }
+        if (scale === 'decade') return b.key + '-' + (Number(b.key) + 9);
         return b.key;
       }
       function bucketIcon(b) {
@@ -263,9 +290,6 @@
         }
         return node;
       });
-      var colTrack = scale === 'vague'
-        ? 'repeat(' + days.length + ',minmax(168px,1fr))'
-        : 'repeat(' + days.length + ',' + layout.colPx + 'px)';
       // One row per other person, on the same columns: what they have, cell by cell, and where a card is handed over.
       var crowd = team.length && global.PeopleBoardUI ? global.PeopleBoardUI.build({
         people: team,
@@ -292,51 +316,19 @@
         M.pageHead('Orchestrateur', null, S.h('div', { class: 'db-head-tools' }, [scales])),
         S.h('div', { class: 'db-board' }, [
           poolCol,
-          S.h('div', { class: 'db-board-days', style: 'grid-template-columns:' + colTrack }, days),
+          S.h('div', { class: 'db-board-days' }, days),
         ]),
         crowd,
       ]);
       M.els.main.appendChild(page);
-      if (crowd) {
-        var lead = page.querySelector('.db-board-days');
-        if (lead) lead.addEventListener('scroll', function () { global.PeopleBoardUI.sync(page); }, { passive: true });
+      M.fitStrip(page);
+      if (M.state.zoomFlip) {
+        // A new scale replaces the columns: let them settle in instead of snapping.
+        var flipStrip = page.querySelector('.db-board-days');
+        if (flipStrip) flipStrip.classList.add('is-flip-' + M.state.zoomFlip);
+        M.state.zoomFlip = '';
       }
-      if (!M.state.zoomTouched && scale !== 'vague') {
-        var strip0 = page.querySelector('.db-board-days');
-        var n0 = strip0 ? strip0.children.length : 0;
-        if (strip0 && n0) {
-          var inner = strip0.clientWidth - 10;
-          var col0 = (inner - Math.max(0, n0 - 1) * 4) / n0;
-          var days0 = S.DM().zoomSpanDays(scale);
-          if (days0 && col0 > 80) {
-            var fitted = S.DM().zoomLayout(col0 / days0);
-            if (fitted.scale === scale) {
-              M.state.zoomP = fitted.pxPerDay;
-              M.state.zoomColPx = fitted.colPx;
-              strip0.style.gridTemplateColumns = 'repeat(' + n0 + ', ' + fitted.colPx + 'px)';
-              var extra = strip0.scrollWidth - strip0.clientWidth;
-              if (extra > 0) {
-                var tighter = Math.max(80, fitted.colPx - Math.ceil(extra / n0));
-                var again = S.DM().zoomLayout(tighter / days0);
-                if (again.scale === scale) {
-                  M.state.zoomP = again.pxPerDay;
-                  M.state.zoomColPx = again.colPx;
-                  strip0.style.gridTemplateColumns = 'repeat(' + n0 + ', ' + again.colPx + 'px)';
-                  fitted = again;
-                }
-              }
-              var range0 = page.querySelector('.db-zoom-range');
-              if (range0) range0.value = String(S.DM().zoomSlider(fitted.pxPerDay));
-            }
-          }
-        }
-      }
-      if (M.state.zoomFocalMs != null) {
-        M.scrollStripTo(page.querySelector('.db-board-days'), M.state.zoomFocalMs, M.state.zoomFocalX);
-        M.state.zoomFocalMs = null;
-        M.state.zoomFocalX = null;
-      }
-      if (crowd) global.PeopleBoardUI.sync(page);
+      M.state.zoomFocalMs = null;
     };
     M.renderToday = function renderToday() {
       if (!M.todayView) {
@@ -470,6 +462,7 @@
       return S.h('section', { class: 'db-sugg' }, kids);
     };
     M.render = function render() {
+      if (M.state.landed) M.urlSection();
       if (global.Isolation) global.Isolation.adopt(M.t, M.state.rows, M.state.goals);
       M.today = S.todayIso();
       if (M.state.section === 'review') M.state.section = 'today';
@@ -548,13 +541,27 @@
         M.state.objectifs = (res[1][1] && res[1][1][0]) || [];
         M.state.metrics = (res[1][1] && res[1][1][1]) || [];
         M.applyGoals(goals);
-        // Opening the Dashboard with work due answers "what now?" straight away; otherwise stay on Triage.
+        // The Dashboard opens on Aujourd'hui; ?section= keeps a link's section.
         if (!M.state.landed) {
           M.state.landed = true;
-          if (S.DM().todayList(M.state.rows, M.today).length) M.state.section = 'today';
+          var asked = new URLSearchParams(global.location.search).get('section');
+          if (S.SECTIONS.some(function (s) { return s.key === asked; })) M.state.section = asked;
+          // ?doc=1 (after an onboarding import) opens the Triage Document once.
+          var url = new URL(global.location.href);
+          if (url.searchParams.get('doc') === '1') {
+            M.state.section = 'triage';
+            M.state.docWanted = true;
+            url.searchParams.delete('doc');
+            global.history.replaceState(global.history.state, '', url.href);
+          }
         }
         global.Skeleton.remember('dashboard', { rows: S.DM().todayList(M.state.rows, M.today).length });
         M.render();
+        if (global.ItemUrl) global.ItemUrl.restore('task', function (id) {
+          var row = M.state.rows.filter(function (r) { return r.id === id; })[0];
+          if (!row) return false;
+          M.openCard(row);
+        });
       }).catch(function (err) {
         M.root.innerHTML = '';
         M.root.appendChild(S.h('div', { class: 'db-loading', text: 'Impossible de charger le Dashboard : ' + (err && err.message) }));
@@ -608,6 +615,15 @@
         anchorFor: function (id) { return M.els.main.querySelector('.tri[data-card="' + id + '"] .tri-top'); },
         row: function (id) { return M.state.rows.filter(function (r) { return r.id === id; })[0] || null; },
         lists: function () { return M.state.lists; },
+        setBlocked: function (row, on) {
+          M.setStatus('Enregistrement…', 'busy');
+          return global.GanttTrello.setCardBlocked(M.t, row.id, on).then(function (res) {
+            if (res && res.ok === false) return M.fail(res);
+            row.blocked = on;
+            M.setStatus(on ? 'Carte bloquée' : 'Carte débloquée', 'ok');
+            return M.reload({ quiet: true });
+          }, M.fail);
+        },
         setStatus: function (row, list) {
           M.setStatus('Enregistrement…', 'busy');
           global.TableTrello.moveCard(M.t, row.id, list.id, 'bottom').then(function () {

@@ -1,5 +1,5 @@
 /* Triage as a tree (see triage-tree.js): project lines, task rows (the usual Triage rows) and subtask lines. */
-.db-triage-list { --tt-indent: 18px; --tt-end: 12px; --tt-shade-1: rgba(0, 0, 0, 0.1); --tt-shade-2: rgba(0, 0, 0, 0.2); --tt-prog-w: 106px; --tt-prio-w: 64px; }
+.db-triage-list { --tt-indent: 18px; --tt-end: 12px; --tt-prog-w: 106px; --tt-prio-w: 64px; }
 
 .tt-chev {
   flex: none;
@@ -90,13 +90,11 @@ button.tt-chev:hover { background: var(--tp-surface-active); color: var(--tp-tex
   min-width: 0;
   padding: 0 6px;
   overflow: hidden;
-  background: var(--tt-shade-1);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--tp-text-subtle);
 }
-.tt-col.is-alt, .tt-th.is-alt { background: var(--tt-shade-2); }
 .tt-col > .tt-prog, .tt-col > .tt-prio-col {
   flex: 1 1 auto;
   width: auto;
@@ -169,7 +167,8 @@ button.tt-cell.is-empty:hover { opacity: 0.9; }
   color: var(--tp-text-muted);
   user-select: none;
 }
-.tt-th { position: relative; gap: 4px; padding: 0 4px 0 8px; cursor: pointer; }
+/* Same horizontal padding as the cells (.tt-col), so each header centres over its values (077). */
+.tt-th { position: relative; gap: 4px; padding: 0 6px; cursor: pointer; }
 .tt-th.is-sorted { color: var(--tp-text); }
 .tt-th.is-col-dragging { opacity: 0.45; }
 .tt-th.is-col-drop-before { box-shadow: inset 2px 0 0 var(--tp-primary); }

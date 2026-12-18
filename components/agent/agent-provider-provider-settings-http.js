@@ -154,7 +154,7 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
           typeof global.PriorityBrand.getAppName === 'function' &&
           global.PriorityBrand.getAppName()) ||
         (global.PriorityRestConfig && global.PriorityRestConfig.appName) ||
-        'Trello Cerveau';
+        'Blue List';
     }
     return headers;
   }
@@ -165,9 +165,8 @@ var S = (global.PriorityAgentParts = global.PriorityAgentParts || {});
       return {
         code: 'cors_or_network',
         message:
-          'Impossible de joindre le fournisseur (r\u00e9seau ou CORS). ' +
-          'api.openai.com bloque souvent les appels depuis le navigateur\u00a0: ' +
-          'utilisez OpenRouter, une passerelle compatible CORS, ou une URL personnalis\u00e9e.'
+          'Impossible de joindre le fournisseur. V\u00e9rifiez votre connexion ou un bloqueur de publicit\u00e9, ' +
+          'puis r\u00e9essayez.'
       };
     }
     return { code: 'error', message: msg || 'Erreur inconnue' };

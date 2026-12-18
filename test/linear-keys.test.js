@@ -39,3 +39,9 @@ test('urgency labels map to picker ids', () => {
   assert.equal(LK.LABEL_TO_ID.Vite, 'vite');
   assert.equal(LK.LABEL_TO_ID['Au plus vite'], 'au-plus-vite');
 });
+
+test('"?" opens the shortcut help, with or without Shift', () => {
+  assert.equal(LK.actionFor({ key: '?' }), 'help');
+  assert.equal(LK.actionFor({ key: '?', shiftKey: true }), 'help');
+  assert.equal(LK.actionFor({ key: '?', ctrlKey: true }), null);
+});

@@ -2,8 +2,23 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bienvenue</title>
+  <title>Blue List · Bienvenue</title>
+  <meta name="description" content="Vos tâches, enfin sous un ciel dégagé : Kanban, Gantt, calendrier et assistant IA. Vos données restent dans votre Google Drive. Code source ouvert." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Blue List" />
+  <meta property="og:locale" content="fr_CA" />
+  <meta property="og:title" content="Blue List · Bienvenue" />
+  <meta property="og:description" content="Vos tâches, enfin sous un ciel dégagé : Kanban, Gantt, calendrier et assistant IA. Vos données restent dans votre Google Drive. Code source ouvert." />
+  <meta property="og:url" content="https://bluelist.io/welcome" />
+  <meta property="og:image" content="https://bluelist.io/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Blue List, un bleuet : Vos tâches, enfin sous un ciel dégagé." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
   <script src="./components/shared/brand.js"></script>
   <script src="./components/shared/debug-log.js"></script>
@@ -13,19 +28,26 @@
   <script src="./components/priority/priority-trello-badges-due-start.js"></script>
   <script src="./components/priority/priority-trello-sort-actions.js"></script>
   <script src="./components/shared/theme.js"></script>
+  <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="stylesheet" href="./components/shared/context-menu.css?v=ctx-key-2" />
+  <script src="./components/shared/vvd-icons.generated.js"></script>
   <script src="./components/shared/context-menu-core-menu.js"></script>
   <script src="./components/shared/context-menu-core-agent.js"></script>
   <script src="./components/shared/context-menu-builders.js"></script>
   <link rel="stylesheet" href="./components/shared/touch-base.css?v=phone-1" />
 </head>
 <body class="tp-page tp-page--roomy tp-page--welcome">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div class="tp-welcome-brand">
     <img id="brandLogo" class="tp-welcome-logo" src="./assets/icon.png" alt="" width="48" height="48" />
-    <h1 class="tp-title" id="brandTitle">Trello Cerveau</h1>
+    <h1 class="tp-title" id="brandTitle">Blue List</h1>
   </div>
 
   <button class="tp-btn tp-btn--primary" type="button" id="startBtn" style="width:100%">Commencer</button>
@@ -34,7 +56,7 @@
     (function () {
       var brand = window.PriorityBrand;
       var name =
-        brand && typeof brand.getAppName === 'function' ? brand.getAppName() : 'Trello Cerveau';
+        brand && typeof brand.getAppName === 'function' ? brand.getAppName() : 'Blue List';
       if (brand && typeof brand.applyDocumentTitle === 'function') {
         brand.applyDocumentTitle(document);
       } else {

@@ -136,29 +136,52 @@
   opacity: 1;
 }
 
+/* Section name: muted colour, full opacity, so it reads as a heading and not as a faint placeholder. */
 .tp-context-menu-group {
   padding: 8px 10px 3px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.55;
+  color: var(--text-muted, var(--tp-text-muted, #626f86));
 }
 
 .tp-context-menu-group:first-child {
   padding-top: 4px;
 }
 
-.tp-context-menu-icon {
+svg.tp-context-menu-icon,
+svg.tp-context-menu-search-icon,
+svg.tp-context-menu-check,
+svg.tp-context-menu-chevron {
+  display: block;
+  flex: 0 0 auto;
+}
+svg.tp-context-menu-icon {
+  width: 18px;
+  height: 16px;
+}
+svg.tp-context-menu-search-icon,
+svg.tp-context-menu-check,
+svg.tp-context-menu-chevron {
+  width: 15px;
+  height: 15px;
+}
+
+/* One icon colour for the webfont glyphs and the SVG icons alike: the item's text colour, a little softer.
+   A danger item keeps its red glyph at full strength. */
+.tp-context-menu-icon,
+svg.tp-context-menu-icon {
   flex: 0 0 auto;
   width: 18px;
   font-size: 16px;
   text-align: center;
+  color: inherit;
   opacity: 0.7;
 }
 
-.tp-context-menu-item.is-danger .tp-context-menu-icon {
+.tp-context-menu-item.is-danger .tp-context-menu-icon,
+.tp-context-menu-item.is-danger svg.tp-context-menu-icon {
   opacity: 1;
+  color: var(--tp-danger-text, #c9372c);
 }
 
 .tp-context-menu-item.is-active,

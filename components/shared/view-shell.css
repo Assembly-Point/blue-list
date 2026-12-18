@@ -232,10 +232,6 @@ html:has(body.tp-page--journey) body {
   padding-right: max(8px, env(safe-area-inset-right, 0px));
   padding-top: env(safe-area-inset-top, 0px);
 }
-.ad-dock {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
 /* ── Tabs: same size on/off so a tap never moves the next one ─────── */
 .vt-tab.is-on {
   font-weight: 500;
@@ -777,7 +773,7 @@ html:has(body.tp-page--journey) body {
     opacity: 0.55;
   }
   .kb-chip--empty {
-    opacity: 0.45;
+    opacity: 0.45; /* no hover on touch: keep the empty slots tappable */
   }
   .tp-context-menu-item,
   .tbm-item,
@@ -1126,3 +1122,28 @@ body { overscroll-behavior: none; }
     min-width: 28px;
   }
 }
+
+/* Keyboard shortcut cheat sheet (LinearKeys, "?") */
+.lk-help { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.4); }
+.lk-help-box { min-width: 280px; max-width: 90vw; padding: 16px 18px; border-radius: 12px; background: var(--tp-surface, #1d2125); color: var(--tp-text, #dee4ea); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+.lk-help-title { font-weight: 600; margin-bottom: 8px; }
+.lk-help-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 6px 0; }
+.lk-help-row kbd { min-width: 22px; padding: 2px 7px; text-align: center; border-radius: 5px; font: inherit; font-size: 12px; background: var(--tp-surface-hover, rgba(255, 255, 255, 0.08)); border: 1px solid var(--tp-border, rgba(255, 255, 255, 0.12)); }
+
+/* ── Phone: an open card is a sheet over a grayed view; a tap on the gray closes it (task-focus.js, Kanban detail). */
+.card-back { display: none; }
+@media (max-width: 760px) {
+  .card-back { position: fixed; inset: 0; z-index: 46; background: rgba(9, 30, 66, 0.45); }
+  div.card-back { display: block; }
+  .kb-detail[hidden] + .card-back { display: none; }
+  html body .tf-panel,
+  html body .kb-detail:not([hidden]) {
+    position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 0 0; z-index: 47;
+    width: auto; border: 0; border-radius: 16px 16px 0 0; background: var(--tp-surface);
+  }
+}
+
+/* Shared "waiting for the server" spinner (put it on an icon). */
+.tp-spin { display: inline-block; animation: tp-spin 0.9s linear infinite; }
+@keyframes tp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tp-spin { animation-duration: 2.4s; } }

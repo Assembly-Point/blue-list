@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadComponent } = require('./helpers/load');
 
+loadComponent('shared/card-fields.js');
 loadComponent('dashboard/dashboard-model.js');
 const UI = loadComponent('dashboard/triage-ui.js').TriageUI;
 
@@ -16,6 +17,7 @@ function El(tag) {
   this.listeners = {};
   this.style = {};
   this.scrollHeight = 20;
+  this.insertAdjacentHTML = function () {};
   const self = this;
   this.classList = {
     toggle(name, on) {

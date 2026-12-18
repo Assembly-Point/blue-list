@@ -1,4 +1,4 @@
-# Outlook sync — Entra app setup
+# Outlook sync: Entra app setup
 
 Guide to register the Microsoft identity app used by the Gantt ↔ Outlook calendar sync.
 
@@ -9,7 +9,7 @@ Create a **Single-page application (SPA)** under **Microsoft Entra ID → App re
 
 | Choice                            | Use this? | Why                                                                           |
 | --------------------------------- | --------- | ----------------------------------------------------------------------------- |
-| **Single-page application (SPA)** | **Yes**   | The Power-Up runs in the browser (GitHub Pages). Auth uses MSAL + PKCE popup. |
+| **Single-page application (SPA)** | **Yes**   | The Power-Up runs in the browser (bluelist.io). Auth uses MSAL + PKCE popup. |
 | Web / confidential client         | No        | Would need a client secret and a backend. This Power-Up has neither.          |
 | Mobile / desktop (public client)  | No        | Wrong redirect / platform for an iframe Power-Up.                             |
 | Daemon / service principal        | No        | No user sign-in; cannot access a member’s Outlook calendar.                   |
@@ -24,15 +24,15 @@ Also:
 ## Prerequisites
 
 - Access to [Azure Portal](https://portal.azure.com) or [Microsoft Entra admin center](https://entra.microsoft.com)
-- Your Power-Up base URL on GitHub Pages, for example:  
-`https://AldeRoberge.github.io/trello-priority-powerup`
+- Your Power-Up base URL on bluelist.io, for example:  
+`https://bluelist.io`
 
 ## Step-by-step
 
 ### 1. New app registration
 
 1. Open **Microsoft Entra ID** → **App registrations** → **New registration**.
-2. **Name:** e.g. `Trello Cerveau Outlook`.
+2. **Name:** e.g. `Blue List Outlook`.
 3. **Supported account types:**
   **Accounts in any organizational directory and personal Microsoft accounts**  
    (matches `authority: https://login.microsoftonline.com/common` in the Power-Up).
@@ -52,7 +52,7 @@ Paste it into `[components/outlook/outlook-config.js](../components/outlook/outl
 clientId: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
 ```
 
-Commit and deploy so GitHub Pages serves the updated file.
+Commit and deploy so bluelist.io serves the updated file.
 
 ### 3. API permissions (delegated)
 
@@ -101,7 +101,7 @@ Under **Authentication**:
 | Toolbar shows **Outlook (config)** disabled                                  | Empty `clientId` in `outlook-config.js`, or Pages not redeployed      |
 | Calendar consent denied                                                      | Missing `Calendars.ReadWrite`, or tenant blocks the permission        |
 | Titles/dates don’t update in Trello                                          | Outlook connected but Trello OAuth not authorized                     |
-| Portal error `AADSTS16000` / app `ADIbizaUX` / tenant **Microsoft Services** | Azure Portal sign-in stuck on the wrong tenant — see below            |
+| Portal error `AADSTS16000` / app `ADIbizaUX` / tenant **Microsoft Services** | Azure Portal sign-in stuck on the wrong tenant: see below            |
 
 
 ### AADSTS16000 with `ADIbizaUX` (Azure Portal, not the Power-Up)
@@ -112,9 +112,9 @@ If the error JSON looks like this:
 - tenant: **Microsoft Services**
 - identity provider: **live.com**
 
-that is the **Azure Portal** app, not Trello Cerveau. Your personal Microsoft account landed in Microsoft’s shared “Services” tenant, where you cannot create App registrations.
+that is the **Azure Portal** app, not Blue List. Your personal Microsoft account landed in Microsoft’s shared “Services” tenant, where you cannot create App registrations.
 
-**Fix — create (or open) your own directory:**
+**Fix: create (or open) your own directory:**
 
 1. Open a private/incognito window (avoids sticky SSO).
 2. Go to [https://azure.microsoft.com/free/](https://azure.microsoft.com/free/) and start a free Azure account with the same Microsoft account (or use an existing work/school account that already has a tenant).
@@ -126,14 +126,14 @@ Alternative if you already have a tenant: ask that tenant’s admin to invite yo
 
 Do **not** paste the `ADIbizaUX` client ID into `outlook-config.js`. Use only the **Application (client) ID** from *your* App registration Overview page.
 
-### AADSTS700016 — app not found in this directory
+### AADSTS700016: app not found in this directory
 
 Your work/school tenant does not know the app registration (registered elsewhere, or single-tenant). Without a tenant admin, Graph login will keep failing.
 
 **Use ICS or Power Automate instead (no admin):**
 
-- [outlook-ics-export.md](outlook-ics-export.md) — manual `.ics` export  
-- [outlook-power-automate.md](outlook-power-automate.md) — automatic Trello → Outlook in Microsoft’s cloud
+- [outlook-ics-export.md](outlook-ics-export.md): manual `.ics` export  
+- [outlook-power-automate.md](outlook-power-automate.md): automatic Trello → Outlook in Microsoft’s cloud
 
 ## Related files
 

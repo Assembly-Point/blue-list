@@ -283,3 +283,78 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+
+/* Phone: every card field editor is a bottom sheet (a popover anchored to a chip was clipped and cramped). */
+@media (max-width: 600px) {
+ .cf-pop,
+ .cf-pop--wide {
+  left: 0 !important;
+  right: 0;
+  top: auto !important;
+  bottom: 0;
+  width: auto;
+  max-height: 92dvh !important;
+  z-index: 1150;
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 0 0 100vmax rgba(9, 30, 66, 0.45);
+ }
+ .cf-pop-head { padding: 6px 8px 6px 16px; }
+ .cf-pop-close { width: 44px; height: 44px; font-size: 22px; }
+ .cf-pop-body { overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Phone: the sheet's title already says "Échéance"; one column, full-size targets, nothing cut off. */
+@media (max-width: 600px) {
+  .cf-pop .field--due-date .section-collapse-btn { display: none; }
+  .cf-pop .field--due-date .due-date-master-clear { margin-left: auto; }
+  .cf-pop .field--due-date .due-date-body { padding-left: 0; }
+  .field--due-date .due-date-suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-left: 0; }
+  .field--due-date .due-date-suggestion { min-height: 48px; }
+  .field--due-date .due-date-suggestion:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .field--due-date .due-date-suggestion-label { font-size: 14px; white-space: normal; }
+  .field--due-date .due-date-suggestion-hint { font-size: 12px; }
+  .field--due-date .due-limit-state-btn { min-height: 44px; }
+  .field--due-date .due-date-pickers,
+  .field--due-date .due-date-start { flex-direction: column; align-items: stretch; }
+  .field--due-date .due-date-picker { flex: 0 0 auto; width: 100%; max-width: none; }
+  .field--due-date .due-date-nav { grid-template-columns: 44px 1fr 44px; }
+  .field--due-date .due-date-nav-btn,
+  .field--due-date .due-date-day-pick,
+  .field--due-date .due-date-month-pick,
+  .field--due-date .due-date-year-pick { min-height: 40px; }
+  .field--due-date .due-date-cell { aspect-ratio: auto; height: 40px; }
+  .field--due-date .due-date-day { width: 40px; height: 40px; font-size: 14px; }
+}
+
+/* Due date on a wide screen: room for the calendar and the clock side by side, without repeating the title. */
+.cf-pop--due .field--due-date .section-collapse-btn { display: none; }
+.cf-pop--due .field--due-date .due-date-master-clear { margin-left: auto; }
+.cf-pop--due .field--due-date .due-date-body { padding-left: 0; }
+@media (min-width: 601px) {
+  .cf-pop--due { width: min(640px, calc(100vw - 16px)); }
+  .cf-pop--due .field--due-date .due-date-suggestions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-left: 0; }
+  .cf-pop--due .field--due-date .due-date-body:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .cf-pop--due .field--due-date .due-date-body > :not(.due-limit-state-switch):not(.due-date-fixe-row) { grid-column: 1 / -1; }
+  .cf-pop--due .field--due-date .due-limit-state-switch,
+  .cf-pop--due .field--due-date .due-date-fixe-row { margin: 0; align-self: stretch; }
+}
+
+/* Due date popover: flat like the rest of the app. No urgency wash, no floating cards;
+   urgency colour stays on the countdown dot and text only. */
+.cf-pop .field.field--due-date.field--due-date { background: none; padding: 0; }
+.cf-pop .field--due-date .due-date-suggestion,
+.cf-pop .field--due-date .due-date-fixe-row,
+.cf-pop .field--due-date .due-date-countdown,
+.cf-pop .field--due-date .due-date-picker,
+.cf-pop .field--due-date .due-date-recurring {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.cf-pop .field--due-date .due-date-suggestion:hover { background: var(--tp-surface-subtle); }
+.cf-pop .field--due-date .due-limit-state-btn { border-radius: 8px; }
+/* "Clear everything" sits under the fields, not in an empty row above them. */
+.cf-pop .field.field--due-date.field--due-date { display: flex; flex-direction: column; }
+.cf-pop .field--due-date .section-toggle-head { order: 1; justify-content: flex-end; }

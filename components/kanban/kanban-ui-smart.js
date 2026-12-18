@@ -49,7 +49,7 @@
       M.els.banner.hidden = M.state.authOk;
       M.els.banner.textContent = '';
       if (M.state.authOk) return;
-      M.els.banner.appendChild(S.h('span', { text: 'Autorisez Cerveau à écrire dans Trello pour déplacer et modifier les cartes.' }));
+      M.els.banner.appendChild(S.h('span', { text: 'Autorisez Blue List à écrire dans Trello pour déplacer et modifier les cartes.' }));
       M.els.banner.appendChild(S.h('button', {
         class: 'kb-btn kb-btn--primary',
         onclick: function () {
@@ -102,6 +102,7 @@
       var id = M.state.detailId;
       M.state.detailId = null;
       M.state.quickId = null;
+      if (id && global.ItemUrl) global.ItemUrl.clear('task', id);
       if (M.state.quick) {
         M.state.quick.destroy();
         M.state.quick = null;
@@ -124,6 +125,7 @@
         global.Isolation.set({ kind: 'task', id: row.id, label: row.name || '' });
       }
       M.state.detailId = row.id;
+      if (global.ItemUrl) global.ItemUrl.set('task', row.id, row.name);
       M.els.detail.hidden = false;
       M.els.board.querySelectorAll('.kb-card').forEach(function (n) {
         var on = n.getAttribute('data-id') === row.id;
@@ -174,6 +176,8 @@
       return S.h('button', {
         class: 'kb-btn' + (opts.active ? ' is-active' : '') + (label ? '' : ' kb-btn--icon') + (opts.cls ? ' ' + opts.cls : ''),
         title: opts.title || label || null,
+        // Icon-only buttons need a name for screen readers (handoff 059).
+        'aria-label': opts.title || label || null,
         onclick: opts.onclick,
       }, [S.icon(iconName), label ? S.h('span', { text: label }) : null]);
     };
@@ -258,7 +262,6 @@
       }, [S.icon('sparkles'), S.h('span', { text: 'Filtres' })]);
     };
     M.renderBar = function renderBar() {
-      M.els.bar.textContent = '';
       var filter = S.h('input', {
         class: 'kb-filter tp-search-input',
         type: 'search',
@@ -271,6 +274,7 @@
           M.paintCount();
         },
       });
+      if (window.SearchScope) window.SearchScope.bind(filter, function (q) { M.state.filter = q; M.renderBoard(); M.paintCount(); });
       var done = M.state.rows.filter(function (r) { return M.HD.isDone(r); }).length;
       var viewed = S.KM().rowsInView(M.state.rows, M.state.lists, { filter: M.state.filter, hideDone: M.state.hideDone });
       var counts = S.KM().facetCounts(viewed, S.todayIso());
@@ -290,8 +294,7 @@
           },
         }, [S.icon(iconName), S.h('span', { text: label }), S.h('span', { class: 'kb-facet-n', text: String(count) })]);
       }
-      [
-        S.h('label', { class: 'kb-search tp-search' }, [S.icon('search'), filter]),
+      var facets = [
         facetButton('overdue', 'calendar-exclamation', 'En retard', counts.overdue),
         facetButton('blocked', 'player-pause', 'Bloquées', counts.blocked),
         S.AI() ? M.smartButton() : null,
@@ -301,11 +304,11 @@
           title: 'Retirer le filtre',
           onclick: function () { M.state.smart = null; M.renderBar(); M.renderBoard(); },
         }, [S.icon('sparkles'), S.h('span', { text: M.state.smart.label }), S.h('span', { class: 'kb-facet-n', text: String(M.smartIds(M.state.smart).size) }), S.icon('x')]) : null,
-        M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }),
-        S.h('span', { class: 'kb-status' }),
+      ];
+      var left = [
+        S.h('label', { class: 'kb-search tp-search' }, [S.icon('search'), filter]),
         S.AI() ? M.boardAsk() : null,
-        S.h('span', { class: 'kb-spacer' }),
-        S.h('span', { class: 'kb-count', 'aria-live': 'polite' }),
+        '|',
         S.h('label', { class: 'kb-sort', title: 'Trier les cartes' }, [
           S.icon('arrows-sort'),
           S.h('select', {
@@ -315,7 +318,7 @@
               S.writeStored(S.SORT_KEY, M.state.sort);
               M.renderBoard();
             },
-          }, S.SORTS.map(function (o) { return S.h('option', { value: o[0], text: o[1], selected: M.state.sort === o[0] }); })),
+          }, S.SORTS.map(function (o) { return S.h('option', { value: o[0], text: o[1], 'data-icon': o[2], selected: M.state.sort === o[0] }); })),
         ]),
         M.btn('layout-rows', 'Par priorité', {
           cls: 'kb-btn--lanes',
@@ -343,16 +346,17 @@
             M.renderBoard();
           },
         }),
-        (function () {
-          var b = M.btn(M.HD.icon(M.state.hideDone), M.HD.decorate ? null : M.HD.label(M.state.hideDone, done), {
-            active: M.state.hideDone,
-            title: M.HD.title(M.state.hideDone),
-            onclick: function () { M.HD.set(!M.state.hideDone); },
-          });
-          return M.HD.decorate ? M.HD.decorate(b, M.state.hideDone, done) : b;
-        })(),
-        M.HP ? M.HP.button(document.body) : null,
-      ].forEach(function (c) { if (c) M.els.bar.appendChild(c); });
+      ];
+      var hide = M.btn(M.HD.icon(M.state.hideDone), M.HD.decorate ? null : M.HD.label(M.state.hideDone, done), {
+        active: M.state.hideDone,
+        title: M.HD.title(M.state.hideDone),
+        onclick: function () { M.HD.set(!M.state.hideDone); },
+      });
+      var right = [S.h('span', { class: 'kb-status' }), S.h('span', { class: 'kb-count', 'aria-live': 'polite' })]
+        .concat(facets, [M.HD.decorate ? M.HD.decorate(hide, M.state.hideDone, done) : hide, '|',
+          M.btn('refresh', null, { title: 'Actualiser', onclick: function () { M.reload(); } }), 'history']);
+      window.PageToolbar.arrange(M.els.bar, left, right);
+      M.paintBulk();
       M.paintStatus();
       M.paintCount();
     };
@@ -439,7 +443,8 @@
       return wrap;
     };
     M.boardAsk = function boardAsk() {
-      var input = M.askInput('kb-ai-input', 'Demander à l’IA : créer une tâche…', null);
+      // No colon: the placeholder is a short action, the same wording as the per-card button (handoff 051).
+      var input = M.askInput('kb-ai-input', 'Demander à l’IA…', null);
       return S.h('label', { class: 'kb-ai kb-ai--bar', title: 'Créer ou mettre à jour des tâches en langage naturel' }, [S.icon('sparkles'), input]);
     };
     M.chip = function chip(cls, iconName, text, title, onclick) {
@@ -471,8 +476,10 @@
       var badges = [];
       // One slot per property, always in the same order and always present (an empty value is a dimmed chip that
       // sets it), so urgency, date, score and estimate line up from card to card (see M.alignChips).
-      var tone = row.urgency ? S.URGENCY_TONE[row.urgency] : null;
-      badges.push(M.chip('kb-chip--u' + (tone == null ? 0 : tone) + (row.urgency ? '' : ' kb-chip--empty'), 'flame', row.urgency || '', row.urgency ? 'Urgence · cliquer pour modifier' : 'Urgence · cliquer pour ajouter', function (e) {
+      // "Aucun" is the stored value for "no urgency": it is an empty slot, so it shows no text (handoff 053).
+      var urgencySet = !!row.urgency && row.urgency !== 'Aucun';
+      var tone = urgencySet ? S.URGENCY_TONE[row.urgency] : null;
+      badges.push(M.chip('kb-chip--u' + (tone == null ? 0 : tone) + (urgencySet ? '' : ' kb-chip--empty'), 'flame', urgencySet ? row.urgency : '', urgencySet ? 'Urgence · cliquer pour modifier' : 'Urgence · cliquer pour ajouter', function (e) {
         e.stopPropagation();
         M.openEditor(row, 'priority', e.currentTarget);
       }));
@@ -514,7 +521,12 @@
       }));
       var kids = [];
       if (row.category) kids.push(S.h('div', { class: 'kb-cat', text: row.category }));
-      kids.push(S.h('div', { class: 'kb-title', text: row.name || 'Sans titre' }));
+      var picked = !!M.state.multi[row.id];
+      kids.push(S.h('div', { class: 'kb-head' }, [
+        global.TableMenu.selectBox(picked, 'Sélectionner', function (e) { M.pickCard(row.id, e.shiftKey); }),
+        // Blocked title turns red, the same as the Table's blocked title (shared .is-blocked wording, handoff 060).
+        S.h('div', { class: 'kb-title' + (row.blocked ? ' is-blocked' : ''), text: row.name || 'Sans titre' }),
+      ]));
       var stepText = global.WorkOS && global.WorkOS.stepText(row);
       if (stepText) kids.push(S.h('div', { class: 'kb-step', text: stepText }));
       var place = M.state.places && global.WorkOS ? global.WorkOS.placeLabel(M.state.places[row.id]) : '';
@@ -566,7 +578,7 @@
           },
         }, [ring]);
         prog = S.h('div', {
-          class: 'kb-prog' + (p >= 100 ? ' is-done' : ''),
+          class: 'kb-prog' + (p >= 100 ? ' is-done' : '') + (p === 0 ? ' is-zero' : ''),
           onclick: function (e) { e.stopPropagation(); },
         }, [
           ringBtn,
@@ -593,13 +605,17 @@
       // Completed / canceled (status, list or 100 %): the tile is grayed out, color returns on hover.
       var closedCard = !blockedDone && (S.KM().isClosedKey(row.statutKey) || S.KM().isClosedKey(list && list.category) || (typeof row.progress === 'number' && row.progress >= 100));
       var el = S.h('div', {
-        class: 'kb-card' + (blockedDone ? ' is-blocked-done' : '') + (closedCard ? ' is-complete' : '') + (M.state.smartIds ? (M.state.smartIds.has(row.id) ? ' is-match' : ' is-dim') : '') + (M.state.detailId === row.id ? ' is-selected' : ''),
+        class: 'kb-card' + (blockedDone ? ' is-blocked-done' : '') + (closedCard ? ' is-complete' : '') + (M.state.smartIds ? (M.state.smartIds.has(row.id) ? ' is-match' : ' is-dim') : '') + (M.state.detailId === row.id ? ' is-selected' : '') + (picked ? ' is-picked' : ''),
         draggable: 'true',
         tabindex: '0',
         'data-id': row.id,
         'aria-selected': M.state.detailId === row.id ? 'true' : 'false',
         style: '--kb-accent:' + accent + (blockedDone ? ';--kb-blocked:' + (row.statutKey === 'blocked' ? accent : '#e34935') : ''),
-        onclick: function () { if (!M.state.swallowClick) M.openDetail(row); },
+        onclick: function (e) {
+          if (M.state.swallowClick) return;
+          if (e.shiftKey || e.ctrlKey || e.metaKey) return M.pickCard(row.id, e.shiftKey);
+          M.openDetail(row);
+        },
         onkeydown: function (e) {
           if (e.key === 'Enter' && e.target === el) {
             e.preventDefault();
@@ -720,8 +736,71 @@
         people: global.Isolation.peopleOf(row),
       }) : []));
     };
+    /** Ids of the cards as the board shows them. */
+    M.shownIds = function shownIds() {
+      return [].slice.call(M.els.board.querySelectorAll('.kb-card[data-id]')).map(function (n) { return n.getAttribute('data-id'); });
+    };
+    M.pickedRows = function pickedRows() {
+      return M.shownIds()
+        .filter(function (id) { return M.state.multi[id]; })
+        .map(function (id) { return M.state.rows.filter(function (r) { return r.id === id; })[0]; })
+        .filter(Boolean);
+    };
+    M.pickCard = function pickCard(id, range) {
+      var order = M.shownIds();
+      var a = order.indexOf(M.state.multiAnchor);
+      var b = order.indexOf(id);
+      if (range && a >= 0 && b >= 0) {
+        order.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (rid) { M.state.multi[rid] = true; });
+      } else {
+        if (M.state.multi[id]) delete M.state.multi[id];
+        else M.state.multi[id] = true;
+        M.state.multiAnchor = id;
+      }
+      M.paintPicks();
+    };
+    M.paintPicks = function paintPicks() {
+      M.els.board.querySelectorAll('.kb-card[data-id]').forEach(function (card) {
+        var on = !!M.state.multi[card.getAttribute('data-id')];
+        card.classList.toggle('is-picked', on);
+        var box = card.querySelector('.sel-box');
+        if (box) box.checked = on;
+      });
+      M.paintBulk();
+    };
+    M.clearPicks = function clearPicks() {
+      M.state.multi = Object.create(null);
+      M.state.multiAnchor = '';
+      M.paintPicks();
+    };
+    M.paintBulk = function paintBulk() {
+      if (!M.els.bar) return;
+      var old = M.els.bar.querySelector('.tb-bulk');
+      if (old) old.parentNode.removeChild(old);
+      var n = M.pickedRows().length;
+      if (!n) return;
+      var bar = global.TableMenu.bulkBar(n, [
+        M.btn('circle-check', null, { title: 'Terminer les cartes choisies', onclick: M.completePicked }),
+        M.btn('archive', null, { title: 'Archiver les cartes choisies', onclick: M.archivePicked }),
+        M.btn('x', null, { title: 'Effacer la sélection', onclick: M.clearPicks }),
+      ]);
+      var anchor = M.els.bar.querySelector('.kb-status');
+      if (anchor) anchor.parentNode.insertBefore(bar, anchor);
+      else M.els.bar.appendChild(bar);
+    };
+    M.completePicked = function completePicked() {
+      var rows = M.pickedRows().filter(function (r) { return !(r.progress >= 100); });
+      M.clearPicks();
+      // One after the other: each write reloads the board and keeps its own undo entry.
+      rows.reduce(function (chain, row) { return chain.then(function () { return M.saveProgress(row, 100); }); }, Promise.resolve());
+    };
+    M.archivePicked = function archivePicked() {
+      var rows = M.pickedRows();
+      M.clearPicks();
+      rows.reduce(function (chain, row) { return chain.then(function () { return M.archiveRow(row); }); }, Promise.resolve());
+    };
     M.archiveRow = function archiveRow(row) {
-      S.TT().archiveCard(M.t, row.id).then(function () {
+      return S.TT().archiveCard(M.t, row.id).then(function () {
         M.record({ type: 'archive', targetId: row.id, title: row.name, after: row.statut || '' }); // offers its own Annuler toast
         M.state.rows = M.state.rows.filter(function (r) { return r.id !== row.id; });
         if (M.state.detailId === row.id) M.closeDetail();
@@ -752,6 +831,7 @@
     };
     M.colHead = function colHead(col, host) {
       var list = col.list;
+      var parts = S.KM().splitLeadingEmoji(list.name);
       return S.h('header', {
         class: 'kb-col-head',
         draggable: 'true',
@@ -771,8 +851,11 @@
           M.clearDropMarks();
         },
       }, [
-        S.h('span', { class: 'kb-col-icon' }, [S.icon(list.icon)]),
-        S.h('span', { class: 'kb-col-name', text: list.name, title: list.name }),
+        // One glyph per column: the list's own emoji when its name starts with one, else the status icon.
+        parts.emoji
+          ? S.h('span', { class: 'kb-col-icon kb-col-emoji', 'aria-hidden': 'true', text: parts.emoji })
+          : S.h('span', { class: 'kb-col-icon' }, [S.icon(list.icon)]),
+        S.h('span', { class: 'kb-col-name', text: parts.name, title: list.name }),
         (function () {
           var over = list.category === 'started' && global.WorkOS && global.WorkOS.wip(M.state.rows, global.WorkOS.DEFAULT_WIP);
           if (over && over.over) {
@@ -791,11 +874,13 @@
               },
             });
           }
-          return S.h('span', { class: 'kb-col-count', text: String(M.filtering() ? col.cards.length : col.total) });
+          var n = M.filtering() ? col.cards.length : col.total;
+          return S.h('span', { class: 'kb-col-count' + (n ? '' : ' is-zero'), text: String(n) });
         })(),
         S.h('button', {
           class: 'kb-iconbtn',
           title: 'Nouvelle carte',
+          'aria-label': 'Nouvelle carte',
           onclick: function () { M.openComposer(list.id); },
         }, [S.icon('plus')]),
       ]);
@@ -1028,6 +1113,16 @@
       if (!folded) block.tasks.forEach(function (row) { shell.appendChild(M.tile(row, list)); });
       return shell;
     };
+    /** "N masquées" note in a column whose completed cards are hidden; a click shows completed tasks everywhere. */
+    M.unhideNote = function unhideNote(col) {
+      return S.h('button', {
+        type: 'button',
+        class: 'kb-empty is-link',
+        title: 'Afficher les tâches terminées',
+        text: col.total + ' masquée' + (col.total > 1 ? 's' : ''),
+        onclick: function () { M.HD.set(false); },
+      });
+    };
     M.column = function column(col) {
       var list = col.list;
       var body = S.h('div', { class: 'kb-cards' });
@@ -1041,7 +1136,7 @@
       var shown = M.state.projects && col.blocks ? col.blocks.length + col.guests.length + col.loose.length : col.cards.length;
       // An empty column shows no placeholder: the "+ Ajouter une carte" button below is also a drop target (the whole column accepts drops).
       if (!shown && (col.hidden || M.filtering())) {
-        body.appendChild(S.h('div', { class: 'kb-empty', text: col.hidden ? col.total + ' masquée' + (col.total > 1 ? 's' : '') : 'Aucune carte' }));
+        body.appendChild(col.hidden ? M.unhideNote(col) : S.h('div', { class: 'kb-empty', text: 'Aucune carte' }));
       }
       var colEl = S.h('section', {
         class: 'kb-col' + (S.KM().isClosedKey(list.category) ? ' is-closed' : ''),
@@ -1049,7 +1144,11 @@
         style: '--kb-accent:' + list.color,
       });
       colEl.appendChild(M.colHead(col, colEl));
-      colEl.appendChild(S.h('div', { class: 'kb-col-scroll' }, [body, M.composer(list)]));
+      var scrollEl = S.h('div', { class: 'kb-col-scroll' }, [body, M.composer(list)]);
+      colEl.appendChild(scrollEl);
+      // Fade the cards cut off at the bottom so the column reads as scrollable (handoff 058).
+      scrollEl.addEventListener('scroll', function () { M.colFade(scrollEl); }, { passive: true });
+      requestAnimationFrame(function () { M.colFade(scrollEl); });
       M.bindDropZone(colEl, body, list, null);
       if (global.InsertGap) {
         global.InsertGap.watch(body, {
@@ -1066,6 +1165,17 @@
         });
       }
       return colEl;
+    };
+    /**
+     * Sets `has-more-below` on the column while cards continue under the bottom edge. The fade is drawn by
+     * `.kb-col::after` above the sticky "Nouvelle carte" row, whose height is passed as --kb-composer-h.
+     */
+    M.colFade = function colFade(scrollEl) {
+      var col = scrollEl.parentNode;
+      if (!col) return;
+      var add = scrollEl.querySelector('.kb-add, .kb-composer');
+      col.style.setProperty('--kb-composer-h', (add ? add.offsetHeight : 0) + 'px');
+      col.classList.toggle('has-more-below', scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight > 4);
     };
     M.composer = function composer(list) {
       if (M.state.composer !== list.id) {
@@ -1126,7 +1236,7 @@
       var inner = S.h('div', { class: 'kb-colhead-box' });
       inner.appendChild(M.colHead(col, box));
       if (col.hidden && !col.cards.length) {
-        inner.appendChild(S.h('div', { class: 'kb-empty', text: col.total + ' masquée' + (col.total > 1 ? 's' : '') }));
+        inner.appendChild(M.unhideNote(col));
       }
       if (M.state.composer === list.id) inner.appendChild(M.composer(list));
       box.appendChild(inner);
@@ -1166,7 +1276,7 @@
       rows: [],
       places: {},
       goals: { nodes: [], links: [] },
-      filter: '',
+      filter: window.SearchScope ? window.SearchScope.get() : '', // the shared search text, same on every page
       facets: { blocked: false, overdue: false },
       lanes: S.readStored(S.LANES_KEY, false) === true, // rows = priority tiers (Y axis), columns stay the board's lists
       lanesFolded: S.readStored(S.LANES_FOLDED_KEY, {}) || {}, // lane key -> true when its row is folded
@@ -1183,6 +1293,8 @@
       detailId: null,
       quick: null,
       quickId: null,
+      multi: Object.create(null), // picked card id -> true
+      multiAnchor: '',
       dragId: null,
       dragProjectId: null, // project shell being dragged to another column
       dragListId: null, // list id of the column being dragged by its header
@@ -1211,7 +1323,16 @@
       }, [S.icon('x')]),
       M.els.detailBody,
     ]);
-    M.els.stage = S.h('div', { class: 'kb-stage' }, [M.els.board, M.els.detail]);
+    // Fade the right edge while more columns are hidden off-screen, so a cut-off column reads as "scroll for more".
+    M.updateBoardFade = function updateBoardFade() {
+      var b = M.els.board;
+      b.classList.toggle('has-more', b.scrollWidth - b.clientWidth - b.scrollLeft > 4);
+    };
+    M.els.board.addEventListener('scroll', M.updateBoardFade, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(M.updateBoardFade).observe(M.els.board);
+    else global.addEventListener('resize', M.updateBoardFade);
+    M.els.stage = S.h('div', { class: 'kb-stage' }, [M.els.board, M.els.detail,
+      S.h('div', { class: 'card-back', onclick: function () { M.closeDetail(); } })]);
     M.els.root = S.h('div', { class: 'kb-root', tabindex: '-1' }, [M.els.bar, M.els.banner, M.els.stage]);
     M.root.appendChild(M.els.root);
     M.boardId = '';

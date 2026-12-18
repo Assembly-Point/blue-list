@@ -714,13 +714,7 @@
     var mark = el('span', 'agent-block-subtask-mark', {
       'aria-hidden': 'true'
     });
-    mark.textContent = block.removed
-      ? '×'
-      : block.done
-        ? '✓'
-        : block.blocked
-          ? '⊘'
-          : '○';
+    mark.innerHTML = '<i class="ti ti-' + (block.removed ? 'x' : block.done ? 'check' : block.blocked ? 'ban' : 'circle') + '"></i>';
     row.appendChild(mark);
     var title = el('span', 'agent-block-subtask-title', { text: block.text });
     row.appendChild(title);

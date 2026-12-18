@@ -180,7 +180,7 @@ describe('TableModel', () => {
     assert.equal(TM.statutIcon('nope'), 'circle-dotted');
     const sm = { categoryStyle: (c) => ({ color: c === 'started' ? '#0c66e4' : '#626f86' }), applyStateColors() {} };
     const lists = TM.enrichLists([{ id: 'l1', name: 'Doing' }, { id: 'l2', name: 'Autre' }], { listCategories: { l1: 'started' } }, sm);
-    assert.deepEqual(lists[0], { id: 'l1', name: 'Doing', category: 'started', color: '#0c66e4', icon: 'circle-half-2' });
+    assert.deepEqual(lists[0], { id: 'l1', name: 'Doing', category: 'started', color: '#0c66e4', icon: 'half' });
     assert.equal(lists[1].icon, 'circle-dotted');
   });
 
@@ -335,5 +335,17 @@ describe('TableModel.subtaskRows', () => {
     assert.equal(g[3].open, false);
     assert.equal(TM.progressBucket(r('x', 100, { blocked: true })), 'done');
     assert.deepEqual(TM.groupRows([r('a', 10)], 'progress').map((x) => x.name), ['En cours']);
+  });
+});
+
+describe('TableModel.friendlyError', () => {
+  it('turns developer errors into a sentence and keeps real messages', () => {
+    loadComponent('table/table-model.js');
+    const f = global.TableModel.friendlyError;
+    assert.equal(f("Cannot read properties of undefined (reading 'replace')"), 'Une erreur est survenue. Réessayez.');
+    assert.match(f('Failed to fetch'), /ne répond pas/);
+    assert.match(f('not-authorized'), /Reconnectez-vous/);
+    assert.equal(f('Colonne introuvable'), 'Colonne introuvable');
+    assert.equal(f(''), 'Une erreur est survenue. Réessayez.');
   });
 });

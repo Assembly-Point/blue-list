@@ -1,6 +1,8 @@
+@import url('./themes-skins.css');
+
 /*
  * Role: the visual styles (see theme.js). Each style redefines the --tp-* tokens for light and dark, plus the
- * radii and the font. "Classique" is the default look in trello-theme.css and has no block here.
+ * radii. The font (--tp-font, trello-theme.css) is the same in every style. "Classique" is the default look in trello-theme.css and has no block here.
  * :root[data-theme][data-color-mode] beats the hard-coded surface values of the view stylesheets whatever their order.
  */
 
@@ -29,7 +31,6 @@
 
 /* ── Cristal: soft greys, hairlines, generous rounding ── */
 :root[data-theme='cristal'][data-color-mode] {
-  --tp-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
   --tp-r-ctl: 10px;
   --tp-r-panel: 16px;
 }
@@ -44,10 +45,10 @@
   --tp-text-muted: #86868b;
   --tp-border: rgba(60, 60, 67, 0.16);
   --tp-border-strong: rgba(60, 60, 67, 0.34);
-  --tp-primary: #007aff;
-  --tp-primary-hover: #0062cc;
+  --tp-primary: #0066d6;
+  --tp-primary-hover: #0055b3;
   --tp-primary-text: #ffffff;
-  --tp-link: #007aff;
+  --tp-link: #0066d6;
   --tp-success: #1f8a3b;
   --tp-success-bg: #e3f7e8;
   --tp-danger-text: #d70015;
@@ -72,7 +73,7 @@
   --tp-border-strong: rgba(120, 120, 128, 0.7);
   --tp-primary: #0a84ff;
   --tp-primary-hover: #409cff;
-  --tp-primary-text: #ffffff;
+  --tp-primary-text: #00101f;
   --tp-link: #409cff;
   --tp-success: #30d158;
   --tp-success-bg: #12301b;
@@ -82,7 +83,6 @@
 
 /* ── Fluide: flat layers, tight corners, system blue ── */
 :root[data-theme='fluide'][data-color-mode] {
-  --tp-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --tp-r-ctl: 4px;
   --tp-r-panel: 8px;
 }
@@ -135,7 +135,6 @@
 
 /* ── Tonal: tinted surfaces, very round shapes, violet ── */
 :root[data-theme='tonal'][data-color-mode] {
-  --tp-font: 'Google Sans', 'Roboto', 'Segoe UI', system-ui, sans-serif;
   --tp-r-ctl: 14px;
   --tp-r-panel: 24px;
 }
@@ -188,7 +187,6 @@
 
 /* ── Sauge: calm greens, paper-like ── */
 :root[data-theme='sauge'][data-color-mode] {
-  --tp-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --tp-r-ctl: 10px;
   --tp-r-panel: 14px;
 }
@@ -300,6 +298,21 @@
   top: 10px;
   height: 22px;
   border-radius: 6px;
+}
+/* Check mark on the chosen style's preview (theme-picker.js). */
+.tp-theme-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--tp-primary);
+  color: var(--tp-on-primary, #fff);
+  font-size: 13px;
 }
 .tp-theme-preview-accent {
   position: absolute;

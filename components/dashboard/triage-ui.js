@@ -27,6 +27,7 @@
  *     projectOf(row) -> { text, title } | null,
  *     dayLabel(iso), dayText(row), dayIcon(row),
  *     hintOf(exitId) -> tooltip, refreshRow(row),   // refreshRow redraws the row of the list on the left
+ *     noDecide (optional): omit the decision bar; expand (optional) { on(), toggle() }: adds a widen/narrow button.
  *   }
  * Colors come from trello-theme.css (--tp-*). Icons: Tabler webfont.
  */
@@ -40,7 +41,8 @@
 
   var TONE = { aucun: 0, bientot: 1, 'assez-vite': 2, vite: 3, 'au-plus-vite': 4 };
   var DAY_LABEL = { today: 'Aujourd’hui', tomorrow: 'Demain', monday: 'Lundi' };
-  var IMPACTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  var IMPACTS = [0, 1, 2, 3, 4, 5]; // levels shown; stored as level x 2
+  var SCALE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // Facilité
   var DEFAULT_IMPACT = 5; // what the priority formula assumes while nothing was chosen
 
   function h(tag, attrs, children) {
@@ -61,6 +63,66 @@
 
   function icon(name) {
     return h('i', { class: 'ti ti-' + name, 'aria-hidden': 'true' });
+  }
+
+  // Property label with its icon, shared by both detail layouts.
+  var PROP_ICONS = {
+    Impact: 'target', Urgence: 'alarm', 'Facilité': 'bolt', 'Priorité': 'flag', Estimation: 'stopwatch', 'Jour prévu': 'calendar-event',
+    Avancement: 'chart-donut', 'Sous-tâches': 'list-check', Personnes: 'user', Lieux: 'map-pin', 'Étiquettes': 'tag', Projet: 'stack-2',
+  };
+  function propKey(label) {
+    return h('span', { class: 'tri-k' }, [PROP_ICONS[label] ? icon(PROP_ICONS[label]) : null, label]);
+  }
+  var OPEN = {}; // which expandable rows are open, by label: kept from one card to the next
+
+  /** Small month grid. spec: { today, value, onPick(iso) }; the picked day again clears it. */
+  function monthCalendar(spec) {
+    var base = (spec.value || spec.today || '').slice(0, 7).split('-');
+    var year = Number(base[0]) || new Date().getFullYear();
+    var month = (Number(base[1]) || new Date().getMonth() + 1) - 1;
+    var value = spec.value || '';
+    var el = h('div', { class: 'tri-cal' });
+    function iso(d) { return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+    function shift(n) {
+      var d = new Date(year, month + n, 1);
+      year = d.getFullYear();
+      month = d.getMonth();
+      paint();
+    }
+    function paint() {
+      el.textContent = '';
+      var title = new Date(year, month, 1).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
+      el.appendChild(h('div', { class: 'tri-cal-head' }, [
+        h('button', { class: 'tri-cal-nav', type: 'button', title: 'Mois précédent', 'aria-label': 'Mois précédent', onclick: function () { shift(-1); } }, [icon('chevron-left')]),
+        h('span', { class: 'tri-cal-title', text: title.charAt(0).toUpperCase() + title.slice(1) }),
+        h('button', { class: 'tri-cal-nav', type: 'button', title: 'Mois suivant', 'aria-label': 'Mois suivant', onclick: function () { shift(1); } }, [icon('chevron-right')]),
+      ]));
+      var grid = h('div', { class: 'tri-cal-grid' });
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (w) { grid.appendChild(h('span', { class: 'tri-cal-w', text: w })); });
+      var lead = (new Date(year, month, 1).getDay() + 6) % 7; // weeks start on Monday
+      for (var i = 0; i < lead; i++) grid.appendChild(h('span'));
+      var count = new Date(year, month + 1, 0).getDate();
+      for (var d = 1; d <= count; d++) {
+        (function (day) {
+          var id = iso(day);
+          grid.appendChild(h('button', {
+            class: 'tri-cal-d' + (id === value ? ' is-sel' : '') + (id === spec.today ? ' is-today' : ''),
+            type: 'button',
+            'aria-pressed': id === value ? 'true' : 'false',
+            'data-iso': id,
+            text: String(day),
+            onclick: function () {
+              value = id === value ? '' : id;
+              spec.onPick(value);
+              paint();
+            },
+          }));
+        })(d);
+      }
+      el.appendChild(grid);
+    }
+    paint();
+    return { el: el, set: function (v) { value = v || ''; paint(); } };
   }
 
   function text(s) {
@@ -164,7 +226,7 @@
     note.classList.toggle('is-empty', !blocks.length);
     if (!blocks.length) {
       note.appendChild(icon('plus'));
-      note.appendChild(h('span', { text: 'Cliquer pour ajouter…' }));
+      note.appendChild(h('span', { text: 'Ajouter une description' }));
       return;
     }
     blocks.forEach(function (b) {
@@ -383,6 +445,18 @@
     return h('button', { class: 'tri-icon', type: 'button', title: title, 'aria-label': title, onclick: onclick }, [icon(name)]);
   }
 
+  /** Widen / narrow the pane it sits in: `expand` is { on() -> bool, toggle() } given by the page. */
+  function expandButton(expand) {
+    var b = iconButton(expand.on() ? 'arrows-minimize' : 'arrows-maximize', expand.on() ? 'Réduire le panneau' : 'Agrandir le panneau', function () {
+      expand.toggle();
+      var on = expand.on();
+      b.title = on ? 'Réduire le panneau' : 'Agrandir le panneau';
+      b.setAttribute('aria-label', b.title);
+      b.firstChild.className = 'ti ti-' + (on ? 'arrows-minimize' : 'arrows-maximize');
+    });
+    return b;
+  }
+
   /** Changes the words (and the icon) of one button of a segmented group. */
   function setOption(button, label, iconName) {
     var t = button.querySelector('.tri-opt-t');
@@ -393,12 +467,19 @@
 
   /**
    * A row of one-choice buttons (a radio group; the arrows move between them, Enter or Space picks).
-   * spec: { label, key, options: [{ id, label, title?, icon?, tone? }], value, fill?, cls?, onPick(option) }
-   * -> { el, buttons, set(value) }. `fill` also tints every option up to the value (a scale).
+   * spec: { label, key, options: [{ id, label, title?, icon?, tone?, dot?, pie? }], value, drag?, cls?, onPick(option) }
+   * -> { el, buttons, set(value) }. `drag` leaves the pointer to dragScale().
    */
   /** Priority tier (same bands as the P badge: 8.6 / 7.2 / 5.8 / 4.3) an impact value falls in; 4 = below. */
   function impactTier(n) {
     return n >= 8.6 ? 0 : n >= 7.2 ? 1 : n >= 5.8 ? 2 : n >= 4.3 ? 3 : 4;
+  }
+
+  /** The estimate presets, each with its icon, then the full menu. */
+  function estimateOptions(D) {
+    return D.ESTIMATE_CHIPS.map(function (m) {
+      return { id: m, label: D.formatMinutes(m), glyph: global.CardFields.estimateIcon(m) };
+    }).concat({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
   }
 
   function segmented(spec) {
@@ -412,9 +493,11 @@
         tabindex: '-1',
         title: o.title || null,
         'data-fk': spec.key + ':' + o.id,
-      }, [o.icon ? icon(o.icon) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
-      if (spec.fill === true) b.setAttribute('data-tier', String(impactTier(Number(o.id))));
-      b.addEventListener('click', function () { spec.onPick(o); });
+      }, [o.icon ? icon(o.icon) : null, o.dot ? h('span', { class: 'tri-day tri-day--' + o.dot, 'aria-hidden': 'true' }) : null, o.pie != null ? h('span', { class: 'tri-pie', style: '--p:' + o.pie, 'aria-hidden': 'true' }) : null, h('span', { class: 'tri-opt-t', text: o.label })]);
+      // glyph: a shared-set icon (Tabler has no rabbit nor biceps).
+      if (o.glyph && global.VvdIcons) b.insertAdjacentHTML('afterbegin', global.VvdIcons.svg(o.glyph, 'tri-glyph'));
+      // A dragged scale takes the pointer itself; the click then only serves the keyboard.
+      b.addEventListener('click', function (e) { if (!spec.drag || !e.detail) spec.onPick(o); });
       b.addEventListener('focus', function () {
         buttons.forEach(function (x) { x.tabIndex = x === b ? 0 : -1; });
       });
@@ -446,7 +529,59 @@
       (on || buttons[0]).tabIndex = 0;
     }
     set(spec.value);
+
+    /* Collapse to icons only when the words do not fit: measured with the words shown, so it
+       also reverts when the pane grows back. Options without an icon keep their words. */
+    var hasVisual = spec.options.some(function (o) { return o.icon || o.glyph || o.dot || o.pie != null; });
+    if (hasVisual) {
+      buttons.forEach(function (b, i) {
+        var o = spec.options[i];
+        if (!b.title) b.title = o.label;
+        b.setAttribute('aria-label', o.label);
+      });
+      var fitting = false;
+      var fit = function () {
+        if (fitting || !el.isConnected || !el.clientWidth) return;
+        fitting = true;
+        el.classList.remove('is-icons');
+        var over = el.scrollWidth > el.clientWidth + 1 || buttons.some(function (b) { return b.scrollWidth > b.clientWidth + 1; });
+        el.classList.toggle('is-icons', over);
+        fitting = false;
+      };
+      if (global.ResizeObserver) new global.ResizeObserver(fit).observe(el);
+      else if (global.addEventListener) global.addEventListener('resize', fit);
+    }
     return { el: el, buttons: buttons, set: set };
+  }
+
+  /** Value under a pointer on a 0 to max bar of max + 1 equal cells, in half points. */
+  function scaleValueAt(x, width, max) {
+    var v = Math.round((x / (width || 1) * (max + 1) - 0.5) * 2) / 2;
+    return Math.max(0, Math.min(max, v));
+  }
+
+  /** Press and drag along a scale: paints while moving, commits once on release. */
+  function dragScale(el, max, paint, commit, cancel) {
+    var value = null;
+    function move(e) {
+      var box = el.getBoundingClientRect();
+      value = scaleValueAt(e.clientX - box.left, box.width, max);
+      paint(value);
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      move(e);
+    });
+    el.addEventListener('pointermove', function (e) { if (value != null) move(e); });
+    el.addEventListener('pointerup', function () {
+      if (value == null) return;
+      var v = value;
+      value = null;
+      commit(v);
+    });
+    el.addEventListener('pointercancel', function () { value = null; cancel(); });
   }
 
   function detail(row, host) {
@@ -462,6 +597,7 @@
     body.appendChild(h('div', { class: 'tri-top' }, [
       h('span', { class: 'tri-origin' }, [icon('inbox'), text((row.statut || 'Inbox') + (ago ? ' · ' + ago : ''))]),
       h('span', { class: 'tri-spacer' }),
+      host.expand ? expandButton(host.expand) : null,
       iconButton('external-link', 'Ouvrir la carte', function () { host.openCard(row); }),
       iconButton('dots', 'Plus d’actions', function (e) { host.cardMenu(row, e.currentTarget); }),
     ]));
@@ -545,14 +681,29 @@
 
     /* ── Properties: one row each, the same columns ─────────────── */
     var props = h('div', { class: 'tri-props' });
-    function prop(label, parts, cls) {
-      return h('div', { class: 'tri-prop' + (cls ? ' ' + cls : '') }, [
-        h('span', { class: 'tri-k', text: label }),
-        h('div', { class: 'tri-v' }, parts),
-      ]);
+    // `more()` makes a row expandable: its label becomes the toggle and the panel opens under the choices.
+    function prop(label, parts, cls, more, defOpen) {
+      var el = h('div', { class: 'tri-prop' + (cls ? ' ' + cls : '') }, [propKey(label), h('div', { class: 'tri-v' }, parts)]);
+      if (!more) return el;
+      var panel = h('div', { class: 'tri-more' });
+      var btn = h('button', { class: 'tri-k tri-k--x', type: 'button', 'data-fk': 'open:' + label, onclick: function () { OPEN[label] = !isOpen(); sync(); } },
+        [icon(PROP_ICONS[label]), label, icon('chevron-right')]);
+      function isOpen() { return OPEN[label] === undefined ? !!defOpen : OPEN[label]; }
+      function sync() {
+        var on = isOpen();
+        el.classList.toggle('is-open', on);
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        panel.textContent = '';
+        if (on) panel.appendChild(more());
+      }
+      el.replaceChild(btn, el.firstChild);
+      el.appendChild(panel);
+      el.triRefresh = function () { if (isOpen()) sync(); };
+      sync();
+      return el;
     }
 
-    // Priority is a result: Impact and Urgence feed it, the shared editor refines it.
+    // Priority is a result: Impact, Urgence and Facilité feed it (Facilité sits in its panel).
     var prio = h('span', { class: 'tri-prio' });
     function paintPrio() {
       prio.textContent = '';
@@ -569,53 +720,127 @@
       row.tier = d.tier;
       row.tierI = d.tierI;
       paintPrio();
+      if (prioRow) prioRow.triRefresh();
       host.refreshRow(row, true);
     }
+    var prioRow = null;
     paintPrio();
-    var refine = h('button', {
-      class: 'tri-link',
-      type: 'button',
-      title: 'Affiner la priorité',
-      'data-fk': 'refine',
-      onclick: function () { host.openEditor(row, 'priority', refine); },
-    }, [icon('adjustments'), text('Affiner')]);
 
+    function impactLevel(v) { return global.PriorityUI.impactLevelOf(v); }
+    function paintImpact(level) {
+      var l = Math.round(level);
+      impact.set(l);
+      impact.el.style.setProperty('--fill', (l + 1) / IMPACTS.length);
+      impact.el.setAttribute('data-tier', String(impactTier(l * 2)));
+      impact.buttons[l].tabIndex = 0;
+      if (l !== 0) impact.buttons[0].tabIndex = -1;
+    }
+    function pickImpactLevel(level) { pickImpact(Math.round(level) * 2); }
+    function pickImpact(v) {
+      var same = row.impact === v;
+      row.impact = v;
+      impact.el.classList.remove('is-default');
+      paintImpact(impactLevel(v));
+      if (!same) host.save(row, function () { return DT().savePriority(t, row.id, { impact: v }); }, { then: showDisplay });
+    }
+    function shownImpact() {
+      return row.impact == null ? DEFAULT_IMPACT : row.impact;
+    }
+    // Panel of Priorité (computed, never edited here): the result in full, and the three axes as a diagram
+    // whose corners change Impact, Urgence and Facilité.
+    var easeNow = DEFAULT_IMPACT;
+    var axesUi = null;
+    function prioMore() {
+      var box = h('div', { class: 'tri-more-in' });
+      function line(k, v) { return h('div', { class: 'tri-line' }, [h('span', { class: 'tri-k', text: k }), h('div', { class: 'tri-v' }, [v])]); }
+      box.appendChild(line('Palier', h('span', { text: row.tier || '—' })));
+      box.appendChild(line('Score', h('span', { text: typeof row.priority === 'number' ? Number(row.priority).toFixed(2) : '—' })));
+      if (global.TriageAxes) {
+        var urgIds = D.URGENCIES.map(function (u) { return u[0]; });
+        axesUi = global.TriageAxes.create({
+          axes: [
+            { key: 'impact', label: 'Impact', steps: 5, value: impactLevel(shownImpact()), text: function (v) { return global.PriorityUI.IMPACT_LEVELS[v].label; } },
+            { key: 'urg', label: 'Urgence', steps: urgIds.length - 1, value: Math.max(0, urgIds.indexOf(D.urgencyIdOf(row.urgency))), text: function (v) { return D.URGENCIES[v][1]; } },
+            { key: 'ease', label: 'Facilité', steps: 10, value: easeNow, text: String },
+          ],
+          onCommit: function (i, v) {
+            if (i === 0) pickImpactLevel(v);
+            else if (i === 1) pickUrgency(D.URGENCIES[v]);
+            else pickEase(v);
+          },
+        });
+        box.appendChild(h('div', { class: 'tri-axes-wrap' }, [axesUi.el]));
+      }
+      return box;
+    }
+
+    function pickUrgency(u) {
+      row.urgency = u[1];
+      urgency.set(u[0]);
+      host.save(row, function () { return DT().savePriority(t, row.id, { empressement: u[0] }); }, { then: showDisplay });
+    }
+    function pickEase(n) {
+      easeNow = n;
+      paintEase(n);
+      host.save(row, function () { return DT().savePriority(t, row.id, { ease: n }); }, { then: showDisplay });
+    }
+    // Wide scales: Impact, Urgence and Facilité share one width.
     var impact = segmented({
       label: 'Impact',
       key: 'impact',
-      fill: true,
-      cls: 'tri-scale' + (row.impact == null ? ' is-default' : ''),
-      options: IMPACTS.map(function (n) { return { id: n, label: String(n), title: n + ' sur 10' }; }),
-      value: row.impact == null ? DEFAULT_IMPACT : row.impact,
-      onPick: function (o) {
-        row.impact = o.id;
-        impact.el.classList.remove('is-default');
-        impact.set(o.id);
-        host.save(row, function () { return DT().savePriority(t, row.id, { impact: o.id }); }, { then: showDisplay });
-      },
+      drag: true,
+      cls: 'tri-scale tri-bar tri-stack tri-wide' + (row.impact == null ? ' is-default' : ''),
+      options: global.PriorityUI.IMPACT_LEVELS.map(function (l, n) { return { id: n, label: String(n), icon: n ? l.icon : null, title: l.label }; }),
+      onPick: function (o) { pickImpactLevel(o.id); },
     });
+    dragScale(impact.el, IMPACTS.length - 1, paintImpact, pickImpactLevel, function () { paintImpact(impactLevel(shownImpact())); });
+    paintImpact(impactLevel(shownImpact()));
 
     var urgency = segmented({
       label: 'Urgence',
       key: 'urg',
+      drag: true,
+      cls: 'tri-wide',
       options: D.URGENCIES.map(function (u) {
         return { id: u[0], label: u[1], icon: u[0] === 'aucun' ? 'flame-off' : 'flame', tone: TONE[u[0]] };
       }),
       value: D.urgencyIdOf(row.urgency),
-      onPick: function (o) {
-        row.urgency = o.label;
-        urgency.set(o.id);
-        host.save(row, function () { return DT().savePriority(t, row.id, { empressement: o.id }); }, { then: showDisplay });
-      },
+      onPick: function (o) { pickUrgency([o.id, o.label]); },
     });
+
+    var ease = segmented({
+      label: 'Facilité',
+      key: 'ease',
+      fill: true,
+      drag: true,
+      cls: 'tri-scale tri-ease tri-stack tri-wide',
+      options: SCALE.map(function (n) { return { id: n, label: String(n), icon: global.PriorityUI.EASE_ICONS[n], title: n + ' sur 10' }; }),
+      value: DEFAULT_IMPACT,
+      onPick: function (o) { pickEase(o.id); },
+    });
+    function paintUrgency(v) { urgency.set(D.URGENCIES[Math.round(v)][0]); }
+    dragScale(urgency.el, D.URGENCIES.length - 1, paintUrgency, function (v) { pickUrgency(D.URGENCIES[Math.round(v)]); }, function () { urgency.set(D.urgencyIdOf(row.urgency)); });
+    dragScale(ease.el, SCALE.length - 1, function (v) { paintEase(Math.round(v)); }, function (v) { pickEase(Math.round(v)); }, function () { paintEase(easeNow); });
+    // Red at 0, blue at 10: the colour follows the chosen value.
+    function paintEase(n) {
+      ease.set(n);
+      ease.el.style.setProperty('--ease', n);
+    }
+    paintEase(DEFAULT_IMPACT);
+    if (DT().priorityInputs) {
+      DT().priorityInputs(t, row.id).then(function (inp) {
+        easeNow = Math.round(inp && typeof inp.ease === 'number' ? inp.ease : DEFAULT_IMPACT);
+        paintEase(easeNow);
+        if (axesUi) axesUi.set(2, easeNow);
+      }, function () {});
+    }
 
     // Estimation: the usual durations in one click, the whole menu behind the last button.
     function estValue() {
       var m = row.estimate || 0;
       return !m ? '' : D.ESTIMATE_CHIPS.indexOf(m) >= 0 ? m : 'other';
     }
-    var estOptions = D.ESTIMATE_CHIPS.map(function (m) { return { id: m, label: D.formatMinutes(m) }; });
-    estOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
+    var estOptions = estimateOptions(D);
     var est = segmented({
       label: 'Estimation',
       key: 'est',
@@ -637,7 +862,7 @@
     // Jour prévu: today, tomorrow, Monday; any other day or a horizon through the shared date editor.
     var quick = D.quickDays(host.today);
     var dayOptions = quick.map(function (d) {
-      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso };
+      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso, dot: d.id };
     });
     dayOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
     var day = segmented({
@@ -651,18 +876,27 @@
         paintDay();
       },
     });
+    // Panel of Jour prévu: a month calendar; the picked day again clears it.
+    var cal = monthCalendar({
+      today: host.today,
+      value: D.plannedDay(row) || '',
+      onPick: function (iso) { host.plan(row, iso); paintDay(); },
+    });
     function paintDay() {
       var which = D.quickDayOf(row, host.today);
       day.set(which);
       setOption(day.buttons[day.buttons.length - 1], which === 'other' ? host.dayText(row) : 'Autre…', which === 'other' ? host.dayIcon(row) : 'chevron-down');
+      cal.set(D.plannedDay(row) || '');
     }
     paintDay();
 
     props.appendChild(prop('Impact', [impact.el]));
     props.appendChild(prop('Urgence', [urgency.el]));
-    props.appendChild(prop('Priorité', [prio, h('span', { class: 'tri-spacer' }), refine], 'tri-prop--result'));
+    props.appendChild(prop('Facilité', [ease.el]));
+    prioRow = prop('Priorité', [prio], 'tri-prop--result', prioMore);
+    props.appendChild(prioRow);
     props.appendChild(prop('Estimation', [est.el]));
-    props.appendChild(prop('Jour prévu', [day.el]));
+    props.appendChild(prop('Jour prévu', [day.el], '', function () { return cal.el; }));
 
     // Avancement: the usual steps in one click (the chosen step again clears it); a value in between shows as is.
     var STEPS = [0, 25, 50, 75, 100];
@@ -673,9 +907,8 @@
     var prog = segmented({
       label: 'Avancement',
       key: 'prog',
-      fill: 'plain',
       cls: 'tri-scale tri-scale--plain',
-      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %' }; }),
+      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %', pie: n }; }),
       value: progValue(),
       onPick: function (o) {
         var cur = typeof row.progress === 'number' ? Math.round(row.progress) : 0;
@@ -706,13 +939,64 @@
     paintBlocked();
     props.appendChild(prop('Avancement', [prog.el, progNum, blockBtn]));
 
-    // Sous-tâches: each one ticks in place, a field adds the next.
+    // Personnes, Lieux, Étiquettes, Projet: properties like the others; the value opens the shared picker.
+    var found = CE() ? CE().describe(row) : { people: [], places: [], labels: [] };
+    // Empty values say what they add (or what to choose); add controls carry the plus, a choice carries the pencil.
+    var EMPTY = {
+      people: { text: 'Ajouter une personne', icon: 'plus' },
+      places: { text: 'Ajouter un lieu', icon: 'plus' },
+      labels: { text: 'Ajouter une étiquette', icon: 'plus' },
+      project: { text: 'Choisir un projet', icon: 'pencil' },
+    };
+    function entity(kind, values, open, glyph) {
+      if (kind === 'people' && CE() && CE().loadAvatars) CE().loadAvatars(host.t);
+      var b = h('button', {
+        class: 'tri-ent' + (values.length ? '' : ' is-empty'),
+        type: 'button',
+        'data-fk': 'ent:' + kind,
+        onclick: function () { open(b); },
+      }, []);
+      if (!values.length) {
+        b.appendChild(h('span', { class: 'tri-ent-t' }, [icon(EMPTY[kind].icon), text(EMPTY[kind].text)]));
+      }
+      values.forEach(function (v) {
+        b.appendChild(h('span', { class: 'tri-tag', title: v.title || null }, [
+          glyph ? icon(glyph) : null,
+          v.person && CE() && CE().personIcon ? CE().personIcon(v.person, v.text) : null,
+          v.dot ? h('i', { class: 'tri-dot', style: 'background:' + v.dot }) : null,
+          text(v.text),
+        ]));
+      });
+      if (kind !== 'labels' || !values.length) return b;
+      // Labels already set: a trailing plus opens the same picker, next to the chips.
+      var plus = h('button', {
+        class: 'tri-ent-add',
+        type: 'button',
+        title: 'Ajouter une étiquette',
+        'aria-label': 'Ajouter une étiquette',
+        'data-fk': 'ent:labels:add',
+        onclick: function () { open(b); },
+      }, [icon('plus')]);
+      return h('span', { class: 'tri-ent-row' }, [b, plus]);
+    }
+    var project = host.projectOf ? host.projectOf(row) : null;
+    props.appendChild(prop('Personnes', [entity('people', found.people, function (b) { host.openEntities(row, 'people', b); })]));
+    props.appendChild(prop('Lieux', [entity('places', found.places, function (b) { host.openEntities(row, 'places', b); })]));
+    props.appendChild(prop('Étiquettes', [entity('labels', found.labels, function (b) { host.openEntities(row, 'labels', b); })]));
+    props.appendChild(prop('Projet', [entity('project', project ? [project] : [], function (b) { host.pickProject(row, b); }, project && project.glyph)]));
+
+    // Sous-tâches: all of them, each ticks in place and carries its own duration; a field adds the next.
     var subs = h('div', { class: 'tri-subs' });
+    var subSummary = h('span', { class: 'tri-quiet' });
     function paintSubs() {
       subs.textContent = '';
+      var all = 0;
+      var finished = 0;
       (row.items || []).forEach(function (it) {
         if (!it || typeof it.text !== 'string') return;
         var done = it.done === true || Number(it.progress) >= 100;
+        all++;
+        if (done) finished++;
         var b = h('button', {
           class: 'tri-sub' + (done ? ' is-done' : '') + (it.blocked && !done ? ' is-blocked' : ''),
           type: 'button',
@@ -726,9 +1010,21 @@
             paintProg();
           },
         }, [icon(done ? 'circle-check' : 'circle'), h('span', { class: 'tri-sub-t', text: it.text })]);
-        subs.appendChild(b);
+        var line = h('div', { class: 'tri-subline' }, [b]);
+        if (!it.linkedCardId && host.subEstimateMenu) {
+          var chip = h('button', {
+            class: 'tri-sub-est' + (it.estimatedMinutes ? '' : ' is-empty'),
+            type: 'button',
+            title: 'Estimation de la sous-tâche',
+            'data-fk': 'subest:' + it.id,
+            onclick: function () { host.subEstimateMenu(row, it, chip, function () { paintSubs(); paintEst(); }); },
+          }, [icon('stopwatch'), h('span', { text: it.estimatedMinutes ? D.formatMinutes(it.estimatedMinutes) : 'Estimer' })]);
+          line.appendChild(chip);
+        }
+        subs.appendChild(line);
       });
-      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Nouvelle sous-tâche', 'aria-label': 'Nouvelle sous-tâche', maxlength: '200' });
+      subSummary.textContent = all ? finished + ' / ' + all : 'Aucune';
+      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key !== 'Enter') return;
@@ -745,40 +1041,13 @@
       subs.appendChild(add);
     }
     paintSubs();
-    props.appendChild(prop('Sous-tâches', [subs], 'tri-prop--subs'));
+    props.appendChild(prop('Sous-tâches', [subSummary], '', function () { return subs; }, true));
     body.appendChild(props);
-
-    /* ── Where it belongs ────────────────────────────────────────── */
-    var found = CE() ? CE().describe(row) : { people: [], places: [], labels: [] };
-    function entity(kind, iconName, label, values, open) {
-      var b = h('button', {
-        class: 'tri-ent' + (values.length ? '' : ' is-empty'),
-        type: 'button',
-        title: label,
-        'data-fk': 'ent:' + kind,
-        onclick: function () { open(b); },
-      }, [icon(iconName)]);
-      if (!values.length) b.appendChild(h('span', { class: 'tri-ent-t', text: label }));
-      values.forEach(function (v) {
-        b.appendChild(h('span', { class: 'tri-tag', title: v.title || null }, [
-          v.dot ? h('i', { class: 'tri-dot', style: 'background:' + v.dot }) : null,
-          text(v.text),
-        ]));
-      });
-      return b;
-    }
-    var project = host.projectOf ? host.projectOf(row) : null;
-    body.appendChild(h('div', { class: 'tri-ents' }, [
-      entity('people', 'user', 'Personnes', found.people, function (b) { host.openEntities(row, 'people', b); }),
-      entity('places', 'map-pin', 'Lieux', found.places, function (b) { host.openEntities(row, 'places', b); }),
-      entity('labels', 'tag', 'Étiquettes', found.labels, function (b) { host.openEntities(row, 'labels', b); }),
-      entity('project', (project && project.glyph) || 'stack-2', 'Projet', project ? [project] : [], function (b) { host.pickProject(row, b); }),
-    ]));
 
     /* ── Decision: always at the bottom of the pane ──────────────── */
     var decide = h('div', { class: 'tri-decide', role: 'group', 'aria-label': 'Décision' });
     var groups = {
-      do: h('div', { class: 'tri-group' }),
+      do: h('div', { class: 'tri-group tri-group--do' }),
       park: h('div', { class: 'tri-group tri-group--park' }),
     };
     decide.appendChild(groups.do);
@@ -794,7 +1063,7 @@
       }, [icon(ex.icon), text(ex.label), h('kbd', { text: ex.key.toUpperCase() })]);
       (groups[ex.group] || decide).appendChild(b);
     });
-    root.appendChild(decide);
+    if (!host.noDecide) root.appendChild(decide);
     return root;
   }
 
@@ -900,7 +1169,7 @@
     var facts = h('div', { class: 'tri-facts' });
     facts.appendChild(fact('flag', 'Résultat', valueButton(
       p.outcome,
-      'Cliquer pour ajouter…',
+      'Choisir un résultat',
       p.outcome ? 'Changer le résultat' : 'Choisir un résultat',
       'outcome',
       function (b) { if (host.pickOutcome) host.pickOutcome(p, b); }
@@ -912,7 +1181,7 @@
       var stepInput = h('input', {
         class: 'tri-fact-input' + (step ? '' : ' is-empty'),
         type: 'text',
-        placeholder: 'Cliquer pour ajouter…',
+        placeholder: 'Ajouter la prochaine action',
         'aria-label': 'Prochaine action',
         'data-fk': 'pstep',
         maxlength: '300',
@@ -1030,7 +1299,7 @@
 
     function prop(label, parts) {
       return h('div', { class: 'tri-prop' }, [
-        h('span', { class: 'tri-k', text: label }),
+        propKey(label),
         h('div', { class: 'tri-v' }, parts),
       ]);
     }
@@ -1056,8 +1325,7 @@
       var m = minutesOf();
       return !m ? '' : D.ESTIMATE_CHIPS.indexOf(m) >= 0 ? m : 'other';
     }
-    var estOptions = D.ESTIMATE_CHIPS.map(function (m) { return { id: m, label: D.formatMinutes(m) }; });
-    estOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
+    var estOptions = estimateOptions(D);
     var est = segmented({
       label: 'Estimation',
       key: 'est',
@@ -1076,7 +1344,7 @@
 
     var quick = D.quickDays(host.today);
     var dayOptions = quick.map(function (d) {
-      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso };
+      return { id: d.id, label: DAY_LABEL[d.id], title: d.id === 'monday' ? host.dayLabel(d.iso) : null, iso: d.iso, dot: d.id };
     });
     dayOptions.push({ id: 'other', label: 'Autre…', icon: 'chevron-down' });
     var day = segmented({
@@ -1109,9 +1377,8 @@
     var prog = segmented({
       label: 'Avancement',
       key: 'prog',
-      fill: 'plain',
       cls: 'tri-scale tri-scale--plain',
-      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %' }; }),
+      options: STEPS.map(function (n) { return { id: n, label: n + ' %', title: n + ' %', pie: n }; }),
       value: progValue(),
       onPick: function (o) {
         var cur = typeof item.progress === 'number' ? Math.round(item.progress) : 0;
@@ -1152,7 +1419,7 @@
           onclick: function () { host.toggleChild(it.id, !done); },
         }, [icon(done ? 'circle-check' : 'circle'), h('span', { class: 'tri-sub-t', text: it.text })]));
       });
-      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Nouvelle sous-tâche', 'aria-label': 'Nouvelle sous-tâche', maxlength: '200' });
+      var add = h('input', { class: 'tri-sub-add', type: 'text', placeholder: 'Ajouter une sous-tâche', 'aria-label': 'Ajouter une sous-tâche', maxlength: '200' });
       add.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key !== 'Enter') return;

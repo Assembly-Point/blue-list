@@ -276,8 +276,15 @@
       } else {
         M.statusBar.textContent = msg || '';
       }
+      var busy = !isError && /^(Enregistrement|Blocage|D\u00e9blocage|Effacement des)/.test(msg || '');
+      if (busy) {
+        var spin = document.createElement('i');
+        spin.className = 'ti ti-loader-2 tp-spin';
+        spin.setAttribute('aria-hidden', 'true');
+        M.statusBar.insertBefore(spin, M.statusBar.firstChild);
+      }
       M.statusBar.classList.toggle('is-error', !!isError);
-      if (msg && !isError) {
+      if (msg && !isError && !busy) {
         M.statusTimer = setTimeout(function () {
           M.statusBar.textContent = '';
         }, 4000);
@@ -374,7 +381,7 @@
           type: 'delete',
           targetId: row.itemId || row.cardId || '',
           title: row.name,
-          label: res.unlinked ? 'lien retir\u00e9' : 'sous-t\u00e2che supprim\u00e9e',
+          label: res.unlinked ? 'lien retir\u00e9' : 'sous-t\u00e2che archiv\u00e9e',
         });
       }
     };
@@ -1039,6 +1046,11 @@
     M.root.appendChild(M.dragTip);
     M.mount.innerHTML = '';
     M.mount.appendChild(M.root);
+    global.TableMenu.onDeleteKey(M.root, function () {
+      if (!M.selectedCount()) return false;
+      M.runBulk('delete'); // asks first, like the bulk bar
+      return true;
+    });
     if (
       global.ContextMenu &&
       typeof global.ContextMenu.bind === 'function'

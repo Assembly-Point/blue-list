@@ -456,10 +456,10 @@
       var keys = opts.getKeys();
       ui.button.textContent = '';
       ui.button.appendChild(icon('ti-arrows-sort'));
-      ui.button.appendChild(document.createTextNode('Trier : ' + sortFieldLabel(keys[0].by)));
-      ui.button.appendChild(
-        el('span', 'gantt-sort-dir', { text: keys[0].dir === 'desc' ? '▼' : '▲' })
-      );
+      ui.button.appendChild(el('span', 'gantt-btn-label', { text: 'Trier : ' + sortFieldLabel(keys[0].by) }));
+      var sortDir = el('span', 'gantt-sort-dir');
+      sortDir.appendChild(icon(keys[0].dir === 'desc' ? 'ti-chevron-down' : 'ti-chevron-up'));
+      ui.button.appendChild(sortDir);
       btnBadge = badge(keys.length > 1 ? keys.length : 0);
       ui.button.appendChild(btnBadge);
       ui.button.classList.toggle('is-active', keys.length > 1);
@@ -745,7 +745,7 @@
     function refreshButton() {
       ui.button.textContent = '';
       ui.button.appendChild(icon('ti-filter'));
-      ui.button.appendChild(document.createTextNode('Filtres'));
+      ui.button.appendChild(el('span', 'gantt-btn-label', { text: 'Filtres' }));
       var n = activeCount();
       ui.button.appendChild(badge(n));
       ui.button.classList.toggle('is-active', n > 0);
@@ -994,6 +994,7 @@
       reset.addEventListener('click', function () {
         opts.onReset();
         searchInput.value = '';
+        if (window.SearchScope) window.SearchScope.set('', searchInput);
         refresh();
       });
       foot.appendChild(reset);
@@ -1007,6 +1008,20 @@
       refreshButton();
       updateFoot();
     });
+
+    if (window.SearchScope) {
+      var scope = window.SearchScope;
+      var applyScope = function (q) {
+        var next = model.normalizeCriteria(opts.getCriteria());
+        next.query = q;
+        opts.setCriteria(next);
+        refreshButton();
+        updateFoot();
+      };
+      scope.bind(searchInput, applyScope);
+      // The shared text wins over a query saved with the criteria, so a page opens with the filter you typed elsewhere.
+      if ((opts.getCriteria().query || '') !== scope.get()) applyScope(scope.get());
+    }
 
     ensureShell();
 
@@ -1074,7 +1089,9 @@
         var lvl = el('span', 'gantt-summary-level');
         if (keys.length > 1) lvl.appendChild(el('span', 'gantt-summary-num', { text: String(i + 1) }));
         lvl.appendChild(document.createTextNode(sortFieldLabel(k.by)));
-        lvl.appendChild(el('span', 'gantt-summary-dir', { text: k.dir === 'desc' ? '▼' : '▲' }));
+        var lvlDir = el('span', 'gantt-summary-dir');
+        lvlDir.appendChild(icon(k.dir === 'desc' ? 'ti-chevron-down' : 'ti-chevron-up'));
+        lvl.appendChild(lvlDir);
         sortBtn.appendChild(lvl);
       });
       if (opts.getGroupProject && opts.getGroupProject()) {

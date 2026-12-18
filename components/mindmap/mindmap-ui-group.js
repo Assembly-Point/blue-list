@@ -8,6 +8,9 @@
 
   var S = (global.MindmapUiParts = global.MindmapUiParts || {});
   var P = (global.MindmapUiPartsMountMount = global.MindmapUiPartsMountMount || { list: [] });
+  // Smallest zoom the "fit" view opens at (handoff 061). Below FAR_K the map drops its small details (handoff 064).
+  var FIT_MIN_K = 0.55;
+  var FAR_K = 0.5;
 
   P.list.push({
     define: function (M) {
@@ -135,9 +138,8 @@
         M.gGuides.textContent = '';
         if (moved) { M.state.groupTap = null; M.paintGroupSelection(); return; }
         M.selectGroup(g.id);
-        if (!again) return;
         if (kind === 'label') M.renameGroupInline(g);
-        else M.toggleGroup(g.id);
+        else if (again) M.toggleGroup(g.id);
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -307,7 +309,7 @@
           M.gGroups.appendChild(hit);
           var top = pts[0];
           pts.forEach(function (p) { if (p.y - p.h / 2 < top.y - top.h / 2) top = p; });
-          M.gTop.appendChild(M.hullLabel(g, top.x, top.y - top.h / 2 - 22 / k, g.label));
+          M.gTop.appendChild(M.hullLabel(g, top.x, top.y - top.h / 2 - 18 - 14 / k, g.label));
           return;
         }
         if (g.anchorId && byNode[g.anchorId] && !scene.hidden[g.anchorId]) {
@@ -334,7 +336,8 @@
         chip.style.setProperty('--mm-hull', hue);
         M.bindShape(chip, g);
         M.gGroups.appendChild(chip);
-        M.gTop.appendChild(M.hullLabel(g, cx, cy, g.label + (g.taskCount ? ' · ' + g.taskCount : '')));
+        // the name sits just above the chip, clear of the nodes it wraps (handoff 063): 22 px is its half height, 10 px the gap
+        M.gTop.appendChild(M.hullLabel(g, cx, cy - (22 + 10) * sc, g.label + (g.taskCount ? ' · ' + g.taskCount : '')));
       });
     };
     M.drawFacets = function drawFacets() {
@@ -472,8 +475,9 @@
       S.MM().LENSES.forEach(function (l) {
         var on = M.state.groupsOn && M.state.lens === l.id;
         var b = S.h('button', { class: 'mm-menu-item' + (on ? ' is-active' : ''), type: 'button' }, [
+          S.icon(l.icon),
           S.h('span', { class: 'mm-menu-label', text: l.label }),
-          S.h('kbd', { text: on ? '✓' : '' }),
+          S.h('kbd', {}, on ? [S.h('i', { class: 'ti ti-check' })] : []),
         ]);
         b.addEventListener('click', function () {
           M.state.lens = l.id;
@@ -487,7 +491,7 @@
         menu.appendChild(b);
       });
       menu.appendChild(S.h('div', { class: 'mm-menu-sep' }));
-      var off = S.h('button', { class: 'mm-menu-item', type: 'button' }, [S.h('span', { class: 'mm-menu-label', text: 'Aucun' })]);
+      var off = S.h('button', { class: 'mm-menu-item', type: 'button' }, [S.icon('ban'), S.h('span', { class: 'mm-menu-label', text: 'Aucun' })]);
       off.addEventListener('click', function () {
         M.state.groupsOn = false;
         M.saveLens();
@@ -569,7 +573,7 @@
       var cr = M.els.canvas.getBoundingClientRect();
       var input = S.h('input', {
         class: 'mm-title-edit', type: 'text', maxlength: '80', 'aria-label': 'Nom du groupe', value: g.label || g.name || '',
-        style: 'left:' + (r.left - cr.left).toFixed(1) + 'px;top:' + (r.top - cr.top).toFixed(1) + 'px;width:' + Math.max(140, r.width + 28).toFixed(1) + 'px;height:28px;font-size:13px',
+        style: 'text-align:center;left:' + (r.left + r.width / 2 - cr.left - Math.max(140, r.width + 28) / 2).toFixed(1) + 'px;top:' + (r.top - cr.top).toFixed(1) + 'px;width:' + Math.max(140, r.width + 28).toFixed(1) + 'px;height:28px;font-size:13px',
       });
       var done = false;
       function finish(save) {
@@ -604,12 +608,13 @@
     };
     M.applyView = function applyView() {
       var v = M.state.view;
-      var zl = M.els.bar && M.els.bar.querySelector('.mm-zoom');
-      if (zl) zl.textContent = Math.round(v.k * 100) + ' %';
+      if (M.zoomTools) M.zoomTools.sync(v.k);
       M.gView.setAttribute('transform', 'translate(' + v.x.toFixed(1) + ',' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')');
       // the dot grid pans and zooms with the graph
       M.els.canvas.style.backgroundSize = (18 * v.k).toFixed(2) + 'px ' + (18 * v.k).toFixed(2) + 'px';
       M.els.canvas.style.backgroundPosition = v.x.toFixed(1) + 'px ' + v.y.toFixed(1) + 'px';
+      // zoomed far out, the small detail lines are hidden (CSS .is-far) so the titles stay the only text
+      M.els.canvas.classList.toggle('is-far', v.k < FAR_K);
       M.applyLod(false);
     };
     M.zoomBy = function zoomBy(f) {
@@ -617,7 +622,7 @@
       M.state.view = global.GraphCanvas.zoomAt(M.state.view, cx, cy, f, 0.1, 3);
       M.applyView();
     };
-    M.fit = function fit() {
+    M.fit = function fit(smooth) {
       var nodes = M.state.graph.nodes;
       var w = M.els.canvas.clientWidth || 800;
       var hgt = M.els.canvas.clientHeight || 500;
@@ -628,8 +633,11 @@
         x0 = Math.min(x0, n.x - b.w / 2); x1 = Math.max(x1, n.x + b.w / 2);
         y0 = Math.min(y0, n.y - b.h / 2); y1 = Math.max(y1, n.y + b.h / 2 + 16);
       });
-      M.state.view = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, 0.15);
-      M.applyView();
+      // Never open below 55 %: a big map may run past the edge, but its titles stay readable (handoff 061).
+      var to = global.GraphCanvas.fitView({ x0: x0, y0: y0, x1: x1, y1: y1 }, w, hgt, 40, 1.2, FIT_MIN_K);
+      function show(v) { M.state.view = v; M.applyView(); }
+      if (smooth === true) global.GraphCanvas.glide(M.state.view, to, show);
+      else show(to);
     };
     M.editTitleInline = function editTitleInline(n) {
       var rec = n.kind === 'task' ? n.rec : null;
@@ -684,9 +692,9 @@
     };
     M.moveNodes = function moveNodes(nodes, apply) {
       apply();
-      var ids = {};
-      nodes.forEach(function (n) { ids[n.id] = true; M.positionNode(n); });
-      M.state.graph.edges.forEach(function (e) { if (ids[e.from] || ids[e.to]) M.positionEdge(e); });
+      nodes.forEach(function (n) { M.positionNode(n); });
+      M.state.graph.edges.forEach(M.positionEdge);
+      M.spreadWires();
     };
     M.alignNodes = function alignNodes(axis) {
       var nodes = M.pickedNodes();
@@ -732,32 +740,32 @@
       if (n && (n.kind === 'task' || n.kind === 'goal') && !M.state.multi[n.id]) M.select(n.id);
       var count = M.pickedNodes().length;
       var ICONS = {
-        copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
-        cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
-        paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
-        open: '<path d="M7 17 17 7M8 7h9v9"/>',
-        progress: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/>',
-        flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-        due: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>',
-        desc: '<path d="M4 6h16M4 12h10M4 18h14"/>',
-        ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-        link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-        status: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="10" cy="18" r="1.5"/>',
-        archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
-        trash: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
-        alignH: '<path d="M3 12h18"/><rect x="5" y="6" width="4" height="12" rx="1"/><rect x="15" y="8" width="4" height="8" rx="1"/>',
-        alignV: '<path d="M12 3v18"/><rect x="6" y="5" width="12" height="4" rx="1"/><rect x="8" y="15" width="8" height="4" rx="1"/>',
-        distH: '<path d="M3 4v16M21 4v16"/><rect x="9" y="7" width="6" height="10" rx="1"/>',
-        distV: '<path d="M4 3h16M4 21h16"/><rect x="7" y="9" width="10" height="6" rx="1"/>',
-        selectAll: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
-        layout: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-        group: '<circle cx="8" cy="12" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="16" r="3"/>',
-        chevron: '<path d="m9 6 6 6-6 6"/>',
-        alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
+        copy: 'copy',
+        cut: 'cut',
+        paste: 'clipboard-paste',
+        open: 'arrow-up-right',
+        progress: 'pie-chart',
+        flag: 'flag',
+        due: 'calendar',
+        desc: 'align-left',
+        ban: 'ban',
+        link: 'link',
+        status: 'sliders-horizontal',
+        archive: 'archive',
+        trash: 'trash',
+        alignH: 'align-center-vertical',
+        alignV: 'align-center-horizontal',
+        distH: 'align-horizontal-distribute-center',
+        distV: 'align-vertical-distribute-center',
+        selectAll: 'select-all',
+        layout: 'layout-grid',
+        group: 'group',
+        chevron: 'chevron-right',
+        alarm: 'alarm'
       };
       function icon(name) {
         var s = S.h('span', { class: 'mm-menu-ico' });
-        s.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+        s.innerHTML = global.VvdIcons ? global.VvdIcons.svg(ICONS[name], '', 16) : '';
         return s;
       }
       var items = [];
@@ -826,8 +834,9 @@
       var groupHit = ev.target.closest && ev.target.closest('[data-group]');
       var gid = groupHit && groupHit.getAttribute('data-group');
       var manualHit = gid && M.state.manual.filter(function (g) { return g.id === gid; })[0];
+      var namedHit = gid && M.groupById(gid);
+      if (namedHit) items.push(['Renommer le groupe', '', function () { M.renameGroupInline(namedHit); }, false, 'group']);
       if (manualHit) {
-        items.push(['Renommer le groupe', '', function () { M.renameGroupInline(manualHit); }, false, 'group']);
         items.push(['Dissoudre le groupe', '', function () { M.dissolveGroup(manualHit.id); }, false, 'trash']);
       }
       if (global.Isolation && n) {
@@ -859,7 +868,7 @@
         if (it.children) return renderSubmenu(it);
         var tuple = Array.isArray(it);
         var label = tuple ? it[0] : it.label;
-        var hint = tuple ? it[1] : (it.checked ? '✓' : (it.hint || ''));
+        var hint = tuple ? it[1] : (it.checked ? '' : (it.hint || ''));
         var action = tuple ? it[2] : it.action;
         var disabled = tuple ? !!it[3] : !!it.disabled;
         var iconName = tuple ? it[4] : it.icon;
@@ -867,6 +876,7 @@
         if (iconName) parts.push(icon(iconName));
         parts.push(S.h('span', { class: 'mm-menu-label', text: label }));
         if (hint) parts.push(S.h('kbd', { text: hint }));
+        else if (!tuple && it.checked) parts.push(S.h('kbd', {}, [S.h('i', { class: 'ti ti-check' })]));
         var b = S.h('button', {
           class: 'mm-menu-item',
           type: 'button',
@@ -1017,7 +1027,7 @@
       var r = M.svg.getBoundingClientRect();
       var px = ev.clientX - r.left;
       var py = ev.clientY - r.top;
-      M.state.view = global.GraphCanvas.zoomAt(M.state.view, px, py, ev.deltaY < 0 ? 1.12 : 1 / 1.12, 0.15, 3);
+      M.state.view = global.GraphCanvas.wheelView(M.state.view, ev, px, py, 0.15, 3);
       M.applyView();
     }, { passive: false });
     M.root.addEventListener('keydown', function (ev) {
@@ -1034,6 +1044,8 @@
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (ev.target && ev.target.isContentEditable)) return;
       var mod = ev.ctrlKey || ev.metaKey;
       var k = String(ev.key || '').toLowerCase();
+      var search = k === '/' && !mod && M.els.bar.querySelector('.mm-filter');
+      if (search) { ev.preventDefault(); search.focus(); return; }
       if (mod && k === 'a') { ev.preventDefault(); M.selectAll(); }
       else if (mod && k === 'c') { if (M.copySelection()) ev.preventDefault(); }
       else if (mod && k === 'x') { if (M.copySelection()) { ev.preventDefault(); M.deleteSelection({ force: true }); } }
@@ -1060,8 +1072,11 @@
         hoverSelector: '.mm-node--task[data-id]',
         idOf: function (el) { return String(el.getAttribute('data-id') || '').replace(/^t:/, ''); },
         selectedId: function () { var s = String(M.state.selected || ''); return s.indexOf('t:') === 0 ? s.slice(2) : ''; },
-        row: function (id) { var r = M.taskRec(id); return r ? { id: id, listId: r.listId, name: r.name } : null; },
+        row: function (id) { var r = M.taskRec(id); return r ? { id: id, listId: r.listId, name: r.name, blocked: !!r.blocked } : null; },
         lists: function () { return M.state.lists || []; },
+        setBlocked: function (row, on) {
+          return M.runEdit(function () { return global.GanttTrello.setCardBlocked(M.t, row.id, on); });
+        },
         setStatus: function (row, list) {
           var rec = M.taskRec(row.id);
           if (!rec) return;

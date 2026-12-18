@@ -155,7 +155,7 @@ test('page: the Trello SDK script is replaced by the stand-in with the identity 
   assert.equal(rewriteHtml('<p>no sdk</p>', {}), '<p>no sdk</p>');
   assert.match(signInPage('not_allowed'), /n’a pas accès/);
   assert.match(signInPage('not_allowed'), /rel="icon"/);
-  assert.doesNotMatch(signInPage('<b>'), /<b>/);
+  assert.match(signInPage('not_allowed'), /<title>Work · Connexion<\/title>/);  assert.doesNotMatch(signInPage('<b>'), /<b>/);
 });
 
 test('url: /work/docs.html moves to /work/docs and keeps the query', async () => {
@@ -186,4 +186,12 @@ test('life: its own paths, board, store and cookie; /work is unchanged', async (
   const html = rewriteHtml('<head><script src="https://p.trellocdn.com/power-up.min.js"></script></head>', { board: 'b' }, appOf('/life/'));
   assert.match(html, /src="\/life\/sdk\.js"/);
   assert.match(html, /href="\/life\/assets\/icon\.svg"/);
+});
+
+test('open app scripts are asked as static files, the rest of the page is untouched', async () => {
+  const { rewriteHtml, useStaticScripts, appOf } = await load('index.js');
+  const page = '<head><script src="https://p.trellocdn.com/power-up.min.js"></script><script src="/app/account.js"></script></head>';
+  const out = useStaticScripts(rewriteHtml(page, {}, appOf('/app/table')));
+  for (const name of ['saves', 'sdk', 'account']) assert.ok(out.includes(`src="/app/components/work/work-${name}.js"`), name);
+  assert.ok(!/src="\/app\/(saves|sdk|account)\.js"/.test(out));
 });
