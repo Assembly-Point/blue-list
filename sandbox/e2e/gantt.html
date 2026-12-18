@@ -120,6 +120,12 @@
     var ME = { id: 'm-me', fullName: 'Alexandre Roberge', initials: 'AR' };
     var ANA = { id: 'm-ana', fullName: 'Ana Lopez', initials: 'AL' };
     var CY = { id: 'm-cy', fullName: 'Cyril Dupont', initials: 'CD' };
+    // Dates are relative to today so the bars are always inside the visible week.
+    function day(n) {
+      var d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
     function rec(o) {
       return Object.assign({ dueComplete: false, subtaskCount: 0, items: [], progress: 0,
         priorityEnabled: true, blocked: false, assignees: [], labels: [], listId: 'l1', listName: 'À faire' }, o);
@@ -128,14 +134,14 @@
       return GanttTrello.buildAssignees(list, []);
     }
     var records = [
-      rec({ id: 'c1', name: 'Préparer la réunion de lancement', category: 'unstarted', color: '#626f86', startDate: '2026-09-28', dueDate: '2026-09-30', priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 9, assignees: ppl([ME, ANA]), labels: [{ id: 'lb1', name: 'Urgent', color: 'red' }] }),
-      rec({ id: 'c2', name: 'Refonte du tableau de bord', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: '2026-09-29', dueDate: '2026-10-03', progress: 45, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 5, assignees: ppl([ME]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
-      rec({ id: 'c3', name: 'Publier la version 2', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: '2026-09-30', dueDate: '2026-10-02', progress: 70, priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 8, assignees: ppl([ANA]) }),
+      rec({ id: 'c1', name: 'Préparer la réunion de lancement', category: 'unstarted', color: '#626f86', startDate: day(0), dueDate: day(2), priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 9, assignees: ppl([ME, ANA]), labels: [{ id: 'lb1', name: 'Urgent', color: 'red' }] }),
+      rec({ id: 'c2', name: 'Refonte du tableau de bord', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: day(1), dueDate: day(5), progress: 45, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 5, assignees: ppl([ME]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
+      rec({ id: 'c3', name: 'Publier la version 2', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: day(2), dueDate: day(4), progress: 70, priorityTierI: 1, priorityLabel: 'Critique', priorityFill: '#f87168', priorityRankTier: 1, priorityRankScore: 8, assignees: ppl([ANA]) }),
       rec({ id: 'c4', name: 'Archiver les anciennes cartes', category: 'unstarted', color: '#626f86', priorityRankTier: 100, priorityEnabled: false }),
-      rec({ id: 'c5', name: 'Rédiger la documentation', category: 'unstarted', color: '#626f86', startDate: '2026-10-01', dueDate: '2026-10-06', priorityTierI: 4, priorityLabel: 'Flexible', priorityFill: '#4bce97', priorityRankTier: 4, priorityRankScore: 3, assignees: ppl([CY]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
-      rec({ id: 'c6', name: 'Valider le budget', category: 'blocked', blocked: true, color: '#c9372c', startDate: '2026-09-26', dueDate: '2026-09-27', duePast: true, priorityTierI: 2, priorityLabel: 'Prioritaire', priorityFill: '#f38a3f', priorityRankTier: 2, priorityRankScore: 6, assignees: ppl([ME, CY]) }),
-      rec({ id: 'c7', name: 'Ancien chantier terminé', category: 'completed', dueComplete: true, color: '#22a06b', progress: 100, startDate: '2026-09-20', dueDate: '2026-09-22', assignees: ppl([ME]) }),
-      rec({ id: 'c8', name: 'Former les nouveaux venus', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: '2026-10-02', dueDate: '2026-10-05', progress: 20, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 4, assignees: ppl([ANA, CY]) }),
+      rec({ id: 'c5', name: 'Rédiger la documentation', category: 'unstarted', color: '#626f86', startDate: day(3), dueDate: day(8), priorityTierI: 4, priorityLabel: 'Flexible', priorityFill: '#4bce97', priorityRankTier: 4, priorityRankScore: 3, assignees: ppl([CY]), labels: [{ id: 'lb2', name: 'Design', color: 'purple' }] }),
+      rec({ id: 'c6', name: 'Valider le budget', category: 'blocked', blocked: true, color: '#c9372c', startDate: day(-2), dueDate: day(-1), duePast: true, priorityTierI: 2, priorityLabel: 'Prioritaire', priorityFill: '#f38a3f', priorityRankTier: 2, priorityRankScore: 6, assignees: ppl([ME, CY]) }),
+      rec({ id: 'c7', name: 'Ancien chantier terminé', category: 'completed', dueComplete: true, color: '#22a06b', progress: 100, startDate: day(-8), dueDate: day(-6), assignees: ppl([ME]) }),
+      rec({ id: 'c8', name: 'Former les nouveaux venus', category: 'started', color: '#1d7afc', listId: 'l2', listName: 'En cours', startDate: day(4), dueDate: day(7), progress: 20, priorityTierI: 3, priorityLabel: 'Importante', priorityFill: '#f5cd47', priorityRankTier: 3, priorityRankScore: 4, assignees: ppl([ANA, CY]) }),
     ];
     GanttTrello.loadBoard = function () {
       return Promise.resolve({

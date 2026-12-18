@@ -451,3 +451,21 @@ body.tp-page--gantt #ganttMount {
   outline: 2px solid var(--tp-primary, #0c66e4);
   outline-offset: 2px;
 }
+
+/* One 40px row from 1000px up: tighter groups first, then the period caption, then captions on buttons. */
+@media (min-width: 1000px) {
+  .pt-bar.pt-bar.gantt-toolbar,
+  .gantt-toolbar .pt-left,
+  .gantt-toolbar .pt-right { flex-wrap: nowrap; }
+  .gantt-toolbar .pt-left { flex: 0 1 auto; margin-right: auto; }
+  .gantt-toolbar .pt-right { flex: none; }
+  .gantt-toolbar .gantt-tb-group { padding: 0 8px; }
+  .gantt-toolbar .gantt-title { padding: 0 8px; margin-right: 0; }
+}
+@media (min-width: 1000px) and (max-width: 1300px) {
+  .gantt-toolbar .gantt-title { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1150px) {
+  .gantt-toolbar .gantt-period-label { display: none; }
+  .gantt-toolbar .gantt-zoom-step { display: none; }
+}

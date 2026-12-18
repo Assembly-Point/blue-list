@@ -20,6 +20,14 @@ Fix scout 5 findings (Mindmap and Parcours): fit inside the truly free area, del
 ## Decisions
 - Tab stays unbound (accessibility).
 
+## Round 2
+- First view: FIT_MIN_K 0.8 (the "work" band, where task titles show); below it the map was in the structure band and drew only groups. Opens centred on the median task, "Tout voir" goes down to 0.45.
+- Group names placed clear of visible cards and each other (least-overlap search up/down).
+- Paste (Ctrl+C then Ctrl+V): not a bug, the new card shows after about 3 s (created over REST); 13 tasks.
+- Parcours opens fitted to the width (40 % floor) so no column hides; small text at 40 %.
+- Snapping guides and wire-drag links work (guide drawn, edge count +1) light and dark; fixed: dragged card now drawn above the others, guide line thicker.
+- Screenshots looked at: mindmap 1280 and 390, light and dark; journey 1280 light and dark.
+
 ## Files touched
 - components/shared/graph-canvas.js (fitViewIn), mindmap-ui-group/node/edge/css, mindmap-model-level, journey-ui-sub/edit, tests graph-canvas and mindmap-model
 
