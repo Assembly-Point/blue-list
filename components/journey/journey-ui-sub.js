@@ -1201,13 +1201,16 @@
         bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
       }
       var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
-      // opening a tall route: stay readable and start at its top left; "Tout voir" still shows everything
+      // opening a tall route: show every column (none under the side panel) and start at the top left, as readable as
+      // the width allows (65 % at best, 40 % at least); "Tout voir" still shows everything
       var readable = 0.65;
       if (!smooth) {
         var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
         if (kFit < readable) {
-          opts.minK = readable;
-          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 40) / readable };
+          var kW = (s.w - 80) / Math.max(1, box.x1 - box.x0);
+          var kOpen = Math.max(0.4, Math.min(readable, kW));
+          opts.minK = kOpen;
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / kOpen, y: box.y0 + (s.h / 2 - 40) / kOpen };
         }
       }
       var to = M.GC().fitViewIn(box, s.w, s.h, opts);
