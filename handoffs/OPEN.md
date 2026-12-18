@@ -64,4 +64,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-17 claude: assistant welcome suggestions not clicked with a real AI: open bluelist.io/app/assistant, new conversation, click one.
 - 2026-12-17 claude: roadmap vote identity is a client header (x-voter), spoofable. See handoffs/2026-12-17-1447-claude-roadmap-vote-identity.md
 - 2026-12-17 claude: Settings > Security has no account info or session list. See handoffs/2026-12-17-1447-claude-security-account-sessions.md
-2026-12-18 claude: still jump on reorder: side nav (side-nav-items.js), Gantt expand/collapse, Docs list, Keep grid, Mindmap, Kanban project shells (moveProject). Use Flip.capture/play from components/shared/flip.js around the rebuild and add flip.js to the page.
+2026-12-18 claude: still jump on reorder: Gantt expand/collapse, Docs list, Keep grid, Mindmap, Kanban project shells (moveProject). Use Flip.capture/play from components/shared/flip.js around the rebuild and add flip.js to the page.

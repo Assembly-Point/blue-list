@@ -44,7 +44,10 @@
       var key = group.key(el);
       if (key == null || seen[key]) return; // a duplicate key cannot be matched: leave it still
       seen[key] = true;
-      rects[key] = box(el.getBoundingClientRect());
+      var r = el.getBoundingClientRect();
+      // Not displayed (hidden or folded): it has no place to glide from or to, so it simply appears or goes.
+      if (!r.width && !r.height) return;
+      rects[key] = box(r);
       nodes[key] = el;
     });
     return { rects: rects, nodes: nodes };
