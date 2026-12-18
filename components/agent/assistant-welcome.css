@@ -38,6 +38,8 @@
   box-sizing: border-box;
   margin: 24px auto 0;
 }
+/* The AI's own suggestions (context-aware) replace the fixed starting points: never show both lists. */
+.tp-page--assistant .agent-chat-panel:not(:has(.agent-msg)):has(> .agent-suggestions:not([hidden])) > .agent-empty.is-hidden ~ .agent-welcome-list { display: none; }
 .agent-welcome-item {
   display: flex;
   align-items: center;

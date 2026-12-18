@@ -121,3 +121,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-18 claude: nicer Settings footer (link pills, build row with icons, exact time on hover). Files: settings.html, components/shared/trello-theme.css.
 2026-12-18 claude: empty description placeholder says "Ajouter une description…" (components/dashboard/triage-ui.css, components/shared/card-quick.js)
 2026-12-18 claude: removed unused leftovers from the repo audit (nested duplicate folder, old icons and docs, runner bat, gym, landing-lab, completion, setup/). See handoffs/2026-12-18-0935-claude-repo-audit.md.
+2026-12-18 claude: Assistant new-conversation screen no longer shows the fixed starting points under the AI's suggestions (components/agent/assistant-welcome.css).
