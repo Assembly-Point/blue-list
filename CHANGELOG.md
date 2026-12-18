@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Carte mentale : un lien vers un objectif tracé depuis une tâche est enregistré comme celui de Tableau, Kanban et Gantt, donc la tâche affiche bien son projet et ne garde pas d'ancien lien.
 - Documents : un document glissé dans la section Documents, ou créé avec son `+`, y reste au lieu de passer dans Notes.
 - Site : le choix de l'anglais reste sur les pages Confidentialité et Conditions, le titre de l'onglet suit la langue, et la feuille « Plus » du téléphone prend le focus et le rend à la fermeture.
 - Application sur téléphone : le crochet vert et le x rouge de l'icône d'enregistrement deviennent un instant un bleuet, comme dans le logo, chaque fois que l'état change.

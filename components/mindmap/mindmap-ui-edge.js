@@ -536,12 +536,15 @@
       if (r === 'not-authorized' || r === 'auth-failed') return 'Trello n’est pas autorisé';
       return r || 'erreur';
     };
+    // Every goal link is written with bare card ids (see S.MM().linkEnd), so keys and ends are translated here.
+    var storedKey = function (key) { return String(key).split('>').map(S.MM().linkEnd).join('>'); };
     M.goalsWith = function goalsWith(change) {
       var drop = Object.create(null);
-      (change.unlink || []).forEach(function (k) { drop[k] = true; });
+      (change.unlink || []).forEach(function (k) { drop[storedKey(k)] = true; });
+      var added = (change.link || []).map(function (l) { return { from: S.MM().linkEnd(l.from), to: S.MM().linkEnd(l.to) }; });
       return {
         nodes: (change.nodes || M.state.goals.nodes).slice(),
-        links: (change.links || M.state.goals.links).filter(function (l) { return !drop[l.from + '>' + l.to]; }).concat(change.link || []),
+        links: (change.links || M.state.goals.links).filter(function (l) { return !drop[l.from + '>' + l.to]; }).concat(added),
       };
     };
     M.goalsEditable = function goalsEditable() {
@@ -591,7 +594,7 @@
     };
     M.toggleServes = function toggleServes(from, to) {
       if (!M.goalsEditable()) return Promise.resolve();
-      var key = from + '>' + to;
+      var key = storedKey(from + '>' + to);
       var has = M.state.goals.links.some(function (l) { return l.from + '>' + l.to === key; });
       return M.saveGoals(has ? M.goalsWith({ unlink: [key] }) : M.goalsWith({ link: [{ from: from, to: to }] }));
     };
