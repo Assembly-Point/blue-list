@@ -107,7 +107,7 @@
   /* The keyboard is up, or a full-height panel is open: the bar steps aside. */
   html:has(input:focus, textarea:focus, [contenteditable='true']:focus) .mn-bar { display: none; }
   html:has(input:focus, textarea:focus, [contenteditable='true']:focus) body.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: 0; }
-  html:has(.tf-panel) .mn-bar,
+  html:has(.tf-panel:not(.is-empty)) .mn-bar, /* an empty docked panel is hidden on a phone and must not take the bar with it */
   html:has(.kb-detail:not([hidden])) .mn-bar,
   html:has(.gantt-card-overlay) .mn-bar { display: none; }
 }

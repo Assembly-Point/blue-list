@@ -118,9 +118,11 @@
       }
       return true;
     };
-    M.remember = function remember(label, run) {
-      M.state.undo.push({ label: label, run: run });
+    // run undoes the change, redo (optional) does it again; a new change empties the redo stack
+    M.remember = function remember(label, run, redo) {
+      M.state.undo.push({ label: label, run: run, redo: redo });
       if (M.state.undo.length > 20) M.state.undo.shift();
+      M.state.redo = [];
     };
     M.complete = async function complete(id) {
       if (M.state.busy) return;
@@ -145,6 +147,9 @@
           if (typeof pt.restPutCard === 'function') {
             await pt.restPutCard(M.t, id, { dueComplete: beforeDue, idList: beforeList });
           }
+        }, async function () {
+          if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, next);
+          if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, body);
         });
         M.toast('Terminée');
         await M.reload();
@@ -164,7 +169,7 @@
         if (!(await M.authorize())) { M.toast('Autorisation requise'); M.state.busy = false; return; }
         var res = await gt.setCardBlocked(M.t, id, next);
         if (!res || res.ok === false) throw new Error('block');
-        M.remember(rec.name, async function () { await gt.setCardBlocked(M.t, id, !next); });
+        M.remember(rec.name, async function () { await gt.setCardBlocked(M.t, id, !next); }, async function () { await gt.setCardBlocked(M.t, id, next); });
         M.toast(next ? 'Bloquée' : 'Débloquée');
         await M.reload();
       } catch (e) {
@@ -187,7 +192,7 @@
         M.remember(rec.name, async function () {
           await cq.setProgress(M.t, { id: id }, [], prev);
           if (moved && pt && typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, { idList: beforeList });
-        });
+        }, async function () { await cq.setProgress(M.t, rec, M.listsForNew(), pct); });
         M.toast(pct >= 100 ? 'Terminée' : 'Progrès ' + pct + ' %');
         await M.reload();
       } catch (e) {
@@ -204,7 +209,7 @@
       try {
         await tt.saveName(M.t, id, name);
         rec.name = name;
-        M.remember(name, async function () { await tt.saveName(M.t, id, before); });
+        M.remember(name, async function () { await tt.saveName(M.t, id, before); }, async function () { await tt.saveName(M.t, id, name); });
         M.toast('Renommée');
         await M.reload();
       } catch (e) {
@@ -229,7 +234,7 @@
         await gg.save(M.t, { nodes: nodes, links: goals.links || [] });
         M.remember(name, async function () {
           await gg.save(M.t, { nodes: (nodes || []).map(function (g) { return g.id === id ? Object.assign({}, g, { name: before }) : g; }), links: goals.links || [] });
-        });
+        }, async function () { await gg.save(M.t, { nodes: nodes, links: goals.links || [] }); });
         M.toast('Renommé');
         await M.reload();
       } catch (e) {
@@ -248,7 +253,7 @@
         await tt.archiveCard(M.t, id);
         M.remember(rec.name, async function () {
           if (typeof tt.unarchiveCard === 'function') await tt.unarchiveCard(M.t, id);
-        });
+        }, async function () { await tt.archiveCard(M.t, id); });
         M.toast('Archivée');
         await M.reload();
       } catch (e) {
@@ -276,6 +281,9 @@
         M.remember(rec.name, async function () {
           if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, prev);
           if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, { dueComplete: beforeDue, idList: beforeList });
+        }, async function () {
+          if (typeof ct.saveCardCompletionById === 'function') await ct.saveCardCompletionById(M.t, id, next);
+          if (typeof pt.restPutCard === 'function') await pt.restPutCard(M.t, id, body);
         });
         M.toast('Rouverte');
         await M.reload();
@@ -305,7 +313,7 @@
         out = change(before);
         if (!out || !out.data) { M.state.busy = false; return null; }
         await ct.saveCardCompletionById(M.t, cardId, out.data);
-        M.remember(label, async function () { await ct.saveCardCompletionById(M.t, cardId, before); });
+        M.remember(label, async function () { await ct.saveCardCompletionById(M.t, cardId, before); }, async function () { await ct.saveCardCompletionById(M.t, cardId, out.data); });
         M.patchItems(cardId, out.data);
         M.toast(label);
       } catch (e) {
@@ -468,10 +476,25 @@
       M.state.busy = true;
       try {
         await entry.run();
+        if (entry.redo) (M.state.redo = M.state.redo || []).push(entry);
         M.state.toast = '';
         await M.reload();
       } catch (e) {
         M.toast('Pas annulé');
+      }
+      M.state.busy = false;
+    };
+    M.redo = async function redo() {
+      var entry = (M.state.redo || []).pop();
+      if (!entry) return;
+      M.state.busy = true;
+      try {
+        await entry.redo();
+        M.state.undo.push(entry);
+        M.state.toast = '';
+        await M.reload();
+      } catch (e) {
+        M.toast('Pas rétabli');
       }
       M.state.busy = false;
     };
@@ -481,6 +504,11 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && !e.shiftKey && !typing) {
         e.preventDefault();
         M.undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !typing && (((e.key === 'z' || e.key === 'Z') && e.shiftKey) || e.key === 'y' || e.key === 'Y')) {
+        e.preventDefault();
+        M.redo();
         return;
       }
       if (e.key === '/' && !typing) {
@@ -514,13 +542,12 @@
         if (box) M.editName(box, n);
         return;
       }
+      // select at once; a second click on the same card within 400 ms renames it (the repaint swaps the node, so no dblclick event)
       M.pendingPick = {
         id: n.id,
-        timer: setTimeout(function () {
-          M.pendingPick = null;
-          M.inspect(n.kind === 'check' ? n.parent : n.id);
-        }, 260),
+        timer: setTimeout(function () { M.pendingPick = null; }, 400),
       };
+      M.inspect(n.kind === 'check' ? n.parent : n.id);
     };
     M.selectNode = function selectNode(id, zoom) {
       M.state.selected = id;
@@ -619,9 +646,11 @@
           items.push({ sep: true });
           ['priority', 'due', 'estimate', 'progress', 'blocked'].forEach(function (kind) {
             var labels = { priority: 'Priorité', due: 'Échéance', estimate: 'Effort', progress: 'Progrès', blocked: 'Blocage' };
+            var icons = { priority: 'flag', due: 'calendar', estimate: 'clock', progress: 'pie-chart', blocked: 'player-pause' };
             items.push({
               id: kind,
               label: labels[kind],
+              icon: icons[kind],
               action: function () { global.CardFields.open(kind, { t: M.t, cardId: id, anchor: anchor }); },
             });
           });
@@ -632,10 +661,10 @@
           label: 'Ouvrir dans',
           icon: 'app-window',
           children: [
-            { id: 'table', label: 'Tableau', action: function () { M.goView('./table.html', id); } },
-            { id: 'gantt', label: 'Gantt', action: function () { M.goView('./gantt.html', id); } },
-            { id: 'kanban', label: 'Kanban', action: function () { M.goView('./kanban.html', id); } },
-            { id: 'mindmap', label: 'Mindmap', action: function () { M.goView('./mindmap.html', id); } },
+            { id: 'table', label: 'Tableau', icon: 'table', action: function () { M.goView('./table.html', id); } },
+            { id: 'gantt', label: 'Gantt', icon: 'chart-gantt', action: function () { M.goView('./gantt.html', id); } },
+            { id: 'kanban', label: 'Kanban', icon: 'layout-kanban', action: function () { M.goView('./kanban.html', id); } },
+            { id: 'mindmap', label: 'Mindmap', icon: 'topology-star-3', action: function () { M.goView('./mindmap.html', id); } },
           ],
         });
       } else if (node.kind === 'goal') {
@@ -1164,10 +1193,24 @@
       });
       var s = M.live.gc.size();
       var gc = M.live.gc;
-      var to = M.GC().fitView(box, s.w, s.h, 40, 1, 0.3);
-      // opening a tall route: stay readable and start at its top; "Tout voir" still shows everything
+      // the floating "new card" box covers the bottom of the map: fit into what is left free
+      var add = document.querySelector('.jy-map .ar-line--float');
+      var bottom = 0;
+      if (add && add.offsetHeight) {
+        var mr = add.closest('.jy-map') ? add.closest('.jy-map').getBoundingClientRect() : null;
+        bottom = mr ? Math.max(0, Math.round(mr.bottom - add.getBoundingClientRect().top + 8)) : 56;
+      }
+      var opts = { pad: 40, maxFit: 1, minK: 0.3, insets: { b: bottom } };
+      // opening a tall route: stay readable and start at its top left; "Tout voir" still shows everything
       var readable = 0.65;
-      if (!smooth && to.k < readable) to = { k: readable, x: s.w / 2 - ((box.x0 + box.x1) / 2) * readable, y: 40 - box.y0 * readable };
+      if (!smooth) {
+        var kFit = M.GC().fitViewIn(box, s.w, s.h, opts).k;
+        if (kFit < readable) {
+          opts.minK = readable;
+          opts.focus = { x: box.x0 + (s.w / 2 - 40) / readable, y: box.y0 + (s.h / 2 - 40) / readable };
+        }
+      }
+      var to = M.GC().fitViewIn(box, s.w, s.h, opts);
       if (smooth) M.GC().glide(gc.view, to, gc.setView);
       else gc.setView(to);
     };
@@ -1234,7 +1277,7 @@
       var before = M.state.pos;
       M.state.pos = {};
       M.savePos();
-      M.remember('Disposition', async function () { M.state.pos = before; M.savePos(); });
+      M.remember('Disposition', async function () { M.state.pos = before; M.savePos(); }, async function () { M.state.pos = {}; M.savePos(); });
       M.state.fitNext = true;
       M.toast('Boîtes réorganisées');
     };
@@ -1282,6 +1325,7 @@
       toast: '',
       toastToken: 0,
       undo: [],
+      redo: [],
       busy: false,
       loading: true,
       status: '',
