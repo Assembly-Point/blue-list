@@ -1493,6 +1493,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Tableau : Ctrl+A sélectionne toutes les lignes visibles, Ctrl+C les copie en tableau qui se colle proprement dans Excel, et Ctrl+V crée une carte par ligne collée (un seul Annuler, avec confirmation au-delà de 20 lignes).
 - Tableau : glisser une carte vers un autre statut ne change plus son statut en silence (l’ordre ne se règle qu’entre cartes du même statut), et choisir des lignes ne fait plus sauter la barre d’outils.
 - Kanban : double-clic sur le nom d’une colonne pour la renommer sur place (Ctrl+Z annule), « Ajouter une colonne » en fin de tableau, et les noms de projet ne sont plus coupés : ils passent sur deux lignes.
 - Notes : ce que vous tapez dans une nouvelle note ou dans une note ouverte est enregistré après une courte pause et à la fermeture de la page, donc plus rien ne se perd au rechargement.
