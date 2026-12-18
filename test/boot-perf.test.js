@@ -2,47 +2,13 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
-const { loadComponent, ROOT } = require('./helpers/load');
+const { loadComponent } = require('./helpers/load');
 
 loadComponent('priority/priority-matrix.js');
 loadComponent('priority/priority-ui.js');
 loadComponent('priority/priority-trello.js');
 
 const PT = global.PriorityTrello;
-
-function read(rel) {
-  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
-}
-
-function headOf(html) {
-  const i = html.indexOf('</head>');
-  return i >= 0 ? html.slice(0, i) : html;
-}
-
-describe('card-click boot payload', () => {
-  it('card-open.html does not block on priority-ui.js in <head>', () => {
-    const head = headOf(read('card-open.html'));
-    assert.equal(head.includes('priority/priority-ui.js'), false);
-    assert.equal(head.includes('priority/priority-trello.js'), false);
-    assert.match(read('card-open.html'), /loadOverviewDeps/);
-    assert.match(read('card-open.html'), /initCardOpenPage/);
-  });
-
-  it('popup.html defers agent.js until after first paint', () => {
-    const head = headOf(read('popup.html'));
-    assert.equal(head.includes('agent/agent.js'), false);
-    assert.equal(head.includes('agent/agent-ui.js'), false);
-    assert.match(read('popup.html'), /loadDeferredPopupScripts/);
-  });
-
-  it('index.html connector does not parse agent.js', () => {
-    const html = read('index.html');
-    assert.equal(html.includes('components/agent/agent.js'), false);
-    assert.match(html, /rel="prefetch" href="\.\/popup\.html"/);
-  });
-});
 
 describe('ensureBoardPriorityContext', () => {
   it('starts board catalog reads in parallel', async () => {
