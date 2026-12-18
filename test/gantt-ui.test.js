@@ -31,8 +31,11 @@ describe('GanttUI helpers', () => {
 
   it('clampLabelsWidth enforces min and leaves room for calendar', () => {
     assert.equal(GanttUI.clampLabelsWidth(100, 1000), GanttUI.LABELS_W_MIN);
-    assert.equal(GanttUI.clampLabelsWidth(900, 1000), 780); // 1000 - 220
+    assert.equal(GanttUI.clampLabelsWidth(900, 1000), 700); // the calendar keeps 300
     assert.equal(GanttUI.clampLabelsWidth(500, 1000), 500);
+    // A narrow page makes the labels column give way first; a wider one gives the chosen width back.
+    assert.equal(GanttUI.clampLabelsWidth(560, 700), 400);
+    assert.equal(GanttUI.clampLabelsWidth(560, 900), 560);
     assert.equal(
       GanttUI.clampLabelsWidth(400, { clientWidth: 800 }),
       400

@@ -540,7 +540,11 @@
   .td-props { grid-template-columns: 4.5rem 2.2rem 4.5rem 1.75rem; }
   .td-prop--due { display: none; }
 }
-@container tdcol (max-width: 470px) {
+/* Project and goal stay on one line (full text in the tooltip); the step too. */
+.td-task-main .db-place { align-items: center; min-width: 0; }
+.td-task-main .db-place-t,
+.td-task-main .db-step { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container tdcol (max-width: 560px) {
   .td-task { flex-wrap: wrap; row-gap: 2px; }
   .td-task-main { flex-basis: calc(100% - 40px); }
   .td-props { margin-left: 32px; width: calc(100% - 32px); grid-template-columns: 4.5rem 2.2rem 4.5rem 1.75rem; justify-content: start; }
@@ -811,3 +815,8 @@
 .td-frame-grip { position: absolute; right: -12px; bottom: -12px; width: 28px; height: 28px; cursor: nwse-resize; touch-action: none; border-right: 3px solid var(--tp-text-subtle); border-bottom: 3px solid var(--tp-text-subtle); border-radius: 0 0 14px 0; opacity: 0.6; }
 .td-frame-grip:hover { opacity: 1; }
 .td-page.is-framed.is-narrow { height: 100%; min-height: 0; }
+
+/* No room for the words: an empty chip keeps only its icon (the tooltip says the rest). */
+@container tdcol (max-width: 330px) {
+  .td-prop .db-chip.is-empty .db-chip-t { display: none; }
+}

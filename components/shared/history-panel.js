@@ -59,6 +59,7 @@
       class: 'hp-btn' + (opts.active ? ' is-active' : '') + (label ? '' : ' hp-btn--icon'),
       type: 'button',
       title: opts.title || label || null,
+      'aria-label': label ? null : opts.title || null,
       onclick: opts.onclick,
     }, [icon(iconName), label ? h('span', { text: label }) : null]);
   }
@@ -330,7 +331,7 @@
               },
             })
       );
-      if (onClose) head.appendChild(btn('chevron-down', null, { title: 'Fermer', onclick: onClose }));
+      if (onClose) head.appendChild(btn('x', null, { title: 'Fermer', onclick: onClose }));
       d.appendChild(head);
       var counts = countsByFilter();
       // A kind with nothing in it is not offered; if it was selected (its last entry undone), back to all.
@@ -352,10 +353,12 @@
       else if (cfg.repaint) cfg.repaint();
     }
 
-    /* Stand-alone docked drawer for hosts without one (Gantt, Kanban, Documents). */
+    /* The popup every view opens: centered over the page, never a strip docked at the bottom. */
+    var overlay = null;
+    var returnFocus = null;
     function paintDrawer() {
       drawer.innerHTML = '';
-      drawer.hidden = !state.open;
+      overlay.hidden = !state.open;
       if (!state.open) return;
       var head = h('div', { class: 'hp-head' }, [h('span', { class: 'hp-head-title' }, [icon('history'), h('span', { text: 'Historique' })])]);
       renderInto(drawer, head, function () { setOpen(false); });
@@ -404,13 +407,31 @@
       toastTimer = global.setTimeout(hideToast, TOAST_MS);
     }
 
-    function setOpen(open, parent) {
+    function setOpen(open) {
+      var was = state.open;
       state.open = !!open;
       if (open && !drawer) {
-        drawer = h('div', { class: 'hp-drawer', hidden: true });
-        (parent || document.body).appendChild(drawer);
+        drawer = h('div', { class: 'hp-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Historique' });
+        overlay = h('div', { class: 'hp-overlay', hidden: true }, [
+          h('div', { class: 'hp-backdrop', onclick: function () { setOpen(false); } }),
+          drawer,
+        ]);
+        overlay.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') { ev.stopPropagation(); setOpen(false); }
+        });
+        document.body.appendChild(overlay);
       }
+      // The list holds the same Annuler, so the floating message would only sit on top of it.
+      if (open) hideToast();
+      if (open && !was) returnFocus = document.activeElement;
       if (drawer) paintDrawer();
+      if (open && !was) {
+        var first = drawer.querySelector('.hp-input');
+        if (first) first.focus();
+      } else if (!open && was && returnFocus && returnFocus.focus) {
+        returnFocus.focus();
+        returnFocus = null;
+      }
       listeners.forEach(function (fn) { fn(state.items.length, state.open); });
     }
 
