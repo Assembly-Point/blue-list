@@ -21,6 +21,11 @@
 .pt-bar .tp-search, .pt-bar .tp-search-input { width: auto; }
 .pt-bar .tp-search { flex: 0 1 220px; min-width: 120px; }
 .pt-bar .tp-search .tp-search-input { width: 100%; min-width: 0; }
+/* Icons on the bar are the size of the control, not a caption: 20px in a 32px button (view-shell.css). */
+@media (hover: hover) and (pointer: fine) {
+  .pt-bar .tb-btn .ti, .pt-bar .kb-btn .ti, .pt-bar .gantt-btn .ti, .pt-bar .vt-hist-btn .ti { font-size: 20px; }
+  .pt-bar .vt-hist-btn { width: 32px; height: 32px; }
+}
 /* Flat buttons on the bar: only their colour changes on hover and when on. */
 .pt-bar .tb-btn:not(.tb-btn--primary), .pt-bar .kb-btn, .pt-bar .gantt-btn { border-color: transparent; box-shadow: none; }
 .pt-bar .tb-btn:not(.tb-btn--primary):not(.is-active), .pt-bar .kb-btn:not(.is-active), .pt-bar .gantt-btn:not(.is-active) { background: transparent; }

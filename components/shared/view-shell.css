@@ -1073,7 +1073,7 @@ body { overscroll-behavior: none; }
   .gantt-toolbar .gantt-btn,
   .hp-toolbar-btn {
     box-sizing: border-box;
-    height: 28px;
+    height: 32px;
     padding-top: 0;
     padding-bottom: 0;
     display: inline-flex;
@@ -1083,7 +1083,7 @@ body { overscroll-behavior: none; }
   .tb-bar .tb-btn--icon,
   .kb-bar .kb-btn--icon,
   .gantt-toolbar .gantt-btn--icon {
-    min-width: 28px;
+    min-width: 32px;
     padding-left: 6px;
     padding-right: 6px;
     justify-content: center;
@@ -1104,7 +1104,7 @@ body { overscroll-behavior: none; }
   .gantt-toolbar .gantt-btn .ti,
   .hp-toolbar-btn .ti,
   .mm-bar .mm-tool .ti {
-    font-size: 16px;
+    font-size: 20px;
   }
   .dc-toolbar { gap: 1px; }
   .dc-toolbar .dc-tb { min-width: 28px; height: 28px; padding: 0 4px; border-radius: 4px; }
