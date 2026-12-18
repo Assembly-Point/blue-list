@@ -343,7 +343,7 @@
         });
       }).catch(function (err) {
         M.els.board.textContent = '';
-        M.els.board.appendChild(S.h('div', { class: 'kb-loading', text: 'Impossible de charger le tableau : ' + (err && err.message) }));
+        M.els.board.appendChild(global.TpErrors.block('Impossible de charger le tableau', err, M.reload));
       });
     };
     M.openNewCard = function openNewCard() {

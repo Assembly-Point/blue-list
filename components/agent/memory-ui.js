@@ -803,9 +803,13 @@
           durationMs: Date.now() - t0
         });
         console.error('MemoryUI send failed', err);
-        thinking.querySelector('.memory-ui-bubble').textContent =
-          'Erreur\u00a0: ' + ((err && err.message) || String(err));
-        setError((err && err.message) || '\u00c9chec de l\'appel IA');
+        var failedBubble = thinking.querySelector('.memory-ui-bubble');
+        failedBubble.textContent = '';
+        // One panel says it all: no second copy of the message under the composer.
+        failedBubble.appendChild(global.TpErrors.card((err && err.message) || 'Échec de l’appel IA', {
+          scope: 'assistant', err: err, ctx: { source: 'memory' },
+          onIgnore: function () { if (thinking.parentNode) thinking.parentNode.removeChild(thinking); onLayoutChange(); }
+        }));
       } finally {
         pending = false;
         setComposerEnabled(Agent.isConfigured(provider));

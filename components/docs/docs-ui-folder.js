@@ -50,6 +50,12 @@
     M.openAlignMenu = function openAlignMenu(anchor) { var r = M.docsRich(); if (r) r.openAlignMenu(anchor); };
     M.toast = function toast(msg, kind, action) {
       clearTimeout(M.toastTimer);
+      if (msg && kind === 'error' && !action && global.TpErrors) {
+        // A failure gets the shared error panel (cause, fix, copy, ignore), not a line of text.
+        M.els.toast.hidden = true;
+        global.TpErrors.notify(msg);
+        return;
+      }
       M.els.toast.hidden = !msg;
       M.els.toast.className = 'dc-toast' + (kind ? ' is-' + kind : '');
       M.els.toast.textContent = '';
