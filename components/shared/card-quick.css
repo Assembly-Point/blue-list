@@ -71,6 +71,7 @@
   text-decoration: line-through;
 }
 .cq-title.is-blocked { color: var(--tp-danger-text); }
+.cq-title.is-done.is-blocked { color: var(--tp-text-muted); }
 .cq-step { margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--tp-text-muted); overflow-wrap: anywhere; }
 .cq-step.is-missing { color: var(--tp-danger-text); }
 .cq-mentions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--tp-text-muted); }
@@ -174,6 +175,13 @@
   color: var(--tp-danger-text);
   background: rgba(201, 55, 44, 0.1);
   box-shadow: inset 0 0 0 1px rgba(201, 55, 44, 0.35);
+}
+
+/* Blocked and complete at once: the completed look wins, the chip stays as a muted reminder. */
+.cq.is-done.is-blocked .cq-chip--blocked.is-blocked {
+  color: var(--tp-text-muted);
+  background: transparent;
+  box-shadow: none;
 }
 
 /* Description */
