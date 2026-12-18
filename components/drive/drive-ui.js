@@ -80,7 +80,16 @@
     root.append(bar, body);
 
     if (!global.DriveSync.available()) {
-      body.appendChild(el('p', 'drive-empty', 'Disponible sur bluelist.io/app.'));
+      // The demo has no Drive: say what the page does and offer the same sign-in as the demo badge.
+      var soon = el('div', 'drive-empty');
+      var mark = el('i', 'ti ti-brand-google-drive drive-empty-icon');
+      mark.setAttribute('aria-hidden', 'true');
+      var signIn = el('a', 'tp-btn tp-btn--primary drive-btn');
+      signIn.href = '/app/api/auth/google';
+      signIn.target = '_top';
+      signIn.append(el('i', 'ti ti-login-2'), el('span', '', 'Se connecter avec Google'));
+      soon.append(mark, el('h2', 'drive-empty-title', 'Google Drive'), el('p', 'drive-empty-text', 'Importez vos dossiers Drive et ouvrez leurs documents ici.'), signIn);
+      body.appendChild(soon);
       return;
     }
     restrict(state);
