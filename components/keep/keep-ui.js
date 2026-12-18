@@ -484,7 +484,26 @@
       eyeBtn.classList.toggle('is-empty', !count);
     }
 
+    // Every redraw (a drag, a pin, a new sort, a resize that changes the columns) glides the cards that moved to their new place.
+    var FLIP_CARDS = { selector: '.k-card[data-id]', key: function (node) { return node.getAttribute('data-id'); } };
+    function scrollParent(node) {
+      for (var p = node.parentElement; p; p = p.parentElement) {
+        var oy = global.getComputedStyle(p).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+      }
+      return document.scrollingElement;
+    }
     function drawGrid() {
+      var flip = global.Flip && ui.loaded ? global.Flip.capture(gridArea, FLIP_CARDS) : null;
+      // The rebuild empties the grid first, which can reset the scroll and would skew the glide.
+      var scroller = flip ? scrollParent(gridArea) : null;
+      var top = scroller ? scroller.scrollTop : 0;
+      paintGrid();
+      if (!flip) return;
+      if (scroller) scroller.scrollTop = top;
+      global.Flip.play(gridArea, FLIP_CARDS, flip);
+    }
+    function paintGrid() {
       if (global.ViewTabs && global.ViewTabs.showSection) {
         global.ViewTabs.showSection(sectionKey(), ui.loaded && {
           pinned: ui.notes.filter(function (n) { return n.pin && !n.arch; }).length,
