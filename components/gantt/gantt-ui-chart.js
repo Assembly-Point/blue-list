@@ -11,7 +11,10 @@
 
   P.list.push({
     define: function (M) {
-    M.renderChart = function renderChart() {
+    // Opening or closing a group: the rows below glide, the rows that appear fade in (both panes, matched by data-row-key).
+    M.FLIP_ROWS = { selector: '.gantt-row[data-row-key]', key: function (el) { return el.getAttribute('data-row-key'); } };
+    M.renderChart = function renderChart(opts) {
+      var flip = opts && opts.flip && global.Flip ? global.Flip.capture(M.body, M.FLIP_ROWS) : null;
       M.clearNowTip();
       var restoreLeft = M.state.pendingScrollLeft;
       M.state.pendingScrollLeft = null;
@@ -334,6 +337,7 @@
           );
           sectionLabelRow.style.height = S.ROW_H + 'px';
           sectionLabelRow.setAttribute('data-section-key', M.sectionDropKey(row));
+          sectionLabelRow.setAttribute('data-row-key', 'l:' + row.id);
           if (row.sectionKey === 'project' && row.projectId) {
             sectionLabelRow.setAttribute('data-iso-project', row.projectId);
             sectionLabelRow.setAttribute('data-iso-label', row.name || '');
@@ -469,6 +473,7 @@
           sectionTimeRow.style.width = M.state.timelineWidth + 'px';
           appendWeekendBands(sectionTimeRow);
           sectionTimeRow.setAttribute('data-section-key', M.sectionDropKey(row));
+          sectionTimeRow.setAttribute('data-row-key', 'r:' + row.id);
           M.appendProjectSpan(sectionTimeRow, row);
           timelineCol.appendChild(sectionTimeRow);
           return;
@@ -481,6 +486,7 @@
             (M.state.selected[row.id] ? ' is-selected' : '')
         );
         labelRow.style.height = S.ROW_H + 'px';
+        labelRow.setAttribute('data-row-key', 'l:' + row.id);
         if (row.kind === 'card' && row.cardId) {
           labelRow.setAttribute('data-card-id', row.cardId);
           labelRow.setAttribute('data-iso-card', row.cardId);
@@ -700,6 +706,7 @@
         );
         timeRow.style.height = S.ROW_H + 'px';
         timeRow.style.width = M.state.timelineWidth + 'px';
+        timeRow.setAttribute('data-row-key', 'r:' + row.id);
         appendWeekendBands(timeRow);
         if (labelRow.getAttribute('data-iso-card')) timeRow.setAttribute('data-iso-card', labelRow.getAttribute('data-iso-card'));
         if (labelRow.getAttribute('data-iso-sub')) timeRow.setAttribute('data-iso-sub', labelRow.getAttribute('data-iso-sub'));
@@ -845,6 +852,7 @@
       labelsCol.style.width = S.clampLabelsWidth(M.state.labelsWidth, chart) + 'px';
       M.state.labelsWidth = S.clampLabelsWidth(M.state.labelsWidth, chart);
       M.bindLabelsSplitter(splitter, labelsCol, chart, scroll);
+      if (flip) global.Flip.play(M.body, M.FLIP_ROWS, flip, { enter: true });
 
       // Keep task list and calendar rows aligned while scrolling.
       var syncingScroll = false;
