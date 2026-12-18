@@ -142,11 +142,11 @@
       if (global.QuickFind && global.QuickFind.attachField) global.QuickFind.attachField(field, find);
       bar.appendChild(find);
     } else if (!global.__snFindKey) {
-      // A page with its own main search bar (Notes) gets no second field: Ctrl+K goes to that bar.
+      // A page with its own main search bar (Notes, Réglages) gets no second field: Ctrl+K goes to that bar.
       global.__snFindKey = true;
       global.document.addEventListener('keydown', function (e) {
         if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'k' || e.defaultPrevented) return;
-        var own = global.document.querySelector('.k-search');
+        var own = global.document.querySelector('.k-search, #settingsSearch');
         if (!own || !own.offsetParent) return;
         e.preventDefault();
         own.focus();
