@@ -23,6 +23,8 @@
       return M.state.filter && S.TM() ? S.TM().filterRows(M.state.rows, M.state.filter) : M.state.rows;
     };
     M.setStatus = function setStatus(msg, kind, keepMs, action) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && kind === 'error' && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; kind = ''; }
       M.state.status = msg || '';
       M.state.statusKind = kind || '';
       M.els.status.className = 'db-status' + (kind ? ' is-' + kind : '');

@@ -15,6 +15,8 @@
 
     var statusEl = document.getElementById('profileStatus');
     function setStatus(text, isError) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && isError && global.TpErrors) { global.TpErrors.notify(text); text = ''; isError = false; }
       statusEl.hidden = !text;
       statusEl.textContent = text || '';
       statusEl.classList.toggle('is-error', !!isError);
