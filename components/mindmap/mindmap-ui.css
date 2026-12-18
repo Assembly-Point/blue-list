@@ -300,6 +300,15 @@ html[data-color-mode] .tp-page--mindmap {
 .mm-legend-toggle:hover { background: var(--tp-surface-hover); }
 .mm-legend.is-folded .mm-legend-item { display: none; }
 .mm-canvas .ar-line--float { left: 56px; bottom: 12px; width: min(280px, calc(100% - 68px)); }
+/* Desktop: the add bar rests as a small + button and opens when it takes focus, so it hides almost nothing of the map. */
+@media (min-width: 601px) {
+  .mm-canvas .ar-line--float { width: 36px; padding: 2px 0; cursor: text; overflow: hidden; }
+  .mm-canvas .ar-line--float .ar-plus { width: 34px; }
+  .mm-canvas .ar-line--float .ar-input { width: 0; padding-left: 0; padding-right: 0; }
+  .mm-canvas .ar-line--float:focus-within { width: min(280px, calc(100% - 68px)); padding: 2px 6px; }
+  .mm-canvas .ar-line--float:focus-within .ar-plus { width: 18px; }
+  .mm-canvas .ar-line--float:focus-within .ar-input { width: 100%; padding: 7px 8px; }
+}
 /* the legend starts folded to its toggle in the corner; opened, it sits above the add bar */
 .mm-legend:not(.is-folded) { bottom: 54px; }
 .mm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -528,8 +537,10 @@ html[data-color-mode] .tp-page--mindmap {
 /* Phone: the legend wraps and stays clear of the + button. */
 @media (max-width: 600px) {
   .mm-legend { right: 84px; flex-wrap: wrap; gap: 4px 12px; }
-  .mm-canvas .ar-line--float { left: 12px; bottom: 80px; width: min(280px, calc(100% - 24px)); }
+  /* the round + of the page adds a card, so the add bar goes; the folded legend is just its round button */
+  .mm-canvas .ar-line--float { display: none; }
   .mm-legend:not(.is-folded) { bottom: 12px; }
+  .mm-legend.is-folded { right: auto; padding: 0; }
 }
 
 /* The zoom control steps aside when the card panel is open, instead of sitting on it. */
