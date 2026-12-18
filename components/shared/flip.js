@@ -59,10 +59,19 @@
     return { rects: read(root, group).rects };
   }
 
-  /** Glide every item that moved since capture() from where it was. Call after the rebuild. */
-  function play(root, group, snapshot) {
+  /**
+   * Glide every item that moved since capture() from where it was. Call after the rebuild.
+   * opts.enter: items that were not there before (a folder just opened) fade in. Items that left cannot be animated.
+   */
+  function play(root, group, snapshot, opts) {
     if (!root || !snapshot || still()) return 0;
     var now = read(root, group);
+    if (opts && opts.enter) {
+      Object.keys(now.rects).forEach(function (key) {
+        if (snapshot.rects[key] || !now.nodes[key].animate) return;
+        now.nodes[key].animate([{ opacity: 0 }, { opacity: 1 }], { duration: MS, easing: EASING });
+      });
+    }
     var bounds = box(root.getBoundingClientRect());
     var list = shifts(snapshot.rects, now.rects, bounds);
     if (!list.length || list.length > MAX) return 0;

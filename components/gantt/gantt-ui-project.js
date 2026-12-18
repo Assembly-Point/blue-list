@@ -815,7 +815,7 @@
       } else {
         M.state.expanded[nodeId] = !M.state.expanded[nodeId];
       }
-      M.renderChart();
+      M.renderChart({ flip: true });
     };
     M.closeCardOverlay = function closeCardOverlay(opts) {
       opts = opts || {};
