@@ -237,9 +237,18 @@
     }
     // A search looks inside closed sections too.
     function isShut(key) { return !!shut[key] && !String(M.state.filter || '').trim(); }
-    M.sectionHead = function sectionHead(key, label, iconName) {
+    M.sectionHead = function sectionHead(key) {
       var closed = isShut(key);
-      return S.h('div', { class: 'dc-sec' }, [
+      var label = M.sectionName(key);
+      var iconName = M.SECTION_DEFAULTS[key][1];
+      return S.h('div', {
+        class: 'dc-sec',
+        oncontextmenu: function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          M.openSectionMenu({ getBoundingClientRect: function () { return { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }; } }, key);
+        },
+      }, [
         S.h('button', {
           class: 'dc-sec-head',
           type: 'button',
@@ -252,7 +261,7 @@
             if (again) again.focus();
           },
         }, [S.icon(iconName), S.h('span', { class: 'dc-sec-label', text: label }), S.icon(closed ? 'chevron-right' : 'chevron-down')]),
-      ]);
+      ].concat(M.sectionTools(key)));
     };
     // Opening or creating an item unfolds its section, so it is never hidden on arrival.
     var shownId = '';
@@ -274,7 +283,7 @@
       if (!all.length) return;
       var hide = global.HideDone ? global.HideDone.get() : true;
       var done = all.filter(function (d) { return d.dueComplete; }).length;
-      var head = M.sectionHead('tasks', 'Tâches', 'checkbox');
+      var head = M.sectionHead('tasks');
       if (done && global.HideDone) {
         var hdBtn = S.h('button', {
           class: 'dc-sec-toggle',
@@ -289,7 +298,7 @@
         }, [S.icon(global.HideDone.icon(hide))]);
         // Same eye + count as the other views' toolbars.
         if (global.HideDone.decorate) global.HideDone.decorate(hdBtn, hide, done);
-        head.appendChild(hdBtn);
+        head.insertBefore(hdBtn, head.children[1] || null);
       }
       list.appendChild(head);
       if (isShut('tasks')) return;
@@ -335,6 +344,7 @@
             S.h('span', { class: 'dc-item-title', text: d.title }),
             S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(d.updatedAt) }),
           ]),
+          M.addBtn({ doc: d.id }, 'Créer dans la tâche'),
           more,
         ]));
         // Sub-documents live under their task, indented like nested notes.
@@ -413,14 +423,14 @@
         list.innerHTML = global.Skeleton.html('docs.list');
         return;
       }
-      var rows = S.DM().folderRows(M.state.docs.filter(function (d) { return !M.taskParentOf(d.id); }), M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
+      var rows = S.DM().folderRows(M.listDocs(), M.state.idx, M.state.openFolders, M.state.filter, M.state.sort, M.state.showArchived);
       global.Skeleton.remember('docs', { items: rows.length + (M.state.tasks ? M.state.tasks.length : 0) });
       var pend = M.state.pendingFolder;
       if (pend && pend.parent && !rows.some(function (r) { return r.type === 'folder' && r.folder.id === pend.parent; })) pend = M.state.pendingFolder = null;
       revealCurrent(rows);
       if (pend && !pend.parent && shut.docs) setShut('docs', false);
-      M.paintTaskSection(list);
       if (!rows.length && !pend) {
+        M.paintTaskSection(list);
         shownId = '';
         if (M.state.filter || !(M.state.tasks || []).length) {
           list.appendChild(
@@ -483,22 +493,28 @@
             S.h('span', { class: 'dc-item-title', text: d.title }),
             S.h('span', { class: 'dc-item-time', text: S.DM().relativeTime(d.updatedAt) + (/^size/.test(M.state.sort) ? ' · ' + S.sizeLabel(d.size) : '') }),
           ]),
+          M.state.authOk ? M.addBtn({ doc: d.id }, 'Créer dans le document') : null,
           more,
         ]);
         M.wireDrag(row, 'doc', d.id, M.docFolderOf(d.id));
         list.appendChild(row);
       }
-      if (notes.length) {
-        list.appendChild(M.sectionHead('notes', 'Notes', 'post-it'));
-        if (!isShut('notes')) notes.forEach(paintRow);
-      }
-      if (filed.length || (pend && !pend.parent)) {
-        list.appendChild(M.sectionHead('docs', 'Documents', 'file-text'));
-        if (!isShut('docs')) {
+      var painters = {
+        tasks: function () { M.paintTaskSection(list); },
+        notes: function () {
+          if (!notes.length) return;
+          list.appendChild(M.sectionHead('notes'));
+          if (!isShut('notes')) notes.forEach(paintRow);
+        },
+        docs: function () {
+          if (!filed.length && !(pend && !pend.parent)) return;
+          list.appendChild(M.sectionHead('docs'));
+          if (isShut('docs')) return;
           if (pend && !pend.parent) list.appendChild(M.newFolderRow(0));
           filed.forEach(paintRow);
-        }
-      }
+        },
+      };
+      M.sectionLayout().order.forEach(function (k) { painters[k](); });
       M.appendAddRow(list);
       M.bindDocInsert();
     };
@@ -817,6 +833,7 @@
           S.h('span', { class: 'dc-item-title', text: (r.doc && r.doc.title) || f.name }),
           S.h('span', { class: 'dc-item-time', text: when }),
         ]),
+        M.state.authOk ? M.addBtn({ folder: f.id }, 'Créer dans le dossier') : null,
         more,
       ]);
       M.wireDrag(row, 'folder', f.id, f.id);
@@ -859,9 +876,9 @@
       function nestable() {
         return kind === 'doc' && M.drag && M.drag.kind === 'doc' && M.drag.id !== id && !S.DM().isDocInside(M.state.idx, M.drag.id, id);
       }
-      // top / bottom edge of a document row = place the dragged document beside it (same parent), middle = nest inside
+      // top / bottom edge of any row = place the dragged item beside it (same parent, manual order); middle = nest inside
       function edgeZone(e) {
-        if (!nestable()) return '';
+        if (!M.canPlace(M.drag, kind, id)) return '';
         var r = row.getBoundingClientRect();
         var y = (e.clientY - r.top) / (r.height || 1);
         return y < 0.28 ? 'before' : y > 0.72 ? 'after' : '';
@@ -886,13 +903,14 @@
         else M.els.sideList.classList.add('is-drop-root');
       });
       row.addEventListener('drop', function (e) {
-        if (edgeZone(e)) {
-          var moved = M.drag.id;
+        var zone = edgeZone(e);
+        if (zone) {
+          var moved = M.drag;
           M.drag = null;
           M.clearDropMarks();
           e.preventDefault();
           e.stopPropagation();
-          M.placeBeside(moved, id);
+          M.placeItem(moved, kind, id, zone === 'after');
           return;
         }
         if (nestable()) {
@@ -1078,23 +1096,6 @@
     };
     M.askNest = function askNest(docId, parentId) {
       M.nestDoc(docId, parentId);
-    };
-    M.placeBeside = function placeBeside(docId, targetId) {
-      M.editFolders(function (idx) {
-        if (docId === targetId || S.DM().isDocInside(idx, docId, targetId)) return;
-        idx.parents = idx.parents || {};
-        var parent = idx.parents[targetId];
-        if (parent) {
-          idx.parents[docId] = parent;
-          delete idx.docs[docId];
-        } else {
-          delete idx.parents[docId];
-          if (idx.docs[targetId]) idx.docs[docId] = idx.docs[targetId];
-          else delete idx.docs[docId];
-        }
-      }).then(function (ok) {
-        if (ok) M.paintList();
-      });
     };
     M.nestDoc = function nestDoc(docId, parentId) {
       return M.editFolders(function (idx) {
