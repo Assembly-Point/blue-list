@@ -47,3 +47,15 @@ describe('parseChangelog', () => {
     assert.ok(releases[0].items.length >= 1);
   });
 });
+
+describe('changelog times', () => {
+  const { parseBlameTimes } = require(path.join(__dirname, '..', 'scripts', 'stamp-build.js'));
+  it('keeps one HH:MM per item from the commit time of its line', () => {
+    const sha = 'a'.repeat(40);
+    const blame = [sha + ' 1 6 1', 'author-time 1797550000', sha + ' 2 7 1', 'author-time 1797553600'].join('\n');
+    const times = parseBlameTimes(blame, 'UTC');
+    assert.deepEqual(times, { 6: '23:26', 7: '00:26' });
+    const releases = parseChangelog('## 2026-12-17\n- a\n- b\n', 10, { 2: '23:26', 3: '00:26' });
+    assert.deepEqual(releases, [{ date: '2026-12-17', items: ['a', 'b'], times: ['23:26', '00:26'] }]);
+  });
+});

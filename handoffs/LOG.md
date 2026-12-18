@@ -114,3 +114,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-17 claude: role is now multiple tags with suggestions (onboarding and settings). Files: components/shared/tag-field.js/.css, onboarding-ui.js, profile-settings.js, user-profile.js, onboarding.html, settings.html.
 2026-12-17 claude: light-mode calendar styled like Google Agenda (components/calendar/calendar-ui.css)
 - 2026-12-17 claude: fix CI, board catalog reads run in parallel; dropped 3 boot-perf markup tests for a lost, never-pushed refactor. Files: components/priority/priority-trello-board-card-badge.js, test/boot-perf.test.js.
+2026-12-17 claude: changelog on the About page shows the time of each change (from git blame at deploy; deploy checkout now full history). Files: scripts/stamp-build.js, components/about/about-page.js/.css, .github/workflows/deploy.yml, test/changelog-build.test.js.
