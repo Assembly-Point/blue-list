@@ -74,10 +74,9 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-18 claude: errors still shown the old way: Parcours toasts (components/journey/journey-ui-sub.js M.toast has no error kind), about 85 one-line status messages (setStatus/say in gantt, mindmap, drive, settings.html), boot screens of popup.html and auth-return.html, and roadmap.html / backup.html which do not load components/shared/error-panel.js. Decide which should use TpErrors.notify.
 - 2026-12-18 claude: "Renommer" is in the card menus of Dashboard, Tableau, Gantt, Kanban and Mindmap, not yet in Calendrier (`menu` in components/calendar/calendar-ui.js), Parcours or the Documents task menu; subtask lines of the triage tree (`subEl` in components/dashboard/triage-tree.js) still rename only from the pane.
 - Statistiques: "Terminées" dates are the card's last activity, so editing a done card re-dates it. Needs Trello `updateCard:dueComplete` actions (new API call) or a stored completion date (calendar-stats, 2026-12-18).
-- Kanban: Ctrl+C / Ctrl+V on picked cards (copy names, duplicate) are not handled; add in components/kanban/kanban-ui-move.js keydown next to Ctrl+A (scout finding 4.3).
-- Tableau: a drop that changes the project (group by project) records no undo entry; add a record in components/table/table-ui-section.js dropRow. Ctrl+C/V in Tableau only checked with synthetic clipboard events; try real keys in a headed browser.
 
 - 2026-12-18 claude: Gantt toolbar is cut off on a phone (sort, filters, completed toggle hidden, no hint it scrolls): belongs to the shared toolbar in components/shared/page-toolbar.css, left to the shell work; wrap or fade the `.pt-bar` overflow there.
 - Phone header: breadcrumb (.vt-iso-label) overlaps the "Se connecter" pill at 390 px when a task is open (kanban); shell header fix, not the task sheet.
 
 - Mindmap still says "Cliquer pour ajouter…" for empty property rows (components/mindmap/mindmap-ui-edge.js:1002, class mm-empty): reword with + or pencil per AGENTS.md once the mindmap agent is done.
+- Tableau: Ctrl+C / Ctrl+V only checked with synthetic clipboard events (headless Edge fires none for real keys); try the real keys in a headed browser, Tableau and Kanban.

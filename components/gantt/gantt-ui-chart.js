@@ -749,6 +749,9 @@
             var barText = S.barTextColor(row.color);
             if (barText) bar.style.color = barText;
             if (row.category) bar.setAttribute('data-category', row.category);
+            // Completed is grayed and not bold; blocked is red (the row carries the "II").
+            if (row.done) bar.classList.add('is-done');
+            else if (row.blocked || row.category === 'blocked') bar.classList.add('is-blocked');
             bar.title =
               (row.name || '') +
               ' \u00b7 ' +
