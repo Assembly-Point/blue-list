@@ -128,6 +128,7 @@
       doneToday: doneTimes.filter(function (t) { return t >= today; }).length,
       done7: done7,
       made7: made7,
+      unknownCreated: cards.filter(function (c) { return !createdAt(c.id); }).length,
       last30: last30,
       prev30: prev30,
       trend: prev30 ? (last30 - prev30) / prev30 : null,

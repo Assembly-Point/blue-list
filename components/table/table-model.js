@@ -15,13 +15,13 @@
     lieu: { header: 'Lieu', icon: 'map-pin', kind: 'text', editable: false, width: 180 },
     parent: { header: 'Tâche parente', icon: 'corner-left-up', kind: 'text', editable: false, width: 200 },
     statut: { header: 'Statut', icon: 'progress-check', kind: 'list', editable: true, width: 140 },
-    urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 110 },
+    urgency: { header: 'Urgence', icon: 'flame', kind: 'text', editable: false, width: 125 },
     priority: { header: 'Priorité', icon: 'flag', kind: 'number', editable: false, width: 105, heat: 10 },
     tier: { header: 'Palier', icon: 'stack-2', kind: 'text', editable: false, width: 110 },
     progress: { header: 'Progrès', icon: 'chart-donut', kind: 'number', editable: false, width: 110, heat: 100 },
     desc: { header: 'Description', icon: 'align-left', kind: 'longtext', editable: true, width: 380 },
-    due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 110 },
-    link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 90 },
+    due: { header: 'Échéance', icon: 'calendar-event', kind: 'date', editable: false, width: 140 },
+    link: { header: 'Carte', icon: 'external-link', kind: 'link', editable: false, width: 100 },
   };
 
   // Tabler icons (webfont, "ti-" prefix) per Statut category; colors come from StatutMatch.
@@ -30,8 +30,8 @@
     triage: 'circle-arrow-down',
     backlog: 'circle-dashed',
     unstarted: 'circle',
-    started: 'circle-half-2',
-    blocked: 'ban',
+    started: 'half',
+    blocked: 'player-pause',
     completed: 'circle-check',
     canceled: 'circle-x',
     _none: 'circle-dotted',
@@ -65,6 +65,16 @@
       }
     }
     return out.length ? out : DEFAULT_COLUMNS.slice();
+  }
+
+  /** A saved sort list back to a safe one: known columns only, a valid direction, no repeated column. */
+  function normalizeSorts(input, visibleKeys) {
+    var seen = {};
+    return (Array.isArray(input) ? input : []).filter(function (s) {
+      var ok = s && COLUMNS[s.key] && (s.dir === 'asc' || s.dir === 'desc') && !seen[s.key] && (!visibleKeys || visibleKeys.indexOf(s.key) !== -1);
+      if (ok) seen[s.key] = true;
+      return ok;
+    }).map(function (s) { return { key: s.key, dir: s.dir }; });
   }
 
   /** Markdown → one readable line for a read-only cell (the editor still shows the raw text). */
@@ -494,6 +504,47 @@
     return String(v);
   }
 
+  function clipCell(row, key) {
+    var v = key === 'priority' && typeof row.priority === 'number' ? formatPriority(row.priority) : cellText(row, key);
+    // Tabs and line breaks would split the cell in a spreadsheet, so they become spaces.
+    return String(v).replace(/[\t\r\n]+/g, ' ').trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  /**
+   * The rows as a table a spreadsheet pastes cleanly: text is tab-separated lines without a header (so it
+   * pastes back as one card per line), html is a real <table> with the header.
+   */
+  function clipTable(rows, keys) {
+    var list = (keys || []).filter(function (k) { return COLUMNS[k]; });
+    var lines = (rows || []).map(function (r) { return list.map(function (k) { return clipCell(r, k); }); });
+    var head = '<tr>' + list.map(function (k) { return '<th>' + escapeHtml(COLUMNS[k].header) + '</th>'; }).join('') + '</tr>';
+    var body = lines.map(function (l) { return '<tr>' + l.map(function (c) { return '<td>' + escapeHtml(c) + '</td>'; }).join('') + '</tr>'; }).join('');
+    return {
+      text: lines.map(function (l) { return l.join('\t'); }).join('\n'),
+      html: '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>',
+    };
+  }
+
+  /**
+   * Pasted text to card titles, one per non-empty line. A line copied from the table itself has one
+   * field per shown column: the Objet field is the title. Any other tabbed line keeps its first field.
+   * Bullets and checkboxes in front of a line are dropped.
+   */
+  function parsePaste(text, keys) {
+    var nameAt = (keys || []).indexOf('name');
+    return String(text == null ? '' : text).split(/\r\n|\r|\n/).map(function (line) {
+      var fields = line.split('\t');
+      var field = fields.length > 1 && fields.length === (keys || []).length && nameAt >= 0
+        ? fields[nameAt]
+        : fields.filter(function (f) { return f.trim(); })[0] || '';
+      return field.replace(/^\s*(?:[-*\u2022\u25E6]|\d+[.)]|\[[ xX]\])\s+/, '').trim();
+    }).filter(Boolean);
+  }
+
   // Columns that disappear while no row has a value for them (Catégorie and Tâche parente were empty
   // on most boards). Objet and Statut always show. The Colonnes menu still lists them: ticking one
   // keeps it open, and the choice is remembered (see table-ui-statut.js).
@@ -734,6 +785,9 @@
     statutIcon: statutIcon,
     enrichLists: enrichLists,
     normalizeColumns: normalizeColumns,
+    clipTable: clipTable,
+    parsePaste: parsePaste,
+    normalizeSorts: normalizeSorts,
     rowFromRecord: rowFromRecord,
     cellText: cellText,
     isBlankColumn: isBlankColumn,

@@ -2,6 +2,7 @@
 <html lang="fr-CA">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Performance</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
@@ -11,7 +12,9 @@
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
+  <link rel="stylesheet" href="./components/shared/context-menu.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <link rel="stylesheet" href="./components/shared/view-shell.css?v=phone-3" />
   <link rel="stylesheet" href="./components/shared/skeleton.css?v=task-1" />
@@ -62,8 +65,13 @@
   <script src="./components/sheets/sheets-trello.js"></script>
   <script src="./components/statut/statut-match.js"></script>
   <script src="./components/statut/statut-trello.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
+  <script src="./components/shared/search-scope.js"></script>
   <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
+  <script src="./components/shared/flip.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/view-stack.js"></script>
@@ -74,18 +82,28 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
 </head>
 <body class="tp-page tp-page--performance">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Page content, rendered by the scripts below -->
   <div id="app">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('performance');</script>
   </div>
+  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
+  <script src="./components/shared/linear-pick.js"></script>
+  <script src="./components/shared/command-palette.js"></script>
+  <link rel="stylesheet" href="./components/shared/quick-find.css" />
+  <script src="./components/shared/settings-index.js"></script>
+  <script src="./components/shared/quick-find.js"></script>
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'performance' });
     // Browser timings only: no Trello data to wait for.
     PerformanceUI.mount(document.getElementById('app'));
   </script>
   <script src="./components/shared/assistant-dock-boot.js"></script>
-  <link rel="stylesheet" href="./components/shared/linear-pick.css" />
-  <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>
 </body>
 </html>

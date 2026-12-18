@@ -220,7 +220,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -261,7 +262,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -315,7 +317,8 @@
         });
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -342,7 +345,8 @@
         position(c.pop, o.anchor);
       })
       .catch(function (err) {
-        ld.textContent = 'Erreur : ' + msg(err);
+        ld.textContent = '';
+        ld.appendChild(global.TpErrors.block('Impossible d’ouvrir ce champ', err));
       });
   }
 
@@ -672,61 +676,20 @@
     CM.show({ clientX: r.left, clientY: r.bottom + 4 }, items);
   }
 
+  /** The same Minuteur section as the task card (TimerSection); the popover just hosts it. */
   function openTimer(o) {
-    var TM = global.Timers;
-    if (!TM) return o.onError && o.onError('Minuteur indisponible');
+    if (!global.TimerSection || !global.Timers) return o.onError && o.onError('Minuteur indisponible');
     var c = shell('Minuteur', o);
-    var running = null;
-    var input = el('input', 'cf-timer-input', { type: 'text', placeholder: '2 h 30', 'aria-label': 'Durée' });
-    var row = el('div', 'cf-timer-presets');
-    var status = el('div', 'cf-timer-status');
-    var cancelBtn = el('button', 'cf-timer-cancel', { type: 'button', text: 'Annuler le minuteur' });
-
-    function paint() {
-      status.textContent = running ? 'Sonne dans ' + TM.formatRemaining(Date.parse(running.endsAt) - Date.now()) : '';
-      status.hidden = !running;
-      cancelBtn.hidden = !running;
-    }
-    function start(minutes) {
-      if (!minutes) {
-        input.classList.add('is-invalid');
-        return;
-      }
-      TM.askPermission();
-      TM.set(o.t, { id: o.cardId, name: o.cardName }, minutes).then(function () {
-        c.saved('timer');
-        close();
-      }, c.fail);
-    }
-    TM.PRESETS.forEach(function (p) {
-      var b = el('button', 'cf-timer-chip', { type: 'button', text: p[0] });
-      b.addEventListener('click', function () { start(p[1]); });
-      row.appendChild(b);
+    var section = global.TimerSection.mount(c.body, {
+      t: o.t,
+      cardId: o.cardId,
+      cardName: o.cardName,
+      onError: c.fail,
+      onChange: function () { c.saved('timer'); },
+      onComplete: global.CardQuick && global.CardQuick.completeCard ? function () { return global.CardQuick.completeCard(o.t, o.cardId).then(function () { c.saved('progress'); }); } : null,
     });
-    input.addEventListener('input', function () { input.classList.remove('is-invalid'); });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        start(TM.parseDuration(input.value));
-      }
-    });
-    cancelBtn.addEventListener('click', function () {
-      TM.cancel(o.t, o.cardId).then(function () {
-        c.saved('timer');
-        close();
-      }, c.fail);
-    });
-    c.body.appendChild(row);
-    c.body.appendChild(input);
-    c.body.appendChild(status);
-    c.body.appendChild(cancelBtn);
-    paint();
     position(c.pop, o.anchor);
-    input.focus();
-    TM.list(o.t).then(function (all) {
-      running = all.filter(function (x) { return x.cardId === o.cardId && !x.firedAt; })[0] || null;
-      paint();
-    });
+    return section;
   }
 
   var OPENERS = { progress: openProgress, priority: openPriority, due: openDue, blocked: openBlocked, desc: openDesc, estimate: openEstimate, timer: openTimer };

@@ -9,7 +9,7 @@ const { pathToFileURL } = require('url');
 
 const dir = path.join(__dirname, '..', 'workers', 'trello-sheet-sync', 'src', 'work');
 const load = (file) => import(pathToFileURL(path.join(dir, file)).href);
-const ENV = { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret', SESSION_SECRET: 'shh', WORK_STORE: {} };
+const ENV = { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret', SESSION_SECRET: 'shh', WORK_STORE: { idFromName: (name) => name, get: () => ({ erasedMarks: async () => ({}) }) } };
 const ADA = 'ada@example.com';
 const BOB = 'bob@example.com';
 

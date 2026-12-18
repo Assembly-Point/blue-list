@@ -55,15 +55,42 @@
         { align: 'end' }
       );
     };
-    M.deleteEntityNow = function deleteEntityNow(e) {
-      M.state.entities = S.EM().deleteEntity(M.state.schema, M.state.entities, e.id);
-      if (global.EntitiesDirectories) global.EntitiesDirectories.forget(M.t, e); // its People / Places record goes too
-      if (M.state.selId === e.id) M.state.selId = null;
+    /** Removes entities and their links from M.state; the same write for a delete and for its redo. */
+    function removeEntity(id) {
+      var gone = S.EM().findById(M.state.entities, id);
+      M.state.entities = S.EM().deleteEntity(M.state.schema, M.state.entities, id);
+      if (gone && global.EntitiesDirectories) global.EntitiesDirectories.forget(M.t, gone); // its People / Places record goes too
+      if (M.state.selId === id) M.state.selId = null;
       M.state.confirm = '';
       M.scheduleSave();
       M.paintList();
       M.paintMain();
+    }
+    M.deleteEntityNow = function deleteEntityNow(e) {
+      // What the delete changes: the entity itself and every entity that pointed at it (links and values come back with it).
+      var touched = S.EM().deleteEntityUndoable(M.state.schema, M.state.entities, e.id).before;
+      removeEntity(e.id);
+      registerReplay();
+      var AH = global.AutoHistory;
+      if (AH && AH.record) {
+        AH.record({ type: 'delete', title: e.name || 'Entité', verb: 'supprimée', toastText: 'Entité supprimée', change: { type: 'entities', id: e.id, before: touched } });
+      }
     };
+    // Annuler / Rétablir of an entity delete, through the shared history (auto-history.js, which loads after mount).
+    function registerReplay() {
+      if (!global.AutoHistory || !global.AutoHistory.handlers) return;
+      global.AutoHistory.handlers.entities = function replay(change, back) {
+        if (!back) removeEntity(change.id);
+        else {
+          M.state.entities = S.EM().restoreDeleted(M.state.entities, change.before);
+          M.paintList();
+          M.paintMain();
+          M.scheduleSave();
+        }
+        return M.saveNow();
+      };
+    }
+    registerReplay();
     M.CM = function CM() {
       return global.ContextMenu && typeof global.ContextMenu.show === 'function' ? global.ContextMenu : null;
     };
@@ -491,6 +518,11 @@
       return M.section('Autres noms', S.h('div', { class: 'en-set' }, [row]), removeBtn, null, M.sectionIcon('names'));
     };
     M.paintMain = function paintMain() {
+      if (global.ItemUrl && M.state.loaded) {
+        var shown = M.state.mode === 'entity' && M.state.entities.filter(function (en) { return en.id === M.state.selId; })[0];
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl('entity', shown ? shown.id : '', shown && shown.name);
+      }
       var viewKey = M.state.mode + ':' + (M.state.selId || '');
       var same = M.els.main.dataset.view === viewKey;
       var keep = same ? M.els.main.scrollTop : 0;

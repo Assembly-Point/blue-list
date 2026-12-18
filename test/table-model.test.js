@@ -180,7 +180,7 @@ describe('TableModel', () => {
     assert.equal(TM.statutIcon('nope'), 'circle-dotted');
     const sm = { categoryStyle: (c) => ({ color: c === 'started' ? '#0c66e4' : '#626f86' }), applyStateColors() {} };
     const lists = TM.enrichLists([{ id: 'l1', name: 'Doing' }, { id: 'l2', name: 'Autre' }], { listCategories: { l1: 'started' } }, sm);
-    assert.deepEqual(lists[0], { id: 'l1', name: 'Doing', category: 'started', color: '#0c66e4', icon: 'circle-half-2' });
+    assert.deepEqual(lists[0], { id: 'l1', name: 'Doing', category: 'started', color: '#0c66e4', icon: 'half' });
     assert.equal(lists[1].icon, 'circle-dotted');
   });
 
@@ -347,5 +347,38 @@ describe('TableModel.friendlyError', () => {
     assert.match(f('not-authorized'), /Reconnectez-vous/);
     assert.equal(f('Colonne introuvable'), 'Colonne introuvable');
     assert.equal(f(''), 'Une erreur est survenue. Réessayez.');
+  });
+});
+
+describe('TableModel.normalizeSorts', () => {
+  it('keeps valid saved sorts and drops unknown, hidden, repeated or malformed ones', () => {
+    loadComponent('table/table-model.js');
+    const n = global.TableModel.normalizeSorts;
+    const saved = [{ key: 'priority', dir: 'desc' }, { key: 'nope', dir: 'asc' }, { key: 'due', dir: 'sideways' }, { key: 'priority', dir: 'asc' }, { key: 'due', dir: 'asc' }, null];
+    assert.deepEqual(n(saved), [{ key: 'priority', dir: 'desc' }, { key: 'due', dir: 'asc' }]);
+    assert.deepEqual(n(saved, ['name', 'priority']), [{ key: 'priority', dir: 'desc' }]);
+    assert.deepEqual(n('garbage'), []);
+  });
+});
+
+describe('TableModel clipboard', () => {
+  const TM = () => { loadComponent('table/table-model.js'); return global.TableModel; };
+  const rows = [
+    { id: 'a', name: 'Écrire', statut: 'À faire', priority: 7.86, progress: 50, desc: 'ligne 1\nligne 2\tfin' },
+    { id: 'b', name: 'Livrer <vite> & bien', statut: 'Terminé', priority: null, progress: 100, desc: '' },
+  ];
+  it('copies picked rows as clean tab-separated lines and an html table', () => {
+    const c = TM().clipTable(rows, ['name', 'statut', 'priority', 'progress', 'desc', 'nope']);
+    assert.equal(c.text, 'Écrire\tÀ faire\t7.9\t50%\tligne 1 ligne 2 fin\nLivrer <vite> & bien\tTerminé\t\t100%\t');
+    assert.match(c.html, /<th>Objet<\/th>/);
+    assert.match(c.html, /<td>Livrer &lt;vite&gt; &amp; bien<\/td>/);
+    assert.equal((c.html.match(/<tr>/g) || []).length, 3);
+  });
+  it('turns pasted lines into card titles, one per non-empty line', () => {
+    const p = TM().parsePaste;
+    assert.deepEqual(p('Acheter du lait\r\n\n- Appeler Marie\n[ ] Payer la facture\n3. Réserver'), ['Acheter du lait', 'Appeler Marie', 'Payer la facture', 'Réserver']);
+    assert.deepEqual(p('x\tÉcrire\tÀ faire\ny\tLivrer\tTerminé', ['category', 'name', 'statut']), ['Écrire', 'Livrer']);
+    assert.deepEqual(p('\tseul\tautre'), ['seul']);
+    assert.deepEqual(p('   '), []);
   });
 });

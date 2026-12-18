@@ -381,6 +381,16 @@
       }
       return M.history.length > 0;
     };
+    M.syncChatUrl = function syncChatUrl() {
+      if (!global.ItemUrl || !M.chats || !/\/assistant(\.html)?$/.test((global.location && global.location.pathname) || '')) return;
+      global.ItemUrl.restore('chat', function (id) {
+        if (M.chatLocked()) return false;
+        M.openConversation(id);
+      });
+      var cur = M.chats.current();
+      if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+      M.trackUrl('chat', M.chats.view().isDraft && !M.history.length ? '' : cur.id, cur.title);
+    };
     M.restoreChatHistory = async function restoreChatHistory() {
       if (!M.t) return false;
       var loader = M.isProjectScope ? M.Agent.loadBoardChat : M.Agent.loadCardChat;
@@ -800,6 +810,36 @@
         return;
       }
 
+      var prevAssistant = M.rewindToUserMessage(row);
+      M.insertComposerSuggestion(text);
+      M.restoreSuggestionsFromHistoryEntry(prevAssistant);
+      M.openAndFocusComposer();
+      M.refreshAfterRewind();
+    };
+    /** Sends a user message again as is: everything from it onward is replaced by the new answer. */
+    M.retryFromUserMessage = function retryFromUserMessage(row) {
+      if (!row || !row.classList.contains('agent-msg--user')) return;
+      if (row.classList.contains('is-queued')) return;
+      var bubble = row.querySelector('.agent-msg-bubble');
+      var text = bubble ? String(bubble.textContent || '').trim() : '';
+      if (!text) return;
+      M.rewindToUserMessage(row);
+      M.refreshAfterRewind();
+      M.sendUserMessage(text);
+    };
+    M.refreshAfterRewind = function refreshAfterRewind() {
+      if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
+      M.emptyState.classList.toggle(
+        'is-hidden',
+        M.history.length > 0 || M.Agent.isConfigured(M.provider)
+      );
+      M.notifyLayout();
+    };
+    /**
+     * Cancels any running turn and drops `row` and everything after it, on screen and in history.
+     * Returns the assistant entry before it, whose suggestions the edit flow brings back.
+     */
+    M.rewindToUserMessage = function rewindToUserMessage(row) {
       // Invalidate any in-flight turn so its completion is ignored.
       M.chatTurnGen += 1;
       M.laneEpoch += 1;
@@ -831,15 +871,7 @@
       M.pending = false;
       M.updateComposerEnabled();
       M.schedulePersistChatHistory();
-      M.insertComposerSuggestion(text);
-      M.restoreSuggestionsFromHistoryEntry(prevAssistant);
-      M.openAndFocusComposer();
-      if (M.collapse && M.collapse.refreshSummary) M.collapse.refreshSummary();
-      M.emptyState.classList.toggle(
-        'is-hidden',
-        M.history.length > 0 || M.Agent.isConfigured(M.provider)
-      );
-      M.notifyLayout();
+      return prevAssistant;
     };
     M.copyTextFallback = function copyTextFallback(text) {
       var ta = document.createElement('textarea');
@@ -993,6 +1025,26 @@
         e.preventDefault();
         e.stopPropagation();
         M.resumeFromUserMessage(row);
+      });
+    };
+    M.attachUserRetryControl = function attachUserRetryControl(row) {
+      if (!row || row.querySelector('.agent-msg-retry')) return;
+      var btn = S.el('button', 'agent-msg-retry', {
+        type: 'button',
+        title: 'R\u00e9essayer',
+        'aria-label': 'Renvoyer ce message et obtenir une nouvelle r\u00e9ponse'
+      });
+      btn.appendChild(S.el('i', 'ti ti-refresh', { 'aria-hidden': 'true' }));
+      var bubble = row.querySelector('.agent-msg-bubble');
+      if (bubble && bubble.parentNode === row) {
+        row.insertBefore(btn, bubble);
+      } else {
+        row.appendChild(btn);
+      }
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        M.retryFromUserMessage(row);
       });
     };
     M.attachFeedbackControls = function attachFeedbackControls(row) {

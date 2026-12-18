@@ -60,7 +60,7 @@
       u.forEach(function (t) {
         if (t.sub) {
           // A section row follows its page: it is listed only when that page is itself in the sheet.
-          if (barKeys.indexOf(t.parent) < 0 && hidden.indexOf(t.parent) < 0) more.push(t);
+          if (barKeys.indexOf(t.parent) < 0 && hidden.indexOf(t.parent) < 0 && hidden.indexOf(t.parent + ':' + t.key) < 0) more.push(t);
         } else if (barKeys.indexOf(t.key) < 0 && hidden.indexOf(t.key) < 0) more.push(t);
       });
     });
@@ -112,7 +112,7 @@
         node: a,
         on: a.classList.contains('is-on'),
         group: group,
-        depth: child ? 1 : 0,
+        depth: child ? (a.classList.contains('vt-grand') ? 2 : 1) : 0,
         parent: child ? top : '',
       });
     });
@@ -159,7 +159,9 @@
     sheet.appendChild(card);
 
     function closeSheet() {
+      var hadFocus = !sheet.hidden && sheet.contains(doc.activeElement);
       sheet.hidden = true;
+      if (hadFocus) more.focus({ preventScroll: true });
       editing = false;
       more.setAttribute('aria-expanded', 'false');
     }
@@ -169,9 +171,11 @@
       t.node.click(); // the strip's own handler: color mode, leaving state, card context
     }
     function change(fn) {
+      prefs = loadPrefs(); // the side panel writes the same store
       fn(prefs);
       savePrefs(prefs);
       render();
+      global.dispatchEvent(new CustomEvent('sidenav:change'));
     }
     function barKeys() { return (prefs.bar || PRIMARY).slice(0, MAX_BAR); }
     function topKeys() { return arrange(tabs, prefs.order).map(function (u) { return u[0].key; }); }
@@ -222,8 +226,8 @@
           var off = hidden.indexOf(t.key) >= 0 || (gone && !isTop);
           var acts = [];
           if (isTop) {
-            acts.push(iconBtn('arrow-up', 'Monter', function () { change(function (p) { p.order = swap(order, top, -1); }); }, order.indexOf(top) === 0));
-            acts.push(iconBtn('arrow-down', 'Descendre', function () { change(function (p) { p.order = swap(order, top, 1); }); }, order.indexOf(top) === order.length - 1));
+            acts.push(iconBtn('arrow-up', 'Monter', function () { change(function (p) { p.order = swap(order, top, -1).concat((p.order || []).filter(function (k) { return order.indexOf(k) < 0; })); }); }, order.indexOf(top) === 0));
+            acts.push(iconBtn('arrow-down', 'Descendre', function () { change(function (p) { p.order = swap(order, top, 1).concat((p.order || []).filter(function (k) { return order.indexOf(k) < 0; })); }); }, order.indexOf(top) === order.length - 1));
           }
           if (!t.group) acts.push(iconBtn('pin', 'Épingler dans la barre', function () { change(function (p) { p.bar = keys.concat(t.key); }); }, pinned.length >= MAX_BAR));
           acts.push(iconBtn(off ? 'eye-off' : 'eye', off ? 'Afficher' : 'Masquer', function () {
@@ -236,7 +240,13 @@
       reset.type = 'button';
       reset.appendChild(icon('restore'));
       reset.appendChild(el('span', 'mn-row-label', 'Réinitialiser'));
-      reset.addEventListener('click', function () { prefs = {}; savePrefs(prefs); render(); });
+      reset.addEventListener('click', function () {
+        prefs = {};
+        savePrefs(prefs);
+        if (global.ViewTabs && global.ViewTabs.setHome) global.ViewTabs.setHome('');
+        render();
+        global.dispatchEvent(new CustomEvent('sidenav:change'));
+      });
       card.appendChild(reset);
     }
 
@@ -255,6 +265,7 @@
     }
 
     function render() {
+      prefs = loadPrefs();
       var parts = split(tabs, active, prefs);
       var top = card.scrollTop;
       bar.textContent = '';
@@ -291,7 +302,11 @@
       sheet.hidden = !sheet.hidden;
       if (sheet.hidden) editing = false;
       more.setAttribute('aria-expanded', String(!sheet.hidden));
-      if (!sheet.hidden) render();
+      if (!sheet.hidden) {
+        render();
+        var first = sheet.querySelector('.mn-row');
+        if (first) first.focus({ preventScroll: true });
+      }
     });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     render();

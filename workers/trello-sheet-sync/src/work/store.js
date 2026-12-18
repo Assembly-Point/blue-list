@@ -7,10 +7,16 @@ import { DurableObject } from 'cloudflare:workers';
 import { LIMITS, NativeBoard, metaOf, normalizeState, starterState } from './native.js';
 import { GoogleAccessError, runSaves } from './google.js';
 import { applyRoadmap, emptyState } from '../roadmap.js';
+import { applyShare } from '../share.js';
+import { automationAlarm, automationOp } from './automations/account.js';
+import { BUCKETS as AUTOMATION_BUCKETS } from './automations/service.js';
+import { notifyAlarm, notifyOp, notifyWake } from './notify/account.js';
+import { hubOp } from './notify/hub.js';
+import { BUCKETS as NOTIFY_BUCKETS } from './notify/service.js';
 import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
-const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello'];
+const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', ...AUTOMATION_BUCKETS, ...NOTIFY_BUCKETS, 'hub', 'tgcode', 'tgchat'];
 const GOOGLE_KEY = 'connection';
 /** A save waits this long after a change, so a burst of edits is one write to Drive. */
 const AUTOSAVE_DELAY_MS = 10 * 1000;
@@ -40,6 +46,15 @@ export class WorkStore extends DurableObject {
     const { result, changed } = applyRoadmap(state, op);
     if (changed) this.put('roadmap', { state });
     return result;
+  }
+
+  /** Public progress links (their own instance, named 'share'): one row per link in the 'share' bucket. */
+  shareApply(op) {
+    return applyShare(
+      (id) => this.getValue('share', id),
+      (id, value) => this.put('share', { [id]: value }),
+      op,
+    );
   }
 
   getBucket(bucket) {
@@ -170,8 +185,11 @@ export class WorkStore extends DurableObject {
   async boardRest(user, method, pathname, params) {
     const board = this.board(user);
     const out = board.rest(method, pathname, params);
-    if (out.status < 400 && this.flushBoard(board)) await this.markDirty();
-    else board.takeChanges();
+    if (out.status < 400 && this.flushBoard(board)) {
+      await this.markDirty();
+      // A due date may have moved: the reminder alarm follows it.
+      await notifyWake(this);
+    } else board.takeChanges();
     return out;
   }
 
@@ -187,7 +205,7 @@ export class WorkStore extends DurableObject {
     if (state.board.id !== current.board.id) throw new Error('backup_other_account');
     if (state.cards.length > LIMITS.cards || state.lists.length > LIMITS.lists) throw new Error('backup_too_large');
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello')");
+      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa', 'notify', 'notifyinbox', 'notifyjob')");
       this.writeBoard(state);
       // A restored board is older than Trello: forget the links, so nothing gets archived there for being absent here.
       const link = this.trelloLink();
@@ -266,6 +284,35 @@ export class WorkStore extends DurableObject {
     return c ? c.refreshToken : null;
   }
 
+  /** When the data was last erased (ms) and the account last deleted (seconds, like a session's `iat`). */
+  erasedMarks() {
+    return this.getValue('meta', 'erased') || {};
+  }
+
+  /**
+   * Erases everything this account keeps here. Returns the tokens for the caller to revoke.
+   * `keepDriveOff` remembers that Drive was disconnected on purpose, so sign-in does not ask again.
+   * `account` also ends every session opened before now.
+   */
+  async eraseAll({ keepDriveOff = false, account = false } = {}) {
+    if (this.syncing) await this.syncing;
+    const gmail = (this.getValue('notify', 'channels') || {}).gmail;
+    const google = [this.connection(), this.calendarConnection(), this.importConnection(), gmail].map((c) => c && c.refreshToken).filter(Boolean);
+    this.notifier = null;
+    const link = this.trelloLink();
+    const marks = this.erasedMarks();
+    await this.ctx.storage.deleteAlarm();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM kv');
+      this.sql.exec('DELETE FROM cache');
+    });
+    this.native = null;
+    const now = Date.now();
+    this.put('meta', { erased: { erasedAt: now, deletedAt: account ? Math.floor(now / 1000) : marks.deletedAt || 0 } });
+    if (keepDriveOff) this.declineDrive();
+    return { google, trello: link ? link.token : null };
+  }
+
   /** The alarm rings at the earliest time anyone asked for. */
   async wake(ms) {
     const at = Date.now() + ms;
@@ -307,6 +354,8 @@ export class WorkStore extends DurableObject {
 
   /** The Durable Object alarm: the delayed Drive save and the Trello sync, tried again later when one fails. */
   async alarm() {
+    await automationAlarm(this);
+    await notifyAlarm(this);
     await this.syncTrello();
     const c = this.connection();
     if (c && c.error !== 'revoked' && (this.getValue('google', 'dirty') || c.error === 'failed')) {
@@ -315,6 +364,58 @@ export class WorkStore extends DurableObject {
       const after = this.connection();
       if (after && after.error === 'failed') await this.wake(Math.min((after.tries || 1) * RETRY_STEP_MS, RETRY_MAX_MS));
     }
+  }
+
+  /** The open app's notifications (notify/account.js). */
+  notifications(user, op, args) {
+    return notifyOp(this, user, op, args);
+  }
+
+  /** What every account's notifications share (its own instance, named 'notify': notify/hub.js). */
+  notifyHub(op, args) {
+    return hubOp(this, op, args);
+  }
+
+  /** The open app's automations (automations/account.js). */
+  automations(user, op, args) {
+    return automationOp(this, user, op, args);
+  }
+
+  /* ── optional Google Agenda access for the Calendar view ───────────────── */
+
+  calendarConnection() {
+    return this.getValue('calendar', 'connection');
+  }
+
+  connectCalendar({ refreshToken, email }) {
+    this.put('calendar', { connection: { refreshToken, email, connectedAt: new Date().toISOString() } });
+  }
+
+  disconnectCalendar() {
+    this.sql.exec("DELETE FROM kv WHERE bucket = 'calendar'");
+  }
+
+  /* ── optional read-only import of Drive folders (drive view and notes) ──── */
+
+  importConnection() {
+    return this.getValue('driveimport', 'connection');
+  }
+
+  connectImport({ refreshToken, email }) {
+    this.put('driveimport', { connection: { refreshToken, email, connectedAt: new Date().toISOString() } });
+  }
+
+  /** The permission is forgotten; what was imported stays, and so does the list of it. */
+  disconnectImport() {
+    this.sql.exec("DELETE FROM kv WHERE bucket = 'driveimport' AND key = 'connection'");
+  }
+
+  importRegistry() {
+    return this.getValue('driveimport', 'registry');
+  }
+
+  saveImportRegistry(registry) {
+    this.put('driveimport', { registry });
   }
 
   /* ── optional two-way sync with a Trello board ─────────────────────────── */

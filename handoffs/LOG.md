@@ -82,3 +82,41 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: assistant dock without wide panel, pages keep room for it (components/shared/assistant-dock.css).
 2026-12-16 claude: brand page logotype downloads (SVG, PNG transparent, PNG on background) | brand/index.html, brand/brand-logotype.js, assets/logotype.svg, CHANGELOG.md
 2026-12-16 claude: renamed the GitHub repo to Assembly-Point/blue-list, updated repo links (localStorage keys and local folder unchanged)
+2026-12-17 claude: Gantt rows on one line, faint off-hours, chevrons, period label on the today button (shipped 2026-12-16) | components/gantt/, test/gantt-model.test.js
+2026-12-17 claude: history and page navigation buttons moved top left (side-nav.js, side-nav.css, nav-tools.js, CHANGELOG.md)
+2026-12-17 claude: triage phone, label column of expandable rows (components/dashboard/triage-ui.css)
+2026-12-17 claude: ViewTabs test no longer freezes the full view list (CI broke when About was added); checks core order and unique keys | test/card-fields.test.js
+- 2026-12-17 claude: calendar right-click menu opens at cursor (components/calendar/calendar-grid.js)
+2026-12-17 claude: side panel: Notes is top level with a post-it icon (view-tabs.js, icons.custom.json)
+2026-12-17 claude: icons on Gantt En cours / À faire / Bloqué headers (gantt-ui-chart.js, gantt-ui.css)
+- 2026-12-17 claude: pin Paramètres to bottom of side panel (components/shared/side-nav.css, side-nav-items.js)
+2026-12-17 claude: no inner box in wrapped search inputs (components/shared/trello-polish.css)
+- 2026-12-17 claude: update notice is a small bottom-right card, Actualiser always reloads (components/shared/version.js, CHANGELOG.md)
+- 2026-12-17 claude: side panel: Console under Développeur, À propos under Paramètres (view-tabs.js, side-nav.css)
+- 2026-12-17 claude: Documents side panel: Tâches, Notes (loose docs), Documents (folders) with icons, collapsible (docs-ui-folder.js, docs-task.css, docs.html)
+- 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
+- 2026-12-17 claude: open sub-page highlighted at mount, context menu resize error (view-tabs.js, context-menu-core-agent.js)
+2026-12-17 claude: calendar date circles drawn as blueberries by ripeness (calendar-grid.js, calendar-ui.css)
+2026-12-17 claude: demo removal also takes people, places and the created list, also when cards were already gone (components/shared/demo-{remove,panel,blueberry}.js, test)
+- 2026-12-17 claude: sidebar New task button, left padding, dark contrast (side-nav.js/css, linear-keys.js)
+2026-12-17 claude: Blue List DevTools console banner (components/shared/brand.js, CHANGELOG.md)
+2026-12-17 claude: console banner also on the landing page (index.html)
+2026-12-17 claude: HTML rabbit now eats a blueberry (all *.html).
+2026-12-17 claude: reverted blueberry calendar dates at user request (calendar-grid.js, calendar-ui.css)
+2026-12-17 claude: « Bloqué » uses the II pause icon in Table and card statut field (table-model.js, statut-match.js, priority-ui-statut-field.js).
+2026-12-17 claude: a missing /components/ chunk is served no-store by the site Worker (worker/index.js, wrangler.jsonc, bundle-site.js new chunk names).
+2026-12-17 claude: Automatisations tab Connecteurs (?tab=connectors): components/automations/automations-connectors.js, -ui.js, -ui.css, automations.html, guide, changelog.
+- 2026-12-17 claude: add missing folder-open, stopwatch, login-2 icons (scripts/icons.map.json, generated icons, CHANGELOG.md)
+- 2026-12-17 claude: Backspace/Delete removes the selection in Table, Kanban, Gantt (TableMenu.onDeleteKey in table-menu.js, test, docs, CHANGELOG.md)
+- 2026-12-17 claude: History view names capitalized (history-page.js, test)
+2026-12-17 claude: round Stop and Send buttons in the assistant composer (assistant-dock, assistant-chat-composer, kanban-ai isStopped)
+- 2026-12-17 claude: performance page redesign (verdict, charts, sortable table); components/performance/*, test/performance.test.js. Dark/phone checked.
+2026-12-17 claude: role is now multiple tags with suggestions (onboarding and settings). Files: components/shared/tag-field.js/.css, onboarding-ui.js, profile-settings.js, user-profile.js, onboarding.html, settings.html.
+2026-12-17 claude: light-mode calendar styled like Google Agenda (components/calendar/calendar-ui.css)
+2026-12-18 claude: side nav sub pages: full-pill right edge, smaller indents (components/shared/side-nav.css). Timing: see handoffs/2026-12-18-timing-ask-to-done.md
+2026-12-18 claude: top search bar fills the page width, and on the dashboard matches the widget cards' left/right edges (components/shared/side-nav.css, side-nav.js followContent)
+2026-12-18 claude: card side panel (TaskFocus) now pushes the view on wide screens in side-nav pages: padding-right needed !important to beat side-nav.css. components/shared/task-focus.css. Checked padding in Chromium at 1730/1000/700 px; not looked at in the full app.
+- 2026-12-17 claude: fix CI, board catalog reads run in parallel; dropped 3 boot-perf markup tests for a lost, never-pushed refactor. Files: components/priority/priority-trello-board-card-badge.js, test/boot-perf.test.js.
+2026-12-17 claude: changelog on the About page shows the time of each change (from git blame at deploy; deploy checkout now full history). Files: scripts/stamp-build.js, components/about/about-page.js/.css, .github/workflows/deploy.yml, test/changelog-build.test.js.
+2026-12-18 claude: nicer Settings footer (link pills, build row with icons, exact time on hover). Files: settings.html, components/shared/trello-theme.css.
+2026-12-18 claude: empty description placeholder says "Ajouter une description…" (components/dashboard/triage-ui.css, components/shared/card-quick.js)

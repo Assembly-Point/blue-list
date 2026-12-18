@@ -2,6 +2,7 @@
 <html lang="fr-CA">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Notes</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
@@ -12,6 +13,7 @@
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <link rel="stylesheet" href="./components/shared/view-shell.css?v=phone-3" />
   <link rel="stylesheet" href="./components/shared/skeleton.css?v=task-1" />
@@ -65,8 +67,12 @@
   <script src="./components/priority/priority-trello-badges-due-start.js"></script>
   <script src="./components/priority/priority-trello-sort-actions.js"></script>
   <script src="./components/sheets/sheets-trello.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
+  <script src="./components/shared/flip.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/page-toolbar.js"></script>
@@ -112,22 +118,34 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <script src="./components/keep/keep-ai.js"></script>
   <script src="./components/keep/keep-rich.js"></script>
   <script src="./components/keep/keep-phone.js"></script>
   <script src="./components/keep/keep-ui.js"></script>
+  <script src="./components/drive/drive-model.js"></script>
+  <script src="./components/drive/drive-sync.js"></script>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="stylesheet" href="./components/shared/page-toolbar.css" />
 </head>
 <body class="tp-page tp-page--keep">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Page content, rendered by the scripts below -->
   <div id="app">
     <script>document.currentScript.parentNode.innerHTML = Skeleton.html('notes');</script>
   </div>
   <script>
     ViewTabs.mount(document.getElementById('viewTabs'), { active: 'notes' });
     PriorityTrello.initIframePage(function (t) {
+      DriveSync.hideFromNotes(); // imported Drive files live on the Drive page, not here
       var store = KeepStore.create();
       var sync = KeepSync.create({ store: store, api: KeepSync.trelloApi(t) });
       KeepUI.mount(document.getElementById('app'), { sync: sync, store: store, t: t });

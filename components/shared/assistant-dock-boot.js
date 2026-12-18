@@ -15,7 +15,7 @@
   var SOURCE_PAGE = 'table.html';
   // Scripts of the source page that belong to the table view or its shell, never to the box.
   var SKIP = /(?:table-ui|table-menu|view-|side-nav|nav-tools|isolation|command-palette|quick-find|linear-|new-card|add-row|history-panel|context-menu|skeleton|timers|card-fields|mindmap|docs-|work-os|project-icon|icon-pick|card-merge|card-quick|task-focus|insert-gap|completion-ui|assistant-dock-boot|power-up\.min|theme\.js|button-icons|brand\.js|vvd-icons)/;
-  var STYLE = /(?:agent|assistant-dock)/;
+  var STYLE = /(?:agent|assistant-dock|planner)/;
 
   function bare(url) {
     return String(url || '').split('?')[0].split('#')[0];
@@ -25,10 +25,16 @@
     try { return bare(new URL(url, doc.baseURI).href); } catch (e) { return bare(url); }
   }
 
+  /** The files a tag stands for: itself, or the ones joined into it (scripts/bundle-site.js). */
+  function filesOf(n, attr) {
+    var joined = n.getAttribute('data-files');
+    return joined ? joined.split(' ') : [n.getAttribute(attr)];
+  }
+
   function present(kind) {
     var have = {};
     Array.prototype.forEach.call(doc.querySelectorAll(kind === 'js' ? 'script[src]' : 'link[rel="stylesheet"]'), function (n) {
-      have[absolute(n.getAttribute(kind === 'js' ? 'src' : 'href'))] = true;
+      filesOf(n, kind === 'js' ? 'src' : 'href').forEach(function (u) { have[absolute(u)] = true; });
     });
     return have;
   }
@@ -53,7 +59,7 @@
     }).then(function (html) {
       var parsed = new DOMParser().parseFromString(html, 'text/html');
       function list(sel, attr, keep) {
-        return Array.prototype.map.call(parsed.querySelectorAll(sel), function (n) { return n.getAttribute(attr); })
+        return Array.prototype.reduce.call(parsed.querySelectorAll(sel), function (all, n) { return all.concat(filesOf(n, attr)); }, [])
           .filter(function (u) { return u && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u) && keep(u); });
       }
       return {

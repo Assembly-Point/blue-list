@@ -271,6 +271,8 @@
   /**
    * Clamp labels column width. `chartWidthOrEl` may be a pixel number or an element with clientWidth.
    */
+  var TIMELINE_W_MIN = 300;
+
   function clampLabelsWidth(width, chartWidthOrEl) {
     var chartW = 1000;
     if (typeof chartWidthOrEl === 'number' && chartWidthOrEl > 0) {
@@ -282,9 +284,15 @@
       global.ViewShell && typeof global.ViewShell.labelsMin === 'function'
         ? global.ViewShell.labelsMin(chartW)
         : LABELS_W_MIN;
-    var room = chartW < 640 ? 120 : 220;
-    var max = Math.max(min, chartW - room);
-    if (chartW < 640) max = Math.max(min, Math.min(max, Math.round(chartW * 0.46))); // phone: the timeline keeps more than half
+    var max;
+    if (chartW < 640) {
+      // Phone: the timeline keeps more than half.
+      max = Math.max(min, Math.min(chartW - 120, Math.round(chartW * 0.46)));
+    } else {
+      // The chart always keeps a usable width: the labels column is what gives way.
+      max = Math.max(1, chartW - TIMELINE_W_MIN);
+      min = Math.max(160, Math.min(min, max));
+    }
     var w = Math.round(Number(width) || LABELS_W_DEFAULT);
     return Math.max(min, Math.min(max, w));
   }
@@ -329,6 +337,15 @@
         ? GM().normalizeViewMode(mode)
         : mode;
     return MIN_COL_W[m] || MIN_COL_W.week;
+  }
+
+  // One press of the zoom buttons multiplies the px-per-day by this factor.
+  var ZOOM_BUTTON_FACTOR = 1.5;
+
+  /** Target px-per-day after one zoom-button press; a negative direction zooms out. */
+  function zoomButtonTarget(pxPerDay, dir) {
+    var f = dir < 0 ? 1 / ZOOM_BUTTON_FACTOR : ZOOM_BUTTON_FACTOR;
+    return Number(pxPerDay) * f;
   }
 
   /**
@@ -434,6 +451,7 @@
     barTextColor: barTextColor,
     minColumnWidth: minColumnWidth,
     computeTimelineWidth: computeTimelineWidth,
+    zoomButtonTarget: zoomButtonTarget,
     readStoredLabelsWidth: readStoredLabelsWidth,
     storeLabelsWidth: storeLabelsWidth,
     readStoredFilters: readStoredFilters,
@@ -470,6 +488,7 @@
   S.barTextColor = barTextColor;
   S.clampLabelsWidth = clampLabelsWidth;
   S.computeTimelineWidth = computeTimelineWidth;
+  S.zoomButtonTarget = zoomButtonTarget;
   S.defaultFilters = defaultFilters;
   S.el = el;
   S.iconButton = iconButton;

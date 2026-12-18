@@ -196,6 +196,7 @@ html[data-color-mode] .tp-page--table {
   user-select: none;
 }
 
+.tb-grid th.tb-corner { z-index: 7; }
 .tb-corner,
 .tb-num {
   position: sticky;
@@ -504,13 +505,26 @@ html[data-color-mode="dark"] .tb-alert-icon { color: var(--tp-danger-text); }
   background-color: var(--tp-surface-hover);
 }
 .tb-empty-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--tp-text-muted);
-  opacity: 0;
+  opacity: 0.55;
   font-size: 12px;
+  font-weight: 400;
 }
-.tb-cell--pop:hover .tb-empty-hint {
-  opacity: 1;
+.tb-empty-label { display: none; }
+.tb-cell--pop:hover .tb-empty-hint,
+.tb-cell--pop.is-selected .tb-empty-hint {
+  opacity: 0.9;
 }
+.tb-cell--pop:hover .tb-empty-label,
+.tb-cell--pop.is-selected .tb-empty-label { display: inline; }
+/* Completed: grayed and not bold, the heat fades; blocked ones keep their red. */
+.tb-grid tbody tr.is-done td:not(.tb-cell--priority):not(.tb-num) { color: var(--tp-text-muted); }
+.tb-grid tbody tr.is-done .tb-name,
+.tb-grid tbody tr.is-done .tb-num-strong { font-weight: 400; }
+.tb-grid tbody tr.is-done td.tb-cell--priority { color: var(--tp-text-muted); opacity: 0.6; }
 .tb-prog {
   display: inline-flex;
   align-items: center;
@@ -535,6 +549,9 @@ html[data-color-mode="dark"] .tb-alert-icon { color: var(--tp-danger-text); }
 }
 .tb-prog.is-blocked .tb-prog-bar i {
   background: #e34935;
+}
+.tb-prog.is-done.is-blocked .tb-prog-bar i {
+  background: var(--tp-text-subtle);
 }
 .tb-cell--draggable .tb-prog-bar {
   position: relative;
@@ -687,13 +704,13 @@ body.tb-resizing {
 @media (min-width: 761px) {
   .tb-grid td.tb-cell--name {
     position: sticky;
-    left: 96px;
+    left: var(--tb-gutter, 96px);
     z-index: 3;
     background: var(--tp-surface);
     box-shadow: 1px 0 0 var(--tp-border);
   }
   .tb-grid th[data-key='name'] {
-    left: 96px;
+    left: var(--tb-gutter, 96px);
     z-index: 6; /* above the other headers, which would otherwise paint over its right half */
     box-shadow: 1px 0 0 var(--tp-border);
   }
@@ -756,15 +773,15 @@ body.tb-resizing {
 .tb-cell.is-hard { font-weight: 600; }
 
 /* Project line spans the row and starts at the left. Priority, progress and the count stay on the right. */
-.tb-section td { border-bottom: 1px solid var(--tp-border); }
+.tb-section td { border-bottom: 1px solid var(--tp-border); overflow: visible; } /* a clipping cell would be the sticky scroll parent */
 .tb-section td:not(.tb-num) { padding: 0; background: var(--tp-surface-subtle); cursor: pointer; }
 .tb-section:hover td:not(.tb-num) { background: var(--tp-surface-hover); }
 .tb-section-in {
   display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 4px 12px 4px 8px; font-weight: 600;
 }
 .tb-section-id {
-  position: sticky; left: 0; display: flex; align-items: center; gap: 6px;
-  flex: 1; min-width: 0;
+  position: sticky; left: var(--tb-gutter, 96px); display: flex; align-items: center; gap: 6px;
+  flex: 0 1 auto; min-width: 0; /* shrink-wrapped so sticky can slide it along the wide band */
 }
 .tb-section-chev { width: 16px; flex: none; text-align: center; }
 .tb-section-in .ti { flex: none; font-size: 15px; color: var(--tp-text-muted); }
@@ -802,6 +819,14 @@ tr.is-drop-on td:not(.tb-num) { box-shadow: inset 0 0 0 2px var(--tp-primary); }
 .tb-bulk-n { font-size: 12px; color: var(--tp-text); white-space: nowrap; margin-right: 2px; }
 .tb-bulk .tb-btn:disabled { opacity: 0.45; cursor: default; }
 .tb-bulk .tb-btn:disabled:hover { background: transparent; }
+/* While rows are picked the bar must keep one line (the grid below never jumps): labels give way to icons. */
+@media (max-width: 1320px) {
+  .tb-bar:has(.tb-bulk) .pt-left .tb-btn > span,
+  .tb-bar:has(.tb-bulk) .tb-bulk .tb-btn span { display: none; }
+  .tb-bar:has(.tb-bulk) .tp-search { flex-basis: 150px; }
+}
+@media (max-width: 1100px) { .tb-bar:has(.tb-bulk) .tb-count { display: none; } }
+.tb-status { margin-left: 8px; }
 @media (max-width: 760px) {
   .tb-bulk-n { display: none; }
   .tb-bulk .tb-btn span { display: none; }
@@ -822,6 +847,8 @@ tr.is-drop-on td:not(.tb-num) { box-shadow: inset 0 0 0 2px var(--tp-primary); }
     padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
     height: auto !important; min-height: 28px;
   }
+  .tb-grid tbody > tr > td.is-editing { display: block; grid-column: 1 / -1; }
+  .tb-wrap { padding-bottom: 72px; }
   .tb-grid tbody > tr > td.tb-cell--name { display: block; grid-column: 1 / -1; height: auto !important; max-height: none !important; overflow: visible !important; font-size: 16px; line-height: 1.35; }
   .tb-grid tbody > tr > td.tb-cell--pill,
   .tb-grid tbody > tr > td.tb-cell--due,

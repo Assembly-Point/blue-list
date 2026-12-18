@@ -17,6 +17,8 @@
       'capacitySettingsSection', 'ganttSettingsSection', 'featuresSection'],
     people: ['profileSettingsSection', 'peopleSection', 'placesSection'],
     assistant: ['assistantPrefSection'],
+    notifications: ['notificationsSection'],
+    security: ['securitySettingsSection'],
     saves: ['sauvegardes'],
     trello: ['trello-sync'],
     developer: ['debugSettingsSection', 'experimentalSettingsSection', 'devModeSection', 'demoSettingsSection'],
@@ -25,7 +27,7 @@
 
   // Groups listed in the side panel only in the open app (view-tabs.js). In the demo their cards stay hidden,
   // so a link to them must fall back to a group that has something to show, not to an empty page.
-  var APP_ONLY = { saves: true, trello: true };
+  var APP_ONLY = { notifications: true, security: true, saves: true, trello: true };
 
   function keyFrom(search) {
     var key = new URLSearchParams(search || '').get('section');
@@ -79,8 +81,11 @@
     }
     global.addEventListener('popstate', function () { show(keyFrom(global.location.search), false); });
     if (global.matchMedia) global.matchMedia('(min-width: 761px)').addEventListener('change', function () { changed(); });
-    show(keyFrom(global.location.search), false);
-    reveal(new URLSearchParams(global.location.search).get('open'));
+    // A link to one card opens the group that holds it, whatever ?section= says.
+    var wanted = new URLSearchParams(global.location.search).get('open');
+    var home = wanted && groupOf(wanted);
+    show(home && !(APP_ONLY[home] && keyFrom('?section=' + home) !== home) ? home : keyFrom(global.location.search), false);
+    reveal(wanted);
   }
 
   /** ?open=<card id> (global search): that card opened and on screen. */

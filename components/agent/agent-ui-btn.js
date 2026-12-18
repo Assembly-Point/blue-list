@@ -414,7 +414,7 @@
     M.agentIdentity = {
       agentName: '',
       agentPersonality: '',
-      agentColor: 'orange',
+      agentColor: 'blue',
       agentFace: 'classic'
     };
     M.settingsBtn = S.el('button', 'agent-settings-btn', {
@@ -468,7 +468,7 @@
         M.head.insertBefore(M.chatsToggleBtn, M.heading);
         M.head.appendChild(M.chatsNewBtn);
       }
-      M.head.appendChild(M.settingsBtn);
+      // No gear on the full-page Assistant: its settings live in Réglages. The button stays detached so the handlers still bind.
       M.field.appendChild(M.head);
       M.chrome = {
         head: M.head,
@@ -773,7 +773,8 @@
     M.body.appendChild(M.settingsPanel);
     M.chatPanel = S.el('div', 'agent-chat-panel');
     M.listenFaceMode = null;
-    M.emptyState = S.el('div', 'agent-empty');
+    // Hidden until the provider is known (fillSettingsForm shows it when none is set): a flash of the connect card shifted the whole page.
+    M.emptyState = S.el('div', 'agent-empty is-hidden');
     M.emptyConfigBtn = S.el('button', 'tp-link agent-empty-config', {
       type: 'button',
       text: 'Configurer le fournisseur'
@@ -921,6 +922,7 @@
     M.chatPanel.appendChild(M.suggestionsEl);
     M.chatPanel.appendChild(M.composer);
     if (M.options.dockComposer && global.AssistantChatComposer) global.AssistantChatComposer.mount(M);
+    if (M.dockComposer && global.AssistantWelcome) global.AssistantWelcome.mount(M);
     M.chatPanel.appendChild(M.composerFoot);
     M.interviewBar = S.el('div', 'agent-interview-bar');
     M.interviewBar.hidden = true;

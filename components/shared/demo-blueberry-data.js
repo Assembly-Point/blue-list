@@ -16,6 +16,9 @@
     { name: 'Administration', color: 'purple' },
   ];
 
+  // Every seeded card and document carries this mark; « Retirer les données de test » takes it out.
+  var TEST_LABEL = { name: 'Données de test', color: 'red' };
+
   var PEOPLE = ['Marie Tremblay', 'Jacques Bouchard', 'Sophie Gagnon', 'Félix Côté'];
 
   var PLACES = [
@@ -155,6 +158,7 @@
   global.DemoBlueberryData = {
     LISTS: LISTS,
     LABELS: LABELS,
+    TEST_LABEL: TEST_LABEL,
     PEOPLE: PEOPLE,
     PLACES: PLACES,
     CARDS: CARDS,

@@ -17,8 +17,8 @@
 
   var live = null; // the dock on this page, so Ctrl+F can ask without opening a second chat
   var LOG_KEEP = 50; // lines kept for the session; folded, only the last one is shown
-  var LOG_MIN_H = 48;
-  var LOG_DEFAULT_H = 220;
+  var LOG_MIN_H = 160; // smaller than this, an answer is unreadable
+  var LOG_DEFAULT_H = 360;
   var LOG_MAX_H = 640;
   var COLLAPSE_UNDER = 28; // a drag below this folds the conversation
   var GRIP_KEY = 'tp.assistantDock.history';
@@ -36,7 +36,7 @@
 
   function logMax() {
     var view = global.innerHeight || 800;
-    return Math.max(LOG_MIN_H, Math.min(LOG_MAX_H, Math.round(view * 0.5) - 80));
+    return Math.max(LOG_MIN_H, Math.min(LOG_MAX_H, Math.round(view * 0.6) - 80));
   }
   var MAX_CARDS = 4; // task panels kept open above the box; the oldest closes first
   function el(tag, cls, text) {
@@ -46,20 +46,11 @@
     return n;
   }
 
-  /** Same peach face as the assistant chat, still (no blink, no glow). */
+  /** The assistant's blob, still (no blink, no glow). */
   function avatar() {
     var face = el('span', 'ad-dock-avatar');
     face.setAttribute('aria-hidden', 'true');
-    face.innerHTML =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="28" height="28" focusable="false">' +
-      '<ellipse cx="20" cy="20" rx="19.2" ry="19.2" fill="#f5b58a"/>' +
-      '<ellipse cx="20" cy="20" rx="19.2" ry="19.2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>' +
-      '<ellipse cx="14.2" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-      '<ellipse cx="25.8" cy="17.6" rx="2.35" ry="2.7" fill="#2a211c"/>' +
-      '<circle cx="15" cy="16.7" r="0.7" fill="#fff"/>' +
-      '<circle cx="26.6" cy="16.7" r="0.7" fill="#fff"/>' +
-      '<path d="M14.4 24.4c1.8 2.4 4.2 3.5 5.6 3.5s3.8-1.1 5.6-3.5" fill="none" stroke="#6b3f2a" stroke-width="1.55" stroke-linecap="round"/>' +
-      '</svg>';
+    face.innerHTML = global.UserProfile.berryAvatarSvg('blue', { size: 28 });
     return face;
   }
 
@@ -95,7 +86,7 @@
 
   /** Thrown before a message is sent when no model is connected; the text stays in the box for later. */
   function notConnected() {
-    var err = new Error('Connectez un modèle IA pour écrire à l’assistant. Votre message est conservé.');
+    var err = new Error('Connectez une IA pour écrire à l’assistant.');
     err.reason = 'not-connected';
     return err;
   }
@@ -125,6 +116,12 @@
     send.title = 'Envoyer (Entrée)';
     send.setAttribute('aria-label', 'Envoyer');
     send.appendChild(icon('arrow-up'));
+    var stop = el('button', 'ad-dock-btn ad-dock-stop');
+    stop.type = 'button';
+    stop.hidden = true;
+    stop.title = 'Arrêter (Échap)';
+    stop.setAttribute('aria-label', 'Arrêter');
+    var stopTurn = null; // set while a reply can still be stopped
     composer.appendChild(input);
     // Appended to the dock below; attach() needs the composer to have a parent.
     root.appendChild(composer);
@@ -150,6 +147,20 @@
     schedPop.hidden = true;
     bar.appendChild(schedBtn);
     composer.appendChild(schedPop);
+    // Phones: the box rests as one line (text, "…", send); "…" opens the files and settings under it (assistant-dock.css).
+    var more = el('button', 'ad-dock-btn ad-dock-more');
+    more.type = 'button';
+    more.title = 'Plus d’options';
+    more.setAttribute('aria-label', 'Plus d’options');
+    more.setAttribute('aria-expanded', 'false');
+    more.appendChild(icon('dots'));
+    function setMore(on) {
+      root.classList.toggle('is-more', on);
+      more.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    more.addEventListener('click', function () { setMore(!root.classList.contains('is-more')); });
+    bar.appendChild(stop);
+    bar.appendChild(more);
     bar.appendChild(send);
     var loadHost = el('div', 'ad-dock-load');
     loadHost.hidden = true;
@@ -170,7 +181,7 @@
       if (saved) {
         open = !!saved.open;
         var restored = clampLog(saved.h, LOG_MAX_H);
-        if (restored.open) logH = restored.h;
+        if (restored.open && saved.h >= LOG_MIN_H) logH = restored.h; // a saved sliver gets the default
       }
     } catch (e) { /* storage unavailable: defaults */ }
     function persist() {
@@ -281,14 +292,30 @@
       shown.forEach(function (m) {
         var row = el('div', 'ad-dock-msg is-' + m.who);
         if (m.who !== 'me') row.appendChild(avatar());
+        if (open && m.who === 'error' && m.err && global.TpErrors && global.TpErrors.card) {
+          // Open: the shared error panel (cause, fix, copy, ignore). The draft is back in the box to send again.
+          row.appendChild(global.TpErrors.card(m.text, {
+            err: { message: m.text, reply: m.err.reply },
+            scope: 'assistant',
+            ctx: { source: 'assistant' },
+            onIgnore: function () {
+              log = log.filter(function (x) { return x !== m; });
+              renderLog();
+            }
+          }));
+          logEl.appendChild(row);
+          return;
+        }
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
-        if (m.who === 'error' && global.TpErrors) {
+        if (m.who === 'error' && m.err && global.TpErrors) {
           // The message, the AI's unreadable reply and recent console lines, ready to paste.
           row.appendChild(global.TpErrors.copyButton({ message: m.text, reply: m.err && m.err.reply }, { source: 'assistant' }));
         }
         if (m.action) {
           var act = el('button', 'ad-dock-msg-act', m.action.label);
           act.type = 'button';
+          // Keep focus in the box: on a phone it folds when it loses focus, which moves the button away before the tap lands.
+          act.addEventListener('mousedown', function (e) { e.preventDefault(); });
           act.addEventListener('click', function () {
             log = log.filter(function (x) { return x !== m; });
             renderLog();
@@ -475,6 +502,7 @@
       var text = input.value.trim();
       var sending = box.list();
       if (busy || (!text && !sending.length)) return;
+      setMore(false);
       if (text && global.AgentGuides && typeof AgentGuides.matchIntent === 'function') {
         var guideIntent = AgentGuides.matchIntent(text);
         if (guideIntent) openDockGuide(guideIntent);
@@ -483,12 +511,26 @@
       var TT = global.TableTrello;
       if (!AI || !TT) return addLog('error', 'Assistant indisponible sur cette page.');
       busy = true;
+      var stopped = false;
+      stopTurn = function () {
+        stopped = true;
+        stopTurn = null;
+        stop.hidden = true;
+        stopLoad();
+        busy = false;
+        input.value = text;
+        grow();
+        refreshSend();
+        addLog('ai', 'Arrêté.');
+        input.focus();
+      };
       addLog('me', (text || '') + (sending.length ? (text ? ' ' : '') + '+ ' + sending.length + (sending.length > 1 ? ' fichiers' : ' fichier') : ''));
       input.value = '';
       grow();
       refreshSend();
       var instant = !sending.length && ((AI.socialReply && AI.socialReply(text)) || (AI.arithmeticReply && AI.arithmeticReply(text)));
       if (!instant) startLoad();
+      stop.hidden = !!instant;
       box.attachments(sending).then(function (attachments) {
         var PA = global.PriorityAgent;
         var providerP = box.prefs() && PA && PA.getProvider ? PA.getProvider(t).catch(function () { return null; }) : Promise.resolve(null);
@@ -508,12 +550,16 @@
             lists: board.lists,
             attachments: attachments,
             files: sending.map(function (a) { return a.file; }),
+            isStopped: function () { return stopped; },
             onStatus: function (phase) {
+              if (stopped) return;
+              if (phase === 'write') stop.hidden = true; // the board is being changed: too late to stop
               if (loadCtl) loadCtl.setPhase(phase);
             }
           });
         });
       }).then(function (res) {
+        if (stopped) return;
         var CQ = global.CardQuick;
         var out = outcome(res, !!(CQ && typeof CQ.mount === 'function'));
         if (out.text) addLog(out.kind, out.text);
@@ -532,11 +578,20 @@
           grow();
         }
       }, function (err) {
+        if (stopped) return;
         input.value = text;
         grow();
         // The connect state is expected, not a bug: no copy-for-support button on it.
-        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err && err.reason === 'not-connected' ? null : err);
+        if (err && err.reason === 'not-connected') {
+          // Expected state, not a failure: say what to do and offer the one button that does it.
+          addLog('notice', err.message, { label: 'Connecter', run: function () { global.location.assign('./assistant.html'); } });
+          return;
+        }
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err);
       }).then(function () {
+        if (stopped) return;
+        stopTurn = null;
+        stop.hidden = true;
         stopLoad();
         busy = false;
         refreshSend();
@@ -551,6 +606,9 @@
       else if (e.key === 'Escape') input.blur();
     });
     send.addEventListener('click', submit);
+    function halt() { if (stopTurn) stopTurn(); }
+    stop.addEventListener('click', halt);
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape') halt(); }, true);
     renderLog();
     refreshSend();
     function focus() { try { input.focus(); } catch (e) { /* ignore */ } }

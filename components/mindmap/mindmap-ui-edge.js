@@ -195,7 +195,9 @@
       var nodes = (opts && opts.nodes) || M.pickedNodes();
       if (!nodes.length) return Promise.resolve();
       var key = nodes.map(function (n) { return n.id; }).sort().join('|');
-      if (!(opts && opts.force) && !(M.state.confirmDeleteKey === key && Date.now() - M.state.confirmDeleteAt < 4000)) {
+      // tasks archive at once (Ctrl+Z restores them); a goal cannot be undone, so only that keeps the second press
+      var hasGoal = nodes.some(function (n) { return n.kind === 'goal'; });
+      if (hasGoal && !(opts && opts.force) && !(M.state.confirmDeleteKey === key && Date.now() - M.state.confirmDeleteAt < 4000)) {
         M.state.confirmDeleteKey = key;
         M.state.confirmDeleteAt = Date.now();
         M.setStatus('Appuyez encore sur Suppr pour supprimer ' + nodes.length + (nodes.length > 1 ? ' éléments' : ' élément'), 'ok');
@@ -216,6 +218,7 @@
           return Promise.all(tasks.map(function (n) {
             return pt.restPutCard(M.t, n.rec.id, { closed: true }).then(function (r) {
               if (r && r.ok === false) throw new Error(r.reason || 'erreur');
+              M.record({ kind: 'archive', targetId: n.rec.id, title: n.rec.name, verb: 'archivée', beforeVal: false, afterVal: true });
             });
           }));
         });
@@ -533,12 +536,15 @@
       if (r === 'not-authorized' || r === 'auth-failed') return 'Trello n’est pas autorisé';
       return r || 'erreur';
     };
+    // Every goal link is written with bare card ids (see S.MM().linkEnd), so keys and ends are translated here.
+    var storedKey = function (key) { return String(key).split('>').map(S.MM().linkEnd).join('>'); };
     M.goalsWith = function goalsWith(change) {
       var drop = Object.create(null);
-      (change.unlink || []).forEach(function (k) { drop[k] = true; });
+      (change.unlink || []).forEach(function (k) { drop[storedKey(k)] = true; });
+      var added = (change.link || []).map(function (l) { return { from: S.MM().linkEnd(l.from), to: S.MM().linkEnd(l.to) }; });
       return {
         nodes: (change.nodes || M.state.goals.nodes).slice(),
-        links: (change.links || M.state.goals.links).filter(function (l) { return !drop[l.from + '>' + l.to]; }).concat(change.link || []),
+        links: (change.links || M.state.goals.links).filter(function (l) { return !drop[l.from + '>' + l.to]; }).concat(added),
       };
     };
     M.goalsEditable = function goalsEditable() {
@@ -558,6 +564,11 @@
       }
       if (e.kind === 'deps') {
         return global.PriorityTrello.saveCardInputsById(M.t, e.targetId, { dependsOn: val.dependsOn || [], depTypes: val.depTypes || {} });
+      }
+      if (e.kind === 'archive') {
+        return global.PriorityTrello.restPutCard(M.t, e.targetId, { closed: val }).then(function (r) {
+          if (r && r.ok === false) throw new Error(r.reason || 'erreur');
+        });
       }
       if (e.kind === 'name') return TT.saveName(M.t, e.targetId, val);
       if (e.kind === 'status') return TT.moveCard(M.t, e.targetId, val, 'bottom');
@@ -583,7 +594,7 @@
     };
     M.toggleServes = function toggleServes(from, to) {
       if (!M.goalsEditable()) return Promise.resolve();
-      var key = from + '>' + to;
+      var key = storedKey(from + '>' + to);
       var has = M.state.goals.links.some(function (l) { return l.from + '>' + l.to === key; });
       return M.saveGoals(has ? M.goalsWith({ unlink: [key] }) : M.goalsWith({ link: [{ from: from, to: to }] }));
     };
@@ -984,14 +995,14 @@
       var CF = global.CardFields;
       var est = rec.estimatedMinutes > 0 && CF && CF.formatMinutes ? CF.formatMinutes(rec.estimatedMinutes) : '';
 
-      /** One property row: its chips (or a quiet "Cliquer pour ajouter…"), the whole row opens the picker. */
-      function entityRow(label, kind, chips, slot) {
+      /** One property row: its chips (or a quiet "Ajouter une personne"), the whole row opens the picker. */
+      function entityRow(label, kind, chips, slot, emptyText) {
         var open = S.h('button', {
           class: 'mm-ent',
           type: 'button',
           title: label,
           onclick: function (ev) { M.openEntityPicker(rec, kind, ev.currentTarget, slot); },
-        }, chips.length ? chips : [S.h('span', { class: 'mm-empty', text: 'Cliquer pour ajouter…' })]);
+        }, chips.length ? chips : [S.h('span', { class: 'mm-empty' }, [S.icon('plus'), ' ' + emptyText])]);
         return S.h('div', { class: 'mm-field' }, [S.h('span', { text: label }), open]);
       }
       var CE = global.CardEntities;
@@ -1021,9 +1032,9 @@
           fieldBtn('estimate', 'clock', est || 'Estimer…'),
           fieldBtn('blocked', 'ban', rec.blocked ? 'Bloqué' : 'Bloquer…', rec.blocked ? ' mm-btn--danger' : ''),
         ]),
-        entityRow('Personnes', 'people', peopleChips),
-        entityRow('Lieux', 'places', placeChips),
-        entityRow('Étiquettes', 'labels', labelChips),
+        entityRow('Personnes', 'people', peopleChips, undefined, 'Ajouter une personne'),
+        entityRow('Lieux', 'places', placeChips, undefined, 'Ajouter un lieu'),
+        entityRow('Étiquettes', 'labels', labelChips, undefined, 'Ajouter une étiquette'),
         S.h('h4', { class: 'mm-card-h', text: 'Description' }),
         descBody,
       ]));
@@ -1095,6 +1106,12 @@
       });
     };
     M.renderPanel = function renderPanel() {
+      if (global.ItemUrl) {
+        var picked = M.state.selected && M.nodeById(M.state.selected);
+        var task = picked && picked.kind === 'task' && picked.rec;
+        if (!M.trackUrl) M.trackUrl = global.ItemUrl.tracker();
+        M.trackUrl(task ? 'task' : 'goal', picked && (task ? picked.rec.id : picked.kind === 'goal' ? picked.id : ''), picked && picked.label);
+      }
       if (M.taskPanel) { M.taskPanel.destroy(); M.taskPanel = null; }
       M.els.panel.classList.remove('tkp-wide');
       M.els.panel.textContent = '';

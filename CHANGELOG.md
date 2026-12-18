@@ -2,7 +2,177 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-18
+- Maj+F : sur chaque page, appuyez sur Maj+F, cliquez sur la partie à corriger, écrivez la demande, puis copiez-la pour Claude Code.
+- Notifications : nouveau dans Paramètres. Recevez vos échéances, minuteurs, automatisations et un résumé du matin sur cet appareil (notification push), par courriel, Gmail, Telegram ou Signal, et choisissez quoi va où. La cloche garde les dernières.
+- Minuteur : la carte de tâche a une section Minuteur (lecture, durées rapides ou « 45 min », compte à rebours, pause, +5 min, arrêt). À la fin, « Terminé » propose d’ajouter du temps ou de marquer la tâche terminée, et la notification en haut de page offre les mêmes deux actions.
+- Menu latéral : le bouton « ... » de chaque ligne ouvre un menu pour définir la page d’accueil ou masquer la ligne, à la place des deux boutons.
+- Parcours et Mindmap : la recherche garde chaque lettre tapée vite (accents, curseur et Échap compris, et plus de gel de la carte en tapant longtemps), et la barre « Nouvelle carte » de Parcours repose aussi en petit bouton +.
+- Recherche : Ctrl+K ouvre la recherche globale aussi dans Historique, Performance, Console, Statistiques et Automatisations (avec le champ « Chercher » en haut), et dans Notes il va à la barre de recherche de la page. Sur très petit téléphone, « Se connecter » de la démo devient une icône.
+- Partager : un lien public de votre avancement (projets, tâches et sous-tâches choisis) s’ouvre comme une note, avec un cercle de progression par tâche et, en haut au milieu, une barre globale avec le temps restant. Bouton Partager dans les outils de chaque vue.
+- Erreurs : les échecs d’enregistrement, de synchronisation et de chargement ne sont plus une ligne de texte dans la barre d’état, mais le panneau d’erreur avec Réessayer, Copier les détails et Ignorer.
+- Assistant en bas de page, sur téléphone : la boîte tient sur une seule ligne (le texte, « … » et envoyer) au lieu de 146 px de haut ; « … » ouvre les fichiers et les réglages dessous. En paysage, le bouton « … » ne se décale plus sous le doigt.
+- Tableau : la recherche ne perd plus de lettres en tapant vite (accents compris), garde le curseur en place, et Échap l’efface.
+- Carte mentale : un lien vers un objectif tracé depuis une tâche est enregistré comme celui de Tableau, Kanban et Gantt, donc la tâche affiche bien son projet et ne garde pas d'ancien lien.
+- Documents : un document glissé dans la section Documents, ou créé avec son `+`, y reste au lieu de passer dans Notes.
+- Site : le choix de l'anglais reste sur les pages Confidentialité et Conditions, le titre de l'onglet suit la langue, et la feuille « Plus » du téléphone prend le focus et le rend à la fermeture.
+- Application sur téléphone : le crochet vert et le x rouge de l'icône d'enregistrement deviennent un instant un bleuet, comme dans le logo, chaque fois que l'état change.
+- Raccourcis (touche ?) : une vraie fenêtre qui garde le focus et le rend à la fermeture, avec Cartes et Navigation (G puis T, G, K, M, D, O, Ctrl+K, Ctrl+Z, Ctrl+Maj+Z). La barre de progression ne prend plus une tâche à cause d'une synchronisation au chargement.
+- Kanban : en vue par projet, un projet glisse doucement vers sa nouvelle colonne, et les blocs glissent quand on en replie un.
+- Mises à jour : la barre de progression et les poignées des panneaux arrivent dès le déploiement, sans attendre une heure ni forcer le rechargement.
+- Téléphone à l’horizontale : toutes les vues retrouvent leurs lignes. La zone de saisie de l’assistant tient sur une ligne jusqu’au toucher, le bouton + se place à côté d’elle au lieu de couvrir l’en-tête, la barre du bas ne garde que ses icônes, les barres d’outils tiennent sur une ligne qu’on fait glisser, et sur les grands téléphones le menu de gauche devient une colonne d’icônes. Gantt : l’en-tête « Tâches » n’est plus coupé. Assistant : le modèle s’affiche par son nom (« GPT-5 mini ») au lieu de « openai/gpt-5-mini ».
+- Barre de progression : une tâche terminée ne reste plus affichée comme tâche en cours (la barre revient à « Choisir une tâche »), et le bouton « Se connecter » de la démo ne recouvre plus les icônes de Notes sur téléphone.
+- Assistant : la page ne saute plus au chargement (le menu de gauche, la boîte de recherche et le message d’accueil restent en place) et le titre « Assistant » en double disparaît : il ne reste que « Par où commencer ? ».
+- Téléphone : la barre d'outils du Tableau, du Gantt, du Kanban et de la Mindmap n'est plus coupée, ce qui ne tient pas passe dans un bouton « … » (en bleu quand un filtre ou une option y est active).
+- Nouvelles cartes : l’IA complète en arrière-plan chaque carte créée (fautes du titre, description, sous-tâches dans l’ordre, impact, facilité, urgence, durée, échéance déduite), sans toucher ce que vous avez rempli ; Annuler dans le message remet la carte comme avant. Se désactive dans Paramètres > Assistant.
+- API pour ChatGPT : une clé secrète (page /app/api/v1/key, aussi sur /work et /life) permet à un GPT de lire, chercher, créer, déplacer, terminer et archiver vos tâches. Schéma OpenAPI à importer : /app/api/v1/openapi.json.
+- Barre de progression : aussi sur téléphone, dans l’en-tête de chaque vue, avec l’étoile des points.
+- Mindmap : la barre « Nouvelle carte » repose en petit bouton + et s’ouvre au clic, sur téléphone le + rond suffit (la légende n’est plus qu’une pastille), et les champs vides du panneau disent « Ajouter une personne », « Ajouter un lieu », « Ajouter une étiquette ». Parcours : ouverture à 65 % au moins, colonnes de gauche en tête, bord droit estompé quand la carte continue.
+- Clavier : une vue chargée en arrière-plan ne vole plus le focus pendant que vous tapez (la recherche ne perd plus de lettres dans les premières secondes).
+- Documents : la recherche n’affiche plus qu’un message, et quand des tâches terminées correspondent mais sont masquées, une seule ligne propose de les afficher ; annuler l’archivage du document ouvert le rouvre, modifiable. Notes : Ctrl+Z après avoir épinglé ou désépinglé rend aussi la place de la note, et le message d’annulation reste visible. Les valeurs vides des cartes disent ce qu’elles ajoutent (« Ajouter une personne », « Choisir un type »), et le sélecteur de couverture a la taille de ses pastilles.
+- Tableau : déplacer une carte vers un autre projet s’annule en une fois (projet et place), avec Ctrl+Z ou depuis l’historique.
+- Gantt : une barre terminée est grisée et sans gras, une barre bloquée est rouge ; quand un enregistrement de dates échoue, le message est une phrase claire (« X » n’a pas pu être enregistrée) et les dates ne restent plus à moitié enregistrées au rechargement.
+- Kanban : Ctrl+C copie les cartes choisies (ou la carte active) en tableau pour Excel, Ctrl+V crée une carte par ligne collée dans la colonne de la carte active, avec un seul Annuler. Dans le Tableau, le message « Création… » disparaît quand c’est fini.
+- Mindmap : la carte s’ouvre à 80 % avec les titres lisibles (sur téléphone aussi), les noms de groupe ne cachent plus les cartes, et la carte qu’on glisse passe au-dessus des autres. Parcours : toutes les colonnes sont visibles à l’ouverture.
+- Gantt : la barre d’outils tient sur une seule rangée dès 1000 px (les titres de période et les boutons de zoom cèdent la place quand l’écran se rétrécit), et sur téléphone le calendrier occupe exactement la place qui lui reste.
+- Paramètres : l’ancien lien /profile ouvre « Profil et annuaires » et un lien vers une carte ouvre son groupe ; l’entrée « Langue de l’IA » n’est plus coupée. Historique : le champ de recherche a maintenant une bordure comme les autres. Automatisations : les blocs vides disent quoi ajouter, au lieu de « Cliquer pour ajouter… ».
+- Panneau de tâche : on écrit la description directement dans le panneau, sans fenêtre ni attente (Ctrl+Entrée ou un clic ailleurs enregistre, Échap annule), et une icône ouvre toujours le document complet.
+- Documents : le titre d’un document s’adapte à la largeur de la page au lieu de couper un mot en deux.
+- Téléphone : la zone de saisie de l'assistant touche enfin la barre du bas dans le Dashboard, le Tableau, le Gantt, le Kanban et la Mindmap (plus de bande vide), et le bouton + flotte au-dessus d'elle.
+- Gantt au clavier : les barres se parcourent avec Tab puis les flèches haut et bas, Maj + flèches gauche ou droite déplace, Ctrl + flèches ajuste la fin (Ctrl + Maj le début), Entrée ouvre les dates ; chaque barre est lue avec son titre, ses dates et son avancement, et Ctrl+Z annule. Le séparateur des colonnes se règle aussi aux flèches.
+- Drive : en démo, la page présente Google Drive avec un bouton « Se connecter avec Google » au lieu d’une simple phrase.
+- En-tête : le bouton clair/sombre a le même style que les autres icônes, la barre de progression n'affiche plus une tâche déjà terminée comme tâche en cours, et le bouton « Se connecter » de la démo se place à côté des icônes sans rien recouvrir.
+- Erreurs de l’assistant : une panne du fournisseur (erreur 500, passerelle) dit « Fournisseur indisponible » en une phrase, et le texte brut HTML ou JSON n’apparaît plus que dans « Copier les détails ».
+- Documents : les propriétés vides disent ce qu’elles ajoutent (« Ajouter une personne », « Ajouter un mot-clé », « Choisir une échéance ») au lieu de « Cliquer pour ajouter… ».
+- Assistant sans IA connectée : la page Assistant n’affiche plus une boîte de saisie inutilisable, et dans la zone de saisie en bas des pages, un message clair avec un bouton Connecter remplace l’erreur rouge.
+- Nouveautés : une recherche, un lien par jour (par exemple `#2026-12-18`) et la marque « Nouveau » sur les jours ajoutés depuis votre dernière visite.
+- Documents : archiver, restaurer, déplacer et renommer un document ou un dossier passe par l’historique (Ctrl+Z annule exactement cette action, et la tâche archivée se reprend aussi) ; l’archivage propose « Annuler » dans un message.
+- Gantt, échelle Jour : les heures de nuit, très serrées, ne se chevauchent plus (« 0.1.2.3… »), seules celles qui ont la place s’affichent.
+- Entités : créer une entité ne dit plus « archivée », et supprimer une entité se défait (bouton Annuler ou Ctrl+Z) avec ses liens et ses valeurs. Réglages : « Langue » devient « Langue de l’assistant ». Automatisations : une nouvelle automatisation reste en pause tant qu’elle n’a pas un déclencheur et une action.
+- Assistant : un bouton Réessayer à côté du crayon et de Copier sur vos messages (aussi au clic droit) renvoie le message tel quel et remplace la réponse.
+- Historique : s’ouvre maintenant dans une fenêtre au centre de l’écran plutôt qu’en bas de la page, dans toutes les vues. Échap ou un clic à côté la ferme.
+- Tri : ajouter plusieurs sous-tâches de suite garde le curseur dans le champ, et les lettres du clavier ne déclenchent plus de décision juste après une saisie.
+- Aujourd’hui : le titre prend toute la largeur, le projet et l’objectif tiennent sur une ligne (texte complet au survol), « Terminer » propose « Annuler », F2 renomme la carte sous le pointeur et une nouvelle carte reste visible.
+- Tri : le volet d’une nouvelle carte repart du titre, et sur téléphone une barre ‹ 1 / 2 › change de carte et la barre de décision tient sur une ligne.
+- Carte terminée et bloquée : l’aspect terminé (grisé, sans gras) l’emporte et le « II » reste discret, dans le panneau, le Tableau et le Kanban.
+- Panneau de tâche : dans Tableau et Gantt, il montre enfin les personnes, les lieux et les étiquettes comme ailleurs, Échap ferme d’abord le menu ouvert puis le panneau, et le focus revient sur le bouton qui l’a ouvert.
+- Parcours : un clic sélectionne la carte tout de suite (le double-clic renomme toujours), Ctrl+Y ou Ctrl+Maj+Z rétablit ce qu’on vient d’annuler, et le menu d’une carte a ses icônes (Priorité, Échéance, Effort, Progrès, Blocage, Ouvrir dans).
+- Mindmap : Suppr archive tout de suite (Ctrl+Z annule), les flèches du clavier passent à la carte voisine (Alt+flèche la déplace), et le menu d’une seule carte n’affiche plus Aligner ni Répartir.
+- Mindmap et Parcours : « Tout voir » et l’ouverture cadrent la carte dans la zone vraiment libre (hors légende, barre d’ajout et panneau), la légende démarre repliée, et la vue Hiérarchie n’étale plus quelques cartes sur des anneaux vides.
+- Barre de progression : en haut au milieu, la tâche ouverte avance à chaque étape terminée, et l’étoile à droite compte les points gagnés (estimation, difficulté, portée et urgence).
+- Documents : le panneau de gauche s’organise à votre façon. Un `+` sur chaque dossier, document et section crée un document, une liste à cocher, un tableau ou un dossier sur place, on glisse un élément au-dessus ou au-dessous d’un autre pour le placer (ordre manuel gardé pour tout le tableau), et les sections se renomment et se déplacent.
+- Erreurs : partout dans l’application, une erreur s’affiche dans le même panneau, qui dit ce qui s’est passé, comment corriger, avec Réessayer, Copier les détails et Ignorer.
+- Calendrier : le panneau du jour (vue Mois) est enfin mis en forme et s’ouvre à 7 h, les « +N autres » ne se chevauchent plus, les vues Semaine et Jour reprennent la largeur du panneau vide, et la dernière rangée n’est plus cachée sous la zone de saisie sur téléphone.
+- Kanban : une carte créée reste visible tout de suite (même dans une colonne terminée), terminer une carte s’annule d’un seul Ctrl+Z, Ctrl+A sélectionne toutes les cartes, et chaque carte a la même rangée de progression (rond cliquable pour terminer).
+- Tableau : les tâches terminées sont grisées, les valeurs vides montrent un crayon discret (les mots apparaissent au survol) et le tri choisi est gardé après un rechargement, comme les colonnes et le regroupement.
+- Tableau : le titre d’une tâche se renomme enfin sur téléphone, le nom des groupes reste visible quand on défile à droite, le coin de la grille ne laisse plus passer les en-têtes, les colonnes Urgence, Échéance et Carte ne coupent plus leur contenu, et le bouton + ne cache plus la dernière carte.
+- Les messages d’état (carte déplacée, enregistré, annulé) s’affichent en bas à gauche, au-dessus du contenu, dans le Tableau, le Kanban et la Mindmap comme dans le Gantt : la barre et le tableau ne bougent plus, et le texte long est abrégé.
+- Statistiques : axes des graphiques en nombres entiers bien espacés (0, 2, 4, 6, 8), étiquettes lisibles sur téléphone, et la vélocité est maintenant la moyenne de cartes terminées par semaine sur la période. Calendrier : la barre de navigation du bas revient sur téléphone.
+- Statistiques : les cartes sans date de création exacte ne produisent plus de faux chiffres (« – » avec l’explication), et les cartes de la démo et des tableaux Blue List ont maintenant une vraie date de création, donc des graphiques crédibles.
+- Tableau : Ctrl+A sélectionne toutes les lignes visibles, Ctrl+C les copie en tableau qui se colle proprement dans Excel, et Ctrl+V crée une carte par ligne collée (un seul Annuler, avec confirmation au-delà de 20 lignes).
+- Clavier : les vues gardées en arrière-plan ne volent plus le focus (Ctrl+K et la touche Tab marchent tout de suite), et le passage clair/sombre change toutes les vues à la fois.
+- Gantt : plusieurs glissements ou redimensionnements d’affilée sont tous gardés, dans l’ordre, avec une annulation par geste, et une barre qui n’a pas pu être enregistrée retrouve seule ses dates. Chaque nouveau glissement part de la position actuelle de la barre.
+- Gantt : la liste ne remonte plus en haut après une modification, et la colonne des titres cède la place au calendrier quand la page se rétrécit (par exemple avec le panneau d’une tâche ouvert), puis reprend sa largeur choisie.
+- Tableau : glisser une carte vers un autre statut ne change plus son statut en silence (l’ordre ne se règle qu’entre cartes du même statut), et choisir des lignes ne fait plus sauter la barre d’outils.
+- Kanban : double-clic sur le nom d’une colonne pour la renommer sur place (Ctrl+Z annule), « Ajouter une colonne » en fin de tableau, et les noms de projet ne sont plus coupés : ils passent sur deux lignes.
+- Notes : ce que vous tapez dans une nouvelle note ou dans une note ouverte est enregistré après une courte pause et à la fermeture de la page, donc plus rien ne se perd au rechargement.
+- Page Marque : deux icônes animées, Réussi (bleuet vert avec un crochet) et Erreur (bleuet rouge avec un x). Au survol, le signe monte sur la couronne comme dans le logo, puis revient au centre.
+- Mindmap : quand on réorganise la carte ou change la disposition, les cartes glissent à leur nouvelle place avec leurs liens, et les nouvelles cartes apparaissent en fondu.
+- Tableau, Gantt, Kanban et Mindmap : « Renommer » dans le menu du clic droit d’une carte. Dans le Kanban, le double-clic sur le titre ou F2 le modifie sur place.
+- Assistant : nouvel avatar, un bleuet dodu avec seulement des yeux, dans des teintes de bleuet (givre, bleuet, indigo, nuit, violet, prune, mauve), qui porte parfois un béret.
+- Google Sheet synchronisé : police Lexend, première ligne figée, en-tête plus net, lignes alternées et colonnes mieux alignées, aussi pour les feuilles existantes.
+- Assistant : une erreur s’affiche dans un seul panneau qui dit ce qui s’est passé, comment corriger avec un bouton, puis Réessayer, Copier les détails et Ignorer.
+- Notes : les fichiers importés de Google Drive (feuilles, présentations, audio, images) n’apparaissent plus dans les notes, seulement dans la page Drive, et seuls les fichiers avec du texte sont importés.
+- Tri : « Renommer » dans le menu du clic droit (F2), et le double-clic sur le nom d’une carte le modifie sur place.
+- Application : pendant l'enregistrement dans Google Drive, l'icône en haut à droite est le logo Google Drive avec un sablier, au lieu d'une étiquette.
+- Notes : les cartes glissent doucement à leur nouvelle place quand on les déplace, les épingle, change le tri ou redimensionne la fenêtre.
+- Description vide : le champ affiche « Ajouter une description… » au lieu de « Cliquer pour ajouter… ».
+- Documents : dans la liste, les documents et les dossiers glissent doucement quand on les déplace, qu'on change le tri ou qu'on ouvre un dossier.
+- Gantt : quand on ouvre ou ferme un groupe, les lignes glissent doucement et les nouvelles lignes apparaissent en fondu.
+- Menu latéral : les lignes glissent doucement quand on les déplace, les masque ou les affiche.
+- Dark Reader : une mention « Dark Reader actif » apparaît à côté de l'interrupteur quand l'extension assombrit la page, même en mode clair.
+- Mode clair ou sombre : un interrupteur en haut à droite de chaque page, qui change le mode sans passer par les réglages.
+- Calendrier : en vue mois, un clic sur un jour affiche ses heures à droite, et un clic sur une tâche l’ouvre dans ce panneau.
+- Gantt : boutons − et + pour zoomer et dézoomer, à côté des échelles Jour, Semaine, Mois et Année.
+- Gantt : en vue Semaine, le nom du jour est au-dessus de la date, et la colonne d'aujourd'hui est pleine.
+- Boutons de la barre d’outils : icônes plus grandes (20 px dans des boutons de 32 px), dans toutes les vues.
+- Kanban : les cartes et les colonnes glissent doucement à leur nouvelle place quand on les déplace.
+- Tableau : les lignes et les colonnes glissent doucement à leur nouvelle place quand on les déplace, qu'on trie ou qu'on masque une colonne.
+- Calendrier : en glissant une tâche, elle suit le curseur et sa destination est contournée. Au relâchement elle glisse jusqu'à sa place; Échap la ramène doucement à sa place d'origine.
+- Paramètres : le bas de page est plus clair: liens discrets, puis version, heure de mise à jour (date exacte au survol), changement et déploiement.
+- Menu de gauche : les sous-pages sont aussi arrondies que les pages principales et moins décalées vers la droite.
+- Assistant : les suggestions « Par où commencer ? » ont la même largeur que le champ de saisie.
+- Assistant : l’icône des réglages en haut à droite de la page est retirée.
+- Notifications : la cloche en haut à droite se cache quand il n’y a aucune notification.
+- Changement de page : le mode sombre ne s’affiche plus un instant avant le bon mode.
+- Bouton « Nouvelle tâche » : plus petit, plus doux et plus arrondi, aux couleurs du fond.
+- Barre de recherche du haut : elle s’aligne sur les cartes du tableau de bord (même largeur) et occupe toute la largeur des autres pages.
+- Panneau de la carte : sur grand écran, la page se décale et se resserre au lieu de passer sous le panneau.
+
 ## 2026-12-17
+- Nouveautés : l’heure de chaque changement s’affiche à côté de la ligne.
+- Étiquettes : un bouton + à côté des étiquettes déjà choisies pour en ajouter une.
+- Champs vides : « Ajouter une personne », « Ajouter un lieu », « Choisir un projet »… remplacent « Cliquer pour ajouter… », avec une icône.
+- Tableau de bord sur téléphone : la page occupe de nouveau toute la largeur.
+- Calendrier : le panneau de tâche à droite reste toujours ouvert et peut être redimensionné.
+- Trello : les boutons du tableau et des cartes s’affichent de nouveau.
+- Assistant sur téléphone : ouvrir une conversation ne fait plus planter la page.
+- Calendrier : en mode clair, il ressemble davantage à Google Agenda (fond pâle, grille blanche, boutons bordés).
+- Accueil : nouvelle étape pour nommer et colorer votre assistant, qui a maintenant l’air d’un bleuet (Blue par défaut).
+- Aujourd’hui : en mode clair, la météo et l’accueil ont un ciel pâle au texte foncé; icônes et texte des prévisions plus gros.
+- Barre latérale : au survol (ou quand un filtre global est actif), chaque sous-section affiche son nombre, comme « Épinglées (3) »; à zéro, elle est grisée.
+- Marque : nouvelle page bluelist.io/brand/avatar, l’avatar de Blue est un bleuet; la boîte de l’assistant affiche « Demander à Blue ».
+- Assistant : la conversation au bas des vues est plus haute et son texte plus gros.
+- Rôle (accueil et Paramètres) : plusieurs étiquettes, avec des suggestions et un bouton « Effacer ».
+- Assistant : boutons ronds Arrêter et Envoyer dans la boîte de message.
+- Historique : les noms de vue sont tous en français avec une majuscule (« Calendrier », « Notes »).
+- Performance : verdict clair, tuiles avec icônes, graphiques du chargement et des fichiers, tableau triable avec recherche.
+- Historique : un clic sur une ligne compare « Avant » et « Après » côte à côte; le temps est relatif (la date exacte au survol) et chaque action est un verbe.
+- Retour arrière (ou Suppr) archive les cartes choisies dans le Tableau et le Kanban, et lance la suppression de la sélection dans le Gantt.
+- Assistant : une nouvelle conversation s’ouvre sur « Par où commencer ? », avec la boîte de message au centre et trois suggestions.
+- Automatisations : nouvel onglet Connecteurs avec la liste des connecteurs, leur statut et leurs réglages.
+- Les dossiers ouverts (entre autres ceux importés de Google Drive) affichent une icône de dossier ouvert au lieu d’une étiquette; même correction pour les icônes Estimation et Connexion.
+- Corrigé : une erreur au chargement des pages avec un panneau à gauche (Calendrier, Notes) ; une page restée ouverte pendant une mise à jour se recharge au lieu de planter.
+- Cloche de notifications en haut à droite (pâle quand il n’y en a pas) : les erreurs graves et les nouvelles versions y apparaissent.
+- Une page qui plantait après une mise à jour (fichier manquant gardé en cache) se répare maintenant au rechargement.
+- Calendrier : un déplacement, un ajout, une suppression ou un archivage s’affiche tout de suite, avec une roue pendant l’enregistrement et « Réessayer » en cas d’échec. Le Gantt montre aussi la roue.
+- Calendrier : en vue Mois, une tâche glissée tombe maintenant sur la bonne semaine.
+- « Bloqué » montre l’icône « II » dans le Tableau et la carte, comme ailleurs.
+- Menu de gauche : bouton « Nouvelle tâche », plus d’espace à gauche et un contraste plus fort en mode sombre.
+- Automatisations : elles s’exécutent pour vrai dans bluelist.io/app, avec des blocs en phrases (« Quand je reçois un message Telegram », « Créer une carte »), l’historique de chaque exécution et les connexions Telegram, Discord, Slack, webhook et assistant.
+- Retirer les données de test enlève aussi les personnes, les lieux et la liste créés par la démonstration.
+- « En cours » a maintenant la même icône (le demi-cercle) dans le Gantt, le Tableau, les listes déroulantes et la carte.
+- La console du navigateur affiche maintenant une bannière 🫐 Blue List et un avertissement contre les arnaques par copier-coller.
+- Tableau : la colonne des numéros de ligne s’élargit en glissant son bord (double-clic pour réinitialiser).
+- Nouvelle page Langage visuel (bluelist.io/brand/design/language) : sens des icônes, philosophie, éléments réutilisés et règles de design.
+- Agenda : la date du jour affiche « Aujourd’hui », une heure à moins d’une heure devient « dans 25 min », et chaque liste a son icône.
+- L’adresse suit maintenant la tâche, le document, la note, l’entité ou la conversation ouverte, avec un titre lisible : le lien rouvre la même chose.
+- La Console est un tableau triable et plus contrasté, avec des pastilles de niveau, l’heure relative et les messages répétés regroupés.
+- La sous-page ouverte est surlignée dans le menu dès l’ouverture (Paramètres, Notes, Dashboard).
+- Nouvelle page Drive (bluelist.io/app) : importez un dossier Google Drive ; vos Docs, Sheets et Slides apparaissent aussi dans Notes et se synchronisent.
+- À propos > État : santé du serveur, temps de réponse et état de chaque service externe, avec bouton Actualiser.
+- Documentation : même allure que l’application (logotype, menu avec icônes, choix FR / EN).
+- L’avis de nouvelle version est maintenant une petite carte en bas à droite, qui se ferme ou s’agrandit et disparaît après 15 secondes ; le bouton Actualiser recharge à tout coup.
+- L’application s’ouvre beaucoup plus vite, et passer d’une page à l’autre est presque instantané.
+- Documents : les sections Tâches, Notes et Documents ont une icône et se replient.
+- Le menu du clic droit s’affiche correctement dans À propos, Statistiques, Historique et les autres pages avancées.
+- La page ouverte sous « À propos » est surlignée dans le menu et a sa propre adresse.
+- Supprimer votre compte déconnecte aussi vos autres appareils.
+- Nouvelle section Paramètres > Sécurité : supprimer toutes vos données ou votre compte.
+
+- Tous les panneaux latéraux se redimensionnent et se replient, dont la tâche et le plan dans Documents.
+- Menu de gauche : Console est maintenant sous Développeur, et À propos sous Paramètres.
+- La barre de recherche n’a plus de deuxième boîte à l’intérieur.
+- Menu de gauche : Paramètres est maintenant placé tout en bas.
+- Gantt : les sections En cours, À faire et Bloqué ont chacune leur icône.
+- Notes n’est plus rangé sous Documents dans le menu et a maintenant une icône de papillon adhésif.
+- Paramètres > Démonstration : les données ajoutées sont marquées « Données de test », et un nouveau bouton les retire en conservant ce que vous avez modifié.
+- Menu de gauche : au survol d’une ligne, la maison en fait votre accueil et l’œil la masque ; glissez les lignes pour les réordonner.
+- Calendrier : le menu du clic droit s'ouvre maintenant à l'endroit du clic.
+- Les boutons précédent, suivant, annuler, rétablir et historique sont maintenant en haut à gauche, à côté de Blue List.
+- Nouvelle vue Calendrier, à la façon de Google Agenda (mois, semaine, jour) : vos tâches datées et, une fois connecté, vos événements Google, à créer, modifier et déplacer sur place.
+- Triage sur téléphone : « Jour prévu » ne se fait plus recouvrir par ses choix.
+- Avancé > À propos : Nouveautés, Feuille de route et État sont dans l’application, au même style que les autres pages.
 - Page Marque : nouvelle section Éléments (le bleuet, la case cochée et l’étoile) avec téléchargements SVG, et téléchargement de la police Lexend.
 - Nouveau logo partout dans l'application : la coche est maintenant teintée de bleu (plus blanche), en SVG, PNG et WebP.
 

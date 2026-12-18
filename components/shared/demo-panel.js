@@ -159,5 +159,63 @@
     });
   }
 
-  global.DemoPanel = { init: init, percent: percent };
+  var REMOVE_LABEL = 'Retirer les données de test';
+
+  /** First click counts what would go and what stays; the second removes it. */
+  function initRemove(opts) {
+    var button = opts.button;
+    var found = null;
+
+    function setButton(iconName, label, busy) {
+      button.textContent = '';
+      button.append(busy ? el('span', 'demo-spinner') : icon(iconName), el('span', '', label));
+    }
+
+    function say(message, kept) {
+      opts.box.textContent = '';
+      opts.box.hidden = false;
+      var note = el('p', 'demo-progress-note', message);
+      note.setAttribute('aria-live', 'polite');
+      opts.box.append(note);
+      if (kept && kept.length) opts.box.append(el('p', 'demo-progress-note', 'Conservés (modifiés) : ' + kept.join(', ') + '.'));
+      opts.onResize();
+    }
+
+    function run() {
+      button.disabled = true;
+      var job = found;
+      setButton('', job ? 'Retrait…' : 'Vérification…', true);
+      var done = job
+        ? opts.apply(job).then(function (made) {
+          found = null;
+          say('Retiré : ' + made.cards + ' cartes, ' + made.entities + ' entités, ' + made.docs + ' documents, '
+            + made.people + ' personnes, ' + made.places + ' lieux, ' + made.lists + (made.lists > 1 ? ' listes.' : ' liste.'), made.kept);
+          setButton('trash', REMOVE_LABEL);
+        })
+        : opts.plan().then(function (next) {
+          if (!next.removed && !next.leftovers) {
+            say('Aucune donnée de test à retirer.', next.kept);
+            setButton('trash', REMOVE_LABEL);
+            return;
+          }
+          found = next;
+          say(next.cards.remove.length + ' cartes seront archivées ; ' + next.entities.remove.length + ' entités et ' +
+            next.docs.remove.length + ' documents seront supprimés, avec les personnes et les lieux de test inutilisés.', next.kept);
+          setButton('check', 'Confirmer le retrait');
+        });
+      done
+        .catch(function (err) {
+          console.error('Demo removal failed', err);
+          found = null;
+          say('Retrait interrompu : ' + ((err && (err.reason || err.message)) || 'erreur') + '. Cliquez de nouveau.');
+          setButton('trash', REMOVE_LABEL);
+        })
+        .then(function () { button.disabled = false; });
+    }
+
+    setButton('trash', REMOVE_LABEL);
+    button.addEventListener('click', run);
+  }
+
+  global.DemoPanel = { init: init, initRemove: initRemove, percent: percent };
 })(typeof window !== 'undefined' ? window : this);

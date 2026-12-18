@@ -2,7 +2,7 @@
  * Role: the slider of a GAUGE field (kind "level"): how full a bottle is, a battery's charge, how much of a disk is
  * used. One control shared by the entity page and the composer. The range comes from EntitiesModel.levelBounds
  * (minimum 0, maximum = the capacity field or a fixed max); the value is stored in the field's unit, not as a percent.
- * "Vide" and "Plein" jump to the ends; an empty gauge says "Cliquer pour définir…" and is set by touching it.
+ * "Vide" and "Plein" jump to the ends; an empty gauge says "Définir le niveau" and is set by touching it.
  *
  * Usage: EntitiesLevelUI.create({ field, bounds, value, label, onChange(number | '') }) -> HTMLElement
  *        EntitiesLevelUI.readout(bounds, value, unit) -> string   (pure, tested)
@@ -16,7 +16,7 @@
 
   /** "350 ml sur 591 ml · 59 %" — or "59 %" when the maximum is only a guess; '' value: the invitation to set it. */
   function readout(bounds, value, unit) {
-    if (value === undefined || value === null || value === '') return 'Cliquer pour définir…';
+    if (value === undefined || value === null || value === '') return 'Définir le niveau';
     var u = unit ? ' ' + unit : '';
     var pct = bounds.max > bounds.min ? Math.round(((value - bounds.min) / (bounds.max - bounds.min)) * 100) : 0;
     if (!bounds.known) return fmt(value) + u + (u.trim() === '%' ? '' : ' · ' + pct + ' %');

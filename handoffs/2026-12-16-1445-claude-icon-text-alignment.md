@@ -24,3 +24,4 @@ The icons of the "Heure…" (calendar) and "Estimer…" (clock) chips sit lower 
 Suggested: "Les icônes sont alignées avec leur texte."
 
 ## Retro
+- **Skipped (2026-12-17):** cause not verified. The plan starts with measuring icon vs text boxes in a browser pane, which was not available for this run.

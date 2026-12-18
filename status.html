@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>État · Blue List</title>
   <meta name="description" content="Version déployée et état du service de Blue List." />
@@ -16,38 +17,20 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Blue List, un bleuet : Vos tâches, enfin sous un ciel dégagé." />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0B4FB3" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
-  <script src="./components/shared/theme.js"></script>
-  <link rel="stylesheet" href="./components/shared/site-page.css" />
+  <meta http-equiv="refresh" content="0; url=./about?section=status" />
 </head>
 <body>
-  <main class="sp-main">
-    <nav class="sp-nav"><a href="./">Blue List</a> <a href="./changelog">Nouveautés</a></nav>
-    <h1>État</h1>
-    <dl class="sp-grid" id="grid" aria-live="polite"><dt>Chargement…</dt><dd></dd></dl>
-  </main>
-  <script src="./components/shared/site-page.js"></script>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
+  <p><a href="./about?section=status">État</a></p>
   <script>
-    function row(grid, k, v, href) {
-      var dt = document.createElement('dt'); dt.textContent = k;
-      var dd = document.createElement('dd');
-      if (href) { var a = document.createElement('a'); a.href = href; a.textContent = v; dd.appendChild(a); } else dd.textContent = v;
-      grid.append(dt, dd);
-    }
-    SitePage.loadBuild().then(function (info) {
-      var grid = document.getElementById('grid');
-      grid.replaceChildren();
-      row(grid, 'Service', info ? 'En ligne' : 'Informations de version indisponibles');
-      if (!info) return;
-      if (info.version) row(grid, 'Version', info.version);
-      row(grid, 'Construite', SitePage.formatBuilt(info.builtAt));
-      if (info.commit) row(grid, 'Commit', info.commit, 'https://github.com/Assembly-Point/blue-list/commit/' + info.commit);
-      if (info.runUrl) row(grid, 'Déploiement', 'Journal CI', info.runUrl);
-      row(grid, 'Interface', 'OpenAPI', './openapi.json');
-    });
+    // The page moved into the app: Avancé > À propos.
+    location.replace('./about?section=status');
   </script>
 </body>
 </html>

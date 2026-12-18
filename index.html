@@ -4,6 +4,7 @@
   <!-- Trello may still load this page as the Power-Up connector: hand its iframe to connector.html. -->
   <script>if (window.self !== window.top) window.location.replace('./connector.html' + window.location.search + window.location.hash);</script>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blue List</title>
   <meta name="description" content="Vos tâches, enfin sous un ciel dégagé : Kanban, Gantt, calendrier et assistant IA. Vos données restent dans votre Google Drive. Code source ouvert." />
@@ -28,6 +29,11 @@
   <link rel="stylesheet" href="./components/landing/landing-page.css" />
 </head>
 <body>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <header class="top">
     <div class="wrap">
       <a class="brand bl-word" href="./"><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></a>
@@ -41,7 +47,9 @@
     </div>
   </header>
 
+  <!-- Page content -->
   <main>
+    <!-- Hero: headline and sign-in buttons -->
     <section class="hero">
       <div class="wrap">
         <img src="./assets/icon.svg" alt="" />
@@ -56,6 +64,7 @@
 
     <!-- Shown only with ?experimental=1 (landing-page.js). -->
     <div data-experimental hidden>
+    <!-- Preview of the views (experimental) -->
     <section class="views">
       <div class="wrap">
         <div class="tabs" role="tablist">
@@ -72,37 +81,38 @@
       </div>
     </section>
 
+    <!-- Features (experimental) -->
     <section class="features">
       <div class="wrap">
         <h2><span data-lang="fr">Tout ce qu’il faut, rien de plus</span><span data-lang="en" hidden>Everything you need, nothing more</span></h2>
         <div class="grid">
       <article class="feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7M14 8h6v6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6M22 7l-8.5 8.5-5-5L2 17"/></svg>
         <h3><span data-lang="fr">Les priorités d’abord</span><span data-lang="en" hidden>Priorities first</span></h3>
         <p><span data-lang="fr">Urgence, impact et facilité donnent un score : vous savez par quoi commencer.</span><span data-lang="en" hidden>Urgency, impact and ease give a score: you know where to start.</span></p>
       </article>
       <article class="feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
         <h3><span data-lang="fr">Cinq vues, les mêmes tâches</span><span data-lang="en" hidden>Five views, same tasks</span></h3>
         <p><span data-lang="fr">Kanban, Gantt, Tableau, Mindmap et Documents restent toujours à jour.</span><span data-lang="en" hidden>Kanban, Gantt, Table, Mindmap and Documents always stay in step.</span></p>
       </article>
       <article class="feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 01-.5-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17 11a3.5 3.5 0 0 1 0 7z"/></svg>
         <h3><span data-lang="fr">Vos données dans Google Drive</span><span data-lang="en" hidden>Your data in Google Drive</span></h3>
         <p><span data-lang="fr">Vos tâches sont enregistrées dans votre propre Drive.</span><span data-lang="en" hidden>Your tasks are saved to your own Drive.</span></p>
       </article>
       <article class="feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg>
         <h3><span data-lang="fr">Votre propre IA</span><span data-lang="en" hidden>Your own AI</span></h3>
         <p><span data-lang="fr">Branchez OpenRouter, Gemini ou OpenAI : l’assistant travaille avec vos tâches.</span><span data-lang="en" hidden>Connect OpenRouter, Gemini or OpenAI: the assistant works with your tasks.</span></p>
       </article>
       <article class="feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM7 7h4v10H7zM13 7h4v6h-4z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="3.5" height="10" rx="0.5"/><rect x="13.5" y="7" width="3.5" height="6" rx="0.5"/></svg>
         <h3><span data-lang="fr">Aussi dans Trello</span><span data-lang="en" hidden>In Trello too</span></h3>
         <p><span data-lang="fr">Installez le Power-Up ou synchronisez un tableau dans les deux sens.</span><span data-lang="en" hidden>Install the Power-Up or sync a board both ways.</span></p>
       </article>
       <article class="feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
         <h3><span data-lang="fr">Code source ouvert</span><span data-lang="en" hidden>Open source</span></h3>
         <p><span data-lang="fr">Gratuit, sous licence MIT : lisez le code ou hébergez-le vous-même.</span><span data-lang="en" hidden>Free, under the MIT licence: read the code or host it yourself.</span></p>
       </article>
@@ -110,6 +120,7 @@
       </div>
     </section>
 
+    <!-- Closing call to action -->
     <section class="closing">
       <div class="wrap">
         <img src="./assets/icon.svg" alt="" />
@@ -123,6 +134,7 @@
     </div>
   </main>
 
+  <!-- Footer -->
   <footer>
     <div class="wrap">
       <span class="brand bl-word" data-experimental hidden><img src="./assets/icon.svg" alt="" /><span><em>Blue</em> List</span></span>
@@ -130,6 +142,7 @@
     </div>
   </footer>
 
+  <script src="./components/shared/brand.js"></script>
   <script src="./components/landing/landing-page.js"></script>
   <script>
     // Already signed in: this route sends the visitor straight to their board (phone: notes, else dashboard).

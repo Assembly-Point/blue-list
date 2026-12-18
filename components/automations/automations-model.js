@@ -44,6 +44,7 @@
     def.inputs = def.inputs || [];
     def.outputs = def.outputs || [];
     def.config = def.config || [];
+    def.source = def.source || def.provider || '';
     return register(nodeTypes, def);
   }
 
@@ -67,7 +68,7 @@
 
   /** `spec`: { name, nodes: [[type, x, y, config]], edges: [[fromIndex, port, toIndex, port]] } */
   function create(spec) {
-    var w = { id: newId('w'), name: (spec && spec.name) || 'Nouvelle automatisation', enabled: true, nodes: [], edges: [] };
+    var w = { id: newId('w'), name: (spec && spec.name) || 'Nouvelle automatisation', enabled: !!(spec && spec.nodes && spec.nodes.length), nodes: [], edges: [] };
     ((spec && spec.nodes) || []).forEach(function (n) { w.nodes.push(makeNode(n[0], n[1], n[2], n[3])); });
     ((spec && spec.edges) || []).forEach(function (e) { w.edges.push(makeEdge(w.nodes[e[0]].id, e[1], w.nodes[e[2]].id, e[3])); });
     return w;
@@ -163,6 +164,9 @@
   /** What stops the workflow from being ready, as [{ node, text }]. */
   function issues(w) {
     var list = [];
+    w.nodes.forEach(function (n) {
+      if (!nodeType(n.type).live) list.push({ node: n.id, text: 'Bientôt disponible : ' + nodeType(n.type).name });
+    });
     if (!w.nodes.some(function (n) { return nodeType(n.type).category === 'Déclencheurs'; })) {
       list.push({ node: '', text: 'Aucun déclencheur' });
     }
@@ -173,6 +177,14 @@
       });
     });
     return list;
+  }
+
+  /** Why an automation cannot be switched on yet ('' when it can): a trigger and an action are both needed. */
+  function blocker(w) {
+    var cats = w.nodes.map(function (n) { return nodeType(n.type).category; });
+    if (cats.indexOf('Déclencheurs') < 0) return 'Ajoutez un déclencheur pour pouvoir l’activer';
+    if (!cats.some(function (c) { return c === 'Actions' || c === 'Envois'; })) return 'Ajoutez une action pour pouvoir l’activer';
+    return '';
   }
 
   /**
@@ -191,7 +203,7 @@
         var v = values[e.from.node + '/' + e.from.port];
         if (v !== undefined) inputs[e.to.port] = v;
       });
-      var ready = def.category === 'Déclencheurs' ? def.provider === event.provider
+      var ready = def.category === 'Déclencheurs' ? def.source === event.provider
         : def.inputs.every(function (p) { return !p.required || inputs[p.name] !== undefined; });
       if (!ready) { steps[id] = { status: 'idle', value: '' }; return; }
       var out = def.run(inputs, node.config, event);
@@ -292,10 +304,11 @@
     order: order,
     missing: missing,
     issues: issues,
+    blocker: blocker,
     simulate: simulate,
     publicValues: publicValues,
     normalize: normalize,
     load: load,
     save: save,
   };
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== 'undefined' ? window : globalThis);

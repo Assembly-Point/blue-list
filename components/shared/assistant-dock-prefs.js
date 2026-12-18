@@ -6,6 +6,7 @@
  *   AssistantDockPrefs.load() / save(p) / normalize(p) / defaults()
  *   AssistantDockPrefs.runOptions(p, provider) -> { llm, allow, access, contextCards }
  *   AssistantDockPrefs.modelChoices(provider) -> [{ id, label }]
+ *   AssistantDockPrefs.modelLabel(id) -> readable name ("openai/gpt-5-mini" -> "GPT-5 mini")
  */
 (function (global) {
   'use strict';
@@ -68,6 +69,23 @@
     return /^(?:[a-z0-9_-]+\/)?(?:gpt-5|o\d)/i.test(String(modelId || ''));
   }
 
+  /**
+   * A model id as people read it: the label of a known model, otherwise the id without its provider prefix
+   * ("openai/gpt-5-mini" -> "GPT-5 mini"), so the chip never shows a raw path.
+   */
+  function modelLabel(modelId) {
+    var id = String(modelId || '').trim();
+    if (!id) return '';
+    var PA = global.PriorityAgent;
+    var bare = id.replace(/^.*\//, '');
+    var known = PA && PA.OPENAI_MODELS ? PA.OPENAI_MODELS.filter(function (m) { return m.id === bare; })[0] : null;
+    if (known) return known.label;
+    var gpt = /^gpt-(\d[\w.]*)(?:-(.+))?$/i.exec(bare);
+    if (gpt) return 'GPT-' + gpt[1] + (gpt[2] ? ' ' + gpt[2].replace(/-/g, ' ') : '');
+    var words = bare.replace(/[-_]+/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+
   function modelChoices(provider) {
     var PA = global.PriorityAgent;
     var current = provider && provider.model ? String(provider.model) : '';
@@ -78,7 +96,7 @@
         return { id: prefix + m.id, label: m.label };
       });
     }
-    if (current && !list.some(function (m) { return m.id === current; })) list.unshift({ id: current, label: current });
+    if (current && !list.some(function (m) { return m.id === current; })) list.unshift({ id: current, label: modelLabel(current) });
     return list;
   }
 
@@ -104,6 +122,7 @@
     load: load,
     save: save,
     modelChoices: modelChoices,
+    modelLabel: modelLabel,
     runOptions: runOptions
   };
 })(typeof window !== 'undefined' ? window : this);

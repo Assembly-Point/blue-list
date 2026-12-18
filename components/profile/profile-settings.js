@@ -11,8 +11,12 @@
     var current = null;
     var saveTimer = null;
 
+    var roleTags = global.TagField.attach(document.getElementById('profileRole'), { suggestions: global.TagField.ROLES, label: 'Rôle' });
+
     var statusEl = document.getElementById('profileStatus');
     function setStatus(text, isError) {
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (text && isError && global.TpErrors) { global.TpErrors.notify(text); text = ''; isError = false; }
       statusEl.hidden = !text;
       statusEl.textContent = text || '';
       statusEl.classList.toggle('is-error', !!isError);
@@ -77,6 +81,7 @@
       current = p;
       document.getElementById('profileDisplayName').value = p.displayName;
       document.getElementById('profileRole').value = p.role;
+      roleTags.refresh();
       document.getElementById('profileNotes').value = p.notes;
       fillSelect(
         document.getElementById('profileTone'),

@@ -11,6 +11,14 @@
 
   P.list.push({
     define: function (M) {
+    // The dates a row had when last saved, kept before a gesture changes them so a failed save can put them back.
+    M.ensureBase = function ensureBase(row) {
+      if (!M.isDatable(row)) return;
+      var key = row.kind === 'card' ? row.cardId : row.id;
+      if (!M.baseDates[key]) M.baseDates[key] = M.datesOf(row);
+    };
+    // Writes of one bar go out in order; bars do not wait for each other (shared with the calendar).
+    M.saveOps = global.PendingOps.create();
     M.persistRow = function persistRow(row) {
       if (!M.isDatable(row)) return Promise.resolve();
       var isCard = row.kind === 'card';
@@ -19,29 +27,64 @@
       var clearing = !row.startDate && !row.dueDate;
       M.setStatus(clearing ? 'Effacement des dates\u2026' : 'Enregistrement\u2026');
       var cached = (isCard && M.state.cardsById[row.cardId]) || null;
+      // Snapshot now: a later drag of the same bar queues its own write with its own dates.
       var parts = {
         startDate: row.startDate || '',
         dueDate: row.dueDate || '',
         startTime: clearing ? '' : row.startTime || (cached && cached.startTime) || '',
         dueTime: clearing ? '' : row.dueTime || (cached && cached.dueTime) || '',
       };
-      var prevDates = M.baseDates[key];
-      var saving = isCard
-        ? M.ganttTrello.saveCardDates(M.t, row.cardId, parts)
-        : M.ganttTrello.saveSubtaskDates(M.t, M.subtaskMeta(row), parts);
+      var op = { coll: 'dates', type: 'patch', id: key };
+      var prevDates;
+      function backToSaved(message) {
+        M.setStatus(message, true);
+        // A later write of the same bar decides what it ends up as; only the last failure puts it back.
+        if (M.saveOps.waiting(op)) return;
+        var base = M.baseDates[key];
+        if (!base) return M.reload();
+        row.startDate = base.startDate;
+        row.dueDate = base.dueDate;
+        row.startTime = base.startTime;
+        row.dueTime = base.dueTime;
+        if (cached) {
+          cached.startDate = base.startDate;
+          cached.dueDate = base.dueDate;
+          cached.startTime = base.startTime;
+          cached.dueTime = base.dueTime;
+        }
+        (function redraw() {
+          if (M.state.drag || M.state.paint) return void setTimeout(redraw, 200);
+          M.applySort();
+          M.renderChart();
+        })();
+      }
+      var saving = M.saveOps.run(
+        op,
+        function () {
+          prevDates = M.baseDates[key];
+          return isCard
+            ? M.ganttTrello.saveCardDates(M.t, row.cardId, parts)
+            : M.ganttTrello.saveSubtaskDates(M.t, M.subtaskMeta(row), parts);
+        },
+        function () {
+          M.state.saving = M.saveOps.count() > 0;
+        }
+      );
+      var failedText =
+        '\u00ab\u00a0' + (row.name || '') + '\u00a0\u00bb n\u2019a pas pu \u00eatre enregistr\u00e9e. Ses dates sont revenues \u00e0 l\u2019\u00e9tat pr\u00e9c\u00e9dent.';
       return saving
         .then(function (res) {
-          M.state.saving = false;
           if (!res || !res.ok) {
             var reason = (res && res.reason) || 'error';
             if (reason === 'auth-failed' || reason === 'not-authorized') {
               M.state.authHint =
                 'Autorisez l\u2019acc\u00e8s Trello pour enregistrer les dates.';
-              M.setStatus(M.state.authHint, true);
+              backToSaved(M.state.authHint);
             } else {
-              M.setStatus('\u00c9chec enregistrement (' + reason + ')', true);
+              console.error('Gantt dates not saved', reason, res);
+              backToSaved(failedText);
             }
-            return M.reload();
+            return res;
           }
           if (isCard && prevDates && JSON.stringify(prevDates) !== JSON.stringify(parts)) {
             M.record({
@@ -66,7 +109,7 @@
             outlookSync.scheduleSyncCard(M.t, row.cardId);
           }
           if (clearing) {
-            M.renderChart();
+            if (!M.state.drag && !M.state.paint) M.renderChart();
           } else {
             setTimeout(function () {
               if (!M.state.saving) M.setStatus('');
@@ -75,16 +118,13 @@
           return res;
         })
         .catch(function (err) {
-          M.state.saving = false;
-          M.setStatus(
-            'Erreur\u00a0: ' + (err && err.message ? err.message : String(err)),
-            true
-          );
-          return M.reload();
+          console.error('Gantt dates not saved', err);
+          backToSaved(failedText);
         });
     };
     M.clearRowDates = function clearRowDates(row) {
-      if (M.state.saving || !M.isDatable(row)) return;
+      if (!M.isDatable(row)) return;
+      M.ensureBase(row);
       row.startDate = '';
       row.dueDate = '';
       row.startTime = '';
@@ -99,6 +139,7 @@
     };
     M.openScheduleEditor = function openScheduleEditor(row, anchor) {
       if (!M.isDatable(row) || !anchor) return;
+      M.ensureBase(row);
       var iv = M.model.resolveBarInterval(row, M.intervalOptions());
       var today = M.model.toIsoDate(new Date());
       var startD = row.startDate || (iv ? M.model.toIsoDate(iv.start) : '') || today;
@@ -276,7 +317,7 @@
       timeRow.appendChild(ghost);
 
       timeRow.addEventListener('pointermove', function (ev) {
-        if (M.state.paint || M.state.drag || M.state.saving) return;
+        if (M.state.paint || M.state.drag) return;
         var d = M.dateAtTimelineX(timeRow, ev.clientX);
         if (!d) {
           ghost.hidden = true;
@@ -296,10 +337,11 @@
 
       timeRow.addEventListener('pointerdown', function (ev) {
         if (ev.button != null && ev.button !== 0) return;
-        if (M.state.saving || M.state.drag || M.state.paint) return;
+        if (M.state.drag || M.state.paint) return;
         if (ev.target && ev.target.closest && ev.target.closest('.gantt-bar')) {
           return;
         }
+        M.ensureBase(row);
         var origin = M.dateAtTimelineX(timeRow, ev.clientX);
         if (!origin) return;
         ev.preventDefault();
@@ -384,6 +426,9 @@
         }
         ev.preventDefault();
         ev.stopPropagation();
+        M.ensureBase(row);
+        // The bar may have moved since the chart was built: start from where it is now.
+        interval = M.model.resolveBarInterval(row, M.intervalOptions()) || interval;
 
         var mode = 'move';
         if (ev.target && ev.target.closest) {
@@ -575,6 +620,74 @@
 
       barEl.addEventListener('pointerdown', onPointerDown);
     };
+    // What a screen reader says for a bar: the task, its dates and its progress.
+    M.barAriaLabel = function barAriaLabel(row, interval) {
+      return (
+        (row.name || '') + ', ' + M.formatIntervalTitle(interval) + ', ' + Math.round(row.progress || 0) + '\u00a0% termin\u00e9'
+      );
+    };
+    // One tab stop for the whole chart; arrow keys travel between bars (a roving tabindex).
+    M.syncBarTabStops = function syncBarTabStops() {
+      var bars = M.body.querySelectorAll('.gantt-bar.is-editable');
+      if (!bars.length) return;
+      var current = null;
+      for (var i = 0; i < bars.length; i++) {
+        if (bars[i].getAttribute('data-bar-row') === M.state.barFocusRow) current = bars[i];
+        bars[i].tabIndex = -1;
+      }
+      (current || bars[0]).tabIndex = 0;
+      if (M.state.barRefocus && current) {
+        M.state.barRefocus = false;
+        current.focus({ preventScroll: false });
+      }
+    };
+    // Keyboard on a bar: Up/Down/Home/End travel, Enter edits the dates, Shift+arrows move it, Ctrl+arrows
+    // resize its end (Ctrl+Shift: its start), by one step of the current scale. Undo works as for a drag.
+    M.bindBarKeys = function bindBarKeys(barEl, row) {
+      var timer = 0;
+      barEl.setAttribute('role', 'button');
+      barEl.setAttribute('aria-keyshortcuts', 'Enter Shift+ArrowLeft Shift+ArrowRight Control+ArrowLeft Control+ArrowRight');
+      barEl.addEventListener('focus', function () {
+        M.state.barFocusRow = row.id;
+        var bars = M.body.querySelectorAll('.gantt-bar.is-editable');
+        for (var i = 0; i < bars.length; i++) bars[i].tabIndex = bars[i] === barEl ? 0 : -1;
+      });
+      barEl.addEventListener('keydown', function (ev) {
+        if (ev.defaultPrevented || ev.altKey || ev.target !== barEl) return;
+        var k = ev.key;
+        var bars = Array.prototype.slice.call(M.body.querySelectorAll('.gantt-bar.is-editable'));
+        var at = bars.indexOf(barEl);
+        var plain = !ev.shiftKey && !ev.ctrlKey && !ev.metaKey;
+        if (plain && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End')) {
+          ev.preventDefault();
+          var jump = k === 'ArrowDown' ? bars[at + 1] : k === 'ArrowUp' ? bars[at - 1] : k === 'Home' ? bars[0] : bars[bars.length - 1];
+          if (jump) jump.focus();
+          return;
+        }
+        if (k === 'Enter' || k === ' ') {
+          ev.preventDefault();
+          M.openScheduleEditor(row, barEl);
+          return;
+        }
+        if ((k !== 'ArrowLeft' && k !== 'ArrowRight') || !(ev.shiftKey || ev.ctrlKey || ev.metaKey)) return;
+        ev.preventDefault();
+        if (M.state.drag || M.state.paint) return;
+        var action = ev.shiftKey && !(ev.ctrlKey || ev.metaKey) ? 'move' : ev.shiftKey ? 'start' : 'end';
+        var current = M.model.resolveBarInterval(row, M.intervalOptions());
+        var next = current && M.model.stepInterval(current, action, k === 'ArrowLeft' ? -1 : 1, M.state.viewMode);
+        if (!next) return;
+        M.ensureBase(row);
+        M.applyIntervalToRow(row, next);
+        M.updateBarEl(barEl, row, M.model.resolveBarInterval(row, M.intervalOptions()) || next, null);
+        // A burst of presses is one save, so one undo step.
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          M.state.barFocusRow = row.id;
+          M.state.barRefocus = true;
+          M.persistRow(row);
+        }, 450);
+      });
+    };
     M.updateBarEl = function updateBarEl(barEl, row, interval, dragMode, fixedWidth) {
       var r = M.range();
       var geo = M.model.barGeometry(
@@ -599,6 +712,7 @@
       barEl.style.width = width + 'px';
       barEl.title =
         (row.name || '') + ' \u00b7 ' + M.formatIntervalTitle(interval);
+      barEl.setAttribute('aria-label', M.barAriaLabel(row, interval));
       var labelEl = barEl.querySelector('.gantt-bar-label');
       if (labelEl) {
         labelEl.textContent = M.formatBarLabel(row, interval);

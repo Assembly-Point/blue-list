@@ -7,7 +7,7 @@
   'use strict';
 
   var VIEW_LABELS = { table: 'Tableau', gantt: 'Gantt', kanban: 'Kanban', mindmap: 'Mindmap', docs: 'Documents' };
-  var PAGE_LABELS = { dashboard: 'Dashboard', journey: 'Parcours', notes: 'Notes', entities: 'Entités', assistant: 'Assistant', settings: 'Paramètres' };
+  var PAGE_LABELS = { dashboard: 'Dashboard', journey: 'Parcours', notes: 'Notes', entities: 'Entités', assistant: 'Assistant', settings: 'Paramètres', calendar: 'Calendrier', keep: 'Notes', automations: 'Automatisations', backup: 'Sauvegardes', saves: 'Sauvegardes', drive: 'Drive', performance: 'Performance', statistics: 'Statistiques', console: 'Console', profile: 'Profil', onboarding: 'Onboarding', completion: 'Progrès', popup: 'Tâche', 'card-open': 'Tâche' };
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -23,7 +23,10 @@
   function viewOf(key) {
     var m = /^tp-(auto|[a-z]+)-history(?::([^:]*))?/.exec(key);
     if (!m) return '';
-    if (m[1] === 'auto') return PAGE_LABELS[m[2]] || m[2] || '';
+    if (m[1] === 'auto') {
+      var page = m[2] || '';
+      return PAGE_LABELS[page] || page.charAt(0).toUpperCase() + page.slice(1);
+    }
     return VIEW_LABELS[m[1]] || m[1];
   }
 
@@ -42,8 +45,10 @@
     return out.sort(function (a, b) { return b.e.ts - a.e.ts; });
   }
 
-  var VIEW_ICONS = { Tableau: 'table', Gantt: 'timeline', Kanban: 'layout-kanban', Mindmap: 'hierarchy-2', Documents: 'file-text', Dashboard: 'layout-dashboard', Parcours: 'route', Notes: 'notes', 'Entités': 'stack-2', Assistant: 'message-chatbot', 'Paramètres': 'settings' };
-  var TYPE_LABELS = { archive: 'Archivage', create: 'Création', edit: 'Modification', progress: 'Progrès', field: 'Champ', dates: 'Dates', move: 'Déplacement', reorder: 'Réorganisation', delete: 'Suppression', merge: 'Fusion' };
+  var VIEW_ICONS = { Tableau: 'table', Gantt: 'timeline', Kanban: 'layout-kanban', Mindmap: 'hierarchy-2', Documents: 'file-text', Dashboard: 'layout-dashboard', Parcours: 'route', Notes: 'notes', 'Entités': 'stack-2', Assistant: 'message-chatbot', 'Paramètres': 'settings', Calendrier: 'calendar', Automatisations: 'bolt' };
+  var VERBS = { archive: 'Archivé', create: 'Créé', edit: 'Modifié', progress: 'Avancé', field: 'Modifié', dates: 'Planifié', move: 'Déplacé', reorder: 'Réordonné', delete: 'Supprimé', merge: 'Fusionné' };
+  // What some views wrote about an entry says more than its type.
+  var SAID = [[/^renomm/i, 'Renommé'], [/^désarchiv/i, 'Désarchivé'], [/^progrès/i, 'Avancé'], [/^dépendances/i, 'Lié'], [/^déplac/i, 'Déplacé']];
   var COLUMNS = [
     { key: 'action', label: 'Action', icon: 'bolt' },
     { key: 'title', label: 'Élément', icon: 'cards' },
@@ -52,14 +57,39 @@
     { key: 'time', label: 'Quand', icon: 'clock' },
   ];
 
+  /** Pure: what was done, always as a verb. */
+  function actionOf(e) {
+    var said = SAID.filter(function (s) { return s[0].test(e.verb || ''); })[0];
+    if (said) return said[1];
+    if (e.type === 'progress' && typeof e.afterVal === 'boolean') return e.afterVal ? 'Terminé' : 'Rouvert';
+    return VERBS[e.type] || 'Modifié';
+  }
+
+  /** Pure: how long ago, in words. */
+  function ago(ts, now) {
+    var min = Math.floor(Math.max(0, (now || Date.now()) - ts) / 60000);
+    if (min < 1) return 'à l’instant';
+    if (min < 60) return 'il y a ' + min + ' min';
+    if (min < 1440) return 'il y a ' + Math.floor(min / 60) + ' h';
+    var days = Math.round((new Date(now || Date.now()).setHours(0, 0, 0, 0) - new Date(ts).setHours(0, 0, 0, 0)) / 86400000);
+    if (days <= 1) return 'hier';
+    if (days < 30) return 'il y a ' + days + ' j';
+    if (days < 365) return 'il y a ' + Math.floor(days / 30) + ' mois';
+    var years = Math.floor(days / 365);
+    return 'il y a ' + years + (years > 1 ? ' ans' : ' an');
+  }
+
   /** Pure: the text of one column for one collected entry ('time' is the timestamp). */
   function value(x, key) {
     var e = x.e;
     if (key === 'time') return e.ts;
     if (key === 'view') return x.view;
     if (key === 'title') return e.title || 'Sans titre';
-    if (key === 'action') return e.verb || e.label || TYPE_LABELS[e.type] || e.type;
-    return e.detail || (e.before || e.after ? String(e.before || '(vide)') + ' → ' + String(e.after || '(vide)') : '');
+    if (key === 'action') return actionOf(e);
+    if (e.detail) return e.detail;
+    if (e.before || e.after) return String(e.before || '(vide)') + ' → ' + String(e.after || '(vide)');
+    if (e.type === 'field') return e.label || '';
+    return /[«→]|^dépendances/.test(e.verb || '') ? e.verb : '';
   }
 
   /** Pure: a sorted copy. dir is 1 (ascending) or -1; empty values stay last, ties newest first. */
@@ -85,7 +115,7 @@
     var query = '';
     var list = h('div', { class: 'hs-list', role: 'table' });
     var count = h('span', { class: 'cs-count' });
-    var search = h('input', { type: 'search', class: 'cs-search', placeholder: 'Chercher…', 'aria-label': 'Chercher dans l’historique' });
+    var search = h('input', { type: 'search', class: 'cs-search', placeholder: 'Chercher', 'aria-label': 'Chercher dans l’historique' });
 
     // The sort lives in the URL (?tri=vue&sens=asc is restored by a link).
     var params = new URLSearchParams((global.location && global.location.search) || '');
@@ -112,16 +142,24 @@
     function line(x) {
       var e = x.e;
       var meta = types[e.type] || { icon: 'pencil' };
-      var d = new Date(e.ts);
-      var time = d.toTimeString().slice(0, 5);
-      var when = sortKey === 'time' ? time : d.toLocaleDateString('fr-CA').slice(5) + ' ' + time;
-      return h('div', { class: 'hs-row' + (e.state === 'undone' ? ' is-undone' : ''), role: 'row' }, [
+      var full = new Date(e.ts).toLocaleString('fr-CA');
+      var row = h('div', { class: 'hs-row hs-item' + (e.state === 'undone' ? ' is-undone' : ''), role: 'row', tabindex: '0' }, [
         h('span', { class: 'hs-action', role: 'cell' }, [icon(meta.icon), h('span', { text: value(x, 'action') })]),
         h('span', { class: 'hs-title', role: 'cell', text: value(x, 'title') }),
         h('span', { class: 'hs-detail', role: 'cell', text: value(x, 'detail') }),
         h('span', { class: 'hs-view', role: 'cell' }, [icon(VIEW_ICONS[x.view] || 'eye'), h('span', { text: x.view })]),
-        h('span', { class: 'hs-time', role: 'cell', title: d.toLocaleString('fr-CA'), text: when }),
+        h('span', { class: 'hs-time', role: 'cell', title: full, text: ago(e.ts) }),
       ]);
+      function compare() {
+        global.HistoryCompare.open(e, { title: value(x, 'title'), sub: [value(x, 'action'), x.view, full].join(' · ') });
+      }
+      row.addEventListener('click', compare);
+      row.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault();
+        compare();
+      });
+      return row;
     }
 
     function draw() {
@@ -156,12 +194,14 @@
 
     search.addEventListener('input', function () { query = search.value; draw(); });
     global.addEventListener('storage', draw);
+    // Relative times go stale on an open page.
+    global.setInterval(draw, 60000);
     root.textContent = '';
-    root.appendChild(h('div', { class: 'st-head' }, [h('h1', { text: 'Historique' }), count, search]));
+    root.appendChild(h('div', { class: 'st-head' }, [h('h1', { text: 'Historique' }), count, h('label', { class: 'cs-search-box hs-search' }, [icon('search'), search])]));
     root.appendChild(list);
     draw();
   }
 
-  global.HistoryPage = { mount: mount, collect: collect, viewOf: viewOf, sortRows: sortRows };
+  global.HistoryPage = { mount: mount, collect: collect, viewOf: viewOf, sortRows: sortRows, actionOf: actionOf, ago: ago };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.HistoryPage;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -89,6 +89,9 @@
     .examples .sample { display: flex; align-items: center; gap: 10px; font-size: 14px; }
     .examples .sample img { width: 24px; height: 24px; display: block; flex: none; }
     .examples .done { color: var(--ink-2); font-weight: 400; }
+    .element svg { width: 96px; height: 96px; display: block; }
+    .badge-play { display: block; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+    .badge-play:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
     .hidden { display: none !important; }
     @media (max-width: 640px) {
       .grid { grid-template-columns: 1fr; }
@@ -110,6 +113,10 @@
     <div class="tools">
       <button type="button" class="btn" data-set-lang="fr" aria-pressed="true">Français</button>
       <button type="button" class="btn" data-set-lang="en" aria-pressed="false">English</button>
+      <a class="btn" href="/brand/avatar/">Avatar</a>
+      <a class="btn" href="/brand/design/language/">
+        <span data-lang="fr">Langage visuel</span><span data-lang="en" hidden>Design language</span>
+      </a>
     </div>
   </header>
 
@@ -259,6 +266,42 @@
     </figure>
   </div>
 
+  <h2 id="badges">
+    <span data-lang="fr">Icônes animées</span><span data-lang="en" hidden>Animated icons</span>
+  </h2>
+  <div class="elements">
+    <article class="element">
+      <button type="button" class="badge-play" data-badge aria-label="Réussi">
+        <img src="../assets/badges/success.svg" alt="" width="96" height="96" />
+      </button>
+      <h3><span data-lang="fr">Réussi</span><span data-lang="en" hidden>Success</span></h3>
+      <p>
+        <span data-lang="fr">Un bleuet vert : le crochet monte sur la couronne, comme dans le logo, puis revient au centre.</span>
+        <span data-lang="en" hidden>A green berry: the checkmark climbs onto the crown, as in the logo, then returns to the centre.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/badges/success.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+    <article class="element">
+      <button type="button" class="badge-play" data-badge aria-label="Erreur">
+        <img src="../assets/badges/error.svg" alt="" width="96" height="96" />
+      </button>
+      <h3><span data-lang="fr">Erreur</span><span data-lang="en" hidden>Error</span></h3>
+      <p>
+        <span data-lang="fr">Un bleuet rouge : le x monte sur la couronne, puis revient au centre.</span>
+        <span data-lang="en" hidden>A red berry: the x climbs onto the crown, then returns to the centre.</span>
+      </p>
+      <div class="downloads">
+        <a class="btn" href="../assets/badges/error.svg" download>
+          <span data-lang="fr">Télécharger le SVG</span><span data-lang="en" hidden>Download SVG</span>
+        </a>
+      </div>
+    </article>
+  </div>
+
   <h2>
     <span data-lang="fr">Couleurs</span><span data-lang="en" hidden>Colours</span>
   </h2>
@@ -324,6 +367,7 @@
 
 <script src="../components/shared/brand.js"></script>
 <script src="brand-logotype.js"></script>
+<script src="brand-badges.js"></script>
 <script>
   (function () {
     var brand = window.PriorityBrand;

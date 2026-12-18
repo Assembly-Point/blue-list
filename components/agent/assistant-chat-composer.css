@@ -46,9 +46,15 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--tp-primary) !important;
-  color: var(--tp-primary-text, #fff) !important;
+  background: var(--tp-text) !important;
+  color: var(--tp-surface) !important;
 }
-.tp-page--priority.tp-page--assistant .agent-composer--dock .agent-send-btn.ad-dock-send:hover { background: var(--tp-primary-hover) !important; }
 .tp-page--priority.tp-page--assistant .agent-composer--dock:not(.has-files):has(.agent-composer-input:placeholder-shown) .ad-dock-send { opacity: 0.55; }
 .tp-page--priority.tp-page--assistant .agent-composer--dock .ad-dock-send .ti { color: inherit !important; }
+/* The composer's own stop button replaces the pill on the waiting row. */
+.tp-page--priority.tp-page--assistant .agent-turn-status .agent-turn-btn { display: none; }
+/* Not connected: the connect card is the only thing to act on, so the message box must not be drawn (display:flex beat [hidden]). */
+.tp-page--priority.tp-page--assistant .agent-composer[hidden],
+.tp-page--priority.tp-page--assistant .agent-composer-foot[hidden] {
+  display: none !important;
+}

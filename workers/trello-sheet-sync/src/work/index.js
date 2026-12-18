@@ -1,6 +1,7 @@
 // Router for https://alderoberge.com/work/* and /life/* (Worker routes next to /storage on the same zone) and for
 // https://bluelist.io/app/* (the open app: any Google account, a board of its own, see app.js).
 //   /<app>/api/*   JSON API, Google sign-in and the session cookie (see api.js)
+//   /<app>/api/v1/* the public API for outside clients such as ChatGPT, with a bearer key (see api-v1.js)
 //   /<app>/sdk.js  the Trello SDK stand-in
 //   /<app>/*.html  the Power-Up pages, served from bluelist.io through this Worker with the Trello SDK
 //                  script swapped for the stand-in; they need a session, everything else is public static
@@ -9,9 +10,14 @@
 // Power-Up data and its own session cookie; only /work is wired to the Google Sheet sync.
 
 import { NotAllowedError, OPEN_APP, WORK_APP, finishGoogleSignIn, isConfigured, publicOrigin, readSession, sessionCookie, startGoogleSignIn } from './auth.js';
-import { allData, boot, changes, jsonResponse, proxyTrello, rpc } from './api.js';
+import { allData, boot, changes, jsonResponse, proxyTrello, rpc, storeOf } from './api.js';
+import { statusReport } from './status.js';
 import { handleAppApi, handleAppAuth, homeView } from './app.js';
+import { erasedMarks, liveSession } from './ended.js';
 import { identityOf } from './native.js';
+import { handleAutomations, handleHook } from './automations/routes.js';
+import { handleV1 } from './api-v1.js';
+import { handleNotifications, handleTelegramBot } from './notify/routes.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
 const DEFAULT_ASSETS = 'https://bluelist.io';
@@ -113,7 +119,7 @@ async function handleAuth(request, env, url, app) {
   const route = url.pathname.slice(`${app.prefix}/api/auth`.length);
   if (app.open) {
     if (request.method === 'POST' && (!sameOrigin(request) || !request.headers.get('origin'))) return jsonResponse({ error: 'bad_origin' }, 403);
-    const handled = await handleAppAuth(request, env, url, await readSession(request, env, app), route);
+    const handled = await handleAppAuth(request, env, url, await liveSession(request, env, app), route);
     return handled || jsonResponse({ error: 'not found' }, 404);
   }
   if (route === '/google') {
@@ -142,10 +148,38 @@ function logout(request, app) {
 async function handleApi(request, env, ctx, url, worker, app) {
   const base = `${app.prefix}/api`;
   if (url.pathname === `${base}/health`) return jsonResponse({ ok: true, signInConfigured: isConfigured(env, app) });
+  if (url.pathname === `${base}/status` && request.method === 'GET') {
+    const probes = [
+      // Its own empty object: the route is public, so no account's store is opened.
+      { id: 'storage', name: 'Base de données', run: () => env.WORK_STORE.get(env.WORK_STORE.idFromName('status')).getValue('meta', 'ping') },
+      {
+        id: 'site',
+        name: 'Fichiers du site',
+        run: async () => {
+          const res = await fetchAsset(env, 'build-info.json', request);
+          if (!res.ok) throw new Error(String(res.status));
+        },
+      },
+    ];
+    return jsonResponse(await statusReport({ request, probes, signInConfigured: isConfigured(env, app) }));
+  }
+  if (app.open && url.pathname.startsWith(`${base}/hook/`)) return handleHook(request, env, url);
+  if (app.open && url.pathname === `${base}/notify/telegram`) return handleTelegramBot(request, env);
   if (url.pathname.startsWith(`${base}/auth/`)) return handleAuth(request, env, url, app);
+  // The public API (ChatGPT Actions...): a bearer key instead of the cookie, except for the page that makes the key.
+  if (url.pathname === `${base}/v1` || url.pathname.startsWith(`${base}/v1/`)) {
+    return handleV1(request, env, url, app, {
+      origin: publicOrigin(request, env),
+      session: () => liveSession(request, env, app),
+      sameSite: () => sameOrigin(request) && !!request.headers.get('origin'),
+      envFor: (user) => (app.open ? accountEnv(env, user) : env),
+    });
+  }
 
   const user = await readSession(request, env, app);
   if (!user) return jsonResponse({ error: 'unauthorized' }, 401);
+  // Signed in before the account was deleted elsewhere: the header makes that tab reload onto the sign-in page.
+  if (app.open && !(await liveSession(request, env, app))) return jsonResponse({ error: 'account_deleted' }, 409, { 'x-account-changed': '1' });
   if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOrigin(request)) return jsonResponse({ error: 'bad_origin' }, 403);
   if (app.open) {
     // A tab opened under another account (switched elsewhere) must not read or write this one.
@@ -156,6 +190,10 @@ async function handleApi(request, env, ctx, url, worker, app) {
 
   try {
     if (app.open) {
+      const automations = await handleAutomations(request, env, url, user, url.pathname.slice(base.length), publicOrigin(request, env));
+      if (automations) return automations;
+      const notifications = await handleNotifications(request, env, url, user, url.pathname.slice(base.length), publicOrigin(request, env));
+      if (notifications) return notifications;
       const handled = await handleAppApi(request, env, url, user);
       if (handled) return handled;
     }
@@ -229,7 +267,7 @@ const htmlHeaders = { 'content-type': 'text/html; charset=utf-8', 'cache-control
 async function handlePage(request, env, url, app) {
   let path = url.pathname.slice(`${app.prefix}/`.length);
   if (!path) {
-    const user = await readSession(request, env, app);
+    const user = await liveSession(request, env, app);
     if (!user) return new Response(signInPage(url.searchParams.get('signin'), app), { status: signInStatus(request, app), headers: htmlHeaders });
     return redirect(`${app.prefix}/${homeView(request)}`);
   }
@@ -248,17 +286,19 @@ async function handlePage(request, env, url, app) {
   const isHtml = path.endsWith('.html');
   let config = null;
   if (isHtml) {
-    const user = await readSession(request, env, app);
+    const user = await liveSession(request, env, app);
     if (!user) return new Response(signInPage(undefined, app), { status: signInStatus(request, app), headers: htmlHeaders });
     const info = await boot(app.open ? accountEnv(env, user) : env, user, publicOrigin(request, env));
     // The account id stays on the server: the page only needs who is signed in.
     config = { board: info.board, member: info.member, user: { email: user.email, name: user.name, picture: user.picture }, app: app.name };
+    // This browser drops whatever it kept from before the data was erased (work-saves.js).
+    if (app.open) config.erasedAt = (await erasedMarks(env, user, { fresh: true })).erasedAt || 0;
   }
   const res = await fetchAsset(env, path, request);
   // A signed-in person who follows a dead address lands on their board rather than on a bare 404.
   if (app.open && isHtml && res.status === 404) return redirect(`${app.prefix}/${homeView(request)}`);
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
-  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|account|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
+  if (!isHtml) return new Response(res.body, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream', ...(isWorker ? { 'service-worker-allowed': `${app.prefix}/` } : {}), 'cache-control': /work-(sdk|saves|account|sw).js$/.test(path) ? 'no-cache' : url.searchParams.has('v') || path.startsWith('components/b/') ? 'public, max-age=31536000, immutable' : 'public, max-age=60' } });
   let html = rewriteHtml(await res.text(), config, app);
   // Only on the public site: local development has no static copy under /app/.
   if (app.open && url.hostname === new URL(assetsOrigin(env)).hostname) html = useStaticScripts(html);

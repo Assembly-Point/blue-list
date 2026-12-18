@@ -136,6 +136,13 @@ html body.tp-page--has-tabs {
   text-decoration: none;
   cursor: pointer;
 }
+/* A button-made header icon (theme, search) must not show the browser border and grey fill. */
+button.vt-util {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
 .vt-util:hover {
   color: var(--tp-text);
   background: var(--tp-surface-hover);
@@ -147,6 +154,22 @@ html body.tp-page--has-tabs {
 }
 .vt-util .ti {
   font-size: 18px;
+}
+.vt-dr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--tp-text-muted);
+  opacity: 0.8;
+}
+.vt-dr[hidden] { display: none; }
+.vt-dr .ti { font-size: 16px; flex: none; }
+@media (max-width: 760px) {
+  .vt-dr span { display: none; }
 }
 /* Search icon: touch has no Ctrl+F, so it shows on phones and touch screens only (a button, so reset the look). */
 .vt-util.vt-search {

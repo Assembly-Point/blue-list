@@ -125,7 +125,7 @@
       var created = await rest(t, '/cards?' + query({ idList: ctx.lists[card.list].id, name: card.name, pos: 'bottom' }), 'POST');
       var patch = {};
       if (card.desc) patch.desc = card.desc;
-      if (card.label) patch.idLabels = ctx.labels[card.label].id;
+      patch.idLabels = (card.label ? [ctx.labels[card.label].id] : []).concat(ctx.labels[data.TEST_LABEL.name].id).join(',');
       if (card.start != null) patch.start = isoDay(card.start, ctx.now) + 'T12:00:00.000Z';
       if (card.due != null) patch.due = isoDay(card.due, ctx.now) + 'T21:00:00.000Z';
       if (card.done) patch.dueComplete = true;
@@ -184,7 +184,7 @@
       var doc = data.DOCS[i];
       if (byName(docs, doc.title)) continue;
       progress('Documents', i + 1, data.DOCS.length);
-      await DT.createDoc(t, doc.title, doc.body, { props: { tags: doc.tags } });
+      await DT.createDoc(t, doc.title, doc.body, { props: { tags: doc.tags + '|test' } });
       added++;
     }
     return added;
@@ -204,10 +204,15 @@
     var boardId = String((board && board.id) || board);
 
     progress('Listes');
-    var lists = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/lists', 'GET'), data.LISTS, function (name) {
-      return rest(t, '/lists?' + query({ name: name, idBoard: boardId, pos: 'bottom' }), 'POST');
+    var made = (await t.get('board', 'shared', 'demoLists')) || [];
+    var lists = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/lists', 'GET'), data.LISTS, async function (name) {
+      var list = await rest(t, '/lists?' + query({ name: name, idBoard: boardId, pos: 'bottom' }), 'POST');
+      made = made.concat([list.id]);
+      // Noted right away, so an interrupted run can still be undone.
+      await t.set('board', 'shared', 'demoLists', made);
+      return list;
     });
-    var labels = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/labels', 'GET'), data.LABELS, function (l) {
+    var labels = await ensureNamed(t, await rest(t, '/boards/' + boardId + '/labels', 'GET'), data.LABELS.concat([data.TEST_LABEL]), function (l) {
       return rest(t, '/labels?' + query({ name: l.name, color: l.color, idBoard: boardId }), 'POST');
     });
     progress('Lieux et personnes');

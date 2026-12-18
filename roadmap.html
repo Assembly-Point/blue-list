@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Feuille de route · Blue List</title>
   <meta name="description" content="Ce que Blue List construit, ce qui s’en vient, et les idées sur lesquelles voter." />
@@ -16,23 +17,24 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Blue List, un bleuet : Vos tâches, enfin sous un ciel dégagé." />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0B4FB3" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
-  <script src="./components/shared/theme.js"></script>
-  <link rel="stylesheet" href="./components/shared/site-page.css" />
-  <link rel="stylesheet" href="./components/roadmap/roadmap-ui.css" />
-  <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css" />
+  <meta http-equiv="refresh" content="0; url=./about?section=roadmap" />
 </head>
 <body>
-  <main class="sp-main rm-main">
-    <nav class="sp-nav"><a href="./">Blue List</a> <a href="./changelog">Nouveautés</a> <a href="./status">État</a></nav>
-    <h1>Feuille de route</h1>
-    <div id="roadmap" class="rm-root" aria-live="polite"></div>
-  </main>
-  <script src="./components/roadmap/roadmap-model.js"></script>
-  <script src="./components/roadmap/roadmap-ui.js"></script>
-  <script>RoadmapUI.mount(document.getElementById('roadmap'));</script>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
+  <p><a href="./about?section=roadmap">Feuille de route</a></p>
+  <script>
+    // The page moved into the app: Avancé > À propos. Keeps the query (?tab=projects and the like).
+    (function () {
+      var q = new URLSearchParams(location.search);
+      q.set('section', 'roadmap');
+      location.replace('./about?' + q.toString());
+    })();
+  </script>
 </body>
 </html>

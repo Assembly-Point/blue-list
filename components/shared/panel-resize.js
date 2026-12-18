@@ -22,6 +22,15 @@
     { sel: '.jy-queue', key: 'jy-queue', edge: 'left', min: 200, max: 600, rail: 28, compactAt: 260 },
     { sel: '.kb-detail', key: 'kb-detail', edge: 'left', min: 240, max: 720, rail: 28, compactAt: 280 },
     { sel: '.mm-panel', key: 'mm-panel', edge: 'left', min: 240, max: 720, rail: 28, compactAt: 280 },
+    { sel: '.dc-taskpanel', key: 'dc-taskpanel', edge: 'left', min: 260, max: 760, rail: 28, compactAt: 300 },
+    { sel: '.dc-outline', key: 'dc-outline', edge: 'left', min: 160, max: 480, rail: 28, compactAt: 180 },
+    { sel: '.dh-list', key: 'dh-list', edge: 'left', min: 200, max: 520, rail: 28, compactAt: 240 },
+    { sel: '.cp-aside', key: 'cp-aside', edge: 'left', min: 220, max: 560, rail: 28, compactAt: 0, cssVar: '--cp-aside-w' },
+    { sel: '.cp-rail', key: 'cp-rail', edge: 'right', min: 120, max: 320, rail: 28, compactAt: 0, cssVar: '--cp-rail-w' },
+    { sel: '.cal-side', key: 'cal-side', edge: 'right', min: 200, max: 480, rail: 28, compactAt: 0 },
+    { sel: '.tf-panel', key: 'tf-panel', edge: 'left', min: 280, max: 720, rail: 28, compactAt: 0, cssVar: '--tf-w', noFold: true },
+    { sel: '.k-drawer', key: 'k-drawer', edge: 'right', min: 200, max: 480, rail: 28, compactAt: 0, cssVar: '--k-drawer-w' },
+    { sel: '.agent-chats-layout > .agent-chats', key: 'agent-chats', edge: 'right', min: 180, max: 480, rail: 28, compactAt: 0 },
     { sel: '.jy-detail', key: 'jy-detail', edge: 'top', min: 56, max: 640, rail: 16, compactAt: 90 },
     { sel: '.jy-bar', key: 'jy-bar', edge: 'bottom', min: 44, max: 160, rail: 14, compactAt: 0 },
     { sel: '.sn-top', key: 'top', edge: 'bottom', min: 44, max: 96, rail: 14, compactAt: 0, cssVar: '--sn-h' }
@@ -32,8 +41,14 @@
     var n = Number(size);
     if (!isFinite(n)) n = spec.min;
     var hi = Math.max(spec.min, Math.min(spec.max, limit || spec.max));
-    if (n < spec.min * 0.6) return { size: spec.rail, collapsed: true };
+    if (!spec.noFold && n < spec.min * 0.6) return { size: spec.rail, collapsed: true };
     return { size: Math.round(Math.max(spec.min, Math.min(hi, n))), collapsed: false };
+  }
+
+  /** Pure: the chevron of a panel's handle; it points where a click will move the edge. */
+  function chevron(edge, collapsed) {
+    var dir = { left: ['right', 'left'], right: ['left', 'right'], top: ['down', 'up'], bottom: ['up', 'down'] }[edge];
+    return 'ti ti-chevron-' + dir[collapsed ? 1 : 0];
   }
 
   function density(size, spec, collapsed) {
@@ -57,9 +72,9 @@
   }
 
   var doc = global.document;
-  if (!doc || !doc.body) return { PANELS: PANELS, resolve: resolve, density: density };
+  if (!doc || !doc.body) return { PANELS: PANELS, resolve: resolve, density: density, chevron: chevron };
 
-  var layer = null;
+  var layers = {}; // one for the page, one above dialogs
   var items = []; // { el, spec, grip, chev, st: { size, collapsed } | null }
   var queued = false;
 
@@ -94,8 +109,7 @@
       el.style.flex = '0 0 ' + sz + 'px';
     }
     el.setAttribute('data-pr-size', sz == null ? 'regular' : density(sz, spec, st.collapsed));
-    var dir = { left: ['right', 'left'], top: ['down', 'up'], bottom: ['up', 'down'] }[spec.edge];
-    it.chev.className = 'ti ti-chevron-' + dir[st && st.collapsed ? 1 : 0];
+    it.chev.className = chevron(spec.edge, !!(st && st.collapsed));
     it.grip.setAttribute('aria-expanded', st && st.collapsed ? 'false' : 'true');
   }
 
@@ -109,6 +123,7 @@
   }
 
   function toggle(it) {
+    if (it.spec.noFold) return;
     if (it.st && it.st.collapsed) {
       var back = it.st.last;
       if (back) commit(it, back, false, true);
@@ -127,10 +142,16 @@
     place(it);
   }
 
+  /** For a view's own widen button: drops the dragged size so the view's CSS applies again. */
+  function release(el) {
+    items.forEach(function (it) { if (it.el === el) reset(it); });
+  }
+
   function place(it) {
     var r = it.el.getBoundingClientRect();
     var g = it.grip;
     var hidden = !it.el.isConnected || it.el.hidden || (!r.width && !r.height) ||
+      global.getComputedStyle(it.el).visibility === 'hidden' ||
       (global.matchMedia && global.matchMedia('(max-width: 760px), (pointer: coarse)').matches);
     g.hidden = !!hidden;
     if (hidden) return;
@@ -163,7 +184,7 @@
     b.title = 'Replier ou déplier';
     var i = doc.createElement('i');
     b.appendChild(i);
-    g.appendChild(b);
+    if (!it.spec.noFold) g.appendChild(b);
     it.grip = g;
     it.chev = i;
 
@@ -207,12 +228,13 @@
       if (it.st && it.st.collapsed) { toggle(it); return; }
       commit(it, sizeOf(it) + (e.key === grow ? 16 : -16), false, true);
     });
-    if (!layer) {
-      layer = doc.createElement('div');
-      layer.className = 'pr-layer';
-      doc.body.appendChild(layer);
+    var cls = it.el.closest('[role="dialog"]') ? 'pr-layer is-over' : 'pr-layer';
+    if (!layers[cls]) {
+      layers[cls] = doc.createElement('div');
+      layers[cls].className = cls;
+      doc.body.appendChild(layers[cls]);
     }
-    layer.appendChild(g);
+    layers[cls].appendChild(g);
   }
 
   function attach(el, spec) {
@@ -253,7 +275,8 @@
   function start() {
     var mo = new global.MutationObserver(function (records) {
       for (var n = 0; n < records.length; n++) {
-        if (!layer || !layer.contains(records[n].target)) { schedule(); return; }
+        var el = records[n].target;
+        if (!(el.closest && el.closest('.pr-layer'))) { schedule(); return; }
       }
     });
     mo.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
@@ -265,5 +288,5 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
   else start();
 
-  return { PANELS: PANELS, resolve: resolve, density: density, attach: attach, sync: sync };
+  return { PANELS: PANELS, resolve: resolve, density: density, chevron: chevron, attach: attach, sync: sync, release: release };
 });

@@ -108,6 +108,12 @@
 
   function setMode(m) {
     write(MODE_KEY, m === 'light' || m === 'dark' ? m : 'auto');
+    // Back to auto: drop the remembered forced look so the next page does not paint it first.
+    if (m !== 'light' && m !== 'dark') {
+      try { if (global.localStorage) global.localStorage.removeItem(COLOR_MODE_KEY); } catch (e) { /* storage unavailable */ }
+      var r = global.document && global.document.documentElement;
+      if (r) { r.removeAttribute('data-color-mode'); r.style.backgroundColor = ''; }
+    }
     apply();
   }
 
@@ -121,6 +127,15 @@
     rootBackground: rootBackground,
     apply: apply,
   };
+
+  // Views kept alive in other frames hear the change through storage, so one switch changes every one of them.
+  if (global.addEventListener) {
+    global.addEventListener('storage', function (e) {
+      if (e.key && e.key !== MODE_KEY && e.key !== STYLE_KEY && e.key !== COLOR_MODE_KEY) return;
+      if (e.key === MODE_KEY && mode() === 'auto' && global.document) global.document.documentElement.removeAttribute('data-color-mode');
+      apply();
+    });
+  }
 
   resetGreenOnce();
   apply();

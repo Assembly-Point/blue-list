@@ -8,8 +8,8 @@
               (")_(")
 -->
   <link rel="stylesheet" href="./components/shared/vvd-icons.generated.css">
-<script>(function(){try{var m="font-family:'JetBrains Mono',Consolas,monospace;white-space:pre;",o=m+"color:#e08a4f;font-weight:bold;";console.log("%c             (\\     /)",m);console.log("%c             ( \\___/ )",m);console.log("%c              (='.'=)%c    Blue List",m,o);console.log('%c              (")_(")',m);}catch(e){}})();</script>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blue List</title>
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
@@ -18,6 +18,7 @@
   <script src="./components/shared/version.js"></script>
   <script src="./components/shared/debug-log.js"></script>
   <script src="./components/shared/capabilities.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/view-stack.js"></script>
@@ -102,6 +103,9 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <script src="./components/agent/agent-memory.js"></script>
   <script src="./components/profile/user-profile.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -118,6 +122,11 @@
   <script src="./components/shared/context-menu-builders.js"></script>
 </head>
 <body>
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
 
 <script>
   const IN_TRELLO = window.self !== window.top;
@@ -254,15 +263,16 @@
       });
     }
 
+    // Served by the app itself (assets/trello, written by `npm run icons`).
+    var buttonIcon = function (name) { return PriorityTrello.pageUrl('./assets/trello/' + name + '.svg'); };
+
     // "Blue List · mis à jour il y a …" for a title bar; the plain name when the build time is unknown.
     function appTitleWithAge(t, appName) {
       if (!window.BuildVersion || typeof BuildVersion.titleWithAge !== 'function') {
         return Promise.resolve(appName);
       }
       var sign = function (url) { return typeof t.signUrl === 'function' ? t.signUrl(url) : url; };
-      // Served by the app itself (assets/trello, written by `npm run icons`).
-      var buttonIcon = function (name) { return PriorityTrello.pageUrl('./assets/trello/' + name + '.svg'); };
-      return BuildVersion.titleWithAge(appName, sign('./build-info.json'), sign('./index.html'));
+return BuildVersion.titleWithAge(appName, sign('./build-info.json'), sign('./index.html'));
     }
 
     async function openCompletionPopup(t) {
@@ -288,7 +298,8 @@
       if (restoreTried) return;
       restoreTried = true;
       t.board('id').then(function (b) {
-        var saved = ViewTabs.lastView(b && b.id);
+        // A marked home (side panel) wins over the last view looked at.
+        var saved = (ViewTabs.home() || '').split(':')[0] || ViewTabs.lastView(b && b.id);
         if (Object.prototype.hasOwnProperty.call(VIEWS, saved)) return openView(t, saved, VIEWS[saved]);
       }).catch(function () {});
     }

@@ -47,4 +47,37 @@ describe('TpErrors', () => {
     assert.equal(calls.length, 2);
     assert.match(calls[1][0], /FATAL/);
   });
+
+  it('names the cause of an assistant error and the action that fixes it', () => {
+    const { explain } = loadComponent('shared/error-panel.js').TpErrors;
+    const kindAndFix = (t) => { const e = explain(t, 'assistant'); return [e.kind, e.action]; };
+    assert.deepEqual(kindAndFix('Crédits épuisés chez le fournisseur d’IA.'), ['credits', 'provider']);
+    assert.deepEqual(kindAndFix('Insufficient credits'), ['credits', 'provider']);
+    assert.deepEqual(kindAndFix('User not found.'), ['auth', 'provider']);
+    assert.deepEqual(kindAndFix('Invalid API key'), ['auth', 'provider']);
+    assert.deepEqual(kindAndFix('Impossible de joindre le fournisseur.'), ['network', 'retry']);
+    assert.deepEqual(kindAndFix('Rate limit exceeded'), ['busy', 'retry']);
+    assert.deepEqual(kindAndFix('Réponse illisible'), ['unknown', 'retry']);
+  });
+
+  it('keeps the provider wording only where it adds to the explanation', () => {
+    const { explain } = loadComponent('shared/error-panel.js').TpErrors;
+    assert.equal(explain('User not found.', 'assistant').raw, 'User not found.');
+    assert.equal(explain('Crédits épuisés chez le fournisseur d’IA.', 'assistant').raw, '');
+    assert.equal(explain('Réponse illisible').why, 'Réponse illisible');
+  });
+
+  it('never shows raw HTML or JSON from a service, and cuts long text', () => {
+    const { explain } = loadComponent('shared/error-panel.js').TpErrors;
+    const html = explain('<html><body>502 Bad Gateway</body></html>', 'assistant');
+    assert.equal(html.kind, 'server');
+    assert.equal(html.raw, '');
+    assert.doesNotMatch(html.why, /</);
+    assert.equal(explain('HTTP 500 internal server error', 'assistant').kind, 'server');
+    const json = explain('{"error":{"message":"boom"}}');
+    assert.equal(json.kind, 'unknown');
+    assert.doesNotMatch(json.why, /[{<]/);
+    assert.ok(explain('x'.repeat(900)).why.length <= 200);
+    assert.equal(explain('429 <b>Too many</b>', 'assistant').raw, '');
+  });
 });

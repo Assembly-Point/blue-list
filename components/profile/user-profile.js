@@ -26,7 +26,7 @@
 
   var STORAGE_KEY = 'userProfile';
   var MAX_NAME = 80;
-  var MAX_ROLE = 80;
+  var MAX_ROLE = 340; // several role tags joined by ", "
   var MAX_NOTES = 400;
   var MAX_AGENT_NAME = 40;
   var MAX_AGENT_PERSONALITY = 900;
@@ -46,59 +46,103 @@
     return loadCache.profile;
   }
 
-  /** Stable identity palette for the assistant face (member-scoped). */
-  var AGENT_COLOR_KEYS = [
-    'orange',
-    'yellow',
-    'green',
-    'purple',
-    'blue',
-    'pink',
-    'red',
-    'teal',
-    'coral',
-    'sky'
-  ];
+  /** Stable identity palette for the assistant face (member-scoped): the shades of a blueberry. */
+  var AGENT_COLOR_KEYS = ['sky', 'blue', 'indigo', 'navy', 'purple', 'plum', 'mauve'];
 
   var AGENT_COLOR_LABELS = {
-    orange: 'Orange',
-    yellow: 'Jaune',
-    green: 'Vert',
+    sky: 'Givre',
+    blue: 'Bleuet',
+    indigo: 'Indigo',
+    navy: 'Nuit',
     purple: 'Violet',
-    blue: 'Bleu',
-    pink: 'Rose',
-    red: 'Rouge',
-    teal: 'Turquoise',
-    coral: 'Corail',
-    sky: 'Ciel'
-  };
-
-  /** Mid swatch hex for each named aura (matches the face gradient mid stop). */
-  var AGENT_COLOR_HEX = {
-    orange: '#f5b58a',
-    yellow: '#f5d76e',
-    green: '#8fd86a',
-    purple: '#b48ae0',
-    blue: '#7eb2f0',
-    pink: '#f095b8',
-    red: '#f08070',
-    teal: '#5ecfb8',
-    coral: '#f0a078',
-    sky: '#8ec8e8'
+    plum: 'Prune',
+    mauve: 'Mauve'
   };
 
   var AGENT_COLOR_PALETTES = {
-    orange: { hi: '#ffe0c2', mid: '#f5b58a', lo: '#e8956a', glow: '#c4794a' },
-    yellow: { hi: '#fff6c8', mid: '#f5d76e', lo: '#e0b83a', glow: '#d4a017' },
-    green: { hi: '#d8f5c8', mid: '#8fd86a', lo: '#5aa843', glow: '#4a8f38' },
-    purple: { hi: '#e8d4ff', mid: '#b48ae0', lo: '#8a5cbf', glow: '#6f3fa8' },
-    blue: { hi: '#cfe4ff', mid: '#7eb2f0', lo: '#4a86d4', glow: '#3a6fb3' },
-    pink: { hi: '#ffd6e8', mid: '#f095b8', lo: '#d96a94', glow: '#c24f7c' },
-    red: { hi: '#ffd0c8', mid: '#f08070', lo: '#d14a3a', glow: '#b9382a' },
-    teal: { hi: '#c8f5ee', mid: '#5ecfb8', lo: '#2fa892', glow: '#1f8a78' },
-    coral: { hi: '#ffd8c8', mid: '#f0a078', lo: '#e07850', glow: '#c45f38' },
-    sky: { hi: '#dff4ff', mid: '#8ec8e8', lo: '#5aa8d0', glow: '#3f8ab3' }
+    sky: { hi: '#e6efff', mid: '#a8c3f7', lo: '#7f9fe6', glow: '#5f80cc' },
+    blue: { hi: '#b9cbff', mid: '#7391f2', lo: '#4f6bdc', glow: '#3f57bf' },
+    indigo: { hi: '#a9aef5', mid: '#5f66dd', lo: '#4249bd', glow: '#353ba3' },
+    navy: { hi: '#8f9de0', mid: '#4a5ab4', lo: '#333f8f', glow: '#2a3478' },
+    purple: { hi: '#d3c5ff', mid: '#937ae6', lo: '#6f55c8', glow: '#5a43ab' },
+    plum: { hi: '#bfa0e6', mid: '#7a52b8', lo: '#5a3896', glow: '#492c7d' },
+    mauve: { hi: '#eccdf2', mid: '#b98ad6', lo: '#9566b8', glow: '#7a4f9c' }
   };
+
+  /** Mid swatch hex for each named shade (the face gradient mid stop). */
+  var AGENT_COLOR_HEX = {};
+  AGENT_COLOR_KEYS.forEach(function (key) {
+    AGENT_COLOR_HEX[key] = AGENT_COLOR_PALETTES[key].mid;
+  });
+
+  /** Colour names from before the blueberry palette: a stored one becomes the nearest shade. */
+  var AGENT_COLOR_LEGACY = {
+    orange: 'blue',
+    yellow: 'sky',
+    green: 'sky',
+    teal: 'sky',
+    pink: 'mauve',
+    coral: 'mauve',
+    red: 'plum'
+  };
+
+  /** Other words for a shade, and plain colour words that are not a shade (kept as a custom hex). */
+  var AGENT_COLOR_ALIASES = {
+    bleu: 'blue', bleuet: 'blue', blueberry: 'blue',
+    ciel: 'sky', givre: 'sky', frost: 'sky',
+    nuit: 'navy', marine: 'navy', midnight: 'navy',
+    violet: 'purple', lavender: 'purple', lavande: 'purple',
+    prune: 'plum',
+    rose: 'mauve', lilas: 'mauve', lilac: 'mauve',
+    jaune: '#f5d76e', gold: '#f5d76e', amber: '#f5d76e', dore: '#f5d76e', 'dor\u00e9': '#f5d76e',
+    peach: '#f5b58a', warm: '#f5b58a',
+    vert: '#8fd86a', lime: '#8fd86a',
+    mint: '#5ecfb8', turquoise: '#5ecfb8', cyan: '#5ecfb8',
+    rouge: '#f08070',
+    corail: '#f0a078'
+  };
+
+  var BERRY_EYE = '#1b2350';
+
+  /** Beret worn now and then, drawn on top of the 40x40 body. */
+  var BERRY_HAT =
+    '<g class="agent-face-hat" transform="rotate(-9 20 7)">' +
+    '<path d="M20 3.6c.3-1.3 1.1-2 2.1-2.2" fill="none" stroke="#2a3170" stroke-width="1.3" stroke-linecap="round"/>' +
+    '<ellipse cx="20" cy="7.4" rx="11.6" ry="4.7" fill="#2a3170"/>' +
+    '<ellipse cx="16.6" cy="5.8" rx="5" ry="1.5" fill="#fff" opacity="0.13"/>' +
+    '</g>';
+
+  /** The plump body (gradient + shape + soft highlight) for a 40x40 viewBox. */
+  function berryBodySvg(gradId, palette) {
+    return (
+      '<defs><radialGradient id="' + gradId + '" cx="38%" cy="26%" r="82%">' +
+      '<stop class="agent-face-skin-stop" offset="0%" stop-color="' + palette.hi + '"/>' +
+      '<stop class="agent-face-skin-stop" offset="48%" stop-color="' + palette.mid + '"/>' +
+      '<stop class="agent-face-skin-stop" offset="100%" stop-color="' + palette.lo + '"/>' +
+      '</radialGradient></defs>' +
+      '<path class="agent-face-bg" fill="url(#' + gradId + ')" ' +
+      'd="M20 5.5C29.5 5.5 37 12.5 38 22.5C38.8 31 34 35.5 20 35.5C6 35.5 1.2 31 2 22.5C3 12.5 10.5 5.5 20 5.5Z"/>' +
+      '<ellipse cx="12.6" cy="12.8" rx="4.6" ry="2.2" fill="#fff" opacity="0.2" transform="rotate(-32 12.6 12.8)"/>'
+    );
+  }
+
+  var berrySeq = 0;
+
+  /** A still avatar (body, two eyes, optional beret) as an SVG string. options: { size, hat }. */
+  function berryAvatarSvg(color, options) {
+    options = options || {};
+    var size = options.size || 40;
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="' + size + '" height="' + size +
+      '" aria-hidden="true" focusable="false">' +
+      berryBodySvg('berryBody' + ++berrySeq, agentColorPalette(color)) +
+      '<ellipse cx="14.4" cy="19.6" rx="1.8" ry="2.6" fill="' + BERRY_EYE + '"/>' +
+      '<ellipse cx="25.6" cy="19.6" rx="1.8" ry="2.6" fill="' + BERRY_EYE + '"/>' +
+      '<circle cx="15" cy="18.7" r="0.55" fill="#fff"/><circle cx="26.2" cy="18.7" r="0.55" fill="#fff"/>' +
+      (options.hat ? BERRY_HAT : '') +
+      '</svg>'
+    );
+  }
 
   /** Permanent face shape / feature set (independent of emotion & color). */
   var AGENT_FACE_KEYS = ['classic', 'soft', 'bold', 'sly', 'calm', 'spark'];
@@ -112,19 +156,17 @@
     spark: 'Vif'
   };
 
-  /** Round / food / nature names that fit each glow color. */
+  /** Stock names that fit each shade. */
   var AGENT_COLOR_NAMES = {
-    orange: ['Orange', 'Mandarin', 'Clementine', 'Tangerine', 'Pumpkin', 'Pizza', 'Soleil'],
-    yellow: ['Soleil', 'Lemon', 'Banana', 'Honey', 'Gold', 'Butter', 'Canary'],
-    green: ['Lime', 'Pea', 'Kiwi', 'Moss', 'Clover', 'Jade', 'Olive'],
-    purple: ['Plum', 'Grape', 'Fig', 'Violet', 'Lilac', 'Orchid', 'Raisin'],
-    blue: ['Blueberry', 'Ocean', 'Sky', 'Azure', 'Cobalt', 'Indigo', 'Denim'],
-    pink: ['Cherry', 'Blush', 'Rose', 'Peony', 'Berry', 'Cotton', 'Petal'],
-    red: ['Apple', 'Tomato', 'Paprika', 'Ruby', 'Cherry', 'Berry', 'Cranberry'],
-    teal: ['Mint', 'Aqua', 'Lagoon', 'Seafoam', 'Jade', 'Tide', 'Foam'],
-    coral: ['Coral', 'Salmon', 'Papaya', 'Peach', 'Shrimp', 'Apricot', 'Melon'],
-    sky: ['Cloud', 'Sky', 'Azure', 'Breeze', 'Ciel', 'Nimbus', 'Mist']
+    sky: ['Givre', 'Sky', 'Ciel', 'Nimbus', 'Mist', 'Azure'],
+    blue: ['Blue', 'Blueberry', 'Bleuet', 'Myrtille', 'Denim', 'Cobalt'],
+    indigo: ['Indigo', 'Iris', 'Saphir', 'Ocean'],
+    navy: ['Nuit', 'Minuit', 'Marine', 'Encre'],
+    purple: ['Violet', 'Lilac', 'Orchid', 'Lavande'],
+    plum: ['Plum', 'Prune', 'Fig', 'Raisin', 'Cassis'],
+    mauve: ['Mauve', 'Glycine', 'Petal', 'Lilas']
   };
+
 
   /**
    * Personality seeds for the dice button.
@@ -365,20 +407,8 @@
   function normalizeAgentColor(raw) {
     var c = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
     if (AGENT_COLOR_KEYS.indexOf(c) !== -1) return c;
-    // Common aliases from older face auras / FR labels.
-    if (c === 'jaune' || c === 'gold' || c === 'amber' || c === 'dore' || c === 'doré') {
-      return 'yellow';
-    }
-    if (c === 'peach' || c === 'warm') return 'orange';
-    if (c === 'vert' || c === 'lime') return 'green';
-    if (c === 'mint') return 'teal';
-    if (c === 'violet' || c === 'lavender') return 'purple';
-    if (c === 'bleu') return 'blue';
-    if (c === 'rose') return 'pink';
-    if (c === 'rouge') return 'red';
-    if (c === 'turquoise' || c === 'cyan') return 'teal';
-    if (c === 'corail') return 'coral';
-    if (c === 'ciel') return 'sky';
+    if (Object.prototype.hasOwnProperty.call(AGENT_COLOR_LEGACY, c)) return AGENT_COLOR_LEGACY[c];
+    if (Object.prototype.hasOwnProperty.call(AGENT_COLOR_ALIASES, c)) return AGENT_COLOR_ALIASES[c];
     var hex = parseAgentHex(raw);
     if (!hex) return '';
     // Snap exact preset mid tones back to named keys.
@@ -422,15 +452,15 @@
   }
 
   function agentColorHex(color) {
-    var n = normalizeAgentColor(color) || 'orange';
+    var n = normalizeAgentColor(color) || 'blue';
     if (n.charAt(0) === '#') return n;
-    return AGENT_COLOR_HEX[n] || AGENT_COLOR_HEX.orange;
+    return AGENT_COLOR_HEX[n] || AGENT_COLOR_HEX.blue;
   }
 
   function agentColorPalette(color) {
-    var n = normalizeAgentColor(color) || 'orange';
+    var n = normalizeAgentColor(color) || 'blue';
     if (n.charAt(0) !== '#') {
-      var preset = AGENT_COLOR_PALETTES[n] || AGENT_COLOR_PALETTES.orange;
+      var preset = AGENT_COLOR_PALETTES[n] || AGENT_COLOR_PALETTES.blue;
       return {
         hi: preset.hi,
         mid: preset.mid,
@@ -439,7 +469,7 @@
       };
     }
     var midRgb = hexToRgb(n);
-    if (!midRgb) return agentColorPalette('orange');
+    if (!midRgb) return agentColorPalette('blue');
     var hi = mixRgb(midRgb, { r: 255, g: 255, b: 255 }, 0.48);
     var lo = mixRgb(midRgb, { r: 48, g: 32, b: 24 }, 0.34);
     var glow = mixRgb(midRgb, { r: 36, g: 24, b: 18 }, 0.42);
@@ -455,8 +485,8 @@
     var n = normalizeAgentColor(color);
     if (n && n.charAt(0) !== '#') return n;
     var rgb = hexToRgb(agentColorHex(color));
-    if (!rgb) return 'orange';
-    var best = 'orange';
+    if (!rgb) return 'blue';
+    var best = 'blue';
     var bestDist = Infinity;
     for (var i = 0; i < AGENT_COLOR_KEYS.length; i++) {
       var key = AGENT_COLOR_KEYS[i];
@@ -492,7 +522,7 @@
   }
 
   function pickRandomAgentColor() {
-    return pickRandom(AGENT_COLOR_KEYS) || 'orange';
+    return pickRandom(AGENT_COLOR_KEYS) || 'blue';
   }
 
   function pickRandomAgentPersonality(exclude) {
@@ -513,7 +543,7 @@
 
   function pickAgentNameForColor(color) {
     var key = nearestAgentColorKey(color);
-    return pickRandom(AGENT_COLOR_NAMES[key] || AGENT_COLOR_NAMES.orange) || 'Orange';
+    return pickRandom(AGENT_COLOR_NAMES[key] || AGENT_COLOR_NAMES.blue) || 'Blue';
   }
 
   function isStockAgentName(name) {
@@ -538,13 +568,13 @@
     if (!host) {
       return {
         getValue: function () {
-          return 'orange';
+          return 'blue';
         },
         setValue: function () {}
       };
     }
     var onChange = typeof options.onChange === 'function' ? options.onChange : null;
-    var current = normalizeAgentColor(options.value) || 'orange';
+    var current = normalizeAgentColor(options.value) || 'blue';
 
     host.classList.add('tp-agent-color-picker');
     host.setAttribute('role', 'radiogroup');
@@ -612,7 +642,7 @@
     }
 
     function applyValue(next, emit) {
-      var normalized = normalizeAgentColor(next) || 'orange';
+      var normalized = normalizeAgentColor(next) || 'blue';
       var changed = normalized !== current;
       current = normalized;
       syncUi();
@@ -648,7 +678,7 @@
   }
 
   /**
-   * Fill missing agent color / name with a random color-based identity.
+   * Fill missing agent color / name: the default is Blue, a blueberry.
    * Does not overwrite a custom name unless forceName is true.
    */
   function ensureAgentIdentity(profile, options) {
@@ -656,7 +686,7 @@
     var p = normalizeProfile(profile);
     var changed = false;
     if (!p.agentColor || options.forceColor) {
-      p.agentColor = pickRandomAgentColor();
+      p.agentColor = 'blue';
       changed = true;
     }
     var needName =
@@ -664,7 +694,7 @@
       !p.agentName ||
       (options.resyncStockName && isStockAgentName(p.agentName));
     if (needName) {
-      p.agentName = pickAgentNameForColor(p.agentColor);
+      p.agentName = p.agentColor === 'blue' ? 'Blue' : pickAgentNameForColor(p.agentColor);
       changed = true;
     }
     return { profile: p, changed: changed };
@@ -1238,6 +1268,9 @@
     AGENT_PERSONALITIES: AGENT_PERSONALITIES,
     AGENT_FACE_KEYS: AGENT_FACE_KEYS,
     AGENT_FACE_LABELS: AGENT_FACE_LABELS,
+    BERRY_HAT: BERRY_HAT,
+    berryBodySvg: berryBodySvg,
+    berryAvatarSvg: berryAvatarSvg,
     MAX_AGENT_NAME: MAX_AGENT_NAME,
     MAX_AGENT_PERSONALITY: MAX_AGENT_PERSONALITY,
     emptyProfile: emptyProfile,

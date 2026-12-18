@@ -1,5 +1,5 @@
 /*
- * Role: back, forward, undo, redo and history buttons in the tab strip of every page. Undo, redo and history act on
+ * Role: back, forward, undo, redo, history and share buttons in the tab strip of every page. Undo, redo and history act on
  * the page's HistoryPanel; records none of its own gets auto-history.js (standalone app). Exposes window.NavTools.
  */
 (function (global) {
@@ -15,7 +15,7 @@
   }
 
   /** Pages with no history of their own: load the shared recorder (auto-history.js). */
-  var AUTO = ['dashboard', 'journey', 'notes', 'entities', 'assistant', 'settings'];
+  var AUTO = ['dashboard', 'calendar', 'journey', 'notes', 'entities', 'assistant', 'settings'];
   function autoHistory() {
     var doc = global.document;
     var page = String((global.location && global.location.pathname) || '').split('/').pop().replace(/\.html$/, '');
@@ -67,6 +67,13 @@
     var undo = button('undo', 'arrow-back-up', 'Annuler', true, function () { if (panel()) panel().undoLast(); });
     var redo = button('redo', 'arrow-forward-up', 'Rétablir', true, function () { if (panel()) panel().redoLast(); });
     var history = button('history', 'history', 'Historique', true, function () { if (panel()) panel().toggleDrawer(); });
+    // Public progress links (share-dialog.js), on the pages that load the board.
+    var SD = global.ShareDialog;
+    if (SD && SD.available()) {
+      button('share', 'share', 'Partager l’avancement', false, function () { SD.open(); });
+      // Keeps the board's public links current, quietly and at most every 10 min.
+      global.setTimeout(function () { SD.autoSync().catch(function () {}); }, 8000);
+    }
 
     function sync() {
       var p = panel();
@@ -91,8 +98,10 @@
   /** Undo, redo and history leave the tab strip for the view's toolbar (page-toolbar.js). One cached node, so redraws keep it. */
   var group = null;
   function historyGroup() {
-    if (group) return group;
     var doc = global.document;
+    // Wide screens keep all five together, top left in the app bar (side-nav.js).
+    if (doc.querySelector('.sn-top') && global.matchMedia('(min-width: 761px)').matches) return null;
+    if (group) return group;
     var moved = doc.querySelectorAll('.vt-hist [data-nav="undo"], .vt-hist [data-nav="redo"], .vt-hist [data-nav="history"]');
     if (!moved.length) return null;
     group = doc.createElement('div');

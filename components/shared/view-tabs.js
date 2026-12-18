@@ -3,7 +3,7 @@
  * Trello modal. Switching navigates the iframe to the sibling page and keeps the query/hash that
  * carry the Trello iframe context, so the handshake works on the new page.
  *
- *   ViewTabs.mount(el, { active: 'dashboard' | 'gantt' | 'table' | 'kanban' | 'mindmap' | 'journey' | 'docs' | 'entities' | 'assistant' | 'settings' | 'task' } — one list (VIEWS) for every page; add a view there only)
+ *   ViewTabs.mount(el, { active: 'dashboard' | 'gantt' | 'table' | 'kanban' | 'mindmap' | 'journey' | 'calendar' | 'docs' | 'entities' | 'assistant' | 'settings' | 'task' } — one list (VIEWS) for every page; add a view there only)
  *     UTILS[0] (Assistant) is a labelled tab after Dashboard; Settings is a labelled tab after the views. The task page (popup.html) passes
  *     { active: 'task', task: true, fixed: true, resolveCardId }: a first "Tâche" tab, and the views open on (and highlight) that card.
  */
@@ -18,24 +18,33 @@
       { key: 'orchestrator', label: 'Orchestrateur', icon: 'calendar-event', hint: '3' },
     ] },
     { key: 'gantt', label: 'Gantt', icon: 'timeline', page: './gantt.html' },
+    { key: 'calendar', label: 'Calendrier', icon: 'calendar', page: './calendar.html' },
     { key: 'table', label: 'Tableau', icon: 'table', page: './table.html' },
     { key: 'kanban', label: 'Kanban', icon: 'layout-kanban', page: './kanban.html' },
     { key: 'mindmap', label: 'Mindmap', icon: 'hierarchy-2', page: './mindmap.html' },
     { key: 'journey', label: 'Parcours', icon: 'route', page: './journey.html' },
     { key: 'docs', label: 'Documents', icon: 'file-text', page: './docs.html' },
+    // Only the open app can read the person's Drive.
+    ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'drive', label: 'Drive', icon: 'brand-google-drive', page: './drive.html' }] : []),
     // A child of Documents in the wide side panel, with its own children.
-    { key: 'notes', label: 'Notes', icon: 'notes', page: './notes.html', parent: 'docs', sections: [
+    { key: 'notes', label: 'Notes', icon: 'post-it', page: './notes.html', sections: [
       { key: 'pinned', label: 'Épinglées', icon: 'pin' },
       { key: 'archive', label: 'Archive', icon: 'archive' },
     ] },
-    // Children of the "Avancé" group (ADVANCED) in the wide side panel.
+    // Children of the "Avancé" group (ADVANCED) in the wide side panel; Console and À propos sit under Paramètres.
     { key: 'performance', label: 'Performance', icon: 'gauge', page: './performance.html', parent: 'advanced' },
-    { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'advanced' },
+    { key: 'console', label: 'Console', icon: 'terminal-2', page: './console.html', parent: 'settings', under: 'developer' },
     { key: 'history', label: 'Historique', icon: 'history', page: './history.html', parent: 'advanced' },
     { key: 'onboarding', label: 'Onboarding', icon: 'sparkles', page: './onboarding.html', parent: 'advanced' },
     { key: 'statistics', label: 'Statistiques', icon: 'chart-bar', page: './statistics.html', parent: 'advanced' },
     { key: 'automations', label: 'Automatisations', icon: 'bolt', page: './automations.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
+    // One page, three sections (?section=): the changelog, the roadmap and the deployed build.
+    { key: 'about', label: 'À propos', icon: 'info-circle', page: './about.html', parent: 'settings', sections: [
+      { key: 'changelog', label: 'Nouveautés', icon: 'sparkles' },
+      { key: 'roadmap', label: 'Feuille de route', icon: 'map' },
+      { key: 'status', label: 'État', icon: 'activity' },
+    ] },
   ];
 
   /** A folding header in the side panel with no page of its own: a click only folds or unfolds its children. */
@@ -46,13 +55,13 @@
     { key: 'assistant', label: 'Assistant', icon: 'message-chatbot', page: './assistant.html' },
     { key: 'settings', label: 'Paramètres', icon: 'settings', page: './settings.html', sections: [
       { key: 'appearance', label: 'Apparence', icon: 'brush' },
-      { key: 'language', label: 'Langue', icon: 'language' },
+      { key: 'language', label: 'Langue de l’IA', icon: 'language' },
       { key: 'tasks', label: 'Tâches', icon: 'checkbox' },
       { key: 'people', label: 'Profil et annuaires', icon: 'user' },
       { key: 'assistant', label: 'Assistant', icon: 'message-chatbot' },
       { key: 'developer', label: 'Développeur', icon: 'code' },
       // Only the open app (bluelist.io/app) saves to Google Drive.
-      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }, { key: 'trello', label: 'Trello', icon: 'brand-trello' }] : []),
+      ...(global.__WORK__ && global.__WORK__.app === 'app' ? [{ key: 'notifications', label: 'Notifications', icon: 'bell' }, { key: 'security', label: 'Sécurité', icon: 'shield' }, { key: 'saves', label: 'Sauvegardes', icon: 'brand-google-drive' }, { key: 'trello', label: 'Trello', icon: 'brand-trello' }] : []),
     ] },
   ];
 
@@ -75,11 +84,43 @@
     }).catch(function () { /* board or storage unavailable */ });
   }
 
+  /** The row marked as home in the side panel: "view" or "view:section", '' when none. */
+  var HOME_STORE = 'bluelist.home';
+
+  /** Page and section of a home id, or null when it names no page. */
+  function homeTarget(id) {
+    var parts = String(id || '').split(':');
+    var view = VIEWS.concat(UTILS).filter(function (v) { return v.key === parts[0]; })[0];
+    if (!view) return null;
+    return { page: view.page, section: parts[1] || '' };
+  }
+  function home() {
+    try { var id = global.localStorage.getItem(HOME_STORE); return homeTarget(id) ? id : ''; } catch (e) { return ''; }
+  }
+  /** Also kept in a cookie: the open app's sign-in route lands there (workers/.../work/app.js). */
+  function setHome(id) {
+    var to = homeTarget(id);
+    try {
+      if (to) global.localStorage.setItem(HOME_STORE, id);
+      else global.localStorage.removeItem(HOME_STORE);
+    } catch (e) { /* private mode */ }
+    var value = to ? to.page.slice(2, -'.html'.length) + (to.section ? '?section=' + to.section : '') : '';
+    if (global.document) global.document.cookie = 'bl_home=' + value + '; Path=/; SameSite=Lax; Max-Age=' + (to ? 31536000 : 0);
+  }
+  /** Where the brand link goes: the home, else the Dashboard. */
+  function homeHref(loc) {
+    var to = homeTarget(home()) || { page: './dashboard.html', section: '' };
+    var u = new URL(hrefFor(to.page, loc));
+    if (to.section) u.searchParams.set('section', to.section);
+    return u.href;
+  }
+
   /** URL of a sibling page carrying over the current search + hash (pure; used by tests). */
   function hrefFor(page, loc) {
     var u = new URL(page, loc.href);
     // ?section= is the Dashboard's own: another view has no use for it.
-    u.search = (loc.search || '').replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
+    var search = global.ItemUrl ? global.ItemUrl.strip(loc.search) : loc.search || '';
+    u.search = search.replace(/([?&])section=[^&]*&?/, '$1').replace(/[?&]$/, '');
     u.hash = loc.hash || '';
     return u.href;
   }
@@ -89,15 +130,45 @@
   /** The Dashboard page takes over its child links: switches in place instead of loading. */
   function onSection(fn) { sectionHandler = fn; }
 
-  /** Marks the open section and writes the counts on the child links. */
+  // A view opened without ?section= shows this one (Notes shows all notes: none).
+  var FIRST_SECTION = { dashboard: 'today', about: 'changelog', settings: 'appearance' };
+
+  /** Pure: the section of `view` the address names, else the one it opens on, else ''. */
+  function sectionFromUrl(view, search) {
+    var m = /[?&]section=([a-z-]+)/.exec(search || '');
+    return (m && m[1]) || FIRST_SECTION[view] || '';
+  }
+
+  /** Last known count of each child link, kept so every page can show them. */
+  var COUNTS_STORE = 'bluelist.navCounts';
+
+  function storedCounts() {
+    try { return JSON.parse(global.localStorage.getItem(COUNTS_STORE)) || {}; } catch (e) { return {}; }
+  }
+
+  /** Writes "(n)" on every child link with a known count; a zero one is grayed out. */
+  function paintCounts(links, all) {
+    Array.prototype.forEach.call(links, function (a) {
+      var k = a.getAttribute('data-section');
+      var n = a.querySelector('.vt-count');
+      if (!n || all[k] === undefined) return;
+      n.textContent = '(' + all[k] + ')';
+      a.classList.toggle('is-zero', !all[k]);
+    });
+  }
+
+  /** Marks the open section; `counts` ({ section: n }) updates the numbers of those child links. */
   function showSection(key, counts) {
     var links = global.document ? global.document.querySelectorAll('.vt-sub') : [];
     Array.prototype.forEach.call(links, function (a) {
-      var k = a.getAttribute('data-section');
-      a.classList.toggle('is-on', k === key);
-      var n = a.querySelector('.vt-count');
-      if (n) n.textContent = counts && counts[k] ? String(counts[k]) : '';
+      a.classList.toggle('is-on', a.getAttribute('data-section') === key);
     });
+    var all = storedCounts();
+    if (counts) {
+      Object.keys(counts).forEach(function (k) { all[k] = Number(counts[k]) || 0; });
+      try { global.localStorage.setItem(COUNTS_STORE, JSON.stringify(all)); } catch (e) { /* not kept */ }
+    }
+    paintCounts(links, all);
   }
 
   function sectionLink(view, s, active) {
@@ -143,6 +214,65 @@
       if (global.CommandPalette) global.CommandPalette.open();
     });
     return b;
+  }
+
+  /** Light / dark switch, top right of every page. It forces the mode (Theme.setMode); the picker in Réglages still holds Auto. */
+  function themeButton() {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vt-util vt-theme';
+    var i = document.createElement('i');
+    i.setAttribute('aria-hidden', 'true');
+    b.appendChild(i);
+    function isDark() {
+      return document.documentElement.getAttribute('data-color-mode') === 'dark';
+    }
+    // The icon names the mode a click gives: the moon goes dark, the sun goes light.
+    function draw() {
+      var label = isDark() ? 'Mode clair' : 'Mode sombre';
+      i.className = 'ti ti-' + (isDark() ? 'sun' : 'moon');
+      b.title = label;
+      b.setAttribute('aria-label', label);
+    }
+    b.addEventListener('click', function () {
+      global.Theme.setMode(isDark() ? 'light' : 'dark');
+      draw();
+    });
+    // Trello or another page can change the mode while this strip stays on screen.
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-mode'] });
+    draw();
+    return b;
+  }
+
+  /** Dark Reader (browser extension) darkens the page whatever the app's mode: it marks <html> or adds its own style. */
+  function darkReaderOn() {
+    var root = document.documentElement;
+    return !!(
+      root.getAttribute('data-darkreader-mode') ||
+      root.getAttribute('data-darkreader-scheme') ||
+      document.querySelector('meta[name="darkreader"], style.darkreader')
+    );
+  }
+
+  /** A small notice beside the switch while Dark Reader is on. Checked again after load, as the extension injects late. */
+  function darkReaderNotice() {
+    var n = document.createElement('span');
+    n.className = 'vt-dr';
+    n.setAttribute('role', 'status');
+    var i = document.createElement('i');
+    i.className = 'ti ti-moon';
+    i.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.textContent = 'Dark Reader actif';
+    n.title = 'Dark Reader assombrit toute la page, même en mode clair. Désactivez-le pour voir les couleurs de l’application.';
+    n.appendChild(i);
+    n.appendChild(text);
+    function sync() { n.hidden = !darkReaderOn(); }
+    sync();
+    global.addEventListener('load', sync);
+    global.setTimeout(sync, 1500);
+    global.setTimeout(sync, 4000);
+    return n;
   }
 
   /** Keep the current light / dark mode for the page we are about to open. */
@@ -269,6 +399,7 @@
     var collapse = null;
     if (opts && opts.task) nav.appendChild(link(TASK, 'vt-tab', true));
     VIEWS.forEach(function (v) {
+      if (v.parent === 'settings') return; // listed under Settings below
       if (v.parent === ADVANCED.key && !nav.querySelector('[data-view="advanced"]')) nav.appendChild(groupLink(ADVANCED));
       nav.appendChild(link(v, v.parent ? 'vt-tab vt-child' : 'vt-tab', true));
       (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
@@ -281,18 +412,46 @@
     // Settings is a labelled tab after the views, like Kanban and Documents.
     UTILS.slice(1).forEach(function (v) {
       nav.appendChild(link(v, 'vt-tab', true));
-      (v.sections || []).forEach(function (s) { nav.appendChild(sectionLink(v, s, active)); });
+      // Settings' children: right under the section they name (`under`), else after all of its sections.
+      var children = VIEWS.filter(function (c) { return c.parent === v.key; });
+      (v.sections || []).forEach(function (s) {
+        nav.appendChild(sectionLink(v, s, active));
+        children.forEach(function (c) { if (c.under === s.key) nav.appendChild(link(c, 'vt-tab vt-child vt-grand', true)); });
+      });
+      children.forEach(function (c) {
+        if (c.under) return;
+        nav.appendChild(link(c, 'vt-tab vt-child', true));
+        (c.sections || []).forEach(function (s) { nav.appendChild(sectionLink(c, s, active)); });
+      });
     });
     if (global.Isolation && typeof global.Isolation.mountChip === 'function') global.Isolation.mountChip(utils);
     if (global.Isolation && typeof global.Isolation.observe === 'function' && global.document && global.document.body) {
       global.Isolation.observe(global.document.body);
     }
     if (global.NavTools) global.NavTools.mount(utils);
+    if (global.Theme && typeof global.Theme.setMode === 'function') {
+      utils.appendChild(darkReaderNotice());
+      utils.appendChild(themeButton());
+    }
     // Open app only: the account chip closes the strip, top right.
     if (global.WorkAccount) global.WorkAccount.mount(utils);
     container.appendChild(nav);
     container.appendChild(utils);
+    // Mark the open sub-page now: its page may wait on Trello, or never answer, before saying which one it is.
+    var open = sectionFromUrl(active, global.location && global.location.search);
+    Array.prototype.forEach.call(nav.querySelectorAll ? nav.querySelectorAll('.vt-sub') : [], function (a) {
+      a.classList.toggle('is-on', a.getAttribute('data-section') === open);
+    });
     collapse = collapsible(nav, active);
+    paintCounts(nav.querySelectorAll ? nav.querySelectorAll('.vt-sub') : [], storedCounts());
+    // A global filter (isolation) keeps the counts on screen; otherwise they show on hover.
+    var doc = global.document;
+    var markFiltered = function () {
+      var Iso = global.Isolation;
+      container.classList.toggle('vt-filtered', !!(Iso && typeof Iso.read === 'function' && Iso.read()));
+    };
+    markFiltered();
+    if (doc && doc.addEventListener) doc.addEventListener('tp-isolation', markFiltered);
     var on = container.querySelector('.is-on');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return nav;
@@ -375,7 +534,7 @@
   /** URL of a view page that opens on (and highlights) one card. */
   function hrefForCard(page, loc, cardId) {
     var u = new URL(page, loc.href);
-    var sp = new URLSearchParams(loc.search || '');
+    var sp = new URLSearchParams(global.ItemUrl ? global.ItemUrl.strip(loc.search) : loc.search || '');
     sp.set('hl', cardId);
     u.search = '?' + sp.toString();
     u.hash = loc.hash || '';
@@ -398,7 +557,7 @@
    */
   function hrefForSubject(page, loc, kind, id, name) {
     var u = new URL(page, loc.href);
-    var sp = new URLSearchParams(loc.search || '');
+    var sp = new URLSearchParams(global.ItemUrl ? global.ItemUrl.strip(loc.search) : loc.search || '');
     sp.delete('docTask');
     sp.delete('docEntity');
     sp.delete('docProject');
@@ -461,6 +620,7 @@
     function close() {
       global.document.removeEventListener('keydown', onKey, true);
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      if (global.ItemUrl) global.ItemUrl.clear('popup', kind + '.' + id);
     }
     function onKey(e) {
       if (e.key === 'Escape') { e.stopPropagation(); close(); }
@@ -480,7 +640,20 @@
     wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
     global.document.addEventListener('keydown', onKey, true);
     global.document.body.appendChild(wrap);
+    if (global.ItemUrl) global.ItemUrl.set('popup', kind + '.' + id, name);
   }
+
+  /** A link with ?popup= reopens the document popup over the view. */
+  function restorePopup() {
+    if (!global.ItemUrl) return;
+    global.ItemUrl.restore('popup', function (value) {
+      var dot = value.indexOf('.');
+      if (dot < 0) return;
+      var named = new URLSearchParams(global.location.search).get('popup') || '';
+      openSubject(value.slice(0, dot), value.slice(dot + 1), named.split('_')[0].replace(/-/g, ' '));
+    });
+  }
+  if (global.ItemUrl && global.document && global.document.addEventListener) global.document.addEventListener('DOMContentLoaded', restorePopup);
 
   /** Leave the current view for a document by id: Documents reopens the last document it showed. */
   function openDoc(id) {
@@ -532,9 +705,13 @@
 
   global.ViewTabs = {
     lastView: lastView,
+    home: home,
+    setHome: setHome,
+    homeHref: homeHref,
     rememberView: rememberView,
     mount: mount,
     onSection: onSection,
+    sectionFromUrl: sectionFromUrl,
     showSection: showSection,
     go: go,
     hrefFor: hrefFor,

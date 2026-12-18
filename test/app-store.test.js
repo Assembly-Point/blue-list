@@ -31,7 +31,7 @@ async function loadStoreClass() {
   const { DatabaseSync } = require('node:sqlite');
   let source = fs.readFileSync(path.join(workDir, 'store.js'), 'utf8');
   source = source.replace("import { DurableObject } from 'cloudflare:workers';", 'class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }');
-  source = source.replace(/from '(\.\.?\/[\w-]+\.js)'/g,(_, rel) => `from '${pathToFileURL(path.join(workDir, rel)).href}'`);
+  source = source.replace(/from '(\.\.?\/[\w/-]+\.js)'/g,(_, rel) => `from '${pathToFileURL(path.join(workDir, rel)).href}'`);
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'app-store-')), 'store.mjs');
   fs.writeFileSync(file, source);
   const { WorkStore } = await import(pathToFileURL(file).href);
@@ -50,6 +50,9 @@ async function loadStoreClass() {
         },
         transactionSync: (fn) => fn(),
         getAlarm: async () => ctx.alarm,
+        deleteAlarm: async () => {
+          ctx.alarm = null;
+        },
         setAlarm: async (at) => {
           ctx.alarm = at;
         },
@@ -235,4 +238,30 @@ storeTest('store: Drive is asked for by default, never again after a no, and the
   assert.ok(!seen.includes('secret-token'));
   assert.equal(store.unlinkTrello(), 'secret-token');
   assert.deepEqual(store.trelloView(), { linked: false });
+});
+
+storeTest('eraseAll empties the account and hands back the tokens to revoke', async () => {
+  const newStore = await loadStoreClass();
+  const { store, ctx } = newStore();
+  const board = store.board(USER);
+  board.rest('POST', '/cards', { name: 'secret plan', idList: board.snapshot().lists[0].id });
+  store.flushBoard(board);
+  store.connectCalendar({ refreshToken: 'cal-token', email: USER.email });
+  ctx.alarm = 1;
+  const tokens = await store.eraseAll({ keepDriveOff: true });
+  assert.deepEqual(tokens, { google: ['cal-token'], trello: null });
+  assert.equal(ctx.alarm, null);
+  assert.equal(store.calendarConnection(), null);
+  assert.ok(!JSON.stringify(store.boardSnapshot(USER)).includes('secret plan'));
+  assert.equal(store.wantsDrive(), false);
+});
+
+storeTest('eraseAll marks the erase, and only deleting the account ends older sessions', async () => {
+  const newStore = await loadStoreClass();
+  const { store } = newStore();
+  await store.eraseAll({ account: true });
+  const first = store.erasedMarks();
+  assert.ok(first.erasedAt > 0 && first.deletedAt > 0);
+  await store.eraseAll();
+  assert.equal(store.erasedMarks().deletedAt, first.deletedAt);
 });

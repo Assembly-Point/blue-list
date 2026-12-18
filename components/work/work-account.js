@@ -117,6 +117,16 @@
     box.id = 'wk-acct';
     // Save status (this device, cloud) sits left of the account button.
     if (window.WorkSaves) box.appendChild(window.WorkSaves.chip(doc));
+    // Notification bell (notices.js fills the slot, now or when it loads).
+    box.appendChild(node(doc, 'span', 'tp-bell-slot'));
+    if (window.TpNotices) window.TpNotices.mount(box.lastChild);
+    // The account's notifications fill that bell (work-notify.js, loaded once in the top window).
+    if (!TOP.WorkNotify && !TOP.document.getElementById('wk-notify-js')) {
+      var feed = TOP.document.createElement('script');
+      feed.id = 'wk-notify-js';
+      feed.src = BASE + 'components/work/work-notify.js';
+      TOP.document.head.appendChild(feed);
+    }
     var button = avatar(doc, 'button', CFG.user, 'wk-acct-btn');
     button.type = 'button';
     button.setAttribute('aria-label', TEXT.account);

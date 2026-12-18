@@ -25,3 +25,4 @@ Right-clicking a person (in the task panel's people picker or chip) lets me set 
 Suggested: "Clic droit sur une personne pour choisir son rôle dans la tâche."
 
 ## Retro
+- **Skipped (2026-12-17):** not started. Needs the same menu in five views and a pass through the picker and context-menu code; too large for this run. Do it with person-rich-roles.

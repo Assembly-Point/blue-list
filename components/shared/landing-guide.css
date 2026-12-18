@@ -1,3 +1,4 @@
+@import url('./lang-switch.css');
 /* Guide d'installation / Setup guide (landing page, outside the Trello iframe). */
 .tp-landing {
   flex-direction: column;
@@ -49,37 +50,6 @@
   letter-spacing: -0.02em;
 }
 
-.tp-lang {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px 3px 3px 9px;
-  border-radius: 8px;
-  border: 1px solid var(--tp-border-strong);
-  background: var(--tp-surface);
-  color: var(--tp-text-muted);
-}
-
-.tp-lang-btn {
-  cursor: pointer;
-  border: 0;
-  border-radius: 5px;
-  padding: 4px 9px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  background: transparent;
-  color: var(--tp-text);
-}
-
-.tp-lang-btn:hover { background: var(--tp-surface-hover); }
-
-.tp-lang-btn[aria-pressed="true"] {
-  background: var(--tp-text);
-  color: var(--tp-surface);
-}
-
 .tp-guide-intro {
   color: var(--tp-text);
   margin-bottom: 20px;
@@ -109,7 +79,6 @@
 .tp-btn:hover { background: var(--tp-surface-hover); }
 .tp-btn:active { transform: translateY(1px); box-shadow: none; }
 .tp-btn:focus-visible,
-.tp-lang-btn:focus-visible,
 .tp-tabs button:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
 
 .tp-btn.is-done {
@@ -425,7 +394,7 @@
 @media (max-width: 520px) {
   .tp-guide-step { padding: 16px 14px 16px 14px; }
   .tp-guide-step::before { position: static; margin-bottom: 8px; }
-  .tp-codebox { flex-direction: column; }
+  .tp-codebox { flex-direction: column; align-items: stretch; }
   .tp-codebox .tp-btn { align-self: flex-end; }
 }
 
@@ -483,9 +452,11 @@
 
 /* Keep tooltips at the edges inside the viewport. */
 .tp-lang[data-tip]::after,
-.tp-cfg-head [data-tip]::after { left: auto; right: 0; transform: translate(0, 4px); }
+.tp-cfg-head [data-tip]::after,
+.tp-codebox [data-tip]::after { left: auto; right: 0; transform: translate(0, 4px); }
 .tp-lang[data-tip]:hover::after,
-.tp-cfg-head [data-tip]:hover::after { transform: translate(0, 0); }
+.tp-cfg-head [data-tip]:hover::after,
+.tp-codebox [data-tip]:hover::after { transform: translate(0, 0); }
 .tp-chip-name[data-tip]::after { left: 0; transform: translate(0, 4px); }
 .tp-chip-name[data-tip]:hover::after,
 .tp-chip-name[data-tip]:focus-within::after { transform: translate(0, 0); }

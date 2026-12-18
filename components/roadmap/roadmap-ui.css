@@ -1,10 +1,10 @@
-/* Roadmap page (public). Colour only on hover and press: nothing moves or resizes. */
-.rm-main { --rm-surface: var(--tp-surface); --rm-border: var(--tp-border); --rm-muted: var(--tp-text-muted); --rm-accent: var(--tp-primary); --rm-accent-soft: color-mix(in srgb, var(--tp-primary) 12%, transparent); max-width: 760px; }
+/* Roadmap (About > Feuille de route). Colour only on hover and press: nothing moves or resizes. */
+.rm-root { --rm-surface: var(--tp-surface); --rm-border: var(--tp-border); --rm-muted: var(--tp-text-muted); --rm-accent: var(--tp-primary); --rm-accent-soft: color-mix(in srgb, var(--tp-primary) 12%, transparent); max-width: 760px; }
 .rm-tabs { display: inline-flex; gap: 2px; padding: 3px; margin: 12px 0 16px; border-radius: 10px; background: var(--rm-accent-soft); }
 .rm-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 8px; color: var(--rm-muted); text-decoration: none; font-size: 14px; }
-.rm-main .rm-tab { color: var(--rm-muted); }
+.rm-root .rm-tab { color: var(--rm-muted); }
 .rm-tab:hover { color: var(--rm-accent); }
-.rm-main .rm-tab.is-on { background: var(--rm-surface); color: var(--rm-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.rm-root .rm-tab.is-on { background: var(--rm-surface); color: var(--rm-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 .rm-h { margin: 20px 0 8px; font-size: 14px; font-weight: 500; color: var(--rm-muted); }
 .rm-note { padding: 32px 0; text-align: center; color: var(--rm-muted); }
 .rm-link { border: 0; background: none; padding: 0; font: inherit; color: var(--rm-accent); text-decoration: underline; cursor: pointer; }

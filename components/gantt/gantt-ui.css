@@ -710,10 +710,13 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
   opacity: 0.92;
 }
 
+.gantt-section-icon { flex: 0 0 auto; width: 16px; text-align: center; font-size: 15px; }
+.gantt-row--section.is-started .gantt-section-icon,
 .gantt-row--section.is-started .gantt-section-title {
   color: var(--tp-primary, #0c66e4);
 }
 
+.gantt-row--section.is-blocked .gantt-section-icon,
 .gantt-row--section.is-blocked .gantt-section-title {
   color: var(--tp-danger-text, #e34935);
 }
@@ -927,6 +930,28 @@ button.gantt-section-pri.is-empty { cursor: pointer; }
 .gantt-col-head.is-today {
   color: var(--tp-primary, #0c66e4);
   font-weight: 700;
+}
+
+/* Week header: the day name sits over its date, in the same 36px header row. */
+.gantt-col-head--stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  padding: 3px 2px;
+}
+
+.gantt-col-head--stacked .gantt-col-date {
+  margin-left: 0;
+  opacity: 1;
+  font-size: 12px;
+}
+
+/* Today's column is filled, so it reads at a glance in both themes. */
+.gantt-col-head--stacked.is-today {
+  background: var(--tp-primary, #0c66e4);
+  color: #fff;
 }
 
 .gantt-col-head.is-tomorrow,

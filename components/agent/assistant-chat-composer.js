@@ -38,6 +38,15 @@
       t: M.t,
       onError: function (message) { M.setError(message); }
     });
+    var stop = document.createElement('button');
+    stop.type = 'button';
+    stop.className = 'ad-dock-btn ad-dock-stop';
+    stop.title = 'Arrêter (Échap)';
+    stop.setAttribute('aria-label', 'Arrêter');
+    stop.hidden = true;
+    stop.addEventListener('click', function () { if (M.stopTurn) M.stopTurn(); });
+    M.syncStop = function () { stop.hidden = !(M.pending && M.stopTurn); };
+    box.bar.appendChild(stop);
     box.bar.appendChild(M.sendBtn);
 
     function engine() {
@@ -73,6 +82,7 @@
       if (M.pending) return true; // the files stay in the box until the reply in flight is done
       var text = (M.input.value || '').trim();
       M.pending = true;
+      var gen = ++M.chatTurnGen;
       M.input.value = '';
       box.take();
       M.updateComposerEnabled();
@@ -83,6 +93,17 @@
       var userRow = M.appendMessage('user', label);
       var row = M.appendPendingMessage();
       var chosen = box.runOptions(M.provider);
+      M.stopTurn = function () {
+        M.stopTurn = null;
+        M.chatTurnGen += 1; // the late answer is ignored
+        M.stopThinkingMotions();
+        if (row.parentNode) row.remove();
+        M.input.value = text;
+        M.appendMessage('assistant', 'Arrêté.', { noFeedback: true, silent: true });
+        M.releasePendingAndDrain();
+      };
+      M.syncStop();
+      function stale() { return gen !== M.chatTurnGen; }
       engine().then(function () {
         if (!global.KanbanAI || !global.TableTrello) throw new Error('Envoi de fichiers indisponible sur cette page.');
         return Promise.all([global.TableTrello.load(M.t), box.attachments(sending)]);
@@ -93,22 +114,32 @@
           access: chosen.access,
           contextCards: chosen.contextCards,
           text: text,
+          isStopped: stale,
+          onStatus: function (phase) {
+            if (phase !== 'write' || stale()) return;
+            M.stopTurn = null; // the board is being changed: too late to stop
+            M.syncStop();
+          },
           rows: got[0].rows,
           lists: got[0].lists,
           attachments: got[1],
           files: sending.map(function (a) { return a.file; })
         });
       }).then(function (res) {
+        if (stale()) return;
         var out = global.AssistantDock.outcome(res, false);
         reply(row, out.text);
         M.history.push({ role: 'user', content: label });
         M.history.push({ role: 'assistant', content: out.text });
         M.schedulePersistChatHistory();
       }).catch(function (err) {
+        if (stale()) return;
         if (row.parentNode) row.remove();
         M.input.value = text;
         M.appendTurnError((err && (err.message || err.reason)) || 'Erreur de l’assistant.', userRow, label);
       }).then(function () {
+        if (stale()) return;
+        M.stopTurn = null;
         M.pending = false;
         M.updateComposerEnabled();
         M.scrollMessagesToBottom();

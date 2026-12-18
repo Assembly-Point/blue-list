@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script src="./components/shared/console-log.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
     (function () {
       try {
-        var m = localStorage.getItem('trello-priority-powerup/color-mode');
+        var m = localStorage.getItem('trello-priority-powerup/theme-mode');
+        if (m !== 'dark' && m !== 'light') m = localStorage.getItem('trello-priority-powerup/color-mode');
         if (m !== 'dark' && m !== 'light') return;
         var root = document.documentElement;
         root.setAttribute('data-color-mode', m);
@@ -114,6 +116,8 @@
   <script src="./components/agent/agent-actions-board.js"></script>
   <script src="./components/agent/agent-actions.js"></script>
   <script src="./components/agent/agent-api.js"></script>
+  <script src="./components/planner/planner-model.js"></script>
+  <script src="./components/planner/planner.js"></script>
   <script src="./components/shared/markdown-dom.js?v=md-1"></script>
   <script src="./components/agent/agent-blocks.js?v=blocks-flush-1"></script>
   <script src="./components/shared/ai-complete.js"></script>
@@ -123,6 +127,7 @@
 <script src="./components/places/places.js"></script>
 <script src="./components/profile/profile-people.js"></script>
 <script src="./components/profile/profile-places.js"></script>
+<script src="./components/shared/tag-field.js"></script>
 <script src="./components/profile/profile-settings.js"></script>
  <script src="./components/profile/dev-mode.js"></script>
   <script src="./components/sheets/sheets-trello.js"></script>
@@ -157,20 +162,27 @@
   <script src="./components/shared/work-os.js"></script>
   <script src="./components/shared/demo-blueberry-data.js"></script>
   <script src="./components/shared/demo-blueberry.js"></script>
+  <script src="./components/shared/demo-remove.js"></script>
   <script src="./components/shared/demo-panel.js"></script>
   <link rel="stylesheet" href="./components/shared/demo-panel.css" />
   <script src="./components/shared/settings-index.js"></script>
   <script src="./components/shared/theme.js"></script>
   <script src="./components/shared/button-icons.js"></script>
   <link rel="stylesheet" href="./components/shared/trello-theme.css" />
+  <link rel="stylesheet" href="./components/shared/tag-field.css" />
   <link rel="stylesheet" href="./components/profile/dev-mode.css" />
   <link rel="stylesheet" href="./components/shared/themes.css" />
   <link rel="stylesheet" href="./components/shared/view-tabs.css" />
   <link rel="stylesheet" href="./components/shared/side-nav.css" />
+  <link rel="stylesheet" href="./components/shared/ui-fix-prompt.css" />
  <link rel="stylesheet" href="./components/shared/mobile-nav.css" />
   <script src="./components/shared/isolation.js"></script>
+  <script src="./components/shared/item-url.js"></script>
   <script src="./components/shared/view-tabs.js"></script>
   <script src="./components/shared/side-nav.js"></script>
+  <script src="./components/shared/ui-fix-prompt.js"></script>
+  <script src="./components/shared/flip.js"></script>
+  <script src="./components/shared/side-nav-items.js"></script>
   <script src="./components/shared/settings-nav.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
@@ -183,18 +195,27 @@
   <link rel="stylesheet" href="./components/shared/markdown-dom.css?v=md-1" />
   <link rel="stylesheet" href="./components/priority/priority-ui.css?v=dim-empty-2" />
   <link rel="stylesheet" href="./components/agent/agent-guides.css?v=guide-4" />
-  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-1" />
+  <link rel="stylesheet" href="./components/agent/agent-ui.css?v=hl-3" />
+  <link rel="stylesheet" href="./components/planner/planner.css" />
   <link rel="stylesheet" href="./components/agent/agent-ui-turn.css?v=hl-1" />
-  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-1" />
+  <link rel="stylesheet" href="./components/agent/agent-chats.css?v=chats-3" />
   <link rel="stylesheet" href="./components/agent/agent-blocks.css?v=blocks-flush-1" />
   <link rel="stylesheet" href="./components/agent/memory-ui.css" />
   <link rel="stylesheet" href="./components/agent/agent-stats.css?v=stats-1" />
   <link rel="stylesheet" href="./components/agent/agent-connect.css?v=connect-1" />
   <link rel="stylesheet" href="./components/work/backup.css" />
+  <link rel="stylesheet" href="./components/work/notify.css" />
 </head>
 <body class="tp-page tp-page--settings">
+  <!--
+      (\_/)
+      (•ᴥ•)
+      / >🫐
+  -->
   <div id="viewTabs"></div>
+  <!-- Settings -->
   <main class="tp-settings-main">
+  <!-- Search the settings -->
   <div class="tp-settings-search">
     <input
       type="search"
@@ -208,6 +229,7 @@
     <p class="tp-settings-search-empty" id="settingsSearchEmpty" hidden>Aucun paramètre ne correspond.</p>
   </div>
 
+  <!-- Settings section: theme -->
   <details class="tp-settings-section" id="themeSettingsSection" open>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brush"></i></span>
@@ -223,6 +245,7 @@
     </div>
   </details>
 
+  <!-- Settings section: trello sync -->
   <details class="tp-settings-section" id="trello-sync" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-brand-trello"></i></span>
@@ -234,6 +257,31 @@
     </div>
   </details>
 
+  <!-- Settings section: notifications -->
+  <details class="tp-settings-section" id="notificationsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bell"></i></span>
+      <span class="tp-settings-summary-title">Notifications</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="notifyNotice" class="bk-notice" role="status" hidden></p>
+      <div id="notifyPanel" class="bk-panel" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: security -->
+  <details class="tp-settings-section" id="securitySettingsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-shield"></i></span>
+      <span class="tp-settings-summary-title">Sécurité</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="securityNotice" class="bk-notice" role="status" hidden></p>
+      <div id="securityPanel" class="bk-panel"></div>
+    </div>
+  </details>
+
+  <!-- Settings section: sauvegardes -->
   <details class="tp-settings-section" id="sauvegardes" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-device-floppy"></i></span>
@@ -247,6 +295,7 @@
     </div>
   </details>
 
+  <!-- Settings section: goals -->
   <details class="tp-settings-section" id="goalsSettingsSection" hidden>
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-hierarchy-2"></i></span>
@@ -257,6 +306,7 @@
     </div>
   </details>
 
+  <!-- Settings section: statut -->
   <details class="tp-settings-section" id="statutSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-list"></i></span>
@@ -330,6 +380,7 @@
     </div>
   </details>
 
+  <!-- Settings section: member roles -->
   <details class="tp-settings-section" id="memberRolesSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user-star"></i></span>
@@ -353,6 +404,7 @@
     </div>
   </details>
 
+  <!-- Settings section: color scheme -->
   <details class="tp-settings-section" id="colorSchemeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-palette"></i></span>
@@ -367,6 +419,7 @@
     </div>
   </details>
 
+  <!-- Settings section: completion scheme -->
   <details class="tp-settings-section" id="completionSchemeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-percentage"></i></span>
@@ -377,6 +430,7 @@
     </div>
   </details>
 
+  <!-- Settings section: auto sort -->
   <details class="tp-settings-section" id="autoSortSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-lock"></i></span>
@@ -390,10 +444,11 @@
     </div>
   </details>
 
+  <!-- Settings section: language -->
   <details class="tp-settings-section" id="languageSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-language"></i></span>
-      <span class="tp-settings-summary-title">Langue</span>
+      <span class="tp-settings-summary-title">Langue de l’assistant</span>
       <span class="tp-settings-summary-value"></span>
     </summary>
     <div class="tp-settings-body">
@@ -408,6 +463,7 @@
     </div>
   </details>
 
+  <!-- Settings section: capacity -->
   <details class="tp-settings-section" id="capacitySettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-clock"></i></span>
@@ -421,6 +477,7 @@
     </div>
   </details>
 
+  <!-- Settings section: gantt -->
   <details class="tp-settings-section" id="ganttSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-calendar-time"></i></span>
@@ -441,6 +498,7 @@
     </div>
   </details>
 
+  <!-- Settings section: display -->
   <details class="tp-settings-section" id="displaySettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout"></i></span>
@@ -466,6 +524,7 @@
     </div>
   </details>
 
+  <!-- Settings section: debug -->
   <details class="tp-settings-section" id="debugSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-bug"></i></span>
@@ -492,6 +551,7 @@
     </div>
   </details>
 
+  <!-- Settings section: experimental -->
   <details class="tp-settings-section" id="experimentalSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-flask"></i></span>
@@ -502,6 +562,7 @@
     </div>
   </details>
 
+  <!-- Settings section: dev mode -->
   <details class="tp-settings-section" id="devModeSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-code"></i></span>
@@ -522,6 +583,7 @@
     </div>
   </details>
 
+  <!-- Settings section: profile -->
   <details class="tp-settings-section" id="profileSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-user"></i></span>
@@ -532,10 +594,10 @@
         <span class="tp-profile-field-label">Prénom ou nom</span>
         <input type="text" class="tp-input" id="profileDisplayName" maxlength="80" placeholder="ex. Alex" autocomplete="nickname" />
       </label>
-      <label class="tp-profile-field">
+      <div class="tp-profile-field">
         <span class="tp-profile-field-label">Rôle</span>
-        <input type="text" class="tp-input" id="profileRole" maxlength="80" placeholder="ex. Chef de projet" autocomplete="organization-title" />
-      </label>
+        <input type="hidden" id="profileRole" />
+      </div>
       <label class="tp-profile-field">
         <span class="tp-profile-field-label">Notes pour l’assistant</span>
         <textarea class="tp-input tp-textarea" id="profileNotes" maxlength="400" rows="3" placeholder="ex. Préfère les échéances le vendredi, évite le jargon technique…"></textarea>
@@ -554,6 +616,7 @@
     </div>
   </details>
 
+  <!-- Settings section: assistant pref -->
   <details class="tp-settings-section" id="assistantPrefSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-message-chatbot"></i></span>
@@ -564,10 +627,15 @@
         <span class="tp-profile-field-label">Ton</span>
         <select id="profileTone" class="tp-select" aria-label="Ton de l’assistant"></select>
       </label>
+      <label class="tp-statut-toggle">
+        <input type="checkbox" id="plannerToggle" checked />
+        <span>Compléter les nouvelles cartes avec l’IA</span>
+      </label>
       <div id="assistantSettingsMount" class="tp-page--priority"></div>
     </div>
   </details>
 
+  <!-- Settings section: people -->
   <details class="tp-settings-section" id="peopleSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-users"></i></span>
@@ -581,6 +649,7 @@
     </div>
   </details>
 
+  <!-- Settings section: places -->
   <details class="tp-settings-section" id="placesSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
@@ -594,6 +663,7 @@
     </div>
   </details>
 
+  <!-- Settings section: features -->
   <details class="tp-settings-section" id="featuresSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-layout-navbar"></i></span>
@@ -606,6 +676,7 @@
 
   <p class="tp-profile-status" id="profileStatus" aria-live="polite" hidden></p>
 
+  <!-- Settings section: demo -->
   <details class="tp-settings-section" id="demoSettingsSection">
     <summary class="tp-settings-summary">
       <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-plant"></i></span>
@@ -614,20 +685,25 @@
     <div class="tp-settings-body">
       <p class="tp-profile-field-label">Ferme de bleuets : cartes, entités, documents, objectifs, personnes et lieux, ajoutés à ce tableau.</p>
       <div id="demoProgress" hidden></div>
+      <div id="demoRemoved" hidden></div>
       <div class="tp-profile-actions">
         <button type="button" class="tp-button tp-button--secondary" id="createDemo">Créer un environnement de démonstration</button>
+        <button type="button" class="tp-button tp-button--secondary" id="removeDemo">Retirer les données de test</button>
       </div>
     </div>
   </details>
 
+  <!-- Footer -->
   <div class="tp-settings-footer">
+    <!-- Footer links -->
     <div class="tp-settings-footer-links">
       <button type="button" class="tp-link" id="showGuide">Voir le guide de configuration</button>
-      <a class="tp-link" href="./changelog" target="_blank" rel="noopener">Nouveautés</a>
-      <a class="tp-link" href="./roadmap" target="_blank" rel="noopener">Feuille de route</a>
-      <a class="tp-link" href="./status" target="_blank" rel="noopener">État</a>
+      <a class="tp-link" href="./about?section=changelog" target="_blank" rel="noopener">Nouveautés</a>
+      <a class="tp-link" href="./about?section=roadmap" target="_blank" rel="noopener">Feuille de route</a>
+      <a class="tp-link" href="./about?section=status" target="_blank" rel="noopener">État</a>
       <a class="tp-link" href="./brand" target="_blank" rel="noopener">Marque</a>
     </div>
+    <!-- Version and build date -->
     <div class="tp-build-info" id="buildInfo">Build : chargement…</div>
   </div>
 
@@ -699,27 +775,36 @@
 
     function renderBuildInfo(builtAt) {
       const el = document.getElementById('buildInfo');
-      const parts = [];
-      if (BuildVersion.version) parts.push('v' + BuildVersion.version);
-      parts.push(BuildVersion.updatedLabel(builtAt), BuildVersion.formatUtc(builtAt));
-      el.textContent = parts.join(' · ');
-      const sha = BuildVersion.commit;
-      if (/^[0-9a-f]{7,40}$/i.test(sha)) {
+      const part = (cls, icon, text) => {
+        const span = document.createElement('span');
+        span.className = 'tp-build-part ' + cls;
+        if (icon) span.innerHTML = '<i class="ti ti-' + icon + '" aria-hidden="true"></i>';
+        span.append(text);
+        return span;
+      };
+      const link = (href, icon, text, title) => {
         const a = document.createElement('a');
-        a.href = 'https://github.com/Assembly-Point/blue-list/commit/' + sha;
+        a.className = 'tp-build-part tp-build-link';
+        a.href = href;
         a.target = '_blank';
         a.rel = 'noopener';
-        a.textContent = sha.slice(0, 7);
-        el.append(' · ', a);
+        a.title = title;
+        a.innerHTML = '<i class="ti ti-' + icon + '" aria-hidden="true"></i>';
+        a.append(text);
+        return a;
+      };
+      const ago = BuildVersion.relativeAgo(builtAt);
+      const age = part('tp-build-age', 'clock', ago === 'à l\u2019instant' || ago === "à l'instant" ? 'Mis à jour à l\u2019instant' : 'Mis à jour ' + ago);
+      age.title = BuildVersion.formatUtc(builtAt);
+      const parts = [];
+      if (BuildVersion.version) parts.push(part('tp-build-ver', 'tag', 'Version ' + BuildVersion.version));
+      parts.push(age);
+      const sha = BuildVersion.commit;
+      if (/^[0-9a-f]{7,40}$/i.test(sha)) {
+        parts.push(link('https://github.com/Assembly-Point/blue-list/commit/' + sha, 'git-commit', sha.slice(0, 7), 'Voir le changement'));
       }
-      if (BuildVersion.runUrl) {
-        const run = document.createElement('a');
-        run.href = BuildVersion.runUrl;
-        run.target = '_blank';
-        run.rel = 'noopener';
-        run.textContent = 'déploiement';
-        el.append(' · ', run);
-      }
+      if (BuildVersion.runUrl) parts.push(link(BuildVersion.runUrl, 'rocket', 'Déploiement', 'Voir le déploiement'));
+      el.replaceChildren(...parts);
     }
 
     async function loadBuildInfo() {
@@ -1072,7 +1157,8 @@
             })
             .catch(function (err) {
               console.error('Gantt settings save failed', err);
-              setStatus('Échec enregistrement');
+              setStatus('');
+              window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             });
         }, 300);
       }
@@ -2015,7 +2101,8 @@
           .catch(function (err) {
             busy = false;
             console.error('Member role catalog save failed', err);
-            setStatus('Échec de l’enregistrement');
+            setStatus('');
+            window.TpErrors.notify('Échec de l’enregistrement', { title: 'Réglages non enregistrés' });
             renderCatalog();
           });
       }
@@ -2099,6 +2186,7 @@
       settingsOnly: true,
       resizeBody: false,
     });
+    if (window.TaskPlanner) TaskPlanner.bindToggle(document.getElementById('plannerToggle'), t);
 
     document.getElementById('showGuide').addEventListener('click', () => {
       var guideTitle =
@@ -2162,6 +2250,19 @@
       });
     }
 
+    function initDemoRemoval() {
+      var allowed = function () {
+        return EntitiesTrello.isAuthorized(t).then(function (ok) { return ok || EntitiesTrello.authorize(t); });
+      };
+      DemoPanel.initRemove({
+        button: document.getElementById('removeDemo'),
+        box: document.getElementById('demoRemoved'),
+        onResize: resizeSettingsPopup,
+        plan: function () { return allowed().then(function () { return DemoRemove.plan(t); }); },
+        apply: function (found) { return DemoRemove.apply(t, found); },
+      });
+    }
+
     function initSettingsSearch() {
       var input = document.getElementById('settingsSearch');
       if (!input) return;
@@ -2172,6 +2273,7 @@
     initSettingsSearch();
     SettingsNav.init(applySettingsSearch);
     initDemoSettings();
+    initDemoRemoval();
 
     return Promise.allSettled([
       loadBuildInfo(),
@@ -2199,6 +2301,8 @@
   <script src="./components/work/backup-ui.js"></script>
   <script src="./components/work/backup-local.js"></script>
   <script src="./components/work/trello-link-ui.js"></script>
+<script src="./components/work/security-ui.js"></script>
+  <script src="./components/work/notify-ui.js"></script>
   <link rel="stylesheet" href="./components/shared/linear-pick.css" />
   <script src="./components/shared/linear-pick.js"></script>
   <script src="./components/shared/select-icons.js"></script>

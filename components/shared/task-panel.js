@@ -93,6 +93,8 @@
 
     function say(msg, kind) {
       clearTimeout(timer);
+      // A failure is told by the shared error panel (cause, fix, copy, ignore), not by a line of status text.
+      if (msg && kind === 'error' && global.TpErrors) { global.TpErrors.notify(msg); msg = ''; kind = ''; }
       statusEl.className = 'tkp-status' + (kind ? ' is-' + kind : '');
       statusEl.textContent = msg || '';
       if (msg && kind !== 'error') timer = setTimeout(function () { say('', ''); }, 2500);
@@ -235,6 +237,7 @@
         toggle: function () {
           var on = !wide(opts.container);
           opts.container.classList.toggle('tkp-wide', on);
+          if (global.PanelResize && global.PanelResize.release) global.PanelResize.release(opts.container);
           try { global.localStorage.setItem(WIDE_KEY + (opts.key || ''), on ? '1' : '0'); } catch (e) { /* storage off */ }
         },
       } : null,

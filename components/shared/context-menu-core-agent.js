@@ -342,6 +342,8 @@
       });
     }
 
+    // Escape hands focus back to the control that opened the menu.
+    var opener = d.activeElement && d.activeElement !== d.body ? d.activeElement : null;
     (d.body || d.documentElement).appendChild(menu);
     S.activeMenu = menu;
     positionMenu(menu, clientX, clientY);
@@ -375,7 +377,8 @@
     }
 
     function inMenus(target) {
-      if (!target) return false;
+      // A resize targets the window, which contains() rejects.
+      if (!target || target === global) return false;
       if (S.activeMenu && S.activeMenu.contains && S.activeMenu.contains(target)) return true;
       return !!(subEl && subEl.contains && subEl.contains(target));
     }
@@ -390,6 +393,7 @@
           return;
         }
         hide();
+        if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
       } else if (k === 'ArrowDown' || k === 'ArrowUp') {
         e.preventDefault();
         move(k === 'ArrowDown' ? 1 : -1);
@@ -1089,6 +1093,15 @@
           if (typeof opts.onEditResume === 'function') opts.onEditResume();
         },
       });
+      if (typeof opts.onRetry === 'function') {
+        items.push({
+          id: 'retry',
+          label: 'R\u00e9essayer',
+          action: function () {
+            opts.onRetry();
+          },
+        });
+      }
     }
     items.push({
       id: 'copy',

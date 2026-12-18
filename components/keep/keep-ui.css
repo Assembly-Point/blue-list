@@ -115,9 +115,9 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .k-content { flex: 1; min-width: 0; overflow-x: clip; }
 
 .k-drawer {
-  flex: 0 0 280px;
-  width: 280px;
-  margin-left: -280px;
+  flex: 0 0 var(--k-drawer-w, 280px);
+  width: var(--k-drawer-w, 280px);
+  margin-left: calc(-1 * var(--k-drawer-w, 280px));
   padding: 8px 0 16px;
   display: flex;
   flex-direction: column;
@@ -409,7 +409,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 @keyframes k-spin { to { transform: rotate(360deg); } }
 
 /* undo toast */
-.k-toast { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; min-height: 48px; border-radius: 6px; background: #323232; color: #fff; font-size: 14px; box-shadow: var(--k-shadow); }
+.k-toast { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 2000; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; min-height: 48px; border-radius: 6px; background: #323232; color: #fff; font-size: 14px; box-shadow: var(--k-shadow); }
 .k-toast-undo { height: 32px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #9ec5ff; font: inherit; font-weight: 500; cursor: pointer; }
 .k-toast-undo:hover { background: rgba(255, 255, 255, 0.12); }
 

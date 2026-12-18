@@ -17,6 +17,7 @@
       try {
         M.provider = await M.Agent.getProvider(M.t);
         M.savedProvider = M.Agent.normalizeProvider(M.provider);
+        M.providerPending = false;
         M.fillSettingsForm();
         if (global.UserProfile && typeof global.UserProfile.load === 'function') {
           try {
@@ -97,6 +98,11 @@
       } catch (err) {
         S.dbgError('agentUi', 'bootstrap.provider.end', err, { ok: false });
         console.error('AgentUI load provider failed', err);
+        // Provider unknown: show the connect card now instead of leaving the area empty.
+        if (M.providerPending) {
+          M.providerPending = false;
+          M.fillSettingsForm();
+        }
       }
     };
     M.connectProvider = async function connectProvider(presetId, apiKey) {
@@ -486,6 +492,8 @@
           }
         }
         M.endTurnStatus(thinking);
+        M.stopTurn = null; // the reply is in: nothing left to stop
+        if (M.syncStop) M.syncStop();
         thinking.classList.remove('is-pending', 'is-streaming');
         thinking.removeAttribute('aria-busy');
         thinking.removeAttribute('aria-label');
@@ -565,7 +573,7 @@
           });
           M.appendActionResultBlocks(applied || { results: [] }, turn.context);
           M.setAssistantFaceEmotion(thinking, applied && applied.ok ? 'happy' : 'sad', {
-            color: turn.color || (applied && applied.ok ? 'yellow' : 'orange')
+            color: turn.color || 'blue'
           });
           if (M.interviewActive) M.interviewPriorityTrusted = true;
           M.muteListening();
@@ -582,7 +590,7 @@
           if (emptyClaim || hasDropped) {
             if (emptyClaim && !hasDropped) {
               M.setAssistantFaceEmotion(thinking, 'surprised', {
-                color: turn.color || 'orange'
+                color: turn.color || 'blue'
               });
             }
             M.appendChangeRecap(
@@ -846,7 +854,7 @@
       var nextColor =
         global.UserProfile && global.UserProfile.pickRandomAgentColor
           ? global.UserProfile.pickRandomAgentColor()
-          : 'orange';
+          : 'blue';
       M.setAgentColorValue(nextColor);
       if (global.UserProfile && global.UserProfile.pickAgentNameForColor) {
         M.agentNameInput.value = global.UserProfile.pickAgentNameForColor(nextColor);
@@ -885,6 +893,8 @@
     });
     M.fillAgentColorSelect(M.agentIdentity.agentColor);
     M.syncAgentAvatarPreview();
+    // The first fill runs before the saved provider is read: it must not flash the connect card (agent-ui-agent.js fillSettingsForm).
+    M.providerPending = !!M.t;
     M.fillSettingsForm();
     M.ensureProviderLoaded();
     M.updateComposerEnabled();
