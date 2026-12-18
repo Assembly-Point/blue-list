@@ -59,7 +59,7 @@ export async function readTree(token, rootId, fetchImpl = fetch) {
       if (item.mimeType === FOLDER) {
         if (folders.length < MAX_FOLDERS) folders.push({ id: item.id, name: item.name, parent: folders[i].id });
         else truncated = true;
-      } else if (item.mimeType !== 'application/vnd.google-apps.shortcut') {
+      } else if (EXPORTS[item.mimeType] || String(item.mimeType).startsWith('text/')) { // audio, images, videos and shortcuts have no text to import
         if (files.length < MAX_FILES) files.push({ id: item.id, name: item.name, mime: item.mimeType, modified: item.modifiedTime || '', url: item.webViewLink || '', folder: folders[i].id });
         else truncated = true;
       }

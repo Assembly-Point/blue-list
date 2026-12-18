@@ -74,3 +74,33 @@ test('routes: nothing is read before Google is connected, and disconnecting keep
   assert.equal(revoked, 0);
   assert.equal(await call('/other'), null);
 });
+
+test('files with no text (audio, images, shortcuts) are not listed for import', async () => {
+  const { readTree } = await load();
+  const fake = async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith('/files/root1')) return reply({ id: 'root1', name: 'Projet', mimeType: FOLDER });
+    return reply({ files: [
+      { id: 'a', name: 'Intro.mp3', mimeType: 'audio/mpeg' },
+      { id: 'b', name: 'Photo', mimeType: 'image/jpeg' },
+      { id: 'c', name: 'Lien', mimeType: 'application/vnd.google-apps.shortcut' },
+      { id: 'd', name: 'Plan', mimeType: DOC },
+      { id: 'e', name: 'readme.txt', mimeType: 'text/plain' },
+    ] });
+  };
+  const tree = await readTree('tok', 'root1', fake);
+  assert.deepEqual(tree.files.map((f) => f.name), ['Plan', 'readme.txt']);
+});
+
+test('Notes leaves out imported files and the pages of their folders', async () => {
+  require('../components/drive/drive-sync.js');
+  globalThis.__WORK__ = { app: 'app' };
+  const reg = { roots: ['r'], folders: { r: 'f1' }, files: { x: { doc: 'd1', rev: 1, modified: 'm' } }, syncedAt: '' };
+  globalThis.fetch = async () => reply({ connected: true, registry: reg });
+  globalThis.DocsTrello = {
+    listDocs: async () => [{ id: 'd1' }, { id: 'd2' }, { id: 'fp' }],
+    getFolderIndex: () => ({ folders: [{ id: 'f1', doc: 'fp' }, { id: 'f2', doc: 'd2' }] }),
+  };
+  globalThis.DriveSync.hideFromNotes();
+  assert.deepEqual((await globalThis.DocsTrello.listDocs({})).map((d) => d.id), ['d2']);
+});
