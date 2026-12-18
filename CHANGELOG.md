@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Documents : la recherche n’affiche plus qu’un message, et quand des tâches terminées correspondent mais sont masquées, une seule ligne propose de les afficher ; annuler l’archivage du document ouvert le rouvre, modifiable. Notes : Ctrl+Z après avoir épinglé ou désépinglé rend aussi la place de la note, et le message d’annulation reste visible. Les valeurs vides des cartes disent ce qu’elles ajoutent (« Ajouter une personne », « Choisir un type »), et le sélecteur de couverture a la taille de ses pastilles.
 - Kanban : Ctrl+C copie les cartes choisies (ou la carte active) en tableau pour Excel, Ctrl+V crée une carte par ligne collée dans la colonne de la carte active, avec un seul Annuler. Dans le Tableau, le message « Création… » disparaît quand c’est fini.
 - Mindmap : la carte s’ouvre à 80 % avec les titres lisibles (sur téléphone aussi), les noms de groupe ne cachent plus les cartes, et la carte qu’on glisse passe au-dessus des autres. Parcours : toutes les colonnes sont visibles à l’ouverture.
 - Gantt : la barre d’outils tient sur une seule rangée dès 1000 px (les titres de période et les boutons de zoom cèdent la place quand l’écran se rétrécit), et sur téléphone le calendrier occupe exactement la place qui lui reste.
