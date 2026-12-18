@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-18
+- Assistant en bas de page, sur téléphone : la boîte tient sur une seule ligne (le texte, « … » et envoyer) au lieu de 146 px de haut ; « … » ouvre les fichiers et les réglages dessous. En paysage, le bouton « … » ne se décale plus sous le doigt.
 - Site : le choix de l'anglais reste sur les pages Confidentialité et Conditions, le titre de l'onglet suit la langue, et la feuille « Plus » du téléphone prend le focus et le rend à la fermeture.
 - Application sur téléphone : le crochet vert et le x rouge de l'icône d'enregistrement deviennent un instant un bleuet, comme dans le logo, chaque fois que l'état change.
 - Raccourcis (touche ?) : une vraie fenêtre qui garde le focus et le rend à la fermeture, avec Cartes et Navigation (G puis T, G, K, M, D, O, Ctrl+K, Ctrl+Z, Ctrl+Maj+Z). La barre de progression ne prend plus une tâche à cause d'une synchronisation au chargement.
