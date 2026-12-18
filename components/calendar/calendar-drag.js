@@ -11,6 +11,8 @@
   var SLOP = 4;
   var EDGE = 40;
   var session = null;
+  var settling = false; // the carried task is still gliding to its spot: the grid must not redraw yet
+  var GLIDE_MS = 200;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -51,7 +53,93 @@
     s.root.querySelectorAll('.is-drop').forEach(function (n) { n.classList.remove('is-drop'); });
   }
 
-  /** Draws where the item would land: a block in the hours, lit cells elsewhere. */
+  function still() { return !global.matchMedia || global.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  /** A copy of the task that follows the pointer while the outline marks where it will land. */
+  function lift(s) {
+    var from = s.node.getBoundingClientRect();
+    var f = s.node.cloneNode(true);
+    f.querySelectorAll('.cal-grip').forEach(function (g) { g.remove(); });
+    f.classList.remove('is-dragging', 'is-before', 'is-after');
+    f.classList.add('cal-float');
+    f.removeAttribute('title');
+    f.style.width = from.width + 'px';
+    f.style.height = from.height + 'px';
+    s.float = f;
+    s.offX = s.x0 - from.left;
+    s.offY = s.y0 - from.top;
+    s.root.appendChild(f);
+    carry(s);
+  }
+  function carry(s) {
+    if (!s.float) return;
+    s.float.style.left = s.x - s.offX + 'px';
+    s.float.style.top = s.y - s.offY + 'px';
+  }
+
+  /** The outline closest to the carried task (a bar that crosses weeks has one per week). */
+  function landing(s) {
+    var at = s.float.getBoundingClientRect();
+    var best = null;
+    var score = Infinity;
+    s.root.querySelectorAll('.cal-ghost--bar, .cal-ghost--block').forEach(function (n) {
+      var r = n.getBoundingClientRect();
+      var d = Math.abs(r.left - at.left) + Math.abs(r.top - at.top);
+      if (d < score) { score = d; best = r; }
+    });
+    return best;
+  }
+
+  /** Glides the carried task to a rectangle, then calls done. Without motion it just calls done. */
+  function glide(s, rect, done) {
+    var f = s.float;
+    var finished = false;
+    function finish() { if (finished) return; finished = true; done(); }
+    if (!f || !rect || still() || !f.animate) { finish(); return; }
+    var now = f.getBoundingClientRect();
+    var box = function (r) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }; };
+    var anim = f.animate([box(now), box(rect)], { duration: GLIDE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' });
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+    global.setTimeout(finish, GLIDE_MS + 150);
+  }
+
+  /** Rows that hold bars: a week of the month grid, or the all-day strip of the week and day views. */
+  function barRows(root) {
+    var month = root.querySelectorAll('.cal-week');
+    if (month.length) return { rows: month, cells: '.cal-cell', col: 1, lane: 2 };
+    return { rows: root.querySelectorAll('.cal-allday'), cells: '.cal-allday-cell', col: 2, lane: 1 };
+  }
+
+  /** The item as a bar in each week it crosses, in the first lane that is free there, so it never covers another. */
+  function landingBars(s) {
+    var next = s.next;
+    var item = s.item;
+    var others = s.ctx.items.filter(function (i) { return i !== item; });
+    var grid = barRows(s.root);
+    var time = next.startMin !== null && next.startDay === next.endDay;
+    var cap = grid.lane === 2 && s.ctx.maxLanes ? s.ctx.maxLanes - 1 : Infinity;
+    Array.prototype.forEach.call(grid.rows, function (row) {
+      var days = Array.prototype.map.call(row.querySelectorAll(grid.cells), function (c) { return c.dataset.day; });
+      if (!days.length || next.startDay > days[days.length - 1] || next.endDay < days[0]) return;
+      var mine = M.layoutRow([{ title: '', startDay: next.startDay, endDay: next.endDay, startMin: next.startMin, endMin: next.endMin }], days)[0];
+      var taken = {};
+      M.layoutRow(grid.lane === 2 ? others : others.filter(M.isBar), days).forEach(function (o) {
+        for (var c = o.col; c < o.col + o.span; c++) if (c >= mine.col && c < mine.col + mine.span) taken[o.lane] = true;
+      });
+      var lane = 0;
+      while (taken[lane]) lane++;
+      var bar = el('div', 'cal-ghost cal-ghost--bar' + (mine.before ? ' is-before' : '') + (mine.after ? ' is-after' : ''));
+      if (item && item.color) bar.style.setProperty('--cal-c', item.color);
+      if (time) bar.appendChild(el('span', 'cal-time', clock(next.startMin)));
+      bar.appendChild(el('span', 'cal-name', item ? item.title : '(Sans titre)'));
+      bar.style.gridColumn = (mine.col + grid.col) + ' / span ' + mine.span;
+      bar.style.gridRow = String(Math.min(lane, cap) + grid.lane);
+      row.appendChild(bar);
+    });
+  }
+
+  /** Draws where the item would land: a block in the hours, a bar on the days (lit cells under it). */
   function preview(s) {
     clear(s);
     var next = s.next;
@@ -73,11 +161,7 @@
       s.root.querySelectorAll('.cal-cell, .cal-allday-cell').forEach(function (c) {
         if (c.dataset.day >= next.startDay && c.dataset.day <= next.endDay) c.classList.add('is-drop');
       });
-      var tag = el('div', 'cal-ghost cal-ghost--tag', (item ? item.title + ' · ' : '') + label(next));
-      if (item && item.color) tag.style.setProperty('--cal-c', item.color);
-      tag.style.left = Math.min(s.x + 12, global.innerWidth - 200) + 'px';
-      tag.style.top = s.y + 14 + 'px';
-      s.root.appendChild(tag);
+      landingBars(s);
     }
   }
 
@@ -86,6 +170,7 @@
     if (s.mode === 'create') only = s.from.min === null ? 'day' : 'col';
     else if (s.mode !== 'move') only = s.block ? 'col' : 'day';
     var to = locate(s.root, s.x, s.y, only);
+    carry(s);
     if (!to) return;
     s.next = M.dragged(s.mode, s.item, s.from, to);
     preview(s);
@@ -110,6 +195,7 @@
     global.clearTimeout(s.timer);
     document.body.classList.add('cal-dragging');
     if (s.node) s.node.classList.add('is-dragging');
+    if (s.mode === 'move' && s.node) lift(s);
     if (s.mode !== 'move') document.body.classList.add(s.mode === 'create' ? 'cal-creating' : s.block ? 'cal-resizing-y' : 'cal-resizing-x');
     update(s);
     s.frame = global.requestAnimationFrame(autoScroll);
@@ -135,16 +221,28 @@
     global.removeEventListener('touchmove', onTouch);
     global.removeEventListener('contextmenu', onContext, true);
     if (!s.live) return;
-    clear(s);
-    if (s.node) s.node.classList.remove('is-dragging');
     document.body.classList.remove('cal-dragging', 'cal-creating', 'cal-resizing-x', 'cal-resizing-y');
     swallowClick();
     var next = s.next;
-    if (commit && next) {
-      if (s.mode === 'create') s.ctx.createRange(next);
-      else if (['startDay', 'endDay', 'startMin', 'endMin'].some(function (k) { return next[k] !== s.item[k]; })) s.ctx.change(s.item, next);
-    }
-    s.ctx.settled();
+    var moved = !!(commit && next && (s.mode === 'create' || ['startDay', 'endDay', 'startMin', 'endMin'].some(function (k) { return next[k] !== s.item[k]; })));
+    // Released: the task glides into its outline. Escape: it glides back to where it came from.
+    var rect = null;
+    if (s.float) {
+      if (moved) rect = landing(s);
+      else { clear(s); rect = s.node.getBoundingClientRect(); }
+    } else if (!moved) clear(s);
+    settling = !!s.float;
+    glide(s, rect, function () {
+      settling = false;
+      clear(s);
+      if (s.float) s.float.remove();
+      if (s.node) s.node.classList.remove('is-dragging');
+      if (moved) {
+        if (s.mode === 'create') s.ctx.createRange(next);
+        else s.ctx.change(s.item, next);
+      }
+      s.ctx.settled();
+    });
   }
 
   function onMove(e) {
@@ -200,5 +298,5 @@
     });
   }
 
-  global.CalendarDrag = { attach: attach, active: function () { return !!(session && session.live); } };
+  global.CalendarDrag = { attach: attach, active: function () { return settling || !!(session && session.live); } };
 })(typeof window !== 'undefined' ? window : this);
