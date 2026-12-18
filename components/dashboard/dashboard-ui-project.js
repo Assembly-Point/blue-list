@@ -698,6 +698,7 @@
       if (id === 'reopen') return M.exitComplete(row, false);
       if (id === 'archive') return M.exitArchive(row);
       if (id === 'blocked') return M.exitBlocked(row);
+      if (id === 'rename') return M.renameCard(row, anchor);
       if (id === 'priority' || id === 'progress') return M.openEditor(row, id, anchor);
       if (id === 'desc') {
         if (M.state.section === 'triage' && row && M.state.selected === row.id && !M.pickedProject()) {

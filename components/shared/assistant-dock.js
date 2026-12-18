@@ -279,6 +279,19 @@
       shown.forEach(function (m) {
         var row = el('div', 'ad-dock-msg is-' + m.who);
         if (m.who !== 'me') row.appendChild(avatar());
+        if (open && m.who === 'error' && m.err && global.TpErrors && global.TpErrors.card) {
+          // Open: the shared error panel (cause, fix, copy, ignore). The draft is back in the box to send again.
+          row.appendChild(global.TpErrors.card(m.text, {
+            err: { message: m.text, reply: m.err.reply },
+            ctx: { source: 'assistant' },
+            onIgnore: function () {
+              log = log.filter(function (x) { return x !== m; });
+              renderLog();
+            }
+          }));
+          logEl.appendChild(row);
+          return;
+        }
         row.appendChild(el('span', 'ad-dock-msg-text', m.text));
         if (m.who === 'error' && global.TpErrors) {
           // The message, the AI's unreadable reply and recent console lines, ready to paste.
