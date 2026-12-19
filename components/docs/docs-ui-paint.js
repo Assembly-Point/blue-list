@@ -83,6 +83,20 @@
         span.appendChild(typeof x === 'string' ? document.createTextNode(x) : x);
       });
       M.els.meta.appendChild(span);
+      // The generated day page says what it is on demand, instead of a block at the top of the text.
+      if (M.isDayPage() && global.DocsDaily) {
+        M.els.meta.appendChild(S.h('button', {
+          class: 'dc-meta-info', type: 'button', title: 'À propos de cette page', 'aria-label': 'À propos de cette page', 'aria-haspopup': 'dialog',
+          onclick: function (e) {
+            var at = e.currentTarget.getBoundingClientRect();
+            var open = M.pop && M.pop.classList.contains('dc-pop--info');
+            M.closePop();
+            if (open) return;
+            M.pop = S.h('div', { class: 'dc-pop dc-pop--info', role: 'dialog', 'aria-label': 'À propos de cette page' }, [S.h('p', { text: global.DocsDaily.INFO })]);
+            M.placePop(M.pop, at);
+          },
+        }, [S.icon('info-circle')]));
+      }
       var size = S.DM().sizeInfo(M.lastDomMd());
       if (size.ratio >= 0.8) {
         var over = size.over;
@@ -1101,13 +1115,6 @@
       M.loadFace();
     };
     M.attachEditor = function attachEditor(ed) {
-      /* the generated-page warning has a × drawn in its right margin (CSS); clicking there closes it for good */
-      ed.addEventListener('click', function (e) {
-        var bq = ed.classList.contains('dc-day') && e.target && e.target.closest && e.target.closest('blockquote[data-callout="warning"]');
-        if (!bq || e.clientX < bq.getBoundingClientRect().right - 32) return;
-        bq.remove();
-        M.onEdit();
-      });
       ed.addEventListener('input', M.onInput);
       ed.addEventListener('keydown', M.onKeydown);
       ed.addEventListener('paste', M.onPaste);

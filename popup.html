@@ -192,7 +192,9 @@
   <div id="viewTabs"></div>
   <script>
     // Same tab strip as every view: the other tabs open on this card (id resolved once the page has booted).
-    ViewTabs.mount(document.getElementById('viewTabs'), {
+    // In the app's own modal (work-sdk.js names its frames "work-t:{…kind…}") the view behind already has the navigation.
+    if (window.__WORK__ && /^work-t:.*"kind":"modal"/.test(window.name)) { document.getElementById('viewTabs').hidden = true; document.body.classList.remove('tp-page--has-tabs'); }
+    else ViewTabs.mount(document.getElementById('viewTabs'), {
       active: 'task',
       task: true,
       fixed: true,

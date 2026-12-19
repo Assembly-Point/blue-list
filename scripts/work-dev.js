@@ -2,7 +2,7 @@
 // Runs /work locally with nothing real behind it: a fake Trello (the one the Playwright suite uses) that
 // also serves this repo as the static site, and `wrangler dev` pointed at it. Signing in is skipped
 // (WORK_DEV_USER works on localhost only).
-//   npm run dev:work        then open http://localhost:8787/work/
+//   npm run dev:work        then open http://localhost:8787/work/ (fake Trello) or http://localhost:8787/app/
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -77,7 +77,8 @@ server.listen(FAKE_PORT, '127.0.0.1', () => {
     WORK_ALLOWED_EMAILS: 'dev@localhost',
     WORK_DEV_USER: 'dev@localhost',
   };
-  const args = ['wrangler', 'dev', '--port', String(WORKER_PORT)];
+  // --local-upstream keeps the request host as localhost, which /app checks before it skips sign-in.
+  const args = ['wrangler', 'dev', '--port', String(WORKER_PORT), '--local-upstream', `localhost:${WORKER_PORT}`];
   Object.entries(vars).forEach(([k, v]) => args.push('--var', `${k}:${v}`));
   const child = spawn('npx', args, { cwd: path.join(ROOT, 'workers', 'trello-sheet-sync'), stdio: 'inherit', shell: true });
   child.on('exit', (code) => { server.close(); process.exit(code || 0); });

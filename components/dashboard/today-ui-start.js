@@ -1282,6 +1282,7 @@
       container.appendChild(page);
       M.ui.root = page;
       M.watchWidth(container);
+      M.fillHeight();
 
       if (M.ui.listEl) M.ui.listEl.scrollTop = M.ui.scrolls.tasks || 0;
       var weekScroll = page.querySelector('.td-widget--week .td-scroll');

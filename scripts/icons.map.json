@@ -443,5 +443,9 @@
   "half": "contrast",
   "alert": "alert",
   "google-drive": "google-drive",
-  "trello": "trello"
+  "trello": "trello",
+  "share": "share",
+  "adjustments-horizontal": "sliders-horizontal",
+  "milestone": "flag",
+  "chart-gantt": "gantt"
 }

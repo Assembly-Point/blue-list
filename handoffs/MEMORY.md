@@ -5,6 +5,7 @@ Add one line only for something new: `YYYY-MM-DD <agent>: what went wrong, what 
 A lesson seen three times moves into the "This project" section of AGENTS.md (or into a script that prevents it) and leaves this file.
 
 ## General
+2026-12-19 claude: a `ti-*` icon missing from `scripts/icons.map.json` silently draws as the tag glyph (that was the "share looks like a label" bug). Add it to the map and run `npm run icons` with `VVD_ICONS` pointing at an up-to-date vvd-icons checkout; `test/vvd-icons.test.js` now fails on a missing one.
 2026-12-18 claude: Python text-mode writes on Windows turn a file to CRLF; merged with `merge=union` that duplicated all of CHANGELOG.md. Write with the Edit tool or `newline=''`, and check `git diff --stat` for whole-file changes before a commit.
 2026-12-18 claude: `inert` on a preloaded iframe does not stop the page inside it from calling focus(): test focus with `e2e/focus-preload.js` after touching view-stack.js or a view's boot.
 2026-12-18 claude: a layout shift on load comes from something added after first paint (lazy script, async provider read, docked list). Measure it with a PerformanceObserver on the fake Trello (`npm run test:pw:serve`), then reserve the space or use `visibility: hidden` until ready.

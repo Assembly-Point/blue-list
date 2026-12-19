@@ -96,6 +96,20 @@
       M.ui.phone = M.ui.framed || M.ui.realPhone;
       M.ui.narrow = M.ui.phone || (width > 0 && width < 900);
     };
+    /** Stacked board shorter than the screen: its last widget grows over the room left, instead of a blank band. */
+    M.fillHeight = function fillHeight() {
+      var page = M.ui.root;
+      var board = M.ui.boardEl;
+      if (!page || !board || !page.isConnected || !M.ui.narrow || M.ui.framed || M.ui.arrange || M.ui.widgetGesture) return;
+      var last = null;
+      board.querySelectorAll('.td-widget').forEach(function (w) { if (w._geom && (!last || w._geom.r > last._geom.r)) last = w; });
+      if (!last) return;
+      last.style.gridRow = (last._geom.r + 1) + ' / span ' + last._geom.h;
+      var pad = global.getComputedStyle(page);
+      var room = page.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom) - board.offsetHeight;
+      var rows = Math.floor(room / S.TM().layout.ROW);
+      if (rows > 0) last.style.gridRow = (last._geom.r + 1) + ' / span ' + (last._geom.h + rows);
+    };
     M.watchWidth = function watchWidth(container) {
       if (M.ui.watched || !global.ResizeObserver) return;
       M.ui.watched = true;
@@ -104,6 +118,7 @@
         var was = M.ui.phone + ' ' + M.ui.narrow;
         M.measure(container.clientWidth || 0);
         if (was !== M.ui.phone + ' ' + M.ui.narrow && M.ui.root && M.ui.root.isConnected && M.api.section() === 'today') M.api.rerender();
+        else M.fillHeight();
       }).observe(container);
     };
     M.readFrame = function readFrame() {

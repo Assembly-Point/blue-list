@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { split } = require('../components/shared/mobile-nav.js');
+const { split, keyboardUp } = require('../components/shared/mobile-nav.js');
 
 const tabs = ['notes', 'dashboard', 'assistant', 'gantt', 'table', 'kanban', 'mindmap', 'advanced', 'statistics', 'settings']
   .map((key) => ({ key, label: key, icon: 'x', depth: key === 'statistics' ? 1 : 0, group: key === 'advanced' }));
@@ -48,4 +48,11 @@ test('hiding a page hides its children and sections, and a full bar is capped', 
   const tree = [t('docs'), t('notes', { depth: 1, parent: 'docs' }), t('pinned', { sub: true, parent: 'notes', depth: 2 }), t('gantt')];
   assert.deepStrictEqual(split(tree, '', { bar: [], hidden: ['docs'] }).more.map((x) => x.key), ['gantt']);
   assert.strictEqual(split(tabs, '', { bar: ['notes', 'dashboard', 'table', 'kanban', 'assistant', 'gantt'] }).bar.length, 5);
+});
+
+test('the bar hides for the keyboard, not for a field that only kept the focus', () => {
+  assert.strictEqual(keyboardUp(844, 500, true), true);
+  assert.strictEqual(keyboardUp(844, 844, true), false); // keyboard closed with Back: still focused
+  assert.strictEqual(keyboardUp(844, 790, true), false); // the browser's address bar came back
+  assert.strictEqual(keyboardUp(844, 500, false), false);
 });

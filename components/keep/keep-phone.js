@@ -1,6 +1,6 @@
 /*
- * Role: the Google Keep phone layout of the notes page. Under 761px the search pill carries the list/grid switch,
- * the sort button and the account photo, and a round "+" button creates a note or a list. Styles: keep-phone.css.
+ * Role: the Google Keep phone layout of the notes page. Under 761px the row under the top bar carries the
+ * list/grid switch and the sort button, and a round "+" button creates a note or a list. Styles: keep-phone.css.
  * Exposes window.KeepPhone.
  */
 (function (global) {
@@ -67,21 +67,7 @@
       input.focus();
     };
 
-    /* The account button (standalone app) sits in the tab strip, which is hidden here: it moves into the pill. */
-    var home = null;
-    function placeAccount() {
-      var acct = doc.getElementById('wk-acct');
-      if (!acct) return;
-      if (phone.matches && acct.parentNode !== o.pill) {
-        home = acct.parentNode;
-        o.pill.appendChild(acct);
-      } else if (!phone.matches && home && acct.parentNode === o.pill) {
-        home.appendChild(acct);
-      }
-    }
-    placeAccount();
-    global.addEventListener('load', placeAccount);
-    if (phone.addEventListener) phone.addEventListener('change', function () { placeAccount(); o.redraw(); });
+    if (phone.addEventListener) phone.addEventListener('change', function () { o.redraw(); });
 
     return { isList: function () { return list && phone.matches; } };
   }

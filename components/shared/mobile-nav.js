@@ -325,12 +325,42 @@
     doc.body.classList.add('has-mobile-nav');
   }
 
+  /** True when what is left of the screen says an on-screen keyboard covers the rest. Pure, for the tests. */
+  function keyboardUp(tallest, visible, typing) {
+    return !!typing && tallest - visible > 120;
+  }
+
+  /** Keeps `mn-kb` on <html> while the on-screen keyboard is open (the styles hide the bar then). */
+  function watchKeyboard() {
+    var doc = global.document;
+    var vv = global.visualViewport;
+    if (!vv) return;
+    var width = 0;
+    var tallest = 0;
+    function typing() {
+      var a = doc.activeElement;
+      return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(?:checkbox|radio|range|button|submit|color|file)$/.test(a.type)));
+    }
+    function check() {
+      // Pinch zoom shrinks the visual viewport too: compare in page pixels.
+      var visible = vv.height * (vv.scale || 1);
+      if (global.innerWidth !== width) { width = global.innerWidth; tallest = 0; } // turned: start over
+      tallest = Math.max(tallest, visible, global.innerHeight);
+      doc.documentElement.classList.toggle('mn-kb', keyboardUp(tallest, visible, typing()));
+    }
+    vv.addEventListener('resize', check);
+    doc.addEventListener('focusin', check);
+    doc.addEventListener('focusout', function () { global.setTimeout(check, 0); });
+    check();
+  }
+
   function decorate(container, opts) {
     var doc = global.document;
     if (!container || !doc || !doc.body) return;
     // The task page and embedded documents have no view strip to replace.
     if ((opts && (opts.task || opts.fixed)) || doc.documentElement.classList.contains('is-embed')) return;
     build(container);
+    watchKeyboard();
   }
 
   var VT = global.ViewTabs;
@@ -343,5 +373,5 @@
     };
   }
 
-  return { split: split, arrange: arrange, PRIMARY: PRIMARY, MAX_BAR: MAX_BAR, decorate: decorate };
+  return { split: split, arrange: arrange, PRIMARY: PRIMARY, MAX_BAR: MAX_BAR, decorate: decorate, keyboardUp: keyboardUp };
 });

@@ -475,7 +475,9 @@
     '.wk-pop h4{margin:0;padding:10px 12px;font-size:14px;border-bottom:1px solid #dfe1e6;display:flex;justify-content:space-between}' +
     '.wk-pop button.wk-item{display:block;width:100%;text-align:left;padding:8px 12px;border:0;background:none;cursor:pointer;font:inherit}' +
     '.wk-pop button.wk-item:hover{background:#f1f2f4}.wk-pop iframe{border:0;width:100%;display:block}' +
-    '.wk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172b4d;color:#fff;padding:10px 16px;border-radius:6px;z-index:2147483200;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}';
+    '.wk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172b4d;color:#fff;padding:10px 16px;border-radius:6px;z-index:2147483200;font:14px var(--tp-font,Lexend,system-ui,sans-serif)}' +
+    // Phone: above the bottom bar, and wide enough to stay short.
+    '@media (max-width:760px){.wk-toast{box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);bottom:calc(72px + env(safe-area-inset-bottom,0px))}}';
 
   function Host() {
     this.modal = null;

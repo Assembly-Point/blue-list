@@ -48,6 +48,10 @@ A map of what blocks what, and what to do next.
 
 ![Journey](../../img/journey.png)
 
+## On a phone
+
+The bottom bar leads to the views and hides only while the keyboard is open. Pull a page down from its top to reload it (not in Mindmap, where dragging moves the canvas). In Documents, the small information icon of a day page explains how it follows your tasks.
+
 ## Automations
 
 In bluelist.io/app, an automation chains blocks: "When…" (Telegram message, time of day, webhook), "If…" (the message contains a word), then "Then…" (create or complete a card, ask the assistant, send a message, wait). Click a block in the list to add it next, connect the dots, then press "Tester". The Connecteurs tab lists Telegram, Discord, Slack, the webhook and the assistant with their status; click a row to set it up. Tokens and addresses are encrypted on the server.

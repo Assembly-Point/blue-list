@@ -1108,6 +1108,20 @@
         M.setChatsOpen(!M.chatsLayout.classList.contains('is-chats-open'), true);
       });
       M.chatsNewBtn.addEventListener('click', M.newConversation);
+      // Narrow window: the list floats over the chat (and over its own button), so a press anywhere else, or Escape, closes it.
+      // That press only closes: it must not also send, or open, what lies under it.
+      var floating = function () { return M.chatsNarrow() && M.chatsLayout.classList.contains('is-chats-open'); };
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target : null;
+        if (!floating() || !el || el.closest('.agent-chats, .agent-chats-head-toggle, .tp-context-menu')) return;
+        M.closeChatsOverlay();
+        if (!M.chatsLayout.contains(el)) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !e.defaultPrevented && floating() && !document.querySelector('.agent-chats-rename')) M.closeChatsOverlay();
+      });
     } else {
       M.cardEl.appendChild(M.section);
     }

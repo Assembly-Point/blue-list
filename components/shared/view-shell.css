@@ -939,7 +939,8 @@ html:has(body.tp-page--journey) body {
     padding: 0;
     margin-right: 0;
   }
-  .tb-subtoggle.is-empty + .tb-name { max-width: calc(100% - 4px); }
+  /* The selection box (28px) and the empty slot (4px) keep their place, so a long title wraps beside them, not under. */
+  .tb-subtoggle.is-empty + .tb-name { max-width: calc(100% - 34px); }
   .tb-subtoggle.is-empty ~ .tb-step,
   .tb-subtoggle.is-empty ~ .tb-place { margin-left: 4px; }
 

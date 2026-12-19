@@ -185,6 +185,7 @@
   <script src="./components/shared/side-nav-items.js"></script>
   <script src="./components/shared/settings-nav.js"></script>
  <script src="./components/shared/mobile-nav.js"></script>
+ <script src="./components/shared/pull-refresh.js"></script>
   <script src="./components/shared/nav-tools.js"></script>
   <script src="./components/shared/view-stack.js"></script>
   <script src="./components/shared/theme-picker.js"></script>
@@ -266,18 +267,6 @@
     <div class="tp-settings-body">
       <p id="notifyNotice" class="bk-notice" role="status" hidden></p>
       <div id="notifyPanel" class="bk-panel" aria-live="polite"></div>
-    </div>
-  </details>
-
-  <!-- Settings section: security -->
-  <details class="tp-settings-section" id="securitySettingsSection" hidden>
-    <summary class="tp-settings-summary">
-      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-shield"></i></span>
-      <span class="tp-settings-summary-title">Sécurité</span>
-    </summary>
-    <div class="tp-settings-body">
-      <p id="securityNotice" class="bk-notice" role="status" hidden></p>
-      <div id="securityPanel" class="bk-panel"></div>
     </div>
   </details>
 
@@ -690,6 +679,18 @@
         <button type="button" class="tp-button tp-button--secondary" id="createDemo">Créer un environnement de démonstration</button>
         <button type="button" class="tp-button tp-button--secondary" id="removeDemo">Retirer les données de test</button>
       </div>
+    </div>
+  </details>
+
+  <!-- Settings section: security -->
+  <details class="tp-settings-section" id="securitySettingsSection" hidden>
+    <summary class="tp-settings-summary">
+      <span class="tp-settings-summary-icon" aria-hidden="true"><i class="ti ti-shield"></i></span>
+      <span class="tp-settings-summary-title">Sécurité</span>
+    </summary>
+    <div class="tp-settings-body">
+      <p id="securityNotice" class="bk-notice" role="status" hidden></p>
+      <div id="securityPanel" class="bk-panel"></div>
     </div>
   </details>
 

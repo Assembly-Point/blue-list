@@ -51,13 +51,13 @@ describe('daily document', () => {
     assert.equal(s.items.find((i) => i.id === 'a').done, false);
   });
 
-  it('writes a warning, chips and a rule, and renders as a callout and a checklist', () => {
+  it('writes chips and a rule, and renders as a checklist without a callout', () => {
     const md = DD.markdown(DD.build(rows, TODAY), '');
-    assert.match(md, /^> \[!warning\]\n> Document généré automatiquement/);
+    assert.match(md, /^## À faire aujourd’hui/);
     assert.match(md, /- \[ \] \[@Trim beard\]\(task:a\)/);
     assert.match(md, /- \[x\] \[@Done today\]\(task:c\)/);
     const html = DM.mdToHtml(md);
-    assert.match(html, /data-callout="warning"/);
+    assert.doesNotMatch(html, /data-callout/);
     assert.match(html, /dc-todo/);
     assert.match(html, /data-m="task" data-id="a"/);
   });
@@ -114,12 +114,10 @@ describe('daily document', () => {
     assert.deepEqual(lists.map((l) => l.title), ['To bring to Kate in Kirkland Lake', 'To bring to Chalet']);
     assert.deepEqual(lists[0].items.map((i) => i.name).sort(), ['Candy', 'Pumpkins']);
   });
-  it('drops the warning once the user closed it, and keeps it on a new page', () => {
-    const DD = global.DocsDaily || require('../components/docs/docs-daily.js');
-    assert.equal(DD.keepsWarning(''), true);
-    assert.equal(DD.keepsWarning(DD.markdown([], '')), true);
-    const closed = DD.markdown([], '', { warning: false });
-    assert.equal(closed.indexOf(DD.WARNING), -1);
-    assert.equal(DD.keepsWarning(closed), false);
+  it('drops the callout of older day pages when they are read, and nothing the user wrote', () => {
+    const body = '## À faire aujourd’hui\n\n- [ ] \n\n---\n\n> [!warning]\n> Mon avertissement';
+    const old = '> [!warning]\n> ' + DD.INFO + '\n\n' + body;
+    assert.equal(DM.unpackDesc(DM.packDesc(old, { subject: { k: 'day', id: 'today' } })).body, body);
+    assert.equal(DM.unpackDesc(DM.packDesc(old, {})).body, old);
   });
 });

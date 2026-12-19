@@ -123,13 +123,16 @@ var S = (global.DocsModelParts = global.DocsModelParts || {});
         body = full.slice(0, start);
       }
     }
+    var subject = normalizeSubject(meta.subject);
+    // Day pages written before 2026-12-19 open with a callout saying what they are (now the (i) button next to the date).
+    if (subject && subject.k === 'day') body = body.replace(/^> \[!warning\]\n> Document généré automatiquement\.[^\n]*\n*/, '');
     return {
       body: body.replace(/\s+$/, ''),
       rev: Math.max(1, parseInt(meta.rev, 10) || 1),
       isDoc: meta.type === 'document',
       cover: parseCover(meta.cover),
       icon: normalizeIcon(meta.icon),
-      subject: normalizeSubject(meta.subject),
+      subject: subject,
       props: normalizeProps({ tags: meta.tags, people: meta.people, keep: meta.keep }),
     };
   }

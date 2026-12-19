@@ -39,3 +39,9 @@ test('the old /profile, /backup and /saves links name a section and a card that 
     assert.equal(Nav.groupOf(card), section, file);
   }
 });
+
+test('security is the last card, the last group and the last search row', () => {
+  const ids = [...html.matchAll(/<details class="tp-settings-section" id="([\w-]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.at(-1), 'securitySettingsSection');
+  assert.equal(require('../components/shared/settings-index.js').ROWS.at(-1)[0], 'securitySettingsSection');
+});

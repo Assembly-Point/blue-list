@@ -489,7 +489,7 @@ html body.ad-dock-page .tp-settings-main { padding-bottom: var(--ad-dock-clear);
   body.has-mobile-nav .ad-dock-fixed { bottom: var(--mn-h, 0px); }
   html body.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: calc(var(--ad-dock-clear) + var(--mn-h, 0px)); }
   html body.tp-page--settings.ad-dock-page.ad-dock-page.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: var(--mn-h, 0px); }
-  html:has(input:focus, textarea:focus) body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
+  html.mn-kb body.has-mobile-nav .ad-dock-fixed { bottom: 0; }
 }
 /* Landscape phone: the + button sits on the right of the box's line (mobile-nav.css), hence the right margin. */
 @media (max-height: 500px) and (pointer: coarse) {

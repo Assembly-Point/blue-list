@@ -218,6 +218,8 @@
   display: flex;
   gap: 6px;
 }
+/* Phone: clear of the round "+" (linear-keys.js). */
+@media (max-width: 760px) { .td-board-tools { right: 80px; } }
 .td-board-tools .td-icon {
   width: 32px;
   height: 32px;

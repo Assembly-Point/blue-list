@@ -2,27 +2,24 @@
 .k-btn.k-phone { display: none; }
 
 @media (max-width: 760px) {
-  /* The search pill is the top bar: the tab strip gives up its row. */
-  body.tp-page--keep #viewTabs { display: none; }
   /* The floating assistant box would sit over the "+" button; the Assistant stays one tap away in the bottom bar. */
   body.tp-page--keep .ad-dock { display: none !important; }
   body.tp-page--keep .k-btn.k-phone { display: inline-flex; flex: none; width: 40px; height: 40px; }
 
-  .k-header { height: 68px; padding: 8px 12px; }
+  .k-header { height: 48px; padding: 4px 6px; }
   .k-brand { display: none; }
-  .k-pill { gap: 2px; height: 52px; padding: 0 8px 0 6px; border-radius: 26px; }
+  .k-pill { gap: 2px; height: 40px; padding: 0 6px; border-radius: 20px; }
   .k-pill > .ti { display: none; }
   .k-pill .k-menu-btn { width: 40px; height: 40px; }
   .k-pill .k-search { padding-left: 6px; text-overflow: ellipsis; }
   /* The sparkles only earn their place once there is a question (Enter asks as well). */
   .k-pill .k-ask:not(.is-ready) { display: none; }
-  .k-pill .wk-acct { margin-left: 4px; }
   /* Collapsed: the pill is a plain toolbar. Open: a centred search box and nothing else. */
-  :not(.is-searching) > .k-header .k-pill { background: transparent; justify-content: flex-end; }
+  :not(.is-searching) > .k-header .k-pill { background: var(--tp-surface-hover, rgba(9, 30, 66, 0.05)); justify-content: flex-end; }
   :not(.is-searching) > .k-header .k-pill .k-menu-btn { margin-right: auto; }
   :not(.is-searching) > .k-header .k-pill :is(.k-search, .k-ask, .k-clear, .k-search-close) { display: none !important; }
-  .is-searching > .k-header .k-pill :is(.k-menu-btn, .k-view, [aria-label='Trier'], .wk-acct) { display: none !important; }
-  .k-drawer { top: 68px; }
+  .is-searching > .k-header .k-pill :is(.k-menu-btn, .k-view, [aria-label='Trier']) { display: none !important; }
+  .k-drawer { top: 96px; } /* top bar + row */
 
   .k-main { padding: 4px 8px calc(96px + env(safe-area-inset-bottom)); }
   .k-composer-slot { margin: 0; }

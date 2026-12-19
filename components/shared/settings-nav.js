@@ -18,10 +18,10 @@
     people: ['profileSettingsSection', 'peopleSection', 'placesSection'],
     assistant: ['assistantPrefSection'],
     notifications: ['notificationsSection'],
-    security: ['securitySettingsSection'],
     saves: ['sauvegardes'],
     trello: ['trello-sync'],
     developer: ['debugSettingsSection', 'experimentalSettingsSection', 'devModeSection', 'demoSettingsSection'],
+    security: ['securitySettingsSection'], // last: it holds the account deletion
   };
   var DEFAULT = 'appearance';
 

@@ -2255,7 +2255,7 @@ html[data-color-mode='dark'] .tp-page--priority .heat-score-tooltip {
 }
 
 .tp-page--priority .heat-score-info {
-  width: 20px;
+  width: auto; /* it holds a word */
   height: 20px;
   font-size: 12px;
   font-weight: 500;

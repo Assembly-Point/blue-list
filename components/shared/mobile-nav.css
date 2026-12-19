@@ -21,7 +21,7 @@
 
   /* The theme sets `.tp-page` padding with a stronger selector: repeat the class so the bar never covers the bottom. */
   body.has-mobile-nav,
-  html body.has-mobile-nav.tp-page.has-mobile-nav { box-sizing: border-box; padding-bottom: var(--mn-h); }
+  html body.has-mobile-nav.tp-page.has-mobile-nav { box-sizing: border-box; padding-top: 0; padding-bottom: var(--mn-h); }
   /* The new-card button floats above the bar and the composer; the content reaches down to the composer (no reserved band). */
   body.has-mobile-nav .lk-new { bottom: calc(var(--mn-h) + var(--ad-dock-h, 0px) + 12px); }
   /* Demo visitors get a floating sign-in pill top right (work-account.js): keep the view name and history clear of it. */
@@ -102,9 +102,10 @@
   .kb-board { scroll-snap-type: x mandatory; scroll-padding: 0 12px; }
   .kb-col { scroll-snap-align: start; flex-basis: calc(100vw - 56px); width: calc(100vw - 56px); }
 
-  /* The keyboard is up, or a full-height panel is open: the bar steps aside. */
-  html:has(input:focus, textarea:focus, [contenteditable='true']:focus) .mn-bar { display: none; }
-  html:has(input:focus, textarea:focus, [contenteditable='true']:focus) body.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: 0; }
+  /* The keyboard is up (mn-kb: measured by mobile-nav.js), or a full-height panel is open: the bar steps aside.
+     Focus alone is not the keyboard: Android keeps the field focused once the keyboard is closed, and the bar never came back. */
+  html.mn-kb .mn-bar { display: none; }
+  html.mn-kb body.has-mobile-nav.has-mobile-nav.has-mobile-nav { padding-bottom: 0; }
   html:has(.tf-panel:not(.is-empty)) .mn-bar, /* an empty docked panel is hidden on a phone and must not take the bar with it */
   html:has(.kb-detail:not([hidden])) .mn-bar,
   html:has(.gantt-card-overlay) .mn-bar { display: none; }
@@ -149,3 +150,15 @@
   }
   html body .db-side .db-nav { flex: none; white-space: nowrap; }
 }
+
+/* Pull to refresh (pull-refresh.js): a disc that comes down from under the top edge with the finger. */
+.pr-disc {
+  position: fixed; top: -44px; left: 50%; z-index: 60; display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; background: var(--tp-surface); color: var(--tp-text-muted); font-size: 20px;
+  box-shadow: 0 2px 10px rgba(9, 30, 66, 0.3); opacity: 0; transform: translate(-50%, 0); pointer-events: none;
+  transition: transform 0.2s ease-out, opacity 0.2s;
+}
+.pr-disc.is-pulling { transition: none; }
+.pr-disc.is-ready, .pr-disc.is-loading { color: var(--tp-primary); }
+.pr-disc.is-loading .ti { animation: pr-spin 0.8s linear infinite; }
+@keyframes pr-spin { to { transform: rotate(360deg); } }

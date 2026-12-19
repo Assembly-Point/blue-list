@@ -64,6 +64,19 @@ describe('vvd-icons stylesheet', () => {
     assert.deepEqual([...missing], []);
   });
 
+  // An unknown name is drawn as the tag glyph: the share button was a label for weeks. Names passed as values count too.
+  it('has a rule for every icon the navigation and the menus name', () => {
+    const missing = [];
+    for (const f of files) {
+      if (!/[\\/](?:shared|docs|journey|keep|calendar|entities)[\\/]/.test(f)) continue;
+      const text = fs.readFileSync(f, 'utf8');
+      for (const re of [/\blabel: '[^']*', icon: '([a-z0-9-]+)'/g, /\bicon: '([a-z0-9-]+)', (?:page|label|parents|aliases)\b/g, /\b(?:button|iconBtn)\('[a-z]+', '([a-z0-9-]+)', '/g]) {
+        for (const m of text.matchAll(re)) if (!css.includes(`.ti-${m[1].replace(/^ti-/, '')} {`)) missing.push(`${path.basename(f)}: ${m[1]}`);
+      }
+    }
+    assert.deepEqual(missing, []);
+  });
+
   it('no page loads the Tabler webfont', () => {
     const left = files.filter((f) => fs.readFileSync(f, 'utf8').includes('tabler/icons-webfont'));
     assert.deepEqual(left, []);

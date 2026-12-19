@@ -2,6 +2,18 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-19
+- Téléphone : tirer la page vers le bas la recharge (sauf dans Mindmap, où glisser déplace le canevas).
+- Assistant : la barre de navigation du bas reste visible, et toucher à côté de la liste des conversations la ferme.
+- Barre du haut : le bouton de sauvegarde n’a plus de fond coloré, Partager a sa vraie icône, et l’espace vide au-dessus de la barre a disparu sur téléphone.
+- Cliquer sur la tâche en cours dans la barre du haut ouvre seulement sa fiche, sans les onglets des autres vues.
+- Notes : même barre du haut que les autres pages sur téléphone.
+- Documents : l’explication des pages de journée est maintenant derrière une petite icône d’information, et les longs noms de tâches passent à la ligne au lieu de dépasser.
+- Dashboard : plus d’espace vide en bas sur téléphone, et les boutons du tableau ne sont plus cachés sous le +.
+- Réglages : Sécurité est à la fin de la liste.
+- Recherche : le champ est arrondi comme la barre qui l’entoure.
+- Tableau et fiche de tâche : les longs titres et le niveau de priorité ne se chevauchent plus sur téléphone.
+
 ## 2026-12-18
 - Notifications : quand un essai échoue, Réglages affiche maintenant le détail (canal, réponse du service, raison), ce qu’il faut faire, et un bouton pour copier les détails.
 - Barre du haut : cliquer sur le nom de la tâche ouvre sa carte, et cliquer ou glisser sur la barre de progression règle l'avancement (100 % termine la tâche).

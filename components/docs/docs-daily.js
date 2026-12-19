@@ -5,11 +5,12 @@
  * Pure (no Trello, no DOM). Exposes window.DocsDaily (no bundler).
  *
  *   build(rows, today)        → sections [{ kind, title, items: [{ id, name, done }] }]
- *   markdown(sections, notes) → the page body (warning, sections, rule, free notes)
+ *   markdown(sections, notes) → the page body (sections, rule, free notes)
+ *   INFO                      → what the page is, shown by the (i) button next to its date (docs-ui-paint.js)
  *   parse(body)               → { items: [{ kind, checked, taskId, text }], notes }
  *   reconcile(body)           → { create: [{ kind, text, done }], strays: [text] } lines typed by hand
  *
- * Page layout: a warning callout, one `##` heading per section with `- [ ] [@Nom](task:ID)` lines,
+ * Page layout: one `##` heading per section with `- [ ] [@Nom](task:ID)` lines,
  * then a `---` rule. Everything under the first rule belongs to the user and is kept as it is.
  */
 (function (global) {
@@ -20,7 +21,7 @@
   var LATER_TITLE = 'À faire éventuellement';
   var WORK_TITLE = 'Travail';
   var MAX_LATER = 40;
-  var WARNING = 'Document généré automatiquement. Cocher une case ou écrire une ligne met la tâche à jour, et inversement.';
+  var INFO = 'Document généré automatiquement. Cocher une case ou écrire une ligne met la tâche à jour, et inversement.';
   var RE_ITEM = /^\s{0,3}[-*+]\s+\[( |x|X)\](?:[ \t]+(.*))?$/;
   var RE_TASK = /\[@(?:\\.|[^\]\\])*\]\(task:([A-Za-z0-9_-]+)\)/;
   var RE_RULE = /^\s{0,3}([-_*])\1{2,}\s*$/;
@@ -156,8 +157,8 @@
   }
 
   /** The page body. Empty "today" and "later" keep one blank checkbox: that is where the user types. */
-  function markdown(sections, notes, opts) {
-    var out = opts && opts.warning === false ? [] : ['> [!warning]', '> ' + WARNING, ''];
+  function markdown(sections, notes) {
+    var out = [];
     (sections || []).forEach(function (s) {
       var typed = s.kind === 'today' || s.kind === 'later';
       if (!s.items.length && !typed) return;
@@ -188,12 +189,6 @@
       if (RE_RULE.test(lines[i])) return { head: lines.slice(0, i), notes: lines.slice(i + 1).join('\n') };
     }
     return { head: lines, notes: '' };
-  }
-
-  /** False once the user closed the warning: the page was written before and no longer carries it. */
-  function keepsWarning(body) {
-    var b = String(body == null ? '' : body);
-    return !b.trim() || b.indexOf(WARNING) >= 0;
   }
 
   function parse(body) {
@@ -238,8 +233,7 @@
 
   global.DocsDaily = {
     TITLE: TITLE,
-    WARNING: WARNING,
-    keepsWarning: keepsWarning,
+    INFO: INFO,
     build: build,
     bringLists: bringLists,
     markdown: markdown,

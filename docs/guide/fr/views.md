@@ -48,6 +48,10 @@ Ce qui bloque quoi, et quoi faire ensuite.
 
 ![Parcours](../../img/journey.png)
 
+## Sur téléphone
+
+La barre du bas mène aux vues et disparaît seulement quand le clavier est ouvert. Tirez une page vers le bas depuis le haut pour la recharger (pas dans Mindmap, où glisser déplace le canevas). Dans Documents, la petite icône d’information d’une page de journée explique comment elle suit vos tâches.
+
 ## Automatisations
 
 Dans bluelist.io/app, une automatisation enchaîne des blocs : « Quand… » (message Telegram, heure, webhook), « Si… » (le message contient un mot), puis « Alors… » (créer ou terminer une carte, demander à l’assistant, envoyer un message, attendre). Cliquez un bloc dans la liste pour l’ajouter à la suite, branchez les points, puis « Tester ». L’onglet Connecteurs liste Telegram, Discord, Slack, le webhook et l’assistant, avec leur statut ; cliquez une ligne pour la configurer. Les jetons et les adresses sont chiffrés sur le serveur.
