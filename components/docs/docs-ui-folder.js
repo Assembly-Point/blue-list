@@ -132,7 +132,7 @@
       else if (k === 'saving') s.appendChild(S.icon('loader-2', 'dc-spin'));
       else s.appendChild(S.icon('alert-triangle'));
       var label =
-        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : global.TpErrors ? 'Non enregistré' : M.state.saveMsg || 'Échec de l’enregistrement';
+        k === 'saved' ? 'Enregistré' : k === 'dirty' ? 'Modifications non enregistrées' : k === 'saving' ? 'Enregistrement…' : global.TpErrors && k !== 'conflict' ? 'Non enregistré' : M.state.saveMsg || 'Échec de l’enregistrement';
       s.appendChild(S.h('span', { text: label }));
       if (k === 'error' && !global.TpErrors) {
         s.appendChild(S.h('button', { class: 'dc-link', onclick: function () { M.saveNow({ retry: true }); } }, ['Réessayer']));

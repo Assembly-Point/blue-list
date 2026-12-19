@@ -106,6 +106,8 @@
     };
   }
   function status() { return $('.dc-status').textContent; }
+  /** Text of the shared error panel (components/shared/error-panel.js), '' when there is none. */
+  function errorPanel() { return ($('.tp-err-toast') || {}).textContent || ''; }
 
   async function freshDoc(title, body) {
     var doc = await DocsTrello.createDoc(fake.t, title, body || '');
@@ -120,6 +122,8 @@
       return ui.state.current && ui.state.current.id === doc.id && ed();
     }, 'document ' + title + ' to open', 6000);
     await opening;
+    // leaving an unsavable document shows an error panel that stays until answered: no test reads another's panel
+    $$('.tp-err-toast').forEach(function (p) { p.remove(); });
     return doc;
   }
   function putsFor(id) {
@@ -156,8 +160,8 @@
     assert(s.groups.indexOf('Personnes') >= 0 && s.groups.indexOf('Tâches') >= 0 && s.groups.indexOf('Documents') >= 0, 'three groups: ' + s.groups);
     eq(s.rows[0], 'Marie Tremblay', 'people first');
     type('mar');
-    await waitFor(function () { return suggest().rows.length === 1; }, 'filtered');
-    eq(suggest().rows[0], 'Marie Tremblay');
+    await waitFor(function () { return suggest().rows.length === 2; }, 'filtered');
+    eq(suggest().rows.join('|'), 'Marie Tremblay|Créer la personne « mar »', 'the match first, then the offer to create');
     assert(press('Enter'), 'Enter is taken by the popup');
     await waitFor(function () { return ed().querySelector('.dc-mention'); }, 'chip');
     var chip = ed().querySelector('.dc-mention');
@@ -592,7 +596,7 @@
     await waitFor(function () { return $('.dc-title').value === 'Plan de projet'; }, 'opens the linked document');
   });
 
-  test('pasting formatted HTML keeps the formatting and drops the rest', async function () {
+  test('pasting formatted HTML keeps the formatting and named colours, and drops the rest', async function () {
     await freshDoc('Collage', '');
     caretIn(ed().firstChild);
     var dt = new DataTransfer();
@@ -600,7 +604,7 @@
     dt.setData('text/plain', 'Gras rouge lien');
     ed().dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
     await sleep(40);
-    eq(md(), '**Gras** rouge [lien](https://a.com)');
+    eq(md(), '**Gras** {c:red}rouge{/c} [lien](https://a.com)');
     assert(!ed().querySelector('script,font,[style]'), 'no foreign markup');
   });
 
@@ -715,7 +719,7 @@
     // someone deleted it meanwhile
     fake.cards.splice(fake.cards.indexOf(card), 1);
     await ui.refresh();
-    assert(/supprimé/.test($('.dc-toast').textContent), 'deletion announced');
+    assert(/supprimé/.test(errorPanel()), 'deletion announced');
   });
 
   test('a document that is too long is not sent and says so', async function () {
@@ -723,7 +727,8 @@
     caretIn(ed().firstChild);
     var big = new Array(2200).join('abcdefgh ');
     document.execCommand('insertText', false, big);
-    await waitFor(function () { return /trop long/i.test(status()); }, 'too-long status', 7000);
+    await waitFor(function () { return /trop long/i.test(errorPanel()); }, 'too-long message', 7000);
+    eq(status(), 'Non enregistré');
     eq(putsFor(doc.id).length, 0, 'nothing sent');
     assert($('.dc-size.is-over'), 'size badge turns red');
   });
@@ -739,9 +744,10 @@
     try {
       caretAtEnd();
       type('b');
-      await waitFor(function () { return /Échec/.test(status()); }, 'error status', 7000);
+      await waitFor(function () { return /Document non enregistré/.test(errorPanel()); }, 'error panel', 7000);
+      eq(status(), 'Non enregistré');
       down = false;
-      $('.dc-status .dc-link').click();
+      $$('.tp-err-toast .tp-err-act').filter(function (b) { return /Réessayer/.test(b.textContent); })[0].click();
       await waitFor(function () { return bodyOf(doc.id) === 'ab'; }, 'retry saved', 7000);
     } finally {
       SheetsTrello.trelloRest = real;
@@ -763,32 +769,29 @@
     eq(bodyOf(doc.id), 'ab');
   });
 
-  test('duplicate, export and delete from the actions menu', async function () {
+  test('duplicate, export and archive from the actions menu', async function () {
     var doc = await freshDoc('Original', '# Titre\n\ntexte avec [@Marie Tremblay](person:m1)');
-    var more = $('.dc-head .dc-tb[aria-label="Actions du document"]');
-    more.click();
-    var items = $$('.dc-pop .dc-menu-item').map(function (b) { return b.textContent; });
-    eq(items.join('|'), 'Dupliquer|Télécharger (.md)|Copier en Markdown|Supprimer…');
-    $$('.dc-pop .dc-menu-item')[0].click();
+    function menu() {
+      $('.dc-head .dc-tb[aria-label="Actions du document"]').click();
+      return $$('.dc-pop .dc-menu-item');
+    }
+    function pick(items, label) { return items.filter(function (b) { return b.textContent === label; })[0]; }
+    var items = menu();
+    ['Dupliquer', 'Télécharger (.md)', 'Copier en Markdown', 'Archiver'].forEach(function (label) {
+      assert(pick(items, label), label + ' is offered');
+    });
+    pick(items, 'Dupliquer').click();
     await waitFor(function () { return $('.dc-title').value === 'Original (copie)'; }, 'copy opened', 4000);
     eq(md(), '# Titre\n\ntexte avec [@Marie Tremblay](person:m1)');
     var copy = ui.state.current.id;
     assert(copy !== doc.id, 'a different card');
-    // delete the copy with confirmation
-    $('.dc-head .dc-tb[aria-label="Actions du document"]').click();
-    $$('.dc-pop .dc-menu-item').filter(function (b) { return /Supprimer/.test(b.textContent); })[0].click();
-    var dlg = await waitFor(function () { return $('.dc-dialog'); }, 'confirmation dialog');
-    assert(/Original \(copie\)/.test(dlg.textContent), 'names the document');
-    $('.dc-dialog .dc-btn:not(.dc-btn--danger)').click(); // cancel
-    await sleep(30);
-    assert(cardOf(copy), 'cancel keeps it');
-    $('.dc-head .dc-tb[aria-label="Actions du document"]').click();
-    $$('.dc-pop .dc-menu-item').filter(function (b) { return /Supprimer/.test(b.textContent); })[0].click();
-    await waitFor(function () { return $('.dc-dialog'); }, 'dialog again');
-    $('.dc-dialog .dc-btn--danger').click();
-    await waitFor(function () { return !cardOf(copy); }, 'card deleted', 7000);
-    assert(cardOf(doc.id), 'original untouched');
-    assert(ui.state.docs.every(function (d) { return d.id !== copy; }), 'gone from the list');
+    // archiving takes the copy out of the list and off the screen, and keeps its card
+    pick(menu(), 'Archiver').click();
+    await waitFor(function () { return (ui.state.idx.archived || {})[copy]; }, 'archived', 7000);
+    await waitFor(function () { return ui.state.current && ui.state.current.id !== copy; }, 'another document opened', 7000);
+    assert(!$$('.dc-item').some(function (n) { return /Original \(copie\)/.test(n.textContent); }), 'gone from the list');
+    assert(cardOf(copy), 'its card is kept');
+    assert(cardOf(doc.id) && !(ui.state.idx.archived || {})[doc.id], 'original untouched');
   });
 
   test('clicking a task chip opens its quick panel (Ouvrir opens the card); clicking a document chip opens the document', async function () {
@@ -836,11 +839,11 @@
     await waitFor(function () { return card().name === 'Refonte v2'; }, 'renamed in Trello');
     await waitFor(function () { return ed().querySelector('.dc-mention--task').getAttribute('data-label') === 'Refonte v2'; }, 'chip relabelled');
 
-    // description: shared editor, rendered after saving
+    // description: edited in place, Ctrl+Enter saves, rendered after saving
     panel().querySelector('.cq-desc').click();
-    var area = await waitFor(function () { return $('.cf-textarea'); }, 'description editor');
+    var area = await waitFor(function () { return panel().querySelector('.cq-desc-input'); }, 'description editor');
     area.value = 'Du **neuf**';
-    $('.cf-btn--primary').click();
+    area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
     await waitFor(function () { return card().desc === 'Du **neuf**'; }, 'description saved');
     await waitFor(function () { return panel().querySelector('.cq-desc-body strong'); }, 'description rendered');
 

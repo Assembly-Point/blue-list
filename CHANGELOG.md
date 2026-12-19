@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-19
+- Documents : quand quelqu’un d’autre a modifié le document, l’état indique de nouveau « Modifié ailleurs ».
 - Téléphone : tirer la page vers le bas la recharge (sauf dans Mindmap, où glisser déplace le canevas).
 - Assistant : la barre de navigation du bas reste visible, et toucher à côté de la liste des conversations la ferme.
 - Barre du haut : le bouton de sauvegarde n’a plus de fond coloré, Partager a sa vraie icône, et l’espace vide au-dessus de la barre a disparu sur téléphone.

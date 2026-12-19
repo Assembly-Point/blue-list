@@ -4,7 +4,7 @@ One line each: `YYYY-MM-DD <agent>: what is left, and the exact command or decis
 Delete a line when it is done. Ideas outside a task's scope go here too, with their evidence.
 
 2026-12-19 claude: on a real phone, confirm on https://bluelist.io/app/ that the bottom bar hides only with the keyboard open (Assistant, Notes) and that pull to refresh feels right on Dashboard and Kanban; both were only tested with emulated touch.
-2026-12-19 claude: `npm run test:e2e` is red on `main` before this change too: `--page=assistant` (chips left aligned), `--page=assistant-chats` (list marked quiet), and `--page=docs` / `docs-unauth` never finish. Run each page and fix the page or the test.
+2026-12-19 claude: `npm run test:e2e` is green but not run by CI, which is how it went stale unseen. Add it as a job in `.github/workflows/deploy.yml` (Chrome is on the GitHub runners), decide if it blocks the deploy.
 2026-12-09 claude: no /brand, /changelog or /tests pages (ensure-high-quality items 30 to 32). Start with /changelog: `build-info.json` already holds `releases`; add `changelog.html` using the shared view shell and link it from settings.html footer.
 2026-12-09 claude: URL state (item 23) only covers view tabs and `hl`; open menus, dialogs, filters, sort and search are not in the URL. Needs a shared `UrlState` helper in components/shared/, then wire Table, Kanban, Gantt first.
 2026-12-09 claude: no launch.bat / setup.bat (item 12); dev server is `npm run dev` on port 8443 (PORT env). Add the .bat pair with a `pause` guard, ASCII only.

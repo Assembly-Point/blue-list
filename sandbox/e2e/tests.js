@@ -251,8 +251,9 @@
     var cs = chips.map(function (c) { return getComputedStyle(c); });
     assert(cs.every(function (c) { return c.backgroundColor === cs[0].backgroundColor; }), 'same background');
     assert(cs.every(function (c) { return c.borderTopColor === cs[0].borderTopColor; }), 'same border colour');
-    assert(cs.every(function (c) { return c.justifyContent === 'flex-start'; }), 'left aligned');
     var xs = chips.map(function (c) { return c.querySelector('.agent-suggestion-num').getBoundingClientRect().left; });
+    // Measured, not read from justify-content: browsers do not all report the same keyword for it.
+    assert(chips.every(function (c, i) { return xs[i] - c.getBoundingClientRect().left <= 16; }), 'left aligned');
     assert(xs.every(function (x) { return Math.abs(x - xs[0]) < 1; }), 'badges line up');
     key('1');
     await waitFor(function () { return userTexts().indexOf('Alpha') !== -1; }, 'Alpha sent');
@@ -369,21 +370,21 @@
     assert(userTexts().join('|') === 'Première question|suite', 'restoring does not change what is open');
   });
 
-  chatTest('chats: opening and new stay quiet while the assistant answers', async function () {
+  chatTest('chats: opening another conversation lets the answer finish in the background', async function () {
     $('.agent-chats-new').click();
     await waitFor(function () { return $$('.agent-msg').length === 0; }, 'fresh');
     typeAndSend('[slow] question lente');
     await waitFor(function () { return $('.agent-msg.is-pending'); }, 'answer pending');
-    assert($('.agent-chats').classList.contains('is-locked'), 'the list is marked quiet');
-    $('.agent-chats-new').click();
+    var title = await waitFor(function () { return rowTitles().filter(function (x) { return /question lente/.test(x); })[0]; }, 'listed while answering');
     rowByTitle('Deuxième question').querySelector('.agent-chats-item').click();
-    await sleep(150);
-    assert(userTexts().join('|') === '[slow] question lente', 'the conversation did not change');
-    await settle();
-    await waitFor(function () { return !$('.agent-chats').classList.contains('is-locked'); }, 'unlocked');
-    assert(assistantTexts().some(function (t) { return /Reçu : question lente/.test(t); }), 'the answer landed in its own conversation');
-    rowByTitle('Deuxième question').querySelector('.agent-chats-item').click();
-    await waitFor(function () { return userTexts().join('|') === 'Deuxième question'; }, 'opens once it is done');
+    await waitFor(function () { return userTexts().join('|') === 'Deuxième question'; }, 'the other conversation opens right away');
+    assert(rowByTitle(title).querySelector('.agent-chats-badge.is-working'), 'the first one is marked as answering');
+    await waitFor(function () { return rowByTitle(title).querySelector('.agent-chats-badge.is-unread'); }, 'then as having a new answer');
+    assert(userTexts().join('|') === 'Deuxième question', 'the conversation on screen did not change');
+    assert(!assistantTexts().some(function (x) { return /question lente/.test(x); }), 'and did not get the other answer');
+    rowByTitle(title).querySelector('.agent-chats-item').click();
+    await waitFor(function () { return assistantTexts().some(function (x) { return /Reçu : question lente/.test(x); }); }, 'the answer landed in its own conversation');
+    assert(!rowByTitle(title).querySelector('.agent-chats-badge.is-unread'), 'opening it clears the mark');
   });
 
   chatTest('chats: the list can be hidden, then + in the header starts a conversation', async function () {

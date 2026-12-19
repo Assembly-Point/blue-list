@@ -107,6 +107,13 @@ async function readReportViaCdp(port, url, viewport) {
     });
     last = (r.result && r.result.result && r.result.result.value) || last;
     if (/E2E DONE/.test(last)) break;
+    const at = await call('Runtime.evaluate', { expression: 'location.href', returnByValue: true });
+    const href = (at.result && at.result.result && at.result.result.value) || '';
+    // A page that redirects (first-run onboarding, sign-in) never reports: say so now, not after the deadline.
+    if (/^http/.test(href) && new URL(href).pathname !== new URL(url).pathname) {
+      last += '\nFAIL the page left for ' + href;
+      break;
+    }
   }
   ws.close();
   return last || 'no report found in page output';

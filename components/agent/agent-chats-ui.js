@@ -8,7 +8,8 @@
  *
  *   AgentChatsUI.mount(host, { getView, onNew, onOpen, onArchive, onRestore, onPin, onSetUnread, onRename, onFork, isLocked })
  *     getView () => AgentChats view ({ currentId, isDraft, persisted, groups, archived })
- *     isLocked () => bool   true while the assistant is answering: opening / new are quiet and do nothing
+ *     isLocked () => bool   true while messages wait in line, run in a parallel lane, or an interview is on: opening / new do nothing
+ *                          (a single running answer does not lock: it finishes in the background)
  *   → { render, syncLock }
  */
 (function (global) {

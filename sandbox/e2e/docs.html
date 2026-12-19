@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="/components/shared/assistant-dock.css" />
   <link rel="stylesheet" href="/components/shared/view-shell.css?v=narrow-2" />
   <link rel="stylesheet" href="/components/shared/skeleton.css" />
+  <script>try { localStorage.setItem('tp-onboarded', '1'); } catch (e) {}</script>
   <script src="../../components/shared/vvd-icons.generated.js"></script>
   <script src="/components/shared/skeleton.js"></script>
 </head>
@@ -264,6 +265,7 @@
     TableTrello.saveDesc = function (t, row, text) { fakeCard(row.id).desc = text; return Promise.resolve(text); };
     CompletionTrello.getCardCompletionById = function (t, id) { return Promise.resolve({ items: [], progress: (extras[id] || {}).progress || 0 }); };
     CompletionTrello.saveCardCompletionById = function (t, id, data) { (extras[id] = extras[id] || {}).progress = data.progress; return Promise.resolve(); };
+    CompletionTrello.saveProgressTree = function (t, roots, pct) { roots.forEach(function (r) { (extras[r.id] = extras[r.id] || {}).progress = pct; }); return Promise.resolve(roots.map(function (r) { return r.id; })); };
     GanttTrello.setCardBlocked = function (t, id, on) { (extras[id] = extras[id] || {}).blocked = !!on; return Promise.resolve({ ok: true }); };
     PriorityTrello.isRestAuthorized = function () { return Promise.resolve(!/[?&]unauth\b/.test(q)); };
     GanttTrello.ensureRestAuthorized = function () { fake.setAuthorized(true); PriorityTrello.isRestAuthorized = function () { return Promise.resolve(true); }; return Promise.resolve({ ok: true }); };
