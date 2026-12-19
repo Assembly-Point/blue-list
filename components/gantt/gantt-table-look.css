@@ -472,6 +472,12 @@ body.tp-page--gantt #ganttMount {
   .gantt-toolbar .gantt-period-label { display: none; }
   .gantt-toolbar .gantt-zoom-step { display: none; }
 }
+/* Phone: the view tabs, zoom and "more" button must fit one row at 375 px without scrolling the page sideways. */
+@media (max-width: 640px) {
+  .pt-bar.pt-bar.gantt-toolbar { padding-left: 6px; padding-right: 6px; }
+  .gantt-toolbar .gantt-tb-group { padding: 0 4px; }
+  .gantt-toolbar .gantt-zoom .gantt-btn { padding-left: 6px; padding-right: 6px; }
+}
 
 /* Bar states: completed is grayed and not bold, blocked is red. The colours set inline on a bar give way. */
 .gantt-bar.is-done {

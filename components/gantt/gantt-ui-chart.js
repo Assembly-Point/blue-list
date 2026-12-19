@@ -1015,10 +1015,12 @@
           // comes next stays visible), or at the start of a period that does not contain today.
           var overflows = M.state.timelineWidth > scroll.clientWidth + 8;
           var inViewAtStart = todayLineX != null && todayLineX < scroll.clientWidth - 24;
+          // On a phone the pane is narrow: centre "now" so the header label of today's column is not cut at the edge.
+          var anchor = scroll.clientWidth < 480 ? 0.5 : 0.3;
           scroll.scrollLeft =
             todayLineX == null || !overflows || inViewAtStart
               ? 0
-              : Math.max(0, todayLineX - scroll.clientWidth * 0.3);
+              : Math.max(0, todayLineX - scroll.clientWidth * anchor);
         }
         spanReady = true;
         spanLeft = scroll.scrollLeft;

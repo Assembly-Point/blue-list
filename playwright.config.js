@@ -12,6 +12,9 @@
 const { defineConfig } = require('@playwright/test');
 
 const channel = process.env.E2E_BROWSER_CHANNEL !== undefined ? process.env.E2E_BROWSER_CHANNEL : process.platform === 'win32' ? 'msedge' : '';
+// Cloud containers ship a Chromium outside Playwright's cache; use it when no channel is set.
+const preinstalledChromium = '/opt/pw-browsers/chromium';
+const executablePath = !channel && !process.env.E2E_BROWSER_CHANNEL && require('fs').existsSync(preinstalledChromium) ? preinstalledChromium : undefined;
 
 module.exports = defineConfig({
   testDir: './e2e/specs',
@@ -31,7 +34,8 @@ module.exports = defineConfig({
       trace: 'retain-on-failure',
       actionTimeout: 8000,
     },
-    channel ? { channel } : {}
+    channel ? { channel } : {},
+    executablePath ? { launchOptions: { executablePath, args: ['--no-sandbox'] } } : {}
   ),
   projects: [
     { name: 'desktop' },
