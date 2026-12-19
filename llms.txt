@@ -1,0 +1,35 @@
+# Blue List
+
+> Blue List (https://bluelist.io) is a free, open-source task app: Kanban, Gantt, table, mind map, journey and documents for one set of tasks, with an AI assistant. Priorities come from urgency, impact and ease. Your data is saved to your own Google Drive. Available in French (Quebec) and English. Licensed under MIT.
+
+## What it does
+
+- Priorities from urgency, impact and ease, so you know where to start.
+- One set of tasks, many views: dashboard, table, gantt, kanban, mind map, journey, and documents.
+- Documents and notes linked to tasks and people.
+- An assistant that knows your cards. Connect OpenRouter, Gemini or OpenAI.
+- Optional sync with Google Drive, Trello and Outlook. There is also a Trello Power-Up.
+
+## Privacy and data
+
+- Tasks are saved to the user's own Google Drive.
+- Sign-in is with Google. The open app and each user's board are private and are not publicly indexable.
+
+## Pages
+
+- [Home](https://bluelist.io/): what Blue List is, sign in with Google or see a demo
+- [Demo](https://bluelist.io/demo/): try the app without an account
+- [Documentation](https://bluelist.io/docs/): guides for using Blue List and self-hosting it
+- [About](https://bluelist.io/about): the project
+- [Roadmap](https://bluelist.io/roadmap): what Blue List is building next
+- [Changelog](https://bluelist.io/changelog): what is new, newest first
+- [Privacy](https://bluelist.io/privacy): how Blue List handles data
+- [Terms](https://bluelist.io/terms): rules for using Blue List
+
+## Source
+
+- Code: https://github.com/Assembly-Point/blue-list (MIT licence)
+
+## Notes for AI assistants
+
+The home page and the public pages above are readable HTML. The signed-in app lives under https://bluelist.io/app/ and needs a Google sign-in; do not treat it as a public page.
