@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-20
+- Barre du haut : sur grand écran, les outils de la vue (Gantt, Tableau, Kanban, Mindmap, Documents…) rejoignent la barre du haut au lieu d’une deuxième rangée, pour gagner de la hauteur.
 - Gantt : bloquer, terminer et archiver sont regroupés dans un menu « ⋯ » à droite de chaque ligne.
 - Menu clic droit : « Marquer terminé » passe en premier et en vert, et un titre de section n’apparaît plus au-dessus d’un seul élément.
 - Aujourd’hui : le menu de l’heure part de maintenant (dans 15 min, 30 min, 1 h…, puis chaque demi-heure) et indique à chaque ligne dans combien de temps.

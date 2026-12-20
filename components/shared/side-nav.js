@@ -318,6 +318,42 @@
     place();
   }
 
+  /*
+   * On wide screens the view's own toolbar (.pt-bar, page-toolbar.js) moves up into the top bar, so the two
+   * stacked rows become one. Its duplicate search box is hidden: the top bar's search drives the same shared text
+   * (SearchScope). On a phone the toolbar goes back to its view.
+   */
+  function hoistToolbar(top) {
+    var doc = global.document;
+    if (!top || !global.matchMedia) return;
+    // Below this the row has no room for the tools beside the brand, the search and the focus bar: they stay in their view.
+    var wide = global.matchMedia('(min-width: 1100px)');
+    var anchor = top.querySelector('.sn-actions');
+    var busy = false;
+    var sync = function () {
+      if (busy) return;
+      busy = true;
+      try {
+        var bars = doc.querySelectorAll('.pt-bar');
+        Array.prototype.forEach.call(bars, function (bar) {
+          if (wide.matches && !bar.classList.contains('pt-bar--top')) {
+            bar.__snHome = bar.parentNode;
+            bar.__snNext = bar.nextSibling;
+            bar.classList.add('pt-bar--top');
+            top.insertBefore(bar, anchor);
+          } else if (!wide.matches && bar.classList.contains('pt-bar--top') && bar.__snHome && bar.__snHome.isConnected) {
+            bar.classList.remove('pt-bar--top');
+            bar.__snHome.insertBefore(bar, bar.__snNext && bar.__snNext.parentNode === bar.__snHome ? bar.__snNext : null);
+          }
+        });
+        top.classList.toggle('sn-has-tools', !!top.querySelector('.pt-bar'));
+      } finally { busy = false; }
+    };
+    if (global.MutationObserver) new global.MutationObserver(sync).observe(doc.body, { childList: true, subtree: true });
+    wide.addEventListener('change', sync);
+    sync();
+  }
+
   /** Right, bottom and top panels get the same resize and fold handles (panel-resize.js, loaded once). */
   /** A file loaded from here carries the deploy's version (?v=), like the page's own tags: no stale copy after a deploy. */
   function built(url) {
@@ -412,6 +448,7 @@
     global.setTimeout(revealSearch, 2000); // never stay hidden if the focus bar cannot load
     loadFocusBar(doc, container);
     followContent(topBarEl);
+    hoistToolbar(topBarEl);
     global.addEventListener('storage', function (e) {
       if (e.key === WIDTH_KEY || e.key === CLOSED_KEY || e.key === KEYS_KEY) apply();
     });
