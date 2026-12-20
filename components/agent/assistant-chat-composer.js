@@ -48,6 +48,14 @@
     M.syncStop = function () { stop.hidden = !(M.pending && M.stopTurn); };
     box.bar.appendChild(stop);
     box.bar.appendChild(M.sendBtn);
+    // Hands-free conversation (voice-talk.js); finalizeAssistantRow and appendTurnError hand it each reply.
+    M.voiceTalk = global.VoiceTalk ? global.VoiceTalk.attach({
+      bar: box.bar,
+      before: stop,
+      input: M.input,
+      submit: function () { M.onSend(); },
+      note: function (message) { M.setError(message); }
+    }) : null;
 
     function engine() {
       if (global.KanbanAI && global.TableTrello) return Promise.resolve();
