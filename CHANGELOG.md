@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-20
+- Icônes : Jour, Semaine, Mois et Année ont chacun leur icône, et une trentaine d’autres icônes qui se ressemblaient (alarme, chronomètre, jalon, épingle, organigramme, aide, info, etc.) sont maintenant distinctes.
 - Orchestrateur : glisser une carte dans une colonne de jour ne provoque plus d’erreur, l’heure visée s’affiche de nouveau.
 
 ## 2026-12-19
