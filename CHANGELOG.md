@@ -3,6 +3,8 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-20
+- Fiche d’une page : « Ajouter un mot-clé » a son « + » comme les autres lignes, et Documents et Étiquettes ont chacun leur icône au lieu de l’icône des mots-clés.
+- Icônes : Jour, Semaine, Mois et Année ont chacun leur icône, et une trentaine d’autres icônes qui se ressemblaient (alarme, chronomètre, jalon, épingle, organigramme, aide, info, etc.) sont maintenant distinctes.
 - Orchestrateur : une colonne « Plus tard » à droite range les cartes par horizon (Bientôt, Dans quelques mois, Dans un futur lointain, Éventuellement) ; glisser une carte dessus la place à cet horizon.
 - Assistant : il connaît maintenant le modèle d’IA exact qu’il utilise sous le capot et peut le dire quand on le lui demande.
 - Planificateur IA : les sous-tâches et la description sont écrites dans la langue du titre tapé, sans mélanger le français et l’anglais.
