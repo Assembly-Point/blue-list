@@ -2,6 +2,9 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-20
+- Orchestrateur : une colonne « Plus tard » à droite range les cartes par horizon (Bientôt, Dans quelques mois, Dans un futur lointain, Éventuellement) ; glisser une carte dessus la place à cet horizon.
+
 ## 2026-12-19
 - Sécurité : les liens de partage ont des clés impossibles à deviner, l’écriture publique est limitée en fréquence et le site envoie des en-têtes de sécurité.
 - Gantt : sur téléphone, les boutons de période et de zoom tiennent sur une seule ligne sans faire glisser la page de côté, et « Aujourd’hui » reste lisible dans l’en-tête.
