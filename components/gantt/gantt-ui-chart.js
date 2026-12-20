@@ -653,6 +653,9 @@
               expanded: isOpen,
               editable: M.canEditSubtask(row),
               done: !!row.done,
+              blocked: !!row.blocked,
+              blockDisabled: row.done || row.kind !== 'local',
+              onToggleBlocked: function () { M.toggleSubtaskBlocked(row); },
               deleteLabel: deleteLabel,
               canAddSubtask: M.canAddSubtask(row),
               onAddSubtask: function () {

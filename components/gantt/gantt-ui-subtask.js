@@ -1072,8 +1072,6 @@
     };
     M.buildSubtaskActions = function buildSubtaskActions(row) {
       var actions = S.el('div', 'gantt-row-actions');
-      var editable = M.canEditSubtask(row);
-
       var addBtn = S.el('button', 'gantt-action-btn gantt-action-btn--add', {
         type: 'button',
         title: 'Ajouter une sous-tâche',
@@ -1090,73 +1088,26 @@
       }
       actions.appendChild(addBtn);
 
-      // Same pause glyph as the card row: a blocked subtask blocks its parent.
-      var blockBtn = S.el(
-        'button',
-        'gantt-action-btn gantt-action-btn--block' + (row.blocked ? ' is-on' : ''),
-        {
-          type: 'button',
-          title: row.blocked ? 'Débloquer' : 'Bloquer',
-        }
-      );
-      blockBtn.innerHTML = '<i class="ti ti-player-pause" aria-hidden="true"></i>';
-      if (!editable || row.done || row.kind !== 'local') {
-        blockBtn.disabled = true;
-        blockBtn.classList.add('is-disabled');
-      } else {
-        blockBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          M.toggleSubtaskBlocked(row);
-        });
-      }
-      actions.appendChild(blockBtn);
-
-      var doneBtn = S.el(
-        'button',
-        'gantt-action-btn gantt-action-btn--done' + (row.done ? ' is-on' : ''),
-        {
-          type: 'button',
-          title: row.done
-            ? 'Marquer non termin\u00e9'
-            : 'Marquer termin\u00e9',
-        }
-      );
-      doneBtn.innerHTML =
-        '<i class="ti ' +
-        (row.done ? 'ti-circle-check' : 'ti-check') +
-        '" aria-hidden="true"></i>';
-      if (!editable) {
-        doneBtn.disabled = true;
-        doneBtn.classList.add('is-disabled');
-      } else {
-        doneBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          M.toggleSubtaskDone(row);
-        });
-      }
-      actions.appendChild(doneBtn);
-
-      var delBtn = S.el('button', 'gantt-action-btn gantt-action-btn--delete', {
+      // Blocked, done and archive live in the row's right-click menu; this button opens it.
+      var moreBtn = S.el('button', 'gantt-action-btn gantt-action-btn--more', {
         type: 'button',
-        title: M.isBoardRootCard(row)
-          ? 'Archiver la carte'
-          : M.isLinkedCardRow(row)
-            ? 'Retirer le lien'
-            : 'Archiver la sous-t\u00e2che',
+        title: 'Plus d\u2019actions',
+        'aria-haspopup': 'menu',
       });
-      // Same glyph as the Table: a board card is archived (recoverable), not trashed.
-      delBtn.innerHTML =
-        '<i class="ti ' + (M.isLinkedCardRow(row) && !M.isBoardRootCard(row) ? 'ti-trash' : 'ti-archive') + '" aria-hidden="true"></i>';
-      if (!editable) {
-        delBtn.disabled = true;
-        delBtn.classList.add('is-disabled');
-      } else {
-        delBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          M.deleteSubtaskRow(row, e);
-        });
-      }
-      actions.appendChild(delBtn);
+      moreBtn.innerHTML = '<i class="ti ti-dots" aria-hidden="true"></i>';
+      moreBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var r = moreBtn.getBoundingClientRect();
+        moreBtn.dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            clientX: r.left,
+            clientY: r.bottom + 2,
+          })
+        );
+      });
+      actions.appendChild(moreBtn);
 
       return actions;
     };
