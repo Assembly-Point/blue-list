@@ -29,8 +29,29 @@ async function withShareMeta(request, env, res) {
     .transform(res);
 }
 
+// Baseline security headers for every answer of this Worker (static files get theirs from _headers, see scripts/build-site.js).
+// X-Frame-Options is left out: Trello embeds the Power-Up pages.
+const BASELINE = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), geolocation=(), payment=(), usb=()',
+};
+export function withBaseline(res) {
+  if (!res || res.status === 101) return res;
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(BASELINE)) if (!headers.has(k)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 export default {
   async fetch(request, env) {
+    return withBaseline(await route(request, env));
+  },
+};
+
+async function route(request, env) {
+  {
     const { pathname } = new URL(request.url);
     // A chunk asked while a deploy rolls out can be missing for a moment. _headers marks the whole folder
     // "immutable", 404 included, so that browser would keep the hole for a year.
@@ -55,5 +76,5 @@ export default {
       return env.ASSETS.fetch(new Request(url.href, request));
     }
     return env.ASSETS.fetch(request);
-  },
-};
+  }
+}

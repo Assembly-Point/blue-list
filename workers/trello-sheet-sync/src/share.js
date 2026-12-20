@@ -3,6 +3,8 @@
 // Anyone with the id reads it; only the holder of its edit key (kept in the owner's browser) replaces or removes it.
 // The key itself is never stored, only its SHA-256. State lives in the WorkStore instance named 'share'.
 
+import { rateLimited, tooMany } from './security.js';
+
 export const LIMITS = { title: 200, note: 1000, itemTitle: 300, depth: 6, nodes: 2000, body: 400000 };
 
 /** Keeps the known fields of a task tree, within the caps. A node: { id, title, done?, progress? (0..100), estimate? (min), children? }. */
@@ -41,7 +43,21 @@ export function validId(id) {
 }
 
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export function randomId(len, rand = Math.random) {
+/** The id is public but the 32 character edit key is a secret, so the default source is the crypto one, never Math.random. */
+function secureRandom() {
+  const buf = new Uint32Array(1);
+  return () => {
+    // Rejection sampling: no modulo bias, so every character is equally likely.
+    const limit = 0x100000000 - (0x100000000 % ALPHABET.length);
+    let n;
+    do {
+      crypto.getRandomValues(buf);
+      n = buf[0];
+    } while (n >= limit);
+    return (n % ALPHABET.length) / ALPHABET.length;
+  };
+}
+export function randomId(len, rand = secureRandom()) {
   let s = '';
   for (let i = 0; i < len; i++) s += ALPHABET[Math.floor(rand() * ALPHABET.length)];
   return s;
@@ -148,6 +164,8 @@ export async function handleShare(request, env) {
   let key = '';
   if (method !== 'GET') {
     if (!sameSite(request)) return reply({ error: 'bad_origin' }, 403);
+    // Anyone can create a link: cap how fast one address stores new ones (and tries keys).
+    if (rateLimited(request, op.type === 'create' ? 'share-create' : 'share-write', op.type === 'create' ? 20 : 60)) return tooMany();
     if (op.type === 'create') key = randomId(32);
     else {
       key = request.headers.get('x-share-key') || '';

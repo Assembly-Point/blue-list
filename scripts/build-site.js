@@ -55,7 +55,20 @@ function minify(dir) {
 }
 
 // Pages revalidate on every visit; assets are cached an hour (a deploy changes their ?v= URL, so pages pick up new ones at once).
-const HEADERS = `/*.html
+// Every file gets the baseline security headers. No X-Frame-Options: Trello embeds the Power-Up pages, so only the
+// pages that are never embedded (the landing page and the legal pages) forbid framing.
+const HEADERS = `/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=()
+/privacy*
+  X-Frame-Options: DENY
+/terms*
+  X-Frame-Options: DENY
+/about*
+  X-Frame-Options: DENY
+/*.html
   Cache-Control: public, max-age=0, must-revalidate
 /components/*
   Cache-Control: public, max-age=3600

@@ -2,6 +2,8 @@
 // The state lives in one Durable Object row (WorkStore.roadmapApply); a voter is an anonymous id the browser
 // keeps in localStorage, so a vote is one per browser, not one per person.
 
+import { rateLimited, tooMany } from './security.js';
+
 export const STATUSES = ['idea', 'planned', 'progress', 'done'];
 export const LIMITS = { title: 120, body: 600, ideasPerVoter: 5 };
 
@@ -124,6 +126,8 @@ export async function handleRoadmap(request, env) {
 
   if (request.method === 'POST') {
     if (!sameSite(request)) return reply({ error: 'bad_origin' }, 403);
+    // The voter id is anonymous and free to mint, so the per-voter caps alone do not stop a flood from one address.
+    if (rateLimited(request, 'roadmap-write', 30)) return tooMany();
     if (op.type === 'add') {
       const text = await request.text();
       if (text.length > MAX_BODY_BYTES) return reply({ error: 'too_large' }, 413);

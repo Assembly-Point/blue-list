@@ -48,6 +48,7 @@ import { handleRoadmap } from './roadmap.js';
 import { handleShare } from './share.js';
 import { healthReport } from './health.js';
 import { dropSnapshot } from './work/api.js';
+import { safeEqual, withBaselineHeaders } from './security.js';
 
 export { WorkStore } from './work/store.js';
 
@@ -109,7 +110,12 @@ async function handleWebhook(request, env, ctx) {
 }
 
 const worker = {
+  // Every answer, whichever route made it, carries the baseline security headers.
   async fetch(request, env, ctx) {
+    return withBaselineHeaders(await worker.route(request, env, ctx));
+  },
+
+  async route(request, env, ctx) {
     const url = new URL(request.url);
     if (['/work', '/life', '/app'].some((p) => url.pathname === p || url.pathname.startsWith(p + '/'))) return handleWork(request, env, ctx, worker);
     if (url.pathname === '/roadmap/api' || url.pathname.startsWith('/roadmap/api/')) return handleRoadmap(request, env);
@@ -117,9 +123,11 @@ const worker = {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
     if (url.pathname === '/health') return json(request, env, await healthReport(env));
-    if (url.pathname === `/webhook/${env.SYNC_SECRET}`) return handleWebhook(request, env, ctx);
+    // Without a configured secret nothing is authorised: `/webhook/undefined` must not be a valid address.
+    if (!env.SYNC_SECRET) return json(request, env, { error: 'unauthorized' }, 401);
+    if (safeEqual(url.pathname, `/webhook/${env.SYNC_SECRET}`)) return handleWebhook(request, env, ctx);
 
-    if (request.headers.get('x-sync-secret') !== env.SYNC_SECRET) return json(request, env, { error: 'unauthorized' }, 401);
+    if (!safeEqual(request.headers.get('x-sync-secret'), env.SYNC_SECRET)) return json(request, env, { error: 'unauthorized' }, 401);
 
     try {
       if (url.pathname === '/info' && request.method === 'GET') {
@@ -179,6 +187,7 @@ const worker = {
         return json(request, env, { webhook: await ensureWebhook(env, callback) });
       }
     } catch (err) {
+      // Only the holder of the sync secret reaches this point, so the detail (Sheet or Trello error) is for them.
       return json(request, env, { error: String(err && err.message ? err.message : err) }, 500);
     }
     return json(request, env, { error: 'not found' }, 404);
