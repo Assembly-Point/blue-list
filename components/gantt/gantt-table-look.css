@@ -433,7 +433,7 @@ body.tp-page--gantt #ganttMount {
     width: 60% !important;
   }
   .gantt-label-cell {
-    grid-template-columns: 22px minmax(0, 1fr) 94px;
+    grid-template-columns: 22px minmax(0, 1fr) 48px;
   }
   .gantt-detail-icons {
     display: none;

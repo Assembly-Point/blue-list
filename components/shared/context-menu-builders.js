@@ -209,6 +209,14 @@
       if (typeof opts.onRename === 'function') {
         items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', group: 'Modifier', action: function () { opts.onRename(); } });
       }
+      if (opts.kind !== 'card' && typeof opts.onToggleBlocked === 'function') {
+        items.push({
+          id: 'toggle-blocked',
+          label: opts.blocked ? 'D\u00e9bloquer' : 'Bloquer',
+          disabled: !!opts.blockDisabled,
+          action: function () { opts.onToggleBlocked(); },
+        });
+      }
       items.push({
         id: 'toggle-done',
         label: opts.done ? 'Marquer non termin\u00e9' : 'Marquer termin\u00e9',
