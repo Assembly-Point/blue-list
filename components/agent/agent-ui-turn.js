@@ -137,6 +137,7 @@
       }
       M.appendTurnError = function appendTurnError(errText, userRow, text) {
         M.appendChatError(errText, text ? function () { retry(userRow, text); } : null);
+        if (M.voiceTalk) M.voiceTalk.answered(''); // a voice conversation listens again
         M.scrollMessagesToBottom();
         M.notifyLayout();
       };
