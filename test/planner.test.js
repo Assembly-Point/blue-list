@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { loadComponent } = require('./helpers/load');
 
 const REPLY = {
-  title: 'Préparer la réunion de lundi',
+  title: 'Préparer la réunion de lundi prochain',
   description: 'Ordre du jour et documents prêts pour l’équipe.',
   subtasks: [
     { text: 'Envoyer l’invitation', minutes: 10 },
@@ -46,19 +46,32 @@ describe('TaskPlannerModel', () => {
     assert.equal(PM.parseReply('pas de json'), null);
     assert.equal(PM.parseReply({ due: '2026-02-31', urgency: 'demain' }).due, '');
     assert.equal(PM.parseReply({ urgency: 'demain' }).urgency, '');
-    assert.deepEqual(PM.parseReply({ subtasks: ['Une seule'] }).subtasks, []);
+    assert.deepEqual(PM.parseReply({ subtasks: ['Une', 'Deux'] }).subtasks, [], 'two steps is not a project');
   });
 
   it('fills only the empty fields of a bare new card', () => {
     const p = PM.parseReply(REPLY);
-    const patch = PM.planPatch({ name: 'Preparer la reunion de lundi', desc: '', due: '', subtaskCount: 0, inputs: null }, p, '2026-12-18');
-    assert.equal(patch.name, 'Préparer la réunion de lundi');
+    const patch = PM.planPatch({ name: 'Preparer la reunion de lundi prochain', desc: '', due: '', subtaskCount: 0, inputs: null }, p, '2026-12-18');
+    assert.equal(patch.name, 'Préparer la réunion de lundi prochain');
     assert.equal(patch.desc, REPLY.description);
     assert.equal(patch.subtasks.length, 3);
     assert.equal(patch.due, '2026-12-21');
     assert.deepEqual(patch.inputs, { impact: 7.5, ease: 10, empressement: 'vite' });
     assert.equal(patch.estimate, undefined, 'subtasks carry the estimate');
     assert.deepEqual(patch.changes, ['titre', 'description', '3 sous-tâches', 'échéance', 'priorité']);
+  });
+
+  it('adds no subtasks to a short one-action title like « Appeler Kate »', () => {
+    const p = PM.parseReply(Object.assign({}, REPLY, { title: 'Appeler Kate', description: '' }));
+    const patch = PM.planPatch({ name: 'Appeler Kate', desc: '', due: '', subtaskCount: 0, inputs: { impact: 1, ease: 1 } }, p, '2026-12-18');
+    assert.equal(patch.subtasks, undefined);
+    assert.ok(!patch.changes.some((c) => /sous-tâches/.test(c)));
+  });
+
+  it('tells the model to invent nothing and to leave subtasks empty by default', () => {
+    const text = PM.buildMessages({ name: 'Appeler Kate' })[0].content;
+    assert.match(text, /n’invente rien/);
+    assert.match(text, /liste vide par défaut/);
   });
 
   it('never overwrites what the person already set', () => {
@@ -144,20 +157,20 @@ describe('TaskPlanner.run', () => {
   function reset() {
     store = {};
     calls = [];
-    card = { name: 'Preparer la reunion de lundi', desc: '', due: null, inputs: null, completion: { items: [] } };
+    card = { name: 'Preparer la reunion de lundi prochain', desc: '', due: null, inputs: null, completion: { items: [] } };
   }
 
   it('fills a new card with the capable model, and Annuler puts it back', async () => {
     reset();
     const res = await TP.run(fakeT(), 'c1');
     assert.equal(calls[0].model, 'model-capable');
-    assert.equal(card.name, 'Préparer la réunion de lundi');
+    assert.equal(card.name, 'Préparer la réunion de lundi prochain');
     assert.equal(card.desc, REPLY.description);
     assert.deepEqual(card.completion.items.map((i) => i.text), ['Envoyer l’invitation', 'Rédiger l’ordre du jour', 'Imprimer les documents']);
     assert.equal(card.completion.items[0].estimatedMinutes, 10);
     assert.equal(card.inputs.empressement, 'vite');
     await res.undo();
-    assert.equal(card.name, 'Preparer la reunion de lundi');
+    assert.equal(card.name, 'Preparer la reunion de lundi prochain');
     assert.equal(card.desc, '');
     assert.deepEqual(card.completion.items, []);
     assert.equal(card.due, null);
