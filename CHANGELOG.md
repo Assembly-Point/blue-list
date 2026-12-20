@@ -4,6 +4,11 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-20
 - Orchestrateur : une colonne « Plus tard » à droite range les cartes par horizon (Bientôt, Dans quelques mois, Dans un futur lointain, Éventuellement) ; glisser une carte dessus la place à cet horizon.
+- Assistant : il connaît maintenant le modèle d’IA exact qu’il utilise sous le capot et peut le dire quand on le lui demande.
+- Planificateur IA : les sous-tâches et la description sont écrites dans la langue du titre tapé, sans mélanger le français et l’anglais.
+- Assistant : un bouton micro lance une conversation mains libres, sur toutes les vues et dans la page Assistant. Parlez, la réponse est lue à voix haute et le micro reste ouvert ; « chut » la fait taire, « au revoir » termine.
+- Planificateur IA : une tâche simple comme « Appeler Kate » ne reçoit plus de sous-tâches inventées, et la description reste courte.
+- Orchestrateur : glisser une carte dans une colonne de jour ne provoque plus d’erreur, l’heure visée s’affiche de nouveau.
 
 ## 2026-12-19
 - Sécurité : les liens de partage ont des clés impossibles à deviner, l’écriture publique est limitée en fréquence et le site envoie des en-têtes de sécurité.

@@ -518,6 +518,25 @@ html body.ad-dock-page .tp-settings-main { padding-bottom: var(--ad-dock-clear);
   .ad-dock:not(.is-more) .ad-dock-composer { flex-direction: row; align-items: center; gap: 2px; padding: 3px 4px 3px 6px; border-radius: 22px; }
   .ad-dock:not(.is-more) .ad-dock-input { flex: 1 1 auto; width: auto; min-width: 0; min-height: 36px; padding: 7px 6px 5px; }
   .ad-dock:not(.is-more) .ad-dock-bar { flex: none; }
-  .ad-dock:not(.is-more) .ad-dock-bar > :not(.ad-dock-more):not(.ad-dock-send):not(.ad-dock-stop) { display: none; }
+  .ad-dock:not(.is-more) .ad-dock-bar > :not(.ad-dock-more):not(.ad-dock-send):not(.ad-dock-stop):not(.ad-dock-talk) { display: none; }
   .ad-dock.is-more .ad-dock-composer { border-radius: 18px; }
 }
+
+/* Voice conversation (voice-talk.js): the mic button takes the primary colour while it is on, and pulses while listening.
+   Only colour changes, never size. */
+.ad-dock-talk[aria-pressed='true'],
+.ad-dock-talk[aria-pressed='true']:hover {
+  background: var(--tp-primary);
+  color: var(--tp-primary-text);
+}
+.ad-dock-talk[data-state='listening'] { animation: ad-talk-listen 1.6s ease-in-out infinite; }
+.ad-dock-talk[data-state='thinking'],
+.ad-dock-talk[data-state='starting'] { opacity: 0.7; }
+@keyframes ad-talk-listen {
+  0%, 100% { background: var(--tp-primary); }
+  50% { background: var(--tp-primary-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-dock-talk[data-state='listening'] { animation: none; }
+}
+.ad-dock-input.is-talking::placeholder { color: var(--tp-primary); opacity: 1; }

@@ -9,8 +9,10 @@
   'use strict';
 
   var URGENCIES = ['aucun', 'bientot', 'assez-vite', 'vite', 'au-plus-vite'];
-  var MAX_SUBTASKS = 8;
-  var MAX_DESC = 600;
+  var MAX_SUBTASKS = 6;
+  var MIN_SUBTASKS = 3;
+  var SIMPLE_TITLE_WORDS = 4; // a short title with no description is one action, not a project
+  var MAX_DESC = 240;
   var MAX_TITLE = 200;
   var MAX_MINUTES = 60 * 8 * 20; // twenty working days: past that the guess is noise
 
@@ -97,14 +99,15 @@
     var system = [
       'Tu es le planificateur de Blue List. Une tâche vient d’être créée ; tu la complètes en arrière-plan, sans conversation.',
       'Réponds uniquement par un objet JSON :',
-      '{"title":"…","description":"…","subtasks":[{"text":"…","minutes":30}],"impact":0-10,"ease":0-10,"urgency":"' +
+      '{"language":"fr|en|…","title":"…","description":"…","subtasks":[{"text":"…","minutes":30}],"impact":0-10,"ease":0-10,"urgency":"' +
         URGENCIES.join('|') +
         '","estimateMinutes":60,"due":"AAAA-MM-JJ ou vide"}',
       'Règles :',
-      '- Écris dans la langue du titre (' + (snap.language || 'français québécois') + ' par défaut). Typographie québécoise, aucun tiret cadratin.',
+      '- Langue (critique) : commence par repérer la langue dans laquelle la personne a écrit le titre (et la description si elle existe) et mets son code dans "language". Écris ensuite TOUT (description, sous-tâches) dans cette langue exacte, même si ces consignes sont en français : titre en anglais = tout en anglais, titre en français = tout en français. Ne mélange jamais deux langues. Si le titre est trop court pour trancher (un nom propre), prends la langue des autres tâches du tableau (otherTasksOnBoard) puis ' + (snap.language || 'français québécois') + '. Typographie québécoise en français, aucun tiret cadratin.',
       '- title : le titre tapé, avec seulement l’orthographe, les accents et les majuscules corrigés. Même sens, mêmes mots. S’il est déjà correct, renvoie-le tel quel.',
-      '- description : 1 à 3 phrases utiles (le but, le livrable, un détail pratique). Rien d’inventé qui ne découle pas du titre, de la description ou du contexte. Vide si rien d’utile.',
-      '- subtasks : 2 à ' + MAX_SUBTASKS + ' étapes concrètes, dans l’ordre logique où on les fera (préparer avant faire, faire avant vérifier). Verbe d’action au début, courtes. Liste vide si la tâche est trop simple pour être découpée.',
+      '- Règle d’or : n’invente rien. Tu ne sais pas ce que la personne sait, a ou a déjà fait (un numéro de téléphone, une adresse, un compte, un outil). Ne suppose jamais un manque (« trouver le numéro de Kate », « créer un compte ») : une étape qui n’est pas dite dans le titre ou le contexte n’existe pas.',
+      '- description : vide par défaut. Une seule phrase courte, seulement si elle ajoute un fait utile tiré du titre ou du contexte. Jamais de remplissage ni de reformulation du titre.',
+      '- subtasks : liste vide par défaut. Une tâche d’une seule action (« Appeler Kate », « Ranger la chambre », « Acheter du lait ») n’a PAS de sous-tâches. N’en propose (3 à ' + MAX_SUBTASKS + ') que si le titre décrit clairement un projet à plusieurs étapes distinctes (« Organiser le déménagement »). Verbe d’action au début, très courtes, dans l’ordre, sans étape évidente ni supposée.',
       '- minutes : estimation réaliste par étape ; estimateMinutes : total de la tâche.',
       '- impact (0 à 10) : ce que la tâche apporte ; ease (0 à 10) : 10 = très facile et rapide.',
       '- urgency : déduite des mots (« urgent », « au plus vite », une date proche) ; « aucun » sans indice.',
@@ -149,7 +152,7 @@
     return {
       title: str(raw.title).slice(0, MAX_TITLE),
       description: str(raw.description).slice(0, MAX_DESC),
-      subtasks: subtasks.length >= 2 ? subtasks : [],
+      subtasks: subtasks.length >= MIN_SUBTASKS ? subtasks : [],
       impact: axis(raw.impact),
       ease: axis(raw.ease),
       urgency: URGENCIES.indexOf(urgency) >= 0 ? urgency : '',
@@ -175,7 +178,8 @@
       out.desc = proposal.description;
       out.changes.push('description');
     }
-    if (!card.subtaskCount && proposal.subtasks.length) {
+    var simple = !str(card.desc) && str(card.name).split(/\s+/).length <= SIMPLE_TITLE_WORDS;
+    if (!card.subtaskCount && proposal.subtasks.length && !simple) {
       out.subtasks = proposal.subtasks;
       out.changes.push(proposal.subtasks.length + ' sous-tâches');
     }
