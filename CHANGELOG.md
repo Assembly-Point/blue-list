@@ -4,6 +4,12 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-20
 - Aujourd’hui : le menu de l’heure part de maintenant (dans 15 min, 30 min, 1 h…, puis chaque demi-heure) et indique à chaque ligne dans combien de temps.
+- Fiche d’une page : « Ajouter un mot-clé » a son « + » comme les autres lignes, et Documents et Étiquettes ont chacun leur icône au lieu de l’icône des mots-clés.
+- Icônes : Jour, Semaine, Mois et Année ont chacun leur icône, et une trentaine d’autres icônes qui se ressemblaient (alarme, chronomètre, jalon, épingle, organigramme, aide, info, etc.) sont maintenant distinctes.
+- Orchestrateur : une colonne « Plus tard » à droite range les cartes par horizon (Bientôt, Dans quelques mois, Dans un futur lointain, Éventuellement) ; glisser une carte dessus la place à cet horizon.
+- Assistant : il connaît maintenant le modèle d’IA exact qu’il utilise sous le capot et peut le dire quand on le lui demande.
+- Planificateur IA : les sous-tâches et la description sont écrites dans la langue du titre tapé, sans mélanger le français et l’anglais.
+- Assistant : un bouton micro lance une conversation mains libres, sur toutes les vues et dans la page Assistant. Parlez, la réponse est lue à voix haute et le micro reste ouvert ; « chut » la fait taire, « au revoir » termine.
 - Planificateur IA : une tâche simple comme « Appeler Kate » ne reçoit plus de sous-tâches inventées, et la description reste courte.
 - Orchestrateur : glisser une carte dans une colonne de jour ne provoque plus d’erreur, l’heure visée s’affiche de nouveau.
 

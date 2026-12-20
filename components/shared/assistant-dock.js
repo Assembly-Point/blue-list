@@ -162,6 +162,15 @@
     bar.appendChild(stop);
     bar.appendChild(more);
     bar.appendChild(send);
+    // Hands-free conversation (voice-talk.js): a sentence heard is sent like a typed one, the reply is read aloud.
+    var talk = global.VoiceTalk ? global.VoiceTalk.attach({
+      bar: bar,
+      before: stop,
+      input: input,
+      submit: function () { submit(); },
+      busy: function () { return busy; },
+      note: function (message) { addLog('notice', message); }
+    }) : null;
     var loadHost = el('div', 'ad-dock-load');
     loadHost.hidden = true;
     var cardsEl = el('div', 'ad-dock-cards'); // task panels float above the box, so the view behind does not move
@@ -563,6 +572,7 @@
         var CQ = global.CardQuick;
         var out = outcome(res, !!(CQ && typeof CQ.mount === 'function'));
         if (out.text) addLog(out.kind, out.text);
+        if (talk) talk.answered(out.text);
         (res.guides || []).forEach(openDockGuide);
         (res.checks || []).forEach(addDockSchedule);
         if (out.created.length) {
@@ -579,6 +589,7 @@
         }
       }, function (err) {
         if (stopped) return;
+        if (talk) { if (err && err.reason === 'not-connected') talk.end(); else talk.answered(''); }
         input.value = text;
         grow();
         // The connect state is expected, not a bug: no copy-for-support button on it.

@@ -986,6 +986,7 @@
         M.setListenBarState(M.listenFaceMode);
       }
       M.scheduleFaceSleep();
+      if (M.voiceTalk) M.voiceTalk.answered(text); // read aloud during a voice conversation
       return emotion;
     };
     M.revealPendingBubble = function revealPendingBubble(bubble, text, blocks) {
