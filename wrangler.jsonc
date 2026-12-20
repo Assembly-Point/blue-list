@@ -10,7 +10,11 @@
   "limits": { "cpu_ms": 5000 },
   "workers_dev": false,
   "routes": [
-    { "pattern": "bluelist.io", "custom_domain": true }
+    { "pattern": "bluelist.io", "custom_domain": true },
+    // Owned domains whose zones had no route and answered 523; wrangler deploy creates their DNS and certificates.
+    { "pattern": "bluelist.cloud", "custom_domain": true },
+    { "pattern": "bluelist.dev", "custom_domain": true },
+    { "pattern": "bluelist.work", "custom_domain": true }
   ],
   "assets": {
     "directory": "dist",
