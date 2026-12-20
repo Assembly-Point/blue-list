@@ -318,11 +318,14 @@
       }
       if (sections) {
         sections.forEach(function (section) {
-          var head = d.createElement('div');
-          head.className = 'tp-context-menu-group';
-          head.setAttribute('role', 'presentation');
-          head.textContent = section.name;
-          list.appendChild(head);
+          // A header over a single item is noise: show the item alone.
+          if (section.items.length > 1) {
+            var head = d.createElement('div');
+            head.className = 'tp-context-menu-group';
+            head.setAttribute('role', 'presentation');
+            head.textContent = section.name;
+            list.appendChild(head);
+          }
           section.items.forEach(function (item) {
             addRow(item);
           });

@@ -217,13 +217,6 @@
           action: function () { opts.onToggleBlocked(); },
         });
       }
-      items.push({
-        id: 'toggle-done',
-        label: opts.done ? 'Marquer non termin\u00e9' : 'Marquer termin\u00e9',
-        action: function () {
-          if (typeof opts.onToggleDone === 'function') opts.onToggleDone();
-        },
-      });
       // Archiver / Supprimer comes first, like the card menus of the other views.
       items.unshift({ sep: true });
       items.unshift({
@@ -234,6 +227,15 @@
         danger: true,
         action: function () {
           if (typeof opts.onDelete === 'function') opts.onDelete();
+        },
+      });
+      // "Marquer terminé" is the first entry, in green.
+      items.unshift({
+        id: 'toggle-done',
+        label: opts.done ? 'Marquer non termin\u00e9' : 'Marquer termin\u00e9',
+        success: true,
+        action: function () {
+          if (typeof opts.onToggleDone === 'function') opts.onToggleDone();
         },
       });
     }
