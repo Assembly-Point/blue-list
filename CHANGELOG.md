@@ -4,6 +4,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 
 ## 2026-12-20
 - Assistant : un bouton micro lance une conversation mains libres, sur toutes les vues et dans la page Assistant. Parlez, la réponse est lue à voix haute et le micro reste ouvert ; « chut » la fait taire, « au revoir » termine.
+- Planificateur IA : une tâche simple comme « Appeler Kate » ne reçoit plus de sous-tâches inventées, et la description reste courte.
 - Orchestrateur : glisser une carte dans une colonne de jour ne provoque plus d’erreur, l’heure visée s’affiche de nouveau.
 
 ## 2026-12-19
