@@ -1006,9 +1006,8 @@
           }));
         });
         var input = S.h('input', {
-          class: 'dc-tag-input' + (tags.length ? '' : ' is-empty'),
+          class: 'dc-tag-input',
           type: 'text',
-          placeholder: tags.length ? '' : 'Ajouter un mot-clé',
           'aria-label': 'Mot-clé',
           maxlength: '20',
           onkeydown: function (e) {
@@ -1020,10 +1019,19 @@
           },
           onblur: function (e) {
             M.commitTag(e.target);
-            if (!String(e.target.value || '').trim() && tags.length && e.target.parentNode) e.target.parentNode.removeChild(e.target);
+            if (String(e.target.value || '').trim() || !e.target.parentNode) return;
+            if (tags.length) e.target.parentNode.removeChild(e.target);
+            else M.paintProps();
           },
         });
-        if (!tags.length) v.appendChild(input);
+        // No tags yet: the empty value says what it adds, with a "+" like the other rows.
+        if (!tags.length) {
+          v.appendChild(M.emptyBtn('Ajouter un mot-clé', function (e) {
+            var btn = e.currentTarget;
+            btn.parentNode.replaceChild(input, btn);
+            input.focus();
+          }, 'plus'));
+        }
         M.endList(v, 'tags', M.plusBtn('Ajouter un mot-clé', function () {
           var bits = v.querySelector('.dc-prop-bits');
           var plus = bits && bits.querySelector('.dc-prop-add');
@@ -1035,7 +1043,7 @@
         }));
       }));
       }
-      M.els.props.appendChild(M.propRow('files', 'Documents', function (v) {
+      M.els.props.appendChild(M.propRow('file-text', 'Documents', function (v) {
         M.childFolders().forEach(function (f) {
           v.appendChild(S.h('button', { class: 'dc-subdoc', type: 'button', title: M.folderLabel(f), onclick: function () { M.openFolder(f.id); } }, [
             S.icon('folder'),

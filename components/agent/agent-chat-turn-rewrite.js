@@ -58,6 +58,9 @@
     M.context.nowTime = M.live.nowTime;
     M.context.timeZone = M.live.timeZone;
     M.context.utcOffset = M.live.utcOffset;
+    M.context.llmModel = M.p.model || '';
+    M.context.llmProvider = M.p.preset || '';
+    M.context.llmMode = M.p.modelMode || 'auto';
     if (M.context.appBuiltAt) M.context.appBuiltLocal = S.localStamp(M.context.appBuiltAt);
     M.messages = [
       {

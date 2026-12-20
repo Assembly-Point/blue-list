@@ -29,6 +29,7 @@
   min-height: 0;
 }
 .pb-row .pb-who { padding-top: 8px; }
+.pb-row .db-col-card--later { height: auto; align-self: stretch; }
 .pb-row .pb-cell { padding-top: 8px; padding-bottom: 6px; }
 .pb-days {
   flex: 1 1 auto;
