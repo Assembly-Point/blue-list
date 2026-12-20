@@ -60,7 +60,8 @@
       restore(st);
       st.more.hidden = true;
       var zs = zonesOf(bar);
-      if (global.matchMedia(PHONE).matches && bar.clientWidth > 0) {
+      // In the top bar (side-nav.js) the room is shared with the brand, the search and the focus bar: same overflow rule.
+      if ((global.matchMedia(PHONE).matches || bar.classList.contains('pt-bar--top')) && bar.clientWidth > 0) {
         var cs = global.getComputedStyle(bar);
         var left = bar.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
         var room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

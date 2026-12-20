@@ -255,6 +255,8 @@
         ? pool.map(function (r) { return M.taskCard(r, true); })
         : [S.h('div', { class: 'db-col-empty', text: 'Tout est planifié.' })];
       if (autoBtn) poolBody.unshift(autoBtn);
+      // At the Vague scale the horizons already are the columns; elsewhere they sit at the right, after the calendar.
+      var laterCol = scale === 'vague' ? null : M.laterColumn(S.DM().laterTiers(boardRows, M.vagueOptions()), '', function (r) { return M.taskCard(r); });
       var poolCol = column('db-col-card--pool', [
         S.h('span', { class: 'db-col-name', text: 'À planifier' }),
         S.h('span', { class: 'db-col-count', text: String(pool.length) }),
@@ -304,6 +306,7 @@
           return {
             count: theirs.filter(function (r) { return S.DM().isOpen(r) && r.statutKey !== 'triage'; }).length,
             pool: theirPool,
+            later: laterCol ? M.laterColumn(S.DM().laterTiers(theirs, M.vagueOptions(), []), p.key, function (r) { return M.taskCard(r, false, p.key); }) : null,
             cells: theirBuckets.map(function (b) {
               var spec = bucketSpec(b);
               spec.owner = p.key;
@@ -317,6 +320,7 @@
         S.h('div', { class: 'db-board' }, [
           poolCol,
           S.h('div', { class: 'db-board-days' }, days),
+          laterCol,
         ]),
         crowd,
       ]);
@@ -329,6 +333,33 @@
         M.state.zoomFlip = '';
       }
       M.state.zoomFocalMs = null;
+    };
+    /**
+     * The « Plus tard » column: one drop zone per vague horizon, nearest first. owner '' is my row;
+     * a person's key builds the same column for their row, so every row keeps the same columns.
+     */
+    M.laterColumn = function laterColumn(tiers, owner, card) {
+      var total = 0;
+      var zones = tiers.map(function (tier) {
+        total += tier.tasks.length;
+        var spec = { vague: tier.id };
+        if (owner) spec.owner = owner;
+        return M.dropZone(S.h('section', { class: 'db-later-tier' + (tier.tasks.length ? '' : ' is-empty'), 'data-vague': tier.id }, [
+          S.h('header', { class: 'db-later-head' }, [
+            S.h('span', { class: 'db-later-name', text: tier.label }),
+            tier.tasks.length ? S.h('span', { class: 'db-col-count', text: String(tier.tasks.length) }) : null,
+          ]),
+          S.h('div', { class: 'db-later-body' }, tier.tasks.map(card)),
+        ]), spec);
+      });
+      var head = owner ? null : S.h('header', { class: 'db-col-head' }, [
+        S.h('span', { class: 'db-col-name' }, [S.icon('calendar-time', 'db-day-icon'), document.createTextNode('Plus tard')]),
+        S.h('span', { class: 'db-col-count', text: String(total) }),
+      ]);
+      return S.h('section', { class: 'db-col-card db-col-card--later' + (owner ? ' pb-later' : '') }, [
+        head,
+        S.h('div', { class: 'db-later-list' }, zones),
+      ]);
     };
     M.renderToday = function renderToday() {
       if (!M.todayView) {

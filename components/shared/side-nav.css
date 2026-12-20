@@ -222,3 +222,29 @@ html.tp-hide-keys .tp-context-menu-key,
 html.tp-hide-keys .lp-key,
 html.tp-hide-keys .db-btn kbd,
 html.tp-hide-keys .mm-menu-item kbd { display: none; }
+
+/* The view's toolbar lives in the top bar on wide screens (side-nav.js hoistToolbar): one row, not two. */
+@media (min-width: 761px) {
+  .sn-top .pt-bar.pt-bar {
+    flex: 1 1 0; min-width: 0; position: relative; flex-wrap: nowrap; justify-content: flex-start;
+    margin: 0 4px; padding: 2px 8px; height: 40px; box-sizing: border-box;
+  }
+  /* Natural width, never squeezed: page-toolbar.js moves what does not fit into the "more" panel. */
+  .sn-top .pt-bar .pt-left { flex: none; flex-wrap: nowrap; }
+  .sn-top .pt-bar .pt-right { flex: none; flex-wrap: nowrap; }
+  /* Its own search repeats the top bar's search (same shared text). */
+  .sn-top .pt-bar .tp-search { display: none; }
+  /* The focus bar stops floating in the middle: it sits in the row, before the buttons on the right. */
+  .sn-top.sn-has-tools .sn-focus { position: static; transform: none; order: 1; flex: 0 1 210px; width: auto; min-width: 140px; }
+  .sn-top.sn-has-tools .sn-actions { order: 2; margin-left: 0; }
+  .sn-top.sn-has-tools .pt-bar { order: 0; }
+  .sn-top.sn-has-tools .sn-search { flex: 0 1 150px; width: auto !important; margin-left: 0 !important; min-width: 110px; }
+  .sn-top.sn-has-tools .fb-pct { display: none; }
+  .sn-top.sn-has-tools .pt-more-wrap { display: block; }
+  .sn-top.sn-has-tools .pt-more-wrap:has(> .pt-more[hidden]) { display: none; }
+  .sn-top.sn-has-tools .pt-more-panel { left: auto; right: 0; width: max-content; max-width: 60vw; }
+}
+@media (min-width: 761px) {
+  .sn-top .pt-bar, .sn-top .pt-bar * { white-space: nowrap; }
+  .sn-top .pt-bar .tb-btn > span, .sn-top .pt-bar .kb-btn > span { overflow: hidden; text-overflow: ellipsis; }
+}
