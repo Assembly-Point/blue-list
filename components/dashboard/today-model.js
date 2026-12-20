@@ -134,6 +134,27 @@
     return out;
   }
 
+  /**
+   * The choices of the time menu counted from now: "Maintenant", the next quarter hours and hours, then every
+   * half hour until 22 h 30. `label` is the clock time, `hint` how far away it is ("dans 25 min").
+   * Returns [{ time, minute, label, hint, kind: 'now'|'soon'|'slot' }], earliest first, no duplicate minute.
+   */
+  function relativeTimes(nowMin) {
+    var out = [];
+    var seen = {};
+    function add(minute, kind) {
+      if (minute > 1439 || seen[minute]) return;
+      seen[minute] = true;
+      out.push({ time: toClock(minute), minute: minute, label: fmtClock(minute), hint: kind === 'now' ? 'maintenant' : inWords(minute - nowMin), kind: kind });
+    }
+    var first = ceilTo(Math.max(0, nowMin), 5);
+    add(first, 'now');
+    [15, 30, 60, 90, 120].forEach(function (d) { add(ceilTo(nowMin + d, 5), 'soon'); });
+    var last = out.length ? out[out.length - 1].minute : first;
+    for (var m = ceilTo(last + 1, 30); m <= 22 * 60 + 30; m += 30) add(m, 'slot');
+    return out;
+  }
+
   /* ── Quick add: "Dentiste à 15 h 30" ───────────────────────────── */
 
   var CLOCK_END = /(?:^|\s)(?:(?:à|a|vers|@)\s*(\d{1,2})\s*(?:h|:)\s*(\d{2})?|(?:à|vers)\s+(midi)|(\d{1,2}):(\d{2}))\s*$/i;
@@ -961,6 +982,7 @@
     ceilTo: ceilTo,
     toClock: toClock,
     timeSlots: timeSlots,
+    relativeTimes: relativeTimes,
     splitClock: splitClock,
     rowRange: rowRange,
     flowPlan: flowPlan,

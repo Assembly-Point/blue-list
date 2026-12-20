@@ -8,6 +8,16 @@ Une API REST protégée par une clé secrète, sur les trois applications : `htt
 2. ChatGPT : Explorer les GPT, Créer, Configurer, Créer une action, Importer depuis une URL : `/<app>/api/v1/openapi.json`.
 3. Authentification : clé API, type Bearer, collez la clé.
 
+## Brancher ChatGPT ou Claude (MCP)
+
+Le même serveur parle MCP (Model Context Protocol, transport HTTP, réponses JSON sans session) : `POST https://bluelist.io/app/api/v1/mcp`. Code : `api-v1-mcp.js` (une couche mince sur les routes REST ci-dessous, même clé, mêmes règles), tests : `test/work-api-v1.test.js`.
+
+- Outils : `getBoard`, `searchTasks`, `getTask`, `createTask`, `updateTask` (pas de suppression : `archived: true`).
+- Clé : la même que pour l’API, créée sur `/<app>/api/v1/key` (la page affiche aussi l’adresse MCP). En-tête `Authorization: Bearer <clé>`. Pour un client qui ne peut pas envoyer d’en-tête : `.../mcp?key=<clé>` (la clé se retrouve alors dans les journaux d’adresses : à réserver à ce cas).
+- Claude Code : `claude mcp add --transport http bluelist https://bluelist.io/app/api/v1/mcp --header "Authorization: Bearer <clé>"`.
+- API Claude (connecteur MCP) et API Responses d’OpenAI : adresse du serveur et jeton d’autorisation = la clé.
+- Limite : ChatGPT (mode développeur) et claude.ai, dans leur écran « ajouter un connecteur », demandent OAuth ou aucune authentification, pas une clé Bearer. Il faut pour cela un serveur d’autorisation OAuth (voir `handoffs/OPEN.md`).
+
 ## Routes
 
 | Route | Rôle |

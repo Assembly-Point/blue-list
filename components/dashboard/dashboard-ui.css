@@ -284,6 +284,25 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
   border-right: 1px solid var(--tp-border);
   border-radius: 0;
 }
+/* « Plus tard »: the vague horizons, a drop zone each, at the right of the calendar columns. */
+.db-col-card--later {
+  flex: 0 0 clamp(150px, 16vw, 210px);
+  width: clamp(150px, 16vw, 210px);
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--tp-border);
+  border-radius: 0;
+}
+.db-later-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.pb-later { padding-top: 8px; }
+.db-later-tier { flex: none; min-height: 44px; padding: 4px 6px; border-radius: 8px; }
+.db-later-tier.is-drop { background: color-mix(in srgb, var(--tp-primary) 12%, transparent); }
+.db-later-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.db-later-name { font-size: 12px; font-weight: 600; color: var(--tp-text-muted); overflow-wrap: anywhere; }
+.db-later-tier.is-empty .db-later-name { font-weight: 500; opacity: 0.55; }
+.db-later-tier.is-empty.is-drop .db-later-name, .db-later-tier.is-empty:hover .db-later-name { opacity: 0.9; }
+.db-later-body { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.db-later-body:empty { display: none; }
 .db-col-card.is-today .db-col-name { color: var(--tp-primary); }
 .db-col-card.is-weekend .db-col-name { color: var(--tp-text-muted); font-weight: 500; }
 .db-col-card.is-today.is-weekend .db-col-name { color: var(--tp-primary); font-weight: 600; }
@@ -478,6 +497,7 @@ button.db-chip:focus-visible { outline: 2px solid var(--tp-primary); outline-off
     padding-left: 0;
   }
   .db-board-days .db-col-card { flex: none; height: auto; }
+  .db-col-card--later { flex: none; width: auto; margin-left: 0; padding-left: 8px; border-left: 0; border-top: 1px solid var(--tp-border); }
   .db-page--board .db-head, .db-head-tools, .db-zoom { flex-wrap: wrap; }
   .db-zoom-range { width: 140px; }
   /* Sorting: the card comes first, the rest of the queue is under it, and the whole page scrolls. */
