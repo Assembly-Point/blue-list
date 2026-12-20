@@ -346,10 +346,13 @@
       var CQ = global.CardQuick;
       var entry = el('div', 'ad-dock-card');
       var panel = el('div', 'ad-dock-card-panel');
+      var col = el('div', 'ad-dock-card-col');
+      col.appendChild(panel);
       entry.appendChild(avatar());
-      entry.appendChild(panel);
+      entry.appendChild(col);
       cardsEl.appendChild(entry);
       var quick = null;
+      var asking = null; // the follow-up question under the panel, if any
       var item = {
         destroy: function () {
           if (quick) quick.destroy();
@@ -377,9 +380,106 @@
           refreshView();
         },
       });
+      /** One question from the assistant under the card; the answer goes back to the AI about this card only. */
+      function showQuestion(fu, round) {
+        if (asking && asking.parentNode) asking.parentNode.removeChild(asking);
+        asking = null;
+        if (!fu || !fu.question) return;
+        var node = el('div', 'ad-dock-ask');
+        node.appendChild(el('div', 'ad-dock-ask-q', fu.question));
+        var choices = el('div', 'ad-dock-ask-choices');
+        (fu.choices || []).forEach(function (c) {
+          var b = el('button', 'ad-dock-ask-choice', c);
+          b.type = 'button';
+          b.addEventListener('click', function () { answer(c); });
+          choices.appendChild(b);
+        });
+        if (choices.childNodes.length) node.appendChild(choices);
+        var row = el('div', 'ad-dock-ask-row');
+        var field = el('input', 'ad-dock-ask-input');
+        field.type = 'text';
+        field.placeholder = 'Une autre réponse';
+        field.setAttribute('data-ai', 'off');
+        field.setAttribute('aria-label', fu.question);
+        field.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          if (e.key === 'Enter' && !e.isComposing && field.value.trim()) { e.preventDefault(); answer(field.value.trim()); }
+          else if (e.key === 'Escape') { skip(); }
+        });
+        var skipBtn = el('button', 'ad-dock-ask-skip', 'Passer');
+        skipBtn.type = 'button';
+        skipBtn.addEventListener('click', skip);
+        row.appendChild(field);
+        row.appendChild(skipBtn);
+        node.appendChild(row);
+        function skip() { showQuestion(null); } // the card stays as it is
+        function answer(text) {
+          if (busy) return;
+          node.classList.add('is-busy');
+          answerFollowUp(made, fu, text, round, function (next) {
+            if (!entry.isConnected) return;
+            if (quick && quick.refresh) quick.refresh();
+            showQuestion(next, round + 1);
+          }, function () { node.classList.remove('is-busy'); });
+        }
+        col.appendChild(node);
+        asking = node;
+        if (entry.scrollIntoView) entry.scrollIntoView({ block: 'nearest' });
+      }
+      if (made.followUp) showQuestion(made.followUp, 1);
       while (cards.length > MAX_CARDS) cards[0].destroy();
       cardsEl.hidden = false;
       return entry;
+    }
+
+    var FOLLOW_UP_ROUNDS = 2; // questions asked about one card, then the assistant stops asking
+
+    /** Sends the answer to a follow-up question to the AI as a message about that card. next(followUp|null) when it answered. */
+    function answerFollowUp(made, fu, text, round, next, done) {
+      var AI = global.KanbanAI;
+      var TT = global.TableTrello;
+      var PA = global.PriorityAgent;
+      if (!AI || !TT) { addLog('error', 'Assistant indisponible sur cette page.'); return done(); }
+      busy = true;
+      refreshSend();
+      addLog('me', text);
+      startLoad();
+      var providerP = PA && PA.getProvider ? PA.getProvider(t).catch(function () { return null; }) : Promise.resolve(null);
+      Promise.all([TT.load(t), providerP]).then(function (pair) {
+        var board = pair[0];
+        if (PA && PA.isConfigured && !PA.isConfigured(pair[1])) throw notConnected();
+        var row = (board.rows || []).filter(function (r) { return r.id === made.id; })[0];
+        if (!row) throw new Error('La carte n’est plus sur le tableau.');
+        var chosen = box.runOptions(pair[1]);
+        return AI.run(t, {
+          llm: chosen.llm,
+          allow: chosen.allow,
+          access: chosen.access,
+          contextCards: chosen.contextCards,
+          text: 'Tu m’as demandé « ' + fu.question + ' ». Ma réponse : ' + text,
+          target: row,
+          rows: board.rows,
+          lists: board.lists,
+          onStatus: function (phase) { if (loadCtl) loadCtl.setPhase(phase); }
+        });
+      }).then(function (res) {
+        var out = outcome(res, false);
+        if (out.text) addLog(out.kind, out.text);
+        if (talk) talk.answered(out.text);
+        var CQ = global.CardQuick;
+        if (CQ && CQ.invalidate) CQ.invalidate();
+        if ((res.applied || []).length) refreshView();
+        var more = res.followUp && round < FOLLOW_UP_ROUNDS ? res.followUp : null;
+        next(more);
+      }, function (err) {
+        if (talk) talk.answered('');
+        addLog('error', (err && (err.message || err.reason)) || 'Erreur de l’assistant.', null, err);
+      }).then(function () {
+        stopLoad();
+        busy = false;
+        refreshSend();
+        done();
+      });
     }
 
     var loadCtl = null;
@@ -575,6 +675,7 @@
         if (talk) talk.answered(out.text);
         (res.guides || []).forEach(openDockGuide);
         (res.checks || []).forEach(addDockSchedule);
+        if (res.followUp) out.created.forEach(function (c) { if (c.id === res.followUp.cardId) c.followUp = res.followUp; });
         if (out.created.length) {
           CQ.invalidate(); // the snapshot taken before the creation does not hold these cards
           var entries = out.created.map(addCard);

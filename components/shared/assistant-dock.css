@@ -457,6 +457,71 @@ html.ad-resizing * { cursor: ns-resize !important; user-select: none !important;
   box-shadow: 0 6px 24px rgba(9, 30, 66, 0.2);
 }
 .ad-dock-card .ad-dock-avatar { margin-top: 4px; }
+.ad-dock-card-col {
+  flex: 0 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ad-dock-card-col > .ad-dock-card-panel { flex: none; }
+/* The assistant's follow-up question under a task it just created */
+.ad-dock-ask {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--tp-border);
+  border-radius: 12px;
+  background: var(--tp-surface);
+  box-shadow: 0 6px 24px rgba(9, 30, 66, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ad-dock-ask.is-busy { opacity: 0.6; pointer-events: none; }
+.ad-dock-ask-q { color: var(--tp-text); font-size: 14px; overflow-wrap: anywhere; }
+.ad-dock-ask-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-dock-ask-choice {
+  padding: 4px 10px;
+  border: 1px solid var(--tp-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.ad-dock-ask-choice:hover { background: var(--tp-surface-hover); }
+.ad-dock-ask-row { display: flex; align-items: center; gap: 8px; }
+.ad-dock-ask-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--tp-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tp-text);
+  font: inherit;
+  font-size: 13px;
+}
+.ad-dock-ask-input::placeholder { color: var(--tp-text-muted, var(--tp-text)); opacity: 0.55; }
+.ad-dock-ask-input:hover::placeholder { opacity: 0.75; }
+.ad-dock-ask-skip {
+  flex: none;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tp-text-muted, var(--tp-text));
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ad-dock-ask-skip:hover { background: var(--tp-surface-hover); }
+.ad-dock-ask-choice:focus-visible,
+.ad-dock-ask-skip:focus-visible,
+.ad-dock-ask-input:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
 @keyframes ad-card-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }

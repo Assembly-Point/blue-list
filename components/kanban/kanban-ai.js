@@ -66,8 +66,9 @@
     ' "actions":[',
     '  {"op":"create","title":"…","desc":"…","list":"<id de liste>","progress":0,"files":["nom d’une pièce jointe"],"people":["Kate"],"places":{"at":"Val-d’Or","from":"Chalet","to":"Maison"}},',
     '  {"op":"delete","cardId":"<id>"},',
-    '  {"op":"update","cardId":"<id>","desc":"description complète","progress":57,"waiting":true,"waitingReason":"…","list":"<id de liste>","people":["Kate"],"places":{"at":"…"}}',
-    ' ]}',
+    '  {"op":"update","cardId":"<id>","title":"nouveau titre","desc":"description complète","progress":57,"waiting":true,"waitingReason":"…","list":"<id de liste>","people":["Kate"],"places":{"at":"…"}}',
+    ' ],',
+    ' "followUp":{"question":"une question courte","choices":["réponse possible","autre réponse possible"]}}',
   ].join('\n');
 
   /** Chat messages for one instruction. `target` is the card row the input was typed on (or null). */
@@ -83,6 +84,8 @@
       'Règles :',
       '- "create" = nouvelle tâche (l’utilisateur demande d’en ajouter / créer une). title court à l’infinitif ou nominal. list = id d’une liste fournie (par défaut la liste de la carte ou la première liste non démarrée). desc = quelques lignes utiles seulement si l’utilisateur donne des détails.',
       '- "update" = modifier une carte existante (cardId obligatoire, pris dans les données fournies).',
+      '- followUp (facultatif) = UNE seule question de suivi, posée après avoir agi : quand tu crées ou modifies une carte et qu’un détail utile reste inconnu (quel genre, quelle quantité, quand, pour qui). Crée la carte d’abord avec ce que l’utilisateur a dit, sans rien supposer, puis demande le détail manquant (« Créer une carte pour acheter des céréales » crée « Acheter des céréales » et demande « Quel genre de céréales ? »). question = une phrase courte dans la langue de l’utilisateur ; choices = 2 à 4 réponses concrètes et plausibles, jamais des généralités. Omets followUp quand la demande est déjà précise, quand ce n’est pas une carte, ou quand il s’agit d’une réponse à une question de suivi qui suffit. Si l’utilisateur ne répond pas, la carte reste telle quelle.',
+      '- Message à propos d’une carte, en réponse à ta question de suivi : mets la carte à jour avec la réponse (title complété si la réponse précise l’objet, par exemple « Acheter des céréales au chocolat » ; sinon desc), sans rien inventer d’autre. Pas de nouvelle question sauf si elle est vraiment nécessaire.',
       '- "delete" = supprimer / archiver une carte (cardId obligatoire). C’est un archivage réversible : ne refuse pas, fais-le quand l’utilisateur demande de supprimer, effacer ou enlever une carte, et dis « archivée » dans message.',
       '- desc (update) = la description COMPLÈTE qui remplace l’ancienne, en Markdown. Conserve ce qui est encore vrai et utile, intègre la nouvelle information (ex. : une ligne « ' + (o.today || '') + ' : en attente de la réponse de … »). Pour « définir la tâche », écris objectif, étapes concrètes et critère de réussite, brièvement. N’inclus desc que si elle change.',
       '- progress = entier 0–100, seulement si le message dit ou implique clairement un changement d’avancement. Ne mets 100 que si la tâche est clairement terminée. Une mise en attente ne change pas le progrès par elle-même.',
@@ -207,6 +210,8 @@
         var row = rows.filter(function (r) { return r.id === id; })[0];
         if (!row) return;
         var u = { op: 'update', cardId: id };
+        var newTitle = str(a.title, 200).trim();
+        if (newTitle && newTitle !== String(row.name || '').trim()) u.title = newTitle;
         if (typeof a.desc === 'string' && a.desc.trim() && a.desc.trim() !== visibleDesc(row).trim()) u.desc = str(a.desc, 16000);
         if (a.progress != null) {
           var pct = clampPct(a.progress);
@@ -351,6 +356,21 @@
     skip();
     if (out == null || i !== src.length) return null;
     return out;
+  }
+
+  /** The model's optional follow-up question: { question, choices[] } or null. Choices are short, unique, at most 4. */
+  function normalizeFollowUp(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var question = str(raw.question, 200).trim();
+    if (!question) return null;
+    var seen = Object.create(null);
+    var choices = (Array.isArray(raw.choices) ? raw.choices : []).map(function (c) { return str(c, 60).trim(); }).filter(function (c) {
+      var k = c.toLowerCase();
+      if (!c || seen[k]) return false;
+      seen[k] = true;
+      return true;
+    }).slice(0, 4);
+    return { question: question, choices: choices };
   }
 
   /** Canned "what do you want to do on the board?" after a greeting. */
@@ -771,6 +791,16 @@
         });
       });
     }
+    if (a.title != null) {
+      chain = chain.then(function () {
+        var before = row.name;
+        return TT().saveName(t, row.id, a.title).then(function () {
+          row.name = a.title;
+          if (typeof o.record === 'function') o.record({ type: 'field', label: 'Titre', targetId: row.id, title: a.title, before: before, after: a.title });
+          res.applied.push('titre : « ' + a.title + ' »');
+        });
+      });
+    }
     if (a.people || a.places) {
       chain = chain.then(function () { return applyEntities(t, row.id, Object.assign({ title: row.name }, a), o, res, false); });
     }
@@ -903,6 +933,10 @@
         });
       });
       return chain.then(function () {
+        // A question only makes sense about a card the AI just made (the only one) or the card it was asked about.
+        var asked = normalizeFollowUp(obj.followUp);
+        var subject = res.created.length === 1 ? res.created[0] : o.target ? { id: o.target.id, title: o.target.name } : null;
+        if (asked && subject && !(o.access === 'read')) res.followUp = Object.assign({ cardId: subject.id, title: subject.title }, asked);
         var ids = Object.keys(res.touched);
         if (o.target && ids.indexOf(o.target.id) < 0) ids.push(o.target.id);
         var note = chatSummary(res);
@@ -1004,6 +1038,7 @@
     buildMessages: buildMessages,
     parseReply: parseReply,
     normalizeActions: normalizeActions,
+    normalizeFollowUp: normalizeFollowUp,
     resolveListId: resolveListId,
     defaultListId: defaultListId,
   };

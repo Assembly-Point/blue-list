@@ -278,6 +278,36 @@ describe('KanbanAI', () => {
       assert.ok(res.applied.includes(res.created[0].text), 'the line stays in applied (chat log, pages without a task panel)');
     });
 
+    it('creates the card as asked, then returns one follow-up question about it', async () => {
+      global.PriorityAgent.chatCompletions = async () => ({
+        content: JSON.stringify({
+          message: 'Carte créée.',
+          actions: [{ op: 'create', title: 'Acheter des céréales', list: 'l1' }],
+          followUp: { question: 'Quel genre de céréales ?', choices: ['Chocolat', 'Chocolat', 'Avoine', '', 'Miel', 'Granola', 'Autre'] },
+        }),
+      });
+      global.TableTrello.createRow = async (_t, name, listId) => ({ cardId: 'new1', name, listId });
+      const res = await AI.run({}, { text: 'Crée une carte pour acheter des céréales', target: null, rows: mkRows(), lists });
+      assert.equal(res.created[0].title, 'Acheter des céréales');
+      assert.deepEqual(res.followUp, { cardId: 'new1', title: 'Acheter des céréales', question: 'Quel genre de céréales ?', choices: ['Chocolat', 'Avoine', 'Miel', 'Granola'] });
+    });
+
+    it('asks nothing when no card was made or touched, and answering a question edits the title of that card only', async () => {
+      global.PriorityAgent.chatCompletions = async () => ({ content: JSON.stringify({ message: '4', actions: [], followUp: { question: 'Et ensuite ?' } }) });
+      const none = await AI.run({}, { text: '2+2 en détail', target: null, rows: mkRows(), lists });
+      assert.equal(none.followUp, undefined);
+      global.PriorityAgent.chatCompletions = async () => ({
+        content: JSON.stringify({ message: 'Noté.', actions: [{ op: 'update', cardId: 'b', title: 'Acheter des céréales au chocolat' }] }),
+      });
+      const renamed = [];
+      global.TableTrello.saveName = async (_t, id, name) => renamed.push([id, name]);
+      const rows = mkRows();
+      const res = await AI.run({}, { text: 'Tu m’as demandé « Quel genre ? ». Ma réponse : chocolat', target: rows[1], rows, lists });
+      assert.deepEqual(renamed, [['b', 'Acheter des céréales au chocolat']]);
+      assert.deepEqual(res.applied, ['titre : « Acheter des céréales au chocolat »']);
+      assert.equal(res.followUp, undefined);
+    });
+
     it('returns no created card when Trello gave no card id, or the action failed', async () => {
       global.PriorityAgent.chatCompletions = async () => ({
         content: JSON.stringify({ message: '', actions: [{ op: 'create', title: 'Sans id', list: 'l1' }] }),
