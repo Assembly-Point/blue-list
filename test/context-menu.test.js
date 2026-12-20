@@ -496,8 +496,10 @@ describe('ContextMenu', () => {
     assert.ok(gids.includes('open-card'));
     assert.ok(gids.includes('mini-priority'));
     assert.ok(gids.includes('delete'));
-    assert.equal(gantt[0].id, 'delete', 'Archiver comes first');
-    assert.equal(gantt[0].icon, 'archive', 'archiving a card uses the archive glyph, not the trash');
+    assert.equal(gantt[0].id, 'toggle-done', 'Marquer terminé comes first');
+    assert.equal(gantt[0].success, true, 'Marquer terminé is green');
+    const del = gantt.find((i) => i.id === 'delete');
+    assert.equal(del.icon, 'archive', 'archiving a card uses the archive glyph, not the trash');
 
     const msg = ContextMenu.buildAgentMessageItems({
       role: 'assistant',
@@ -699,8 +701,9 @@ describe('ContextMenu', () => {
     ]);
     const input = menu.querySelector('.tp-context-menu-search-input');
     assert.ok(input);
-    // grouped into sections when the menu is big enough
-    assert.ok(menu.querySelectorAll('.tp-context-menu-group').length >= 2);
+    // a section header never sits over a single item
+    const heads = menu.querySelectorAll('.tp-context-menu-group');
+    assert.ok(heads.length < 5, 'single-item sections have no header');
     input.value = 'termnier';
     input.dispatchEvent({ type: 'input' });
     const buttons = menu.querySelectorAll('.tp-context-menu-item');

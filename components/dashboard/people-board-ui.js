@@ -6,7 +6,7 @@
  *
  *   PeopleBoardUI.build({
  *     people: [{ key, name, initials, custom }],
- *     plan(person) -> { count, pool: [row], cells: [{ spec, tasks: [row], current, weekend }] },
+ *     plan(person) -> { count, pool: [row], cells: [{ spec, tasks: [row], current, weekend }], later: element|null },
  *     card(row, person) -> element            // the same card as in my row
  *     zone(element, spec) -> element          // makes it a drop zone (spec carries the owner)
  *     poolSpec(person) -> spec                // where the cards dropped on the name go
@@ -68,6 +68,7 @@
       root.appendChild(h('section', { class: 'pb-row', role: 'listitem', 'data-person': person.key }, [
         who,
         h('div', { class: 'pb-days' }, cells),
+        plan.later || null,
       ]));
     });
     return root;

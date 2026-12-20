@@ -233,6 +233,29 @@
       .sort(byPriority);
   }
 
+  /** Horizons the « Plus tard » column always offers as drop targets, even when empty. */
+  var LATER_TIERS = ['bientot', 'quelques-mois', 'lointain', 'eventuellement'];
+
+  /**
+   * The « Plus tard » column: open, non-triage work on a vague horizon, grouped by horizon in catalogue order.
+   * A tier is listed when it is in `always` (default LATER_TIERS) or holds a card. opts: [{ id, label, days }].
+   * Returns [{ id, label, tasks }]. A card on a horizon missing from the catalogue goes to the nearest listed one.
+   */
+  function laterTiers(rows, opts, always) {
+    var keep = always || LATER_TIERS;
+    var list = (opts || []).map(function (o) { return { id: o.id, label: o.label || o.id, tasks: [] }; });
+    if (!list.length) return [];
+    var byId = {};
+    list.forEach(function (t) { byId[t.id] = t; });
+    (rows || []).forEach(function (r) {
+      if (!isOpen(r) || r.statutKey === 'triage' || !r.dueVague) return;
+      (byId[r.dueVague] || list[0]).tasks.push(r);
+    });
+    return list
+      .filter(function (t) { return t.tasks.length || keep.indexOf(t.id) >= 0; })
+      .map(function (t) { t.tasks.sort(byPriority); return t; });
+  }
+
   /** Open, non-triage work planned on `iso`. */
   function tasksOn(rows, iso) {
     return (rows || [])
@@ -915,6 +938,8 @@
     byPriority: byPriority,
     plannedDay: plannedDay,
     unplanned: unplanned,
+    LATER_TIERS: LATER_TIERS,
+    laterTiers: laterTiers,
     tasksOn: tasksOn,
     overdue: overdue,
     minutesOf: minutesOf,

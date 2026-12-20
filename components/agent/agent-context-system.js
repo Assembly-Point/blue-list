@@ -204,7 +204,13 @@
         ' Si on demande les nouveautés ou ce qui a changé, réponds avec ce journal (les plus récentes d\'abord), sans en inventer.' +
         (recent ? '\nNouveautés récentes (journal CHANGELOG.md) :\n' + recent : '')
       : 'App Blue List : l\'horodatage du build n\'a pas pu être chargé ; si on te demande la version, dis seulement que l\'info de build n\'est pas disponible pour l\'instant.';
-    return [identityLine, langLine, clockLine, buildLine]
+    var modelLine = context && context.llmModel
+      ? 'Mod\u00e8le IA r\u00e9el sous le capot pour CE tour\u00a0: ' + context.llmModel +
+        (context.llmProvider ? ' (fournisseur\u00a0: ' + context.llmProvider + ')' : '') +
+        ' ; mode choisi\u00a0: ' + (context.llmMode || 'auto') +
+        '. Si on te demande quel mod\u00e8le, quelle IA ou quel LLM tu utilises, r\u00e9ponds avec ce nom exact (ex. \u00ab\u00a0' + context.llmModel + '\u00a0\u00bb), pas seulement le mode (efficient, balanced, capable) ni ton pr\u00e9nom d\u2019assistant. Ne pr\u00e9tends jamais \u00eatre un autre mod\u00e8le.'
+      : '';
+    return [identityLine, langLine, clockLine, buildLine, modelLine]
       .concat(voiceLines)
       .concat(profileLines)
       .concat(peopleLines)

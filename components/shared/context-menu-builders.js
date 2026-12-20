@@ -209,13 +209,14 @@
       if (typeof opts.onRename === 'function') {
         items.push({ id: 'rename', label: 'Renommer', icon: 'pencil', group: 'Modifier', action: function () { opts.onRename(); } });
       }
-      items.push({
-        id: 'toggle-done',
-        label: opts.done ? 'Marquer non termin\u00e9' : 'Marquer termin\u00e9',
-        action: function () {
-          if (typeof opts.onToggleDone === 'function') opts.onToggleDone();
-        },
-      });
+      if (opts.kind !== 'card' && typeof opts.onToggleBlocked === 'function') {
+        items.push({
+          id: 'toggle-blocked',
+          label: opts.blocked ? 'D\u00e9bloquer' : 'Bloquer',
+          disabled: !!opts.blockDisabled,
+          action: function () { opts.onToggleBlocked(); },
+        });
+      }
       // Archiver / Supprimer comes first, like the card menus of the other views.
       items.unshift({ sep: true });
       items.unshift({
@@ -226,6 +227,15 @@
         danger: true,
         action: function () {
           if (typeof opts.onDelete === 'function') opts.onDelete();
+        },
+      });
+      // "Marquer terminé" is the first entry, in green.
+      items.unshift({
+        id: 'toggle-done',
+        label: opts.done ? 'Marquer non termin\u00e9' : 'Marquer termin\u00e9',
+        success: true,
+        action: function () {
+          if (typeof opts.onToggleDone === 'function') opts.onToggleDone();
         },
       });
     }
