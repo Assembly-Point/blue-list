@@ -859,7 +859,7 @@
         var f = r.height ? (e.clientY - r.top) / r.height : 0;
         if (f < 0.12) return '';
         var m = 480 + Math.round(((Math.min(1, f) - 0.12) / 0.88) * 660 / 15) * 15; // 8:00 to 19:00, by quarters
-        return S.TM().toClock(Math.min(m, 19 * 60));
+        return global.TodayModel.toClock(Math.min(m, 19 * 60));
       }
       function paintGuide(e) {
         var t = timeAt(e);
