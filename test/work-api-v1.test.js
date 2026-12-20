@@ -153,3 +153,84 @@ test('api v1: a /work key is cut when its address leaves the allowed list', asyn
   assert.equal(await userOfKey(env, 'life', key), null);
   assert.equal(await userOfKey({ ...env, WORK_ALLOWED_EMAILS: 'other@example.com' }, 'work', key), null);
 });
+
+/** One MCP JSON-RPC call to /mcp (a header key, or ?key= when `query` is set). */
+async function mcp(env, key, message, { query = false } = {}) {
+  const { handleV1 } = await load('api-v1.js');
+  const { accountEnv } = await load('index.js');
+  const headers = { 'content-type': 'application/json' };
+  if (key && !query) headers.authorization = `Bearer ${key}`;
+  const request = new Request(`${ORIGIN}/app/api/v1/mcp${query ? `?key=${key}` : ''}`, { method: 'POST', headers, body: JSON.stringify(message) });
+  const res = await handleV1(request, env, new URL(request.url), APP, {
+    origin: ORIGIN,
+    session: async () => USER,
+    sameSite: () => false,
+    envFor: (u) => accountEnv(env, u),
+  });
+  const raw = await res.text();
+  return { status: res.status, body: raw ? JSON.parse(raw) : null };
+}
+const rpc = (method, params, id = 1) => ({ jsonrpc: '2.0', id, method, params });
+
+test('mcp: needs the key, answers initialize and lists the five tools', async () => {
+  const { env } = await fakeEnv();
+  assert.equal((await mcp(env, null, rpc('initialize', {}))).status, 401);
+  const key = (await call(env, 'POST', '/key', { body: {}, origin: ORIGIN })).body.key;
+  const init = await mcp(env, key, rpc('initialize', { protocolVersion: '2025-03-26' }));
+  assert.equal(init.body.result.protocolVersion, '2025-03-26');
+  assert.equal((await mcp(env, key, rpc('initialize', { protocolVersion: '1999-01-01' }))).body.result.protocolVersion, '2025-06-18');
+  assert.equal((await mcp(env, key, { jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+  const tools = (await mcp(env, key, rpc('tools/list'))).body.result.tools;
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['createTask', 'getBoard', 'getTask', 'searchTasks', 'updateTask']);
+  assert.ok(tools.every((t) => t.inputSchema.type === 'object' && !('request' in t)));
+  assert.equal((await mcp(env, key, rpc('nope'))).body.error.code, -32601);
+});
+
+test('mcp: tools create, find, change and archive a task on the account board, and report task errors', async () => {
+  const { env } = await fakeEnv();
+  const key = (await call(env, 'POST', '/key', { body: {}, origin: ORIGIN })).body.key;
+  const run = async (name, args, opts) => (await mcp(env, key, rpc('tools/call', { name, arguments: args }), opts)).body.result;
+
+  assert.deepEqual((await run('getBoard', {})).structuredContent.lists.map((l) => l.name), ['Inbox', 'À faire', 'En cours', 'Terminé']);
+  const created = await run('createTask', { name: 'Payer le loyer', due: '2026-12-31' });
+  assert.equal(created.isError, false);
+  const id = created.structuredContent.task.id;
+  assert.equal(created.structuredContent.task.list, 'Inbox');
+  assert.equal(JSON.parse(created.content[0].text).task.id, id);
+
+  // The key in the address works too (clients that cannot set a header).
+  const found = await run('searchTasks', { q: 'loyer', done: false }, { query: true });
+  assert.deepEqual(found.structuredContent.tasks.map((t) => t.id), [id]);
+
+  const moved = await run('updateTask', { id, list: 'En cours', appendNote: 'Virement fait' });
+  assert.equal(moved.structuredContent.task.list, 'En cours');
+  assert.equal((await run('getTask', { id })).structuredContent.task.description, 'Virement fait');
+
+  const bad = await run('updateTask', { id, list: 'Nulle part' });
+  assert.equal(bad.isError, true);
+  assert.match(JSON.parse(bad.content[0].text).error, /no list named/);
+  assert.equal((await run('createTask', {})).isError, true);
+
+  await run('updateTask', { id, archived: true });
+  assert.equal((await run('searchTasks', {})).structuredContent.tasks.some((t) => t.id === id), false);
+  assert.equal((await mcp(env, key, rpc('tools/call', { name: 'deleteTask', arguments: {} }))).body.error.code, -32602);
+});
+
+test('mcp: a batch answers every request, GET is refused, and a bad body is a parse error', async () => {
+  const { env } = await fakeEnv();
+  const key = (await call(env, 'POST', '/key', { body: {}, origin: ORIGIN })).body.key;
+  const batch = await mcp(env, key, [rpc('ping', {}, 1), rpc('tools/list', {}, 2), { jsonrpc: '2.0', method: 'notifications/initialized' }]);
+  assert.deepEqual(batch.body.map((r) => r.id), [1, 2]);
+  const { handleV1 } = await load('api-v1.js');
+  const send = (init) => {
+    const request = new Request(`${ORIGIN}/app/api/v1/mcp`, { headers: { authorization: `Bearer ${key}` }, ...init });
+    return handleV1(request, env, new URL(request.url), APP, { origin: ORIGIN, session: async () => USER, sameSite: () => false, envFor: async () => env });
+  };
+  assert.equal((await send({ method: 'GET' })).status, 405);
+  const bad = await send({ method: 'POST', body: '{nope' });
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).error.code, -32700);
+  const preflight = await send({ method: 'OPTIONS', headers: {} });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), '*');
+});

@@ -73,6 +73,7 @@ const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
  */
 export function keyPage({ prefix, origin, info }) {
   const schema = `${origin}${prefix}/api/v1/openapi.json`;
+  const mcp = `${origin}${prefix}/api/v1/mcp`;
   const existing = info ? `<p class="m" id="existing">Clé actuelle créée le ${escapeHtml(new Date(info.createdAt).toLocaleString('fr-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }))}. En créer une nouvelle remplace l’ancienne.</p>` : '';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="robots" content="noindex"><title>Clé API · Blue List</title>
 <link rel="icon" type="image/svg+xml" href="${prefix}/assets/icon.svg">
@@ -106,6 +107,12 @@ ${existing}
 <li>Explorer les GPT, Créer, onglet Configurer, Créer une action.</li>
 <li>Importer depuis une URL : collez l’adresse du schéma.</li>
 <li>Authentification : clé API, type Bearer, collez la clé.</li>
+</ol>
+<h2>Connecteur MCP (ChatGPT, Claude)</h2>
+<div class="row"><code id="mcp">${escapeHtml(mcp)}</code><button class="s" type="button" data-copy="mcp" aria-label="Copier l’adresse MCP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copier</button></div>
+<ol>
+<li>Ajoutez un serveur MCP avec cette adresse.</li>
+<li>Authentification : en-tête Authorization, « Bearer » suivi de la clé.</li>
 </ol>
 </main><script>
 (function () {

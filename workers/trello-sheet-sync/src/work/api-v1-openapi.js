@@ -23,7 +23,7 @@ const TASK = {
   },
 };
 
-const WRITE_FIELDS = {
+export const WRITE_FIELDS = {
   name: { type: 'string' },
   description: { type: 'string', description: 'Replaces the whole description (markdown).' },
   list: { type: 'string', description: 'List name (accents and case ignored) or id. Moving to another list changes the status.' },
@@ -31,6 +31,16 @@ const WRITE_FIELDS = {
   start: { type: ['string', 'null'], description: 'ISO date-time or YYYY-MM-DD; null clears it.' },
   labels: { type: 'array', items: { type: 'string' }, description: 'Label names; replaces all labels. Unknown names are reported in warnings.' },
   top: { type: 'boolean', description: 'Put the task at the top of its list.' },
+};
+
+/** The extra fields of a change (updateTask in the schema, update_task in MCP). */
+export const UPDATE_FIELDS = {
+  ...WRITE_FIELDS,
+  appendNote: { type: 'string', description: 'Text added at the end of the description, after a blank line.' },
+  done: { type: 'boolean' },
+  archived: { type: 'boolean' },
+  addLabels: { type: 'array', items: { type: 'string' } },
+  removeLabels: { type: 'array', items: { type: 'string' } },
 };
 
 const RESULT = {
@@ -124,12 +134,7 @@ export function openApiSpec({ server, app }) {
             content: json({
               type: 'object',
               properties: {
-                ...WRITE_FIELDS,
-                appendNote: { type: 'string', description: 'Text added at the end of the description, after a blank line.' },
-                done: { type: 'boolean' },
-                archived: { type: 'boolean' },
-                addLabels: { type: 'array', items: { type: 'string' } },
-                removeLabels: { type: 'array', items: { type: 'string' } },
+                ...UPDATE_FIELDS,
               },
             }),
           },

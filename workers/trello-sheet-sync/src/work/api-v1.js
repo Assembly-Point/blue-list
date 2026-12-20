@@ -6,12 +6,14 @@
 //   GET    /tasks/{id}      one task, full description and its Blue List data
 //   POST   /tasks           create {name, description?, list?, due?, start?, labels?, top?}
 //   PATCH  /tasks/{id}      change {name?, description?, appendNote?, list?, due?, start?, done?, archived?, labels?, addLabels?, removeLabels?}
+//   POST   /mcp             the same five operations as an MCP server (api-v1-mcp.js), for ChatGPT, Claude and other MCP clients
 // Every route but the schema and the key page needs `Authorization: Bearer <key>`. No cookie is read on those
 // routes, so the same-site rule of the browser API does not apply. There is no delete: archiving can be undone.
 // /work and /life write to Trello; /app writes to the account's own board (native.js), as the views do.
 
 import { boardView, cardParams, filterTasks, taskView, bearerOf } from './api-v1-model.js';
 import { issueKey, keyInfo, keyPage, revokeKey, userOfKey } from './api-v1-keys.js';
+import { handleMcp } from './api-v1-mcp.js';
 import { openApiSpec } from './api-v1-openapi.js';
 import { dropSnapshot, getSnapshot, isOpenApp, jsonResponse, storeOf } from './api.js';
 import { bucketKey, normalizeSnapshot } from './model.js';
@@ -54,6 +56,8 @@ export function boardOf(env) {
     pluginData,
   };
 }
+
+const MCP_CORS = { 'access-control-allow-origin': '*' };
 
 const notFound = () => jsonResponse({ error: 'not found' }, 404);
 
@@ -154,9 +158,33 @@ export async function handleV1(request, env, url, app, { origin, session, sameSi
     return jsonResponse({ error: 'method not allowed' }, 405);
   }
 
-  const user = await userOfKey(env, app.name, bearerOf(request));
+  if (route === '/mcp' && request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: { ...MCP_CORS, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'authorization, content-type, x-api-key, mcp-protocol-version, mcp-session-id', 'access-control-max-age': '86400' } });
+  }
+
+  // MCP clients that cannot set a header (some connector screens) may put the key in the address: ?key=<key>.
+  const raw = bearerOf(request) || (route === '/mcp' ? url.searchParams.get('key') || '' : '');
+  const user = await userOfKey(env, app.name, raw);
   if (!user) return jsonResponse({ error: 'unauthorized: send Authorization: Bearer <key> (create one at ' + `${origin}${base}/key)` }, 401, { 'www-authenticate': 'Bearer' });
   try {
+    if (route === '/mcp') {
+      const userEnv = envFor(user);
+      const callRoute = async ({ method, route: path, query, body }) => {
+        const target = `${origin}${base}${path}${query && String(query) ? `?${query}` : ''}`;
+        const init = { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined };
+        const res = await handleTasksApi(new Request(target, init), userEnv, path);
+        let parsed = null;
+        try {
+          parsed = await res.json();
+        } catch {
+          /* an empty reply */
+        }
+        return { status: res.status, body: parsed };
+      };
+      const res = await handleMcp(request, callRoute);
+      for (const [name, value] of Object.entries(MCP_CORS)) res.headers.set(name, value);
+      return res;
+    }
     return await handleTasksApi(request, envFor(user), route);
   } catch (err) {
     console.error('api v1 failed', err);
