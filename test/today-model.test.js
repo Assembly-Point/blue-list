@@ -79,6 +79,18 @@ describe('TodayModel', () => {
       assert.deepEqual(TM.timeSlots(9, 9, 15).map((s) => s.time), ['09:00', '09:15', '09:30']);
     });
 
+    it('lists the time choices counted from now', () => {
+      const list = TM.relativeTimes(at(11, 52));
+      assert.deepEqual(list.slice(0, 6).map((s) => s.time), ['11:55', '12:10', '12:25', '12:55', '13:25', '13:55']);
+      assert.equal(list[0].kind, 'now');
+      assert.equal(list[1].hint, 'dans 18 min');
+      assert.equal(list[3].hint, 'dans 1 h 03');
+      assert.equal(list[6].time, '14:00');
+      assert.equal(list.pop().time, '22:30');
+      assert.equal(new Set(list.map((s) => s.minute)).size, list.length);
+      assert.deepEqual(TM.relativeTimes(at(23, 50)).map((s) => s.time), ['23:50']);
+    });
+
     it('snaps and rounds on the 5-minute grid', () => {
       assert.equal(TM.snap(at(9, 7)), at(9, 5));
       assert.equal(TM.snap(at(9, 8)), at(9, 10));

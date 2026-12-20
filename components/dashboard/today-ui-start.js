@@ -246,25 +246,36 @@
       }, [inner]);
     };
     M.timeItems = function timeItems(row) {
+      var TM = S.TM();
       var items = [];
       var timed = !!(row.startTime || row.dueTime);
-      if (timed) {
-        items.push({ id: 'time:none', label: 'Sans heure', icon: 'clock-off', action: function () { M.api.plan(row, M.ui.today, '', ''); } });
+      var current = TM.rowRange(row, M.ui.today);
+      var d = new Date();
+      var nowMin = d.getHours() * 60 + d.getMinutes();
+      function plan(time) {
+        return function () { M.api.plan(row, M.ui.today, '', time); };
       }
-      var next = S.TM().ceilTo(M.ui.nowMin, S.DROP_STEP);
-      if (next < 22 * 60) {
-        items.push({ id: 'time:now', label: 'Maintenant · ' + S.TM().fmtClock(next), icon: 'player-play', action: function () { M.api.plan(row, M.ui.today, '', S.TM().toClock(next)); } });
-      }
-      var current = S.TM().rowRange(row, M.ui.today);
-      S.TM().timeSlots().forEach(function (slot) {
+      var times = TM.relativeTimes(nowMin);
+      var lastKind = '';
+      times.forEach(function (t) {
+        if (lastKind && lastKind !== t.kind) items.push({ sep: true });
+        lastKind = t.kind;
         items.push({
-          id: 'time:' + slot.time,
-          label: slot.label,
-          icon: 'clock',
-          checked: !!current && current.start === slot.minute,
-          action: function () { M.api.plan(row, M.ui.today, '', slot.time); },
+          id: 'time:' + t.time,
+          label: t.kind === 'now' ? 'Maintenant · ' + t.label : t.label,
+          hint: t.kind === 'now' ? '' : t.hint,
+          icon: t.kind === 'now' ? 'player-play' : 'clock',
+          keywords: t.hint,
+          checked: !!current && current.start === t.minute,
+          action: plan(t.time),
         });
       });
+      if (current && !times.some(function (t) { return t.minute === current.start; })) {
+        items.unshift({ id: 'time:current', label: TM.fmtClock(current.start), hint: TM.inWords(current.start - nowMin), icon: 'clock', checked: true, action: plan(TM.toClock(current.start)) }, { sep: true });
+      }
+      if (timed) {
+        items.push({ sep: true }, { id: 'time:none', label: 'Sans heure', icon: 'clock-off', action: plan('') });
+      }
       return items;
     };
     M.timeChip = function timeChip(row, range) {
