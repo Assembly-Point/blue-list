@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-20
+- Aujourd’hui : le menu de l’heure part de maintenant (dans 15 min, 30 min, 1 h…, puis chaque demi-heure) et indique à chaque ligne dans combien de temps.
 - Fiche d’une page : « Ajouter un mot-clé » a son « + » comme les autres lignes, et Documents et Étiquettes ont chacun leur icône au lieu de l’icône des mots-clés.
 - Icônes : Jour, Semaine, Mois et Année ont chacun leur icône, et une trentaine d’autres icônes qui se ressemblaient (alarme, chronomètre, jalon, épingle, organigramme, aide, info, etc.) sont maintenant distinctes.
 - Orchestrateur : une colonne « Plus tard » à droite range les cartes par horizon (Bientôt, Dans quelques mois, Dans un futur lointain, Éventuellement) ; glisser une carte dessus la place à cet horizon.
