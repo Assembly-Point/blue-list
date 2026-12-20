@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-20
+- Connecteur MCP : ChatGPT, Claude et les autres clients MCP peuvent lire et modifier vos tâches (chercher, créer, déplacer, terminer, archiver) avec la clé API ; l’adresse du serveur s’affiche sur la page de la clé.
 - Planificateur IA : les sous-tâches et la description sont écrites dans la langue du titre tapé, sans mélanger le français et l’anglais.
 - Assistant : un bouton micro lance une conversation mains libres, sur toutes les vues et dans la page Assistant. Parlez, la réponse est lue à voix haute et le micro reste ouvert ; « chut » la fait taire, « au revoir » termine.
 - Planificateur IA : une tâche simple comme « Appeler Kate » ne reçoit plus de sous-tâches inventées, et la description reste courte.
