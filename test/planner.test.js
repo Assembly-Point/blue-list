@@ -72,6 +72,8 @@ describe('TaskPlannerModel', () => {
     const text = PM.buildMessages({ name: 'Appeler Kate' })[0].content;
     assert.match(text, /n’invente rien/);
     assert.match(text, /liste vide par défaut/);
+    assert.match(text, /"language"/);
+    assert.match(text, /Ne mélange jamais deux langues/);
   });
 
   it('never overwrites what the person already set', () => {
