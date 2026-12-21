@@ -23,7 +23,6 @@ const PAGES = [
   { name: 'outlook-power-automate' },
   { name: 'popup', opts: { query: { cardId: 'c2' }, card: 'c2' }, desc: 'task page of a card' },
   { name: 'card-open', opts: { card: 'c2' }, desc: 'card-back section' },
-  { name: 'completion', desc: 'legacy page' },
   { name: 'auth-return', desc: 'OAuth return page' },
 ];
 

@@ -133,3 +133,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-20 claude: planner prompt now detects the title language and writes everything in it (no FR/EN mix); components/planner/planner-model.js, test/planner.test.js
 2026-12-20 claude: assistant now gets real LLM model name in system prompt (context.llmModel). Files: components/agent/agent-chat-turn-rewrite.js, agent-context-system.js
 2026-12-21 | claude | save status icons + offline journal verified (offline amber, 500 red, replay green); landed via other sessions' commits | components/work/work-saves.js work-sw.js work-sdk.js
+2026-12-21 claude: QA pass: removed the deleted completion page from the smoke spec; changelog lines for the Mindmap lone group and install-page phone fixes (30e6993b). CHANGELOG.md, e2e/specs/smoke.spec.js
