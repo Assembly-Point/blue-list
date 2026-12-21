@@ -63,6 +63,13 @@ async function route(request, env) {
       return new Response(res.body, { status: 404, headers });
     }
     if (pathname === '/app' || pathname.startsWith('/app/')) return env.DATA.fetch(request);
+    // ChatGPT's plugin directory proves the domain with this token (docs/submission). Set it with
+    // `wrangler secret put OPENAI_APPS_CHALLENGE`; the body must be the token and nothing else.
+    if (pathname === '/.well-known/openai-apps-challenge') {
+      return env.OPENAI_APPS_CHALLENGE
+        ? new Response(env.OPENAI_APPS_CHALLENGE.trim(), { headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } })
+        : new Response('Not found', { status: 404 });
+    }
     // Where MCP clients learn how to sign in to /app (OAuth discovery, workers/.../work/oauth.js).
     if (pathname.startsWith('/.well-known/oauth-')) return env.DATA.fetch(request);
     if (pathname === '/roadmap/api' || pathname.startsWith('/roadmap/api/')) return env.DATA.fetch(request);

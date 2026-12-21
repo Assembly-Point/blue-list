@@ -17,7 +17,7 @@ export const MCP_TOOLS = [
     title: 'Board',
     description: 'Lists (the columns, which give the status), labels and members of the board. Call first to learn the list and label names before creating or moving tasks.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     request: () => ({ method: 'GET', route: '/board' }),
   },
   {
@@ -35,7 +35,7 @@ export const MCP_TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     request: (args) => {
       const query = new URLSearchParams();
       for (const key of ['q', 'list', 'label', 'done', 'limit']) if (args[key] !== undefined && args[key] !== null && args[key] !== '') query.set(key, String(args[key]));
@@ -47,7 +47,7 @@ export const MCP_TOOLS = [
     title: 'One task',
     description: 'One task in full: the whole description and the Blue List data (priority, completion, subtasks...).',
     inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string', description: 'The task id, from searchTasks.' } }, additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     request: (args) => ({ method: 'GET', route: `/tasks/${encodeURIComponent(String(args.id || ''))}` }),
   },
   {
@@ -63,7 +63,7 @@ export const MCP_TOOLS = [
     title: 'Change a task',
     description: 'Send only the fields to change. done=true marks it complete; archived=true hides it (can be undone in the app). appendNote adds a paragraph to the description.',
     inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string', description: 'The task id, from searchTasks.' }, ...UPDATE_FIELDS }, additionalProperties: false },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     request: (args) => {
       const { id, ...changes } = args;
       return { method: 'PATCH', route: `/tasks/${encodeURIComponent(String(id || ''))}`, body: changes };

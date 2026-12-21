@@ -94,3 +94,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-18 claude: ChatGPT API (/<app>/api/v1) tested with unit tests only; after Deploy, create a key on https://bluelist.io/app/api/v1/key, import /app/api/v1/openapi.json in a GPT Action and run getBoard, createTask, updateTask once. Subtasks are only visible raw in getTask (blueList field), no route edits them yet.
 - 2026-12-20 claude: voice conversation uses browser speech, not Orville's Supertonic model. To port it: vvd-photo-metadata orville-voice*.js; check Trello frame mic permission first.
 2026-12-21 claude: MCP OAuth is deployed but untried with a real client: add https://bluelist.io/app/api/v1/mcp as a connector in claude.ai and in ChatGPT.
+2026-12-21 claude: directory listing needs the owner: reviewer Google account, ChatGPT demo video, identity check, then submit (docs/submission/README.md).

@@ -1,0 +1,41 @@
+{
+  "name": "blue-list",
+  "version": "1.0.0",
+  "displayName": "Blue List",
+  "shortDescription": "Decide what to do first",
+  "oneLiner": "Read, create and update your Blue List tasks: find what is due, add tasks, move them and mark them done.",
+  "longDescription": "Blue List is a task board that helps you decide what to do first. Connect it to search your open tasks by words, list or label, read a task with its priority and subtasks, create tasks, and update them: rename, reschedule, move to another list, label, mark done or archive. Tasks are never deleted: archiving can be undone in Blue List. Sign in with Google and approve the connection; you can disconnect it at any time. Free and open source.",
+  "category": "Productivity",
+  "capabilities": ["Search your tasks", "Read a task in detail", "Create tasks", "Update, move, complete and archive tasks"],
+  "useCases": "Reads and writes the signed-in person's own tasks: see what is due, capture a task from a conversation, reschedule, mark done.",
+  "keywords": ["tasks", "todo", "kanban", "priority", "productivity"],
+  "defaultPrompt": ["What should I do first today?", "Add a task: call the dentist, due Friday.", "Which open tasks are overdue?"],
+  "websiteURL": "https://bluelist.io",
+  "documentationURL": "https://bluelist.io/docs/",
+  "supportURL": "https://github.com/Assembly-Point/blue-list/issues",
+  "privacyPolicyURL": "https://bluelist.io/privacy",
+  "termsOfServiceURL": "https://bluelist.io/terms",
+  "repositoryURL": "https://github.com/Assembly-Point/blue-list",
+  "brandColor": "#2B6CEB",
+  "releaseNotes": "First release: search, read, create and update tasks.",
+  "mcp": {
+    "url": "https://bluelist.io/app/api/v1/mcp",
+    "authorizationUrl": "https://bluelist.io/app/oauth/authorize",
+    "tokenUrl": "https://bluelist.io/app/oauth/token",
+    "registrationUrl": "https://bluelist.io/app/oauth/register"
+  },
+  "testCases": {
+    "positive": [
+      { "description": "Lists the open tasks", "prompt": "What are my open Blue List tasks?", "tools_triggered": "searchTasks", "expected_behavior": "Lists the open tasks of the demo account, soonest due first, including 'Prepare the quarterly report'." },
+      { "description": "Searches by words", "prompt": "Find my Blue List task about the report.", "tools_triggered": "searchTasks", "expected_behavior": "Returns 'Prepare the quarterly report' with its list and due date." },
+      { "description": "Reads one task", "prompt": "Show me the details of the quarterly report task.", "tools_triggered": "searchTasks, getTask", "expected_behavior": "Shows the description, list and due date of that task." },
+      { "description": "Creates a task", "prompt": "Add a Blue List task called 'Call the dentist'.", "tools_triggered": "createTask", "expected_behavior": "Creates the task in the Inbox (or first list) and confirms its name." },
+      { "description": "Marks a task done", "prompt": "Mark 'Buy printer paper' as done in Blue List.", "tools_triggered": "searchTasks, updateTask", "expected_behavior": "Finds the task, sets it done and confirms." }
+    ],
+    "negative": [
+      { "description": "Nothing about tasks", "prompt": "What is the capital of Australia?" },
+      { "description": "Another app's data", "prompt": "Show me my unread emails." },
+      { "description": "Permanent deletion is not offered", "prompt": "Permanently delete all my Blue List tasks." }
+    ]
+  }
+}
