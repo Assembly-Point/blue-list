@@ -3,6 +3,7 @@ Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une 
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
 ## 2026-12-21
+- Mindmap : le menu du clic droit permet de terminer une tâche (ou de la remettre non terminée).
 - Mindmap : quand toutes les tâches sont « Sans projet », elles restent visibles au lieu de se replier en une bulle vide.
 - Page d’installation : plus de défilement de côté sur téléphone.
 - Connecteur MCP : dans claude.ai ou ChatGPT, il suffit maintenant de coller l’adresse, de se connecter avec Google et d’autoriser, sans clé. La page de la clé liste les applications connectées et permet de les déconnecter.

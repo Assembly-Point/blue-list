@@ -52,8 +52,6 @@ for (const view of ['table', 'kanban', 'gantt', 'mindmap']) {
     await expect(page.getByText('Publier la version 2').first()).toBeVisible();
   });
 
-  if (view === 'mindmap') continue; // no « Terminer » in its menu yet
-
   test(view + ': right-click completes a card and it stays completed after reload', async ({ app, page }) => {
     await app.open(view);
     await page.getByText('Publier la version 2').first().click({ button: 'right' });

@@ -26,6 +26,7 @@ const PAGES = [
 ];
 
 test.describe('explore', () => {
+  test.describe.configure({ timeout: 300000 }); // the random walk alone can use the default budget before teardown
   for (const p of PAGES) {
     test(p.name, async ({ app }) => {
       await app.open(p.name, p.opts);

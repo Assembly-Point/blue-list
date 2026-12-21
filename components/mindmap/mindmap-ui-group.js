@@ -829,6 +829,7 @@
         paste: 'clipboard-paste',
         open: 'arrow-up-right',
         progress: 'pie-chart',
+        done: 'circle-check',
         flag: 'flag',
         due: 'calendar',
         desc: 'align-left',
@@ -863,6 +864,9 @@
         items.push(null);
         items.push(['Ouvrir la carte', '', function () { M.openCard(cardRec); }, false, 'open']);
         items.push(['Renommer', 'F2', function () { M.editTitleInline(n); }, false, 'pencil']);
+        var pct = Math.round(cardRec.progress || 0);
+        var to = pct >= 100 ? 0 : 100;
+        items.push([to ? 'Terminer' : 'Marquer non terminé', '', function () { M.runEdit(function () { return M.writeProgressTo(cardRec.id, to); }, M.progressEntry(cardRec, pct, to)); }, false, 'done']);
         items.push(['Progrès…', '', function () { M.openFieldEditor(cardRec, 'progress', anchorEl); }, false, 'progress']);
         items.push(['Priorité…', '', function () { M.openFieldEditor(cardRec, 'priority', anchorEl); }, false, 'flag']);
         items.push(['Échéance…', '', function () { M.openFieldEditor(cardRec, 'due', anchorEl); }, false, 'due']);
