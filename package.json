@@ -4,7 +4,7 @@
   "license": "MIT",
   "homepage": "https://bluelist.io",
   "repository": "github:Assembly-Point/blue-list",
-  "description": "Blue List — Power-Up Trello pour décider quoi faire en premier (urgence, impact, facilité)",
+  "description": "Blue List: decide what to do first. Priorities from urgency, impact and ease; table, gantt, kanban, mind map, documents and an assistant. Web app and Trello Power-Up.",
   "engines": {
     "node": ">=18"
   },
@@ -12,6 +12,7 @@
     "test": "node scripts/run-tests.js",
     "test:unit": "node scripts/run-tests.js --unit",
     "check": "node scripts/check-structure.js",
+    "configure": "node scripts/configure.js",
     "sync": "node scripts/sync.mjs",
     "test:e2e": "node scripts/run-e2e.js",
     "test:pw": "playwright test",

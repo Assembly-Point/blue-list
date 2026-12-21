@@ -7,8 +7,8 @@
   'use strict';
 
   var API = '/app/api/trello-link';
-  // The public key of the Power-Up (also rest-config.js). Trello only returns to origins allowed for this key.
-  var KEY = 'e449f4c01b03a2501072808abe5611ab';
+  // The public key of the Power-Up (blue-list.config.json via brand.js). Trello only returns to origins allowed for it.
+  var KEY = (window.PriorityBrand && window.PriorityBrand.trelloAppKey) || '';
   var section = document.getElementById('trello-sync');
   if (!section || !window.__WORK__ || window.__WORK__.app !== 'app') return;
   section.hidden = false;

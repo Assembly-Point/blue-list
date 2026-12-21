@@ -1,0 +1,29 @@
+# Checks every pull request: page structure, file sizes, blue-list.config.json applied, unit tests.
+# No secrets and no deploy, so pull requests from forks run it too.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Structure
+        run: npm run check
+      - name: Config applied
+        run: node scripts/configure.js --check
+      - name: Unit tests
+        run: npm run test:unit

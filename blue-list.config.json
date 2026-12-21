@@ -1,0 +1,14 @@
+{
+  "appName": "Blue List",
+  "appAuthor": "AldeRoberge",
+  "repository": "Assembly-Point/blue-list",
+  "siteDomain": "bluelist.io",
+  "redirectDomains": ["bluelist.cloud", "bluelist.dev", "bluelist.work"],
+  "trelloAppKey": "e449f4c01b03a2501072808abe5611ab",
+  "timezone": "America/Toronto",
+  "trelloBoardApps": {
+    "domain": "alderoberge.com",
+    "paths": ["work", "life"],
+    "lifeBoardId": "oESYPwNf"
+  }
+}

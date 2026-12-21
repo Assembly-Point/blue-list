@@ -1,6 +1,6 @@
-# One-time setup of https://alderoberge.com/work (the standalone app), run after setup-sheet-sync.ps1.
+# One-time setup of the /work standalone app (trelloBoardApps in blue-list.config.json), run after setup-sheet-sync.ps1.
 #   npm run setup:work
-# Deploys the Worker (route alderoberge.com/work/*, Durable Object for the data) and sets the Google sign-in
+# Deploys the Worker (route <trelloBoardApps.domain>/work/*, Durable Object for the data) and sets the Google sign-in
 # secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET (random, kept if it exists) and WORK_ALLOWED_EMAILS.
 # Safe to run again: press Enter to keep a value already set. Nothing secret is typed on a command line.
 #   -GoogleClientId, -GoogleClientSecret, -Emails   skip the matching question (for a script)
@@ -16,9 +16,12 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding 
 
 $Root = Split-Path -Parent $PSScriptRoot
 $WorkerDir = Join-Path $Root "workers\trello-sheet-sync"
-$RedirectUri = "https://alderoberge.com/work/api/auth/google/callback"
-# The open app at bluelist.io/app uses the same Google client; it needs its own redirect URI.
-$AppRedirectUri = "https://bluelist.io/app/api/auth/google/callback"
+# Domains come from blue-list.config.json: trelloBoardApps.domain for /work, siteDomain for the open app.
+$SiteConfig = Get-Content -Raw -Encoding UTF8 (Join-Path $Root "blue-list.config.json") | ConvertFrom-Json
+$WorkDomain = if ($SiteConfig.trelloBoardApps) { [string]$SiteConfig.trelloBoardApps.domain } else { [string]$SiteConfig.siteDomain }
+$RedirectUri = "https://$WorkDomain/work/api/auth/google/callback"
+# The open app (siteDomain/app) uses the same Google client; it needs its own redirect URI.
+$AppRedirectUri = "https://$($SiteConfig.siteDomain)/app/api/auth/google/callback"
 
 function Write-Step([string]$Text) { Write-Host "`n== $Text ==" -ForegroundColor Cyan }
 function Write-Info([string]$Text) { Write-Host "  $Text" -ForegroundColor DarkGray }
@@ -137,7 +140,7 @@ try {
       if ((Invoke-Native { npx --yes wrangler secret bulk $bulk }) -ne 0) { throw "wrangler secret bulk a echoue" }
     } finally { Remove-Item $bulk -Force -ErrorAction SilentlyContinue }
   }
-  Write-Host "`nPret: https://alderoberge.com/work/" -ForegroundColor Green
+  Write-Host "`nPret: https://$WorkDomain/work/" -ForegroundColor Green
   Write-Info "Pour changer une valeur, relancez: npm run setup:work"
 } finally {
   Set-Location $Root

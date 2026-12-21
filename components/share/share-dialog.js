@@ -65,14 +65,21 @@
     });
   }
 
-  function publicUrl(id) {
-    return 'https://bluelist.io/share?v=' + encodeURIComponent(id);
+  /** The site of this copy of Blue List (brand.js), or the page's own origin when brand.js is not loaded. */
+  function siteOrigin() {
+    var brand = global.PriorityBrand;
+    return (brand && brand.siteOrigin) || (global.location && global.location.origin) || '';
   }
 
-  /** The API lives on bluelist.io; the Power-Up pages are served from there too (and /app forwards it). */
+  function publicUrl(id) {
+    return siteOrigin() + '/share?v=' + encodeURIComponent(id);
+  }
+
+  /** The API lives on the site; the Power-Up pages are served from there too (and /app forwards it). */
   function apiBase() {
     var host = global.location && global.location.host;
-    return host === 'bluelist.io' || /^localhost(:\d+)?$/.test(host || '') ? '' : 'https://bluelist.io';
+    var site = siteOrigin();
+    return !site || site.replace(/^https?:\/\//, '') === host || /^localhost(:\d+)?$/.test(host || '') ? '' : site;
   }
 
   async function call(method, path, body, key) {

@@ -10,8 +10,10 @@ $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$main = "bluelist.io"
-$redirectDomains = @("bluelist.cloud", "bluelist.dev", "bluelist.work")
+# Domains come from blue-list.config.json (siteDomain, redirectDomains), like the Worker routes.
+$siteConfig = Get-Content -Raw -Encoding UTF8 (Join-Path $repoRoot "blue-list.config.json") | ConvertFrom-Json
+$main = [string]$siteConfig.siteDomain
+$redirectDomains = @($siteConfig.redirectDomains | ForEach-Object { [string]$_ })
 $allZones = @($main) + $redirectDomains
 $runnerTool = Join-Path $repoRoot "..\github-self-hosted-runner-tools\setup-runner.ps1"
 
@@ -204,7 +206,7 @@ if ($script:token) {
     Step "DNS placeholders and redirects to $main"
     # Redirect rules only run on proxied records, so each name that redirects gets a proxied placeholder.
     $targets = @(
-        @{ Domain = "bluelist.io"; Names = @("www"); Expression = '(http.host eq "www.bluelist.io")' }
+        @{ Domain = $main; Names = @("www"); Expression = ('(http.host eq "www.' + $main + '")') }
     ) + @($redirectDomains | ForEach-Object { @{ Domain = $_; Names = @("@", "www"); Expression = "true" } })
     $redirectFailed = @()
     $skipRedirects = $false

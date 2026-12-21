@@ -1,0 +1,35 @@
+name: Bug report / Bogue
+description: Something does not work as expected. / Quelque chose ne fonctionne pas comme prévu.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Ce qui s’est passé
+      description: What you did, what you expected, what you saw instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where / Où
+      options:
+        - bluelist.io/app
+        - Trello Power-Up
+        - Demo / Démo
+        - Self-hosted copy / Copie hébergée ailleurs
+    validations:
+      required: true
+  - type: input
+    id: view
+    attributes:
+      label: View / Vue
+      placeholder: Kanban, Gantt, Table...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device / Navigateur et appareil
+      placeholder: Chrome 140, Windows 11
+  - type: markdown
+    attributes:
+      value: Security problem? Do not post it here, see SECURITY.md. / Faille de sécurité ? Pas ici, voir SECURITY.md.

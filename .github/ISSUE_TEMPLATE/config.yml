@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://bluelist.io/docs/
+    about: How each view works, sync, the assistant, self-hosting.
+  - name: Security problem / Faille de sécurité
+    url: https://github.com/Assembly-Point/blue-list/security/advisories/new
+    about: Report it privately. / À signaler en privé.

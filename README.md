@@ -34,11 +34,38 @@
 
 Open [bluelist.io/app](https://bluelist.io/app/) and sign in with Google, or try the [demo](https://bluelist.io/demo/) without an account.
 
+## Host your own
+
+Blue List is plain HTML, JavaScript and CSS (no framework, no build needed to develop) on Cloudflare, with one Worker for sign-in, boards and sync.
+
+1. Fork this repository.
+2. Put your name, domain and Trello Power-Up key in [`blue-list.config.json`](blue-list.config.json), then run `npm run configure`.
+3. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets and push to `main`.
+
+The full guide: [Self-hosting and development](https://bluelist.io/docs/self-hosting).
+
 ## Development
 
+Node.js 18 or later.
+
 ```
-npm run dev
-npm run test:unit
+npm run dev          local server
+npm run check        page structure and file sizes
+npm run test:unit    unit tests
 ```
 
-More in [Self-hosting and development](https://bluelist.io/docs/self-hosting) and [CONTRIBUTING.md](CONTRIBUTING.md).
+| Folder | What is in it |
+|---|---|
+| `*.html` | One page per view (dashboard, table, gantt, kanban, mind map...) |
+| `components/` | The views and shared code, one folder per feature |
+| `workers/trello-sheet-sync/` | The Worker: sign-in, boards, sync, notifications |
+| `worker/` | The small Worker in front of the static site |
+| `docs/` | Architecture notes and the user guide (`docs/guide/`) |
+| `scripts/` | Build, deploy, setup and checks |
+| `test/`, `e2e/` | Unit tests and browser tests |
+
+Read [docs/architecture.md](docs/architecture.md) before changing a view, and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+[MIT](LICENSE). Security issues: see [SECURITY.md](SECURITY.md).

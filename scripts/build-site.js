@@ -6,6 +6,7 @@ const path = require('path');
 const { buildDemo } = require('./build-demo.js');
 const { buildDocs } = require('./build-docs.js');
 const { bundleSite } = require('./bundle-site.js');
+const { loadConfig } = require('./configure.js');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist');
@@ -15,8 +16,23 @@ const SKIP = new Set([
   'node_modules', '.git', '.github', '.claude', '.cursor', '.tokenade', '.idea', '.dev-cert', '.fastembed_cache',
   'dist', 'tmp', 'coverage', 'e2e', 'test', 'test-results', 'playwright-report', 'sandbox', 'scripts', 'setup',
   'handoffs', 'workers', 'worker', 'wrangler.jsonc', 'package.json', 'package-lock.json', 'playwright.config.js',
-  'setup-bluelist.bat', 'AGENTS.md', 'CLAUDE.md', 'trello-api-config.js'
+  'setup-bluelist.bat', 'AGENTS.md', 'CLAUDE.md', 'trello-api-config.js', 'blue-list.config.json',
+  '.overnight', '.githooks', '.gitattributes', '.gitignore', 'CONTRIBUTING.md', 'SECURITY.md'
 ]);
+
+// The pages name the upstream site in their metadata (og:url, canonical, sitemap). A copy served from another
+// siteDomain (blue-list.config.json) gets its own address there instead.
+const UPSTREAM = 'https://bluelist.io';
+const SITE = 'https://' + loadConfig().siteDomain;
+function rebase(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) { rebase(file); continue; }
+    if (!/\.(html|xml|txt|json|webmanifest)$/.test(entry.name)) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    if (text.includes(UPSTREAM)) fs.writeFileSync(file, text.split(UPSTREAM).join(SITE));
+  }
+}
 
 function copy(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -114,6 +130,7 @@ if (!process.env.NO_MINIFY) minify(path.join(out, 'docs'));
 for (const name of ['components', 'assets', 'build-info.json']) {
   fs.cpSync(path.join(out, name), path.join(out, 'app', name), { recursive: true });
 }
+if (SITE !== UPSTREAM) rebase(out);
 fs.writeFileSync(path.join(out, '_headers'), HEADERS);
 if (!fs.existsSync(path.join(out, 'index.html'))) throw new Error('dist/index.html is missing');
 console.log('Site copied to dist/');

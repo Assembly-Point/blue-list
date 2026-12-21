@@ -8,8 +8,10 @@
 import { LIMITS } from './native.js';
 import { bucketsFromPluginData } from './model.js';
 
-/** The public key of the Blue List Power-Up (also in components/shared/rest-config.js). */
+/** The public key of the Power-Up (trelloAppKey in blue-list.config.json; the browser gets it from brand.js). */
+// configure:start trelloAppKey (generated from blue-list.config.json by `npm run configure`)
 export const TRELLO_APP_KEY = 'e449f4c01b03a2501072808abe5611ab';
+// configure:end
 /** Trello calls that write (or re-check a card) in one run: a Worker may only make so many. The rest follow. */
 export const MAX_CALLS = 30;
 

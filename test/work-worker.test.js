@@ -173,8 +173,9 @@ test('life: its own paths, board, store and cookie; /work is unchanged', async (
   assert.equal(appOf('/life').prefix, '/life');
   assert.equal(appOf('/work/api/rpc').name, 'work');
   assert.equal(appOf('/lifeboat'), null);
-  const life = scopedEnv({ TRELLO_BOARD_ID: 'workboard' }, appOf('/life/'));
-  assert.equal(life.TRELLO_BOARD_ID, 'oESYPwNf');
+  const life = scopedEnv({ TRELLO_BOARD_ID: 'workboard', LIFE_BOARD_ID: 'homeboard' }, appOf('/life/'));
+  assert.equal(life.TRELLO_BOARD_ID, 'homeboard');
+  assert.equal(scopedEnv({ TRELLO_BOARD_ID: 'workboard' }, appOf('/life/')).TRELLO_BOARD_ID, '');
   assert.equal(scopedEnv({ TRELLO_BOARD_ID: 'workboard' }, appOf('/work/')).TRELLO_BOARD_ID, 'workboard');
   const names = [];
   const env = { WORK_STORE: { idFromName: (n) => (names.push(n), n), get: (id) => id } };

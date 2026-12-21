@@ -34,11 +34,38 @@
 
 Ouvrez [bluelist.io/app](https://bluelist.io/app/) et connectez-vous avec Google, ou essayez la [démo](https://bluelist.io/demo/) sans compte.
 
+## Héberger votre copie
+
+Blue List, c’est du HTML, du JavaScript et du CSS (sans framework, sans compilation pour développer) sur Cloudflare, avec un Worker pour la connexion, les tableaux et la synchronisation.
+
+1. Forker ce dépôt.
+2. Mettre votre nom, votre domaine et la clé de votre Power-Up Trello dans [`blue-list.config.json`](blue-list.config.json), puis lancer `npm run configure`.
+3. Ajouter les secrets de dépôt `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, puis pousser sur `main`.
+
+Le guide complet : [Hébergement et développement](https://bluelist.io/docs/fr/self-hosting).
+
 ## Développement
 
+Node.js 18 ou plus.
+
 ```
-npm run dev
-npm run test:unit
+npm run dev          serveur local
+npm run check        structure des pages et taille des fichiers
+npm run test:unit    tests unitaires
 ```
 
-Voir [Hébergement et développement](https://bluelist.io/docs/fr/self-hosting) et [CONTRIBUTING.md](CONTRIBUTING.md).
+| Dossier | Contenu |
+|---|---|
+| `*.html` | Une page par vue (tableau de bord, tableau, gantt, kanban, mindmap...) |
+| `components/` | Les vues et le code partagé, un dossier par fonction |
+| `workers/trello-sheet-sync/` | Le Worker : connexion, tableaux, synchronisation, notifications |
+| `worker/` | Le petit Worker devant le site statique |
+| `docs/` | Notes d’architecture et guide d’utilisation (`docs/guide/`) |
+| `scripts/` | Compilation, déploiement, installation et vérifications |
+| `test/`, `e2e/` | Tests unitaires et tests dans le navigateur |
+
+Lire [docs/architecture.md](docs/architecture.md) avant de modifier une vue, et [CONTRIBUTING.md](CONTRIBUTING.md) avant d’ouvrir une pull request.
+
+## Licence
+
+[MIT](LICENSE). Failles de sécurité : voir [SECURITY.md](SECURITY.md).

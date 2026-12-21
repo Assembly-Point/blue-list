@@ -21,8 +21,6 @@ import { handleNotifications, handleTelegramBot } from './notify/routes.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
 const DEFAULT_ASSETS = 'https://bluelist.io';
-/** https://trello.com/b/oESYPwNf/home (the short link works wherever the REST API wants a board id). */
-const DEFAULT_LIFE_BOARD = 'oESYPwNf';
 
 const LIFE_APP = { name: 'life', prefix: '/life', cookie: 'life_session' };
 
@@ -38,7 +36,8 @@ export function appOf(pathname) {
 export function scopedEnv(env, app) {
   if (app.name === 'app') return { ...env, APP_NAME: 'app' };
   if (app.name !== 'life') return { ...env, APP_NAME: 'work' };
-  return { ...env, APP_NAME: 'life', TRELLO_BOARD_ID: env.LIFE_BOARD_ID || DEFAULT_LIFE_BOARD };
+  // LIFE_BOARD_ID comes from trelloBoardApps.lifeBoardId (blue-list.config.json); a Trello short link works as an id.
+  return { ...env, APP_NAME: 'life', TRELLO_BOARD_ID: env.LIFE_BOARD_ID || '' };
 }
 
 /** The environment of a signed-in person of the open app: their account and the ids of their own board. */

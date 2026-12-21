@@ -5,7 +5,9 @@
 3. Ajouter une ligne en français dans [CHANGELOG.md](CHANGELOG.md) pour tout changement visible.
 4. Commits au format Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`), puis ouvrir une pull request.
 
-Faille de sécurité : ne pas ouvrir d’issue publique. Écrire en privé au mainteneur ([@AldeRoberge](https://github.com/AldeRoberge)).
+Pour votre propre copie (nom, domaine, clé Trello) : modifier `blue-list.config.json`, puis `npm run configure`.
+
+Faille de sécurité : ne pas ouvrir d’issue publique, voir [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -16,4 +18,6 @@ Faille de sécurité : ne pas ouvrir d’issue publique. Écrire en privé au m
 3. Add a line in French to [CHANGELOG.md](CHANGELOG.md) for any user-visible change.
 4. Use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`), then open a pull request.
 
-Security issue: do not open a public issue. Contact the maintainer privately ([@AldeRoberge](https://github.com/AldeRoberge)).
+For your own copy (name, domain, Trello key): edit `blue-list.config.json`, then run `npm run configure`.
+
+Security issue: do not open a public issue, see [SECURITY.md](SECURITY.md).

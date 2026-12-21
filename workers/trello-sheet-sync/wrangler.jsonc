@@ -8,20 +8,23 @@
   "observability": { "enabled": true },
   // Sheet -> Trello direction: Google Sheets has no push, so the Worker polls once a minute.
   "triggers": { "crons": ["* * * * *"] },
+  // WORK_ASSETS_ORIGIN: the site whose pages this Worker serves. LIFE_BOARD_ID: the Trello board of /life.
+  // configure:start vars (generated from blue-list.config.json by `npm run configure`)
   "vars": {
     "TIMEZONE": "America/Toronto",
-    // /work serves the Power-Up pages from GitHub Pages through this Worker
     "WORK_ASSETS_ORIGIN": "https://bluelist.io",
-    // /life: the home board (https://trello.com/b/oESYPwNf/home)
     "LIFE_BOARD_ID": "oESYPwNf"
   },
-  // /work (standalone app): only these paths of alderoberge.com; the rest stays where it is (like /storage)
+  // configure:end
+  // /work and /life (trelloBoardApps): only these paths of the domain; the rest of it stays where it is.
+  // configure:start routes (generated from blue-list.config.json by `npm run configure`)
   "routes": [
     { "pattern": "alderoberge.com/work", "zone_name": "alderoberge.com" },
     { "pattern": "alderoberge.com/work/*", "zone_name": "alderoberge.com" },
     { "pattern": "alderoberge.com/life", "zone_name": "alderoberge.com" },
     { "pattern": "alderoberge.com/life/*", "zone_name": "alderoberge.com" }
   ],
+  // configure:end
   // The open app (bluelist.io/app) is reached through the site Worker "bluelist"; this binding lets it read the site's
   // static files back from that Worker (a public fetch of bluelist.io from inside its own request loops).
   "services": [{ "binding": "SITE", "service": "bluelist" }],

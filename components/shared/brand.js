@@ -2,12 +2,28 @@
 (function (global) {
   'use strict';
 
-  var DEFAULT_APP_NAME = 'Blue List';
+  // Values of blue-list.config.json: change them there, then run `npm run configure`.
+  // configure:start site (generated from blue-list.config.json by `npm run configure`)
+  var SITE = {
+    appName: 'Blue List',
+    appAuthor: 'AldeRoberge',
+    repository: 'Assembly-Point/blue-list',
+    siteOrigin: 'https://bluelist.io',
+    trelloAppKey: 'e449f4c01b03a2501072808abe5611ab',
+  };
+  // configure:end
+
+  var DEFAULT_APP_NAME = SITE.appName;
 
   var Brand = {
     /** Display name shown in modals, badges, OAuth, and page titles. */
     appName: DEFAULT_APP_NAME,
-    appAuthor: 'AldeRoberge',
+    appAuthor: SITE.appAuthor,
+    /** Where this copy of the app is served (share links, the API seen from other hosts). */
+    siteOrigin: SITE.siteOrigin,
+    repositoryUrl: 'https://github.com/' + SITE.repository,
+    /** Public key of the Trello Power-Up ('' turns off the Trello REST features). */
+    trelloAppKey: SITE.trelloAppKey,
     /** Short line under the name on the landing page. */
     tagline: 'Power-Up Trello',
     /** Relative paths from site root (Power-Up admin + landing). */
@@ -34,7 +50,7 @@
     );
     global.console.log(
       '%c' + (fr ? 'Curieux de voir comment c’est fait ? ' : 'Curious how it is built? ') +
-        'https://github.com/Assembly-Point/blue-list',
+        Brand.repositoryUrl,
       text
     );
   }

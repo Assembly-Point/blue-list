@@ -9,13 +9,16 @@
   // Cost guard: a runaway request is stopped instead of billed (the paid plan default is 30 s).
   "limits": { "cpu_ms": 5000 },
   "workers_dev": false,
+  // siteDomain, then redirectDomains: a redirect domain needs a route too, or its zone answers 523
+  // (wrangler deploy creates the DNS and certificates).
+  // configure:start routes (generated from blue-list.config.json by `npm run configure`)
   "routes": [
     { "pattern": "bluelist.io", "custom_domain": true },
-    // Owned domains whose zones had no route and answered 523; wrangler deploy creates their DNS and certificates.
     { "pattern": "bluelist.cloud", "custom_domain": true },
     { "pattern": "bluelist.dev", "custom_domain": true },
     { "pattern": "bluelist.work", "custom_domain": true }
   ],
+  // configure:end
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
