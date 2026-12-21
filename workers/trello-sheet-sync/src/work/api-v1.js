@@ -15,6 +15,7 @@ import { boardView, cardParams, filterTasks, taskView, bearerOf } from './api-v1
 import { issueKey, keyInfo, keyPage, revokeKey, userOfKey } from './api-v1-keys.js';
 import { handleMcp } from './api-v1-mcp.js';
 import { openApiSpec } from './api-v1-openapi.js';
+import { listGrants, resourceMetadataUrl, revokeGrant, userOfAccessToken } from './oauth.js';
 import { dropSnapshot, getSnapshot, isOpenApp, jsonResponse, storeOf } from './api.js';
 import { bucketKey, normalizeSnapshot } from './model.js';
 
@@ -146,11 +147,16 @@ export async function handleV1(request, env, url, app, { origin, session, sameSi
     }
     if (request.method === 'GET') {
       const info = await keyInfo(env, app.name, user);
-      return new Response(keyPage({ prefix: app.prefix, origin, info }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      const grants = app.open ? await listGrants(env, user) : null;
+      return new Response(keyPage({ prefix: app.prefix, origin, info, grants }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     }
     // Creating or revoking a key is a write made with the cookie: only this very site may ask.
     if (!sameSite()) return jsonResponse({ error: 'bad_origin' }, 403);
     if (request.method === 'POST') return jsonResponse({ key: await issueKey(env, app.name, user), schema: `${origin}${base}/openapi.json`, server: `${origin}${base}` });
+    if (request.method === 'DELETE' && app.open && url.searchParams.has('grant')) {
+      await revokeGrant(env, user, url.searchParams.get('grant'));
+      return jsonResponse({ ok: true });
+    }
     if (request.method === 'DELETE') {
       await revokeKey(env, app.name, user);
       return jsonResponse({ ok: true });
@@ -164,8 +170,15 @@ export async function handleV1(request, env, url, app, { origin, session, sameSi
 
   // MCP clients that cannot set a header (some connector screens) may put the key in the address: ?key=<key>.
   const raw = bearerOf(request) || (route === '/mcp' ? url.searchParams.get('key') || '' : '');
-  const user = await userOfKey(env, app.name, raw);
-  if (!user) return jsonResponse({ error: 'unauthorized: send Authorization: Bearer <key> (create one at ' + `${origin}${base}/key)` }, 401, { 'www-authenticate': 'Bearer' });
+  // The open app's MCP server also takes the access tokens of its OAuth sign-in (oauth.js).
+  const oauth = app.open && route === '/mcp';
+  const user = (await userOfKey(env, app.name, raw)) || (oauth ? await userOfAccessToken(env, raw) : null);
+  if (!user) {
+    // For MCP, the header says where to sign in: that is how claude.ai and ChatGPT start OAuth.
+    const challenge = oauth ? `Bearer resource_metadata="${resourceMetadataUrl(origin)}"${raw ? ', error="invalid_token"' : ''}` : 'Bearer';
+    const cors = route === '/mcp' ? { ...MCP_CORS, 'access-control-expose-headers': 'www-authenticate' } : {};
+    return jsonResponse({ error: 'unauthorized: send Authorization: Bearer <key> (create one at ' + `${origin}${base}/key)` }, 401, { 'www-authenticate': challenge, ...cors });
+  }
   try {
     if (route === '/mcp') {
       const userEnv = envFor(user);

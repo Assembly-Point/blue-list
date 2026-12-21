@@ -63,6 +63,8 @@ async function route(request, env) {
       return new Response(res.body, { status: 404, headers });
     }
     if (pathname === '/app' || pathname.startsWith('/app/')) return env.DATA.fetch(request);
+    // Where MCP clients learn how to sign in to /app (OAuth discovery, workers/.../work/oauth.js).
+    if (pathname.startsWith('/.well-known/oauth-')) return env.DATA.fetch(request);
     if (pathname === '/roadmap/api' || pathname.startsWith('/roadmap/api/')) return env.DATA.fetch(request);
     if (pathname.startsWith('/share/api/')) return env.DATA.fetch(request);
     // A pasted progress link previews its own title and percent (the page itself is static, share.html).

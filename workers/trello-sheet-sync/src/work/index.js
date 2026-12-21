@@ -17,6 +17,7 @@ import { erasedMarks, liveSession } from './ended.js';
 import { identityOf } from './native.js';
 import { handleAutomations, handleHook } from './automations/routes.js';
 import { handleV1 } from './api-v1.js';
+import { handleOAuth } from './oauth.js';
 import { handleNotifications, handleTelegramBot } from './notify/routes.js';
 
 const TRELLO_SDK = 'https://p.trellocdn.com/power-up.min.js';
@@ -312,6 +313,15 @@ export async function handleWork(request, env, ctx, worker) {
   if (!env.WORK_STORE) return jsonResponse({ error: 'WORK_STORE binding is missing' }, 500);
   const scoped = scopedEnv(env, app);
   if (url.pathname.startsWith(`${app.prefix}/api/`)) return handleApi(request, scoped, ctx, url, worker, app);
+  // OAuth sign-in of MCP clients (claude.ai, ChatGPT): open app only.
+  if (app.open && url.pathname.startsWith(`${app.prefix}/oauth/`)) {
+    return handleOAuth(request, scoped, {
+      origin: publicOrigin(request, scoped),
+      session: () => liveSession(request, scoped, app),
+      sameSite: () => sameOrigin(request) && !!request.headers.get('origin'),
+      signInPage: () => signInPage(undefined, app),
+    });
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   return handlePage(request, scoped, url, app);
 }

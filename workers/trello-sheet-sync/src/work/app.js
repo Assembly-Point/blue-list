@@ -26,7 +26,8 @@ import { IMPORT_SCOPE, handleDriveImport } from './drive-import.js';
 import { GMAIL_SCOPE } from './notify/channels.js';
 import { forgetMarks } from './ended.js';
 import { handleTrelloLink } from './trello-routes.js';
-import { verifyJwt } from './jwt.js';
+import { readCookie, verifyJwt } from './jwt.js';
+import { RETURN_COOKIE, clearReturnCookie, returnAfterSignIn } from './oauth.js';
 import { OPEN_APP, finishGoogleConnect, finishGoogleSignIn, isConfigured, readCallbackState, startGoogleSignIn } from './auth.js';
 import { storeOf, jsonResponse } from './api.js';
 import { trelloClient } from './trello-sync.js';
@@ -99,7 +100,10 @@ export async function handleAppAuth(request, env, url, user, route) {
     try {
       const token = await finishGoogleSignIn(env, request.url, app, state);
       const headers = await addAccount(request, env, token);
-      headers.set('location', await afterSignIn(env, request, token));
+      // Signing in to approve an MCP client goes back to that page (oauth.js).
+      const back = returnAfterSignIn(readCookie(request, RETURN_COOKIE));
+      if (back) headers.append('set-cookie', clearReturnCookie);
+      headers.set('location', back || (await afterSignIn(env, request, token)));
       return new Response(null, { status: 302, headers });
     } catch (err) {
       console.error('app sign-in failed', err);

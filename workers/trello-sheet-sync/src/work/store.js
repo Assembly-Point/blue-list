@@ -16,7 +16,7 @@ import { BUCKETS as NOTIFY_BUCKETS } from './notify/service.js';
 import { TrelloAccessError, runTrelloSync, trelloClient } from './trello-sync.js';
 
 /** Buckets the browser never receives: the store's own bookkeeping, the board rows and the Google connection. */
-const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', ...AUTOMATION_BUCKETS, ...NOTIFY_BUCKETS, 'hub', 'tgcode', 'tgchat'];
+const HIDDEN_BUCKETS = ['meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'oauth', ...AUTOMATION_BUCKETS, ...NOTIFY_BUCKETS, 'hub', 'tgcode', 'tgchat'];
 const GOOGLE_KEY = 'connection';
 /** A save waits this long after a change, so a burst of edits is one write to Drive. */
 const AUTOSAVE_DELAY_MS = 10 * 1000;
@@ -38,6 +38,13 @@ export class WorkStore extends DurableObject {
   getValue(bucket, key) {
     const rows = this.sql.exec('SELECT value FROM kv WHERE bucket = ? AND key = ?', bucket, key).toArray();
     return rows.length ? JSON.parse(rows[0].value) : null;
+  }
+
+  /** Reads and removes in one step, so a one-time value (an OAuth code) cannot be used twice. */
+  takeValue(bucket, key) {
+    const value = this.getValue(bucket, key);
+    if (value !== null) this.put(bucket, { [key]: null });
+    return value;
   }
 
   /** The public roadmap (its own instance, named 'roadmap'): one row holds every idea and vote. */
@@ -205,7 +212,7 @@ export class WorkStore extends DurableObject {
     if (state.board.id !== current.board.id) throw new Error('backup_other_account');
     if (state.cards.length > LIMITS.cards || state.lists.length > LIMITS.lists) throw new Error('backup_too_large');
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa', 'notify', 'notifyinbox', 'notifyjob')");
+      this.sql.exec("DELETE FROM kv WHERE bucket NOT IN ('meta', 'secret', 'native', 'google', 'trello', 'calendar', 'driveimport', 'apikey', 'oauth', 'autoflow', 'autosecret', 'autoqueue', 'autorun', 'autometa', 'notify', 'notifyinbox', 'notifyjob')");
       this.writeBoard(state);
       // A restored board is older than Trello: forget the links, so nothing gets archived there for being absent here.
       const link = this.trelloLink();

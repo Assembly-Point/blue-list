@@ -11,7 +11,7 @@ self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) { event.waitUntil(self.clients.claim()); });
 
 function cacheable(url) {
-  if (url.origin === self.location.origin) return url.pathname.indexOf('/app/') === 0 && url.pathname.indexOf('/app/api/') !== 0;
+  if (url.origin === self.location.origin) return url.pathname.indexOf('/app/') === 0 && url.pathname.indexOf('/app/api/') !== 0 && url.pathname.indexOf('/app/oauth/') !== 0;
   return /(^|\.)(jsdelivr\.net|googleapis\.com|gstatic\.com)$/.test(url.hostname);
 }
 

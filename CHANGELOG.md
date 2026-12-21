@@ -2,6 +2,9 @@
 Les plus récentes en premier. Une section par jour : `## AAAA-MM-JJ`, puis une puce par nouveauté visible pour l'utilisateur.
 Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistant s'en sert pour répondre à « quelle version ? » et « quoi de neuf ? ».
 
+## 2026-12-21
+- Connecteur MCP : dans claude.ai ou ChatGPT, il suffit maintenant de coller l’adresse, de se connecter avec Google et d’autoriser, sans clé. La page de la clé liste les applications connectées et permet de les déconnecter.
+
 ## 2026-12-20
 - Assistant : après avoir créé une tâche, il pose une question de suivi sous la carte (« Quel genre de céréales ? ») avec des réponses à toucher. Répondez ou passez : la réponse met la carte à jour, sans réponse elle reste telle quelle.
 - Connecteur MCP : ChatGPT, Claude et les autres clients MCP peuvent lire et modifier vos tâches (chercher, créer, déplacer, terminer, archiver) avec la clé API ; l’adresse du serveur s’affiche sur la page de la clé.

@@ -44,6 +44,7 @@ import { searchUnsplash } from './unsplash.js';
 import { keepEnabled, syncAllKeep, keepSyncStatus } from './keep.js';
 import { driveEnabled, syncDocumentCard, syncAllDocuments, docSyncStatus } from './drive.js';
 import { handleWork } from './work/index.js';
+import { handleWellKnown } from './work/oauth.js';
 import { handleRoadmap } from './roadmap.js';
 import { handleShare } from './share.js';
 import { healthReport } from './health.js';
@@ -117,6 +118,7 @@ const worker = {
 
   async route(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/.well-known/oauth-')) return handleWellKnown(request, url.origin);
     if (['/work', '/life', '/app'].some((p) => url.pathname === p || url.pathname.startsWith(p + '/'))) return handleWork(request, env, ctx, worker);
     if (url.pathname === '/roadmap/api' || url.pathname.startsWith('/roadmap/api/')) return handleRoadmap(request, env);
     if (url.pathname.startsWith('/share/api/')) return handleShare(request, env);

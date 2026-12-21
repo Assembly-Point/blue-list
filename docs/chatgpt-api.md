@@ -16,7 +16,7 @@ Le même serveur parle MCP (Model Context Protocol, transport HTTP, réponses JS
 - Clé : la même que pour l’API, créée sur `/<app>/api/v1/key` (la page affiche aussi l’adresse MCP). En-tête `Authorization: Bearer <clé>`. Pour un client qui ne peut pas envoyer d’en-tête : `.../mcp?key=<clé>` (la clé se retrouve alors dans les journaux d’adresses : à réserver à ce cas).
 - Claude Code : `claude mcp add --transport http bluelist https://bluelist.io/app/api/v1/mcp --header "Authorization: Bearer <clé>"`.
 - API Claude (connecteur MCP) et API Responses d’OpenAI : adresse du serveur et jeton d’autorisation = la clé.
-- Limite : ChatGPT (mode développeur) et claude.ai, dans leur écran « ajouter un connecteur », demandent OAuth ou aucune authentification, pas une clé Bearer. Il faut pour cela un serveur d’autorisation OAuth (voir `handoffs/OPEN.md`).
+- claude.ai et ChatGPT (écran « ajouter un connecteur ») : collez l’adresse MCP, sans clé. OAuth 2.1 (`oauth.js`, /app seulement) : connexion Google, page « Autoriser », code à usage unique avec PKCE, jeton d’accès d’une heure et jeton de renouvellement (90 jours, remplacé à chaque usage). Découverte : `/.well-known/oauth-protected-resource` et `/.well-known/oauth-authorization-server`, enregistrement dynamique sur `/app/oauth/register`. Le jeton n’ouvre que le serveur MCP. La page de la clé liste les applications connectées et les déconnecte. `/work` et `/life` gardent la clé seulement (les adresses `.well-known` sont à la racine d’un domaine).
 
 ## Routes
 
