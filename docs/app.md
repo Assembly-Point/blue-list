@@ -53,7 +53,7 @@ Le cookie `app_session` est le compte actif; `app_accounts` garde une session pa
 ## Essayer en local
 
 ```powershell
-cd "C:\Users\demersa\Documents\GitHub\trello-priority-powerup"; python -m http.server 4311
+cd trello-priority-powerup; python -m http.server 4311
 ```
 
 Dans un 2e terminal, depuis `workers\trello-sheet-sync` :

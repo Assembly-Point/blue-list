@@ -38,7 +38,7 @@ function check(name, ok, detail) {
 check('renderMarkdownToHtml export', typeof PU.renderMarkdownToHtml === 'function');
 
 var smart =
-  '[https://docs.google.com/document/d/104eWT2AmtFuJsTiZ-RToWFVXfTjQL8QKva6C_Z_uDXE/edit?tab=t.0](https://docs.google.com/document/d/104eWT2AmtFuJsTiZ-RToWFVXfTjQL8QKva6C_Z_uDXE/edit?tab=t.0 "smartCard-block")';
+  '[https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd/edit?tab=t.0](https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd/edit?tab=t.0 "smartCard-block")';
 var outSmart = PU.renderMarkdownToHtml(smart);
 check(
   'smartCard-block becomes smartcard',
@@ -50,7 +50,7 @@ check(
 check(
   'smartCard href preserved',
   outSmart.indexOf(
-    'href="https://docs.google.com/document/d/104eWT2AmtFuJsTiZ-RToWFVXfTjQL8QKva6C_Z_uDXE/edit?tab=t.0"'
+    'href="https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd/edit?tab=t.0"'
   ) !== -1,
   outSmart
 );

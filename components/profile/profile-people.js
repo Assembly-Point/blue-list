@@ -281,7 +281,7 @@
       var phoneInput = field('Téléphone', 'peopleEditPhone', {
         type: 'tel',
         value: (person && person.phone) || '',
-        placeholder: 'ex. 819-824-9613 poste 2252',
+        placeholder: 'ex. 819-555-0199 poste 2252',
         maxlength: 40,
         autocomplete: 'tel'
       });

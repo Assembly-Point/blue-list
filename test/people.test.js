@@ -181,11 +181,11 @@ describe('People directory', () => {
       name: 'Sylviane Mailhot',
       relation: 'my boss',
       roles: ['director'],
-      phone: '819-824-9613 poste: 2252',
+      phone: '819-555-0199 poste: 2252',
     });
     const p = dir.people[0];
     assert.equal(p.relation, 'my boss');
-    assert.equal(p.phone, '819-824-9613 poste: 2252');
+    assert.equal(p.phone, '819-555-0199 poste: 2252');
     // Compact seeds only — not the whole synonym group.
     assert.ok(p.aliases.includes('boss') || p.aliases.includes('my boss'));
     assert.ok(!p.aliases.some((a) => /^ceo$/i.test(a)));
@@ -193,10 +193,10 @@ describe('People directory', () => {
     assert.ok(People.findByAliasOrName(dir, 'director'));
     assert.ok(People.findByAliasOrName(dir, 'du patron'));
     const ctx = People.toAgentContext(dir);
-    assert.equal(ctx[0].phone, '819-824-9613 poste: 2252');
+    assert.equal(ctx[0].phone, '819-555-0199 poste: 2252');
     assert.equal(ctx[0].relation, 'my boss');
     const lines = People.peoplePromptLines(dir);
-    assert.ok(lines.some((l) => /819-824-9613/.test(l)));
+    assert.ok(lines.some((l) => /819-555-0199/.test(l)));
     assert.ok(lines.some((l) => /Sylviane Mailhot/.test(l)));
   });
 

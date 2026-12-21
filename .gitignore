@@ -19,3 +19,11 @@ playwright-report/
 # scratch, logs and dumps (AGENTS.md section 9)
 tmp/
 dist/
+
+# local secrets (never commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.log
