@@ -135,3 +135,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-21 | claude | save status icons + offline journal verified (offline amber, 500 red, replay green); landed via other sessions' commits | components/work/work-saves.js work-sw.js work-sdk.js
 2026-12-21 claude: QA pass: removed the deleted completion page from the smoke spec; changelog lines for the Mindmap lone group and install-page phone fixes (30e6993b). CHANGELOG.md, e2e/specs/smoke.spec.js
 2026-12-21 claude: Terminer in the Mindmap right-click menu; longer explorer timeout (6 runs failed on teardown only). mindmap-ui-group.js, e2e/specs
+2026-12-21 claude: browser tests (all specs but the explorer) run in CI and block the deploy. .github/workflows/e2e.yml, ci.yml, deploy.yml

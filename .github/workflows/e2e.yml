@@ -1,0 +1,31 @@
+# Real-browser tests against the fake Trello, shared by ci.yml (pull requests) and deploy.yml (blocks the deploy).
+# The random explorer is left out: it is slow and load-sensitive (run it with `npm run test:pw:explore`).
+name: Browser tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --grep-invert "explore\.spec"
+        env:
+          E2E_WORKERS: 2
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-report
+          path: e2e/.out/
+          include-hidden-files: true
+          retention-days: 7
