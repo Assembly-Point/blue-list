@@ -34,6 +34,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Tableau et fiche de tâche : les longs titres et le niveau de priorité ne se chevauchent plus sur téléphone.
 
 ## 2026-12-21
+- Fiche d’une tâche : la Priorité est calculée (Impact, Urgence, Facilité), Facilité a sa propre ligne, les trois échelles ont la même largeur, et la Priorité montre un diagramme à trois axes dont les coins changent les deux autres.
 - Menu latéral réduit : le rail est un peu plus large et les icônes sont plus grandes, plus faciles à cliquer.
 
 ## 2026-12-18
