@@ -48,11 +48,13 @@
     global.AboutChangelog.render(box, info, global.location.search);
   }
 
-  function mount(root) {
+  /** opts.section pins the section (the Nouveautés page); the address then keeps its own query. */
+  function mount(root, opts) {
     // The loading skeleton the page put in place is replaced, not kept above the content.
     root.textContent = '';
     root.className = 'st-page cs-page ab-page';
-    var section = readSection(global.location.search);
+    var pinned = !!(opts && opts.section);
+    var section = pinned ? opts.section : readSection(global.location.search);
     var title = h('h1', { class: 'ab-title' });
     var body = h('div', { class: 'ab-body' });
     root.append(title, body);
@@ -60,7 +62,7 @@
     /** The open section is highlighted in the side panel and named in the address. */
     function mark() {
       var loc = global.location;
-      global.history.replaceState(global.history.state, '', loc.pathname + writeSearch(loc.search, section) + loc.hash);
+      if (!pinned) global.history.replaceState(global.history.state, '', loc.pathname + writeSearch(loc.search, section) + loc.hash);
       if (global.ViewTabs && global.ViewTabs.showSection) global.ViewTabs.showSection(section);
     }
 

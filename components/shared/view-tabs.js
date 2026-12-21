@@ -40,6 +40,8 @@
     { key: 'automations', label: 'Automatisations', icon: 'bolt', page: './automations.html', parent: 'advanced' },
     { key: 'entities', label: 'Entités', icon: 'stack-2', page: './entities.html', parent: 'advanced' },
     // One page, three sections (?section=): the changelog, the roadmap and the deployed build.
+    // The changelog, one click away in Avancé (À propos keeps its own copy under Paramètres).
+    { key: 'whatsnew', label: 'Nouveautés', icon: 'sparkles', page: './whats-new.html', parent: 'advanced' },
     { key: 'about', label: 'À propos', icon: 'info-circle', page: './about.html', parent: 'settings', sections: [
       { key: 'changelog', label: 'Nouveautés', icon: 'sparkles' },
       { key: 'roadmap', label: 'Feuille de route', icon: 'map' },

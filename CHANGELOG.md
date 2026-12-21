@@ -34,6 +34,7 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Tableau et fiche de tâche : les longs titres et le niveau de priorité ne se chevauchent plus sur téléphone.
 
 ## 2026-12-21
+- Avancé : nouvelle entrée Nouveautés dans le panneau de gauche, qui ouvre le journal des nouveautés.
 - Enregistrement : deux icônes en haut à droite (appareil et Google Drive) passent au vert quand le changement est gardé sur l’appareil puis dans Drive, et au rouge avec un message en cas d’erreur. Hors ligne, les changements sont gardés sur l’appareil et envoyés au retour du réseau, sans rien perdre.
 - Fiche d’une tâche : la Priorité est calculée (Impact, Urgence, Facilité), Facilité a sa propre ligne, les trois échelles ont la même largeur, et la Priorité montre un diagramme à trois axes dont les coins changent les deux autres.
 - Menu latéral réduit : le rail est un peu plus large et les icônes sont plus grandes, plus faciles à cliquer.
