@@ -33,6 +33,9 @@ Le script `scripts/stamp-build.js` lit ce fichier au déploiement, et l'assistan
 - Recherche : le champ est arrondi comme la barre qui l’entoure.
 - Tableau et fiche de tâche : les longs titres et le niveau de priorité ne se chevauchent plus sur téléphone.
 
+## 2026-12-21
+- Menu latéral réduit : le rail est un peu plus large et les icônes sont plus grandes, plus faciles à cliquer.
+
 ## 2026-12-18
 - Notifications : quand un essai échoue, Réglages affiche maintenant le détail (canal, réponse du service, raison), ce qu’il faut faire, et un bouton pour copier les détails.
 - Barre du haut : cliquer sur le nom de la tâche ouvre sa carte, et cliquer ou glisser sur la barre de progression règle l'avancement (100 % termine la tâche).
